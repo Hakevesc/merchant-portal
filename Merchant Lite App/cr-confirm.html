@@ -8,8 +8,6 @@
 <link rel="stylesheet" href="cr.css">
 <style>
   .page{padding-bottom:120px}
-  .terms-note{margin-top:12px;font-size:11.5px;line-height:1.5;color:var(--muted);text-align:center;padding:0 6px}
-  .terms-note a{color:var(--green-d);font-weight:700}
 </style>
 </head>
 <body>
@@ -22,10 +20,10 @@
   <div class="page">
     <div class="watermark"></div>
     <div class="sum-card" id="summary"></div>
-    <p class="terms-note" id="termsNote"></p>
+    <label class="consent"><input type="checkbox" id="agree"><span id="termsNote"></span></label>
   </div>
 </div>
-<div class="footer"><button class="btn btn-primary" id="confirmBtn">Confirm</button></div>
+<div class="footer"><button class="btn btn-primary" id="confirmBtn" disabled>Confirm</button></div>
 <div class="gesture-bar"></div>
 
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
@@ -73,7 +71,9 @@
     item('Repayment method', 'Wallet, collected on the due date') +
     (sup ? item('Paid to', sup.name + ' · Till ' + req.till) + (req.note ? item('Narrative', CM.esc(req.note)) : '')
          : item('Disbursement account', 'Working account · ' + CR.MERCHANT.name + ' ' + CR.MERCHANT.short));
-  $('termsNote').innerHTML = 'By confirming you agree to ' + l.bank + '’s loan terms. <a href="#" id="termsLink">Full terms</a>';
+  $('termsNote').innerHTML = 'I agree to ' + l.bank + '’s loan terms. <a href="#" id="termsLink">Full terms</a>';
+  /* Confirm only once the terms are accepted. */
+  $('agree').onchange = function () { $('confirmBtn').disabled = !this.checked; };
   $('termsLink').onclick = function (e) { e.preventDefault(); CM.openSheet('termsSheet'); };
 
   $('confirmBtn').onclick = function () {

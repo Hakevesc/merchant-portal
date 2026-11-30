@@ -60,8 +60,6 @@
     item('Fee', CM.money(l.fee) + ' ETB') +
     item('Total to repay', CM.money(l.total) + ' ETB') +
     item('Due date', CR.dateLabel(l.due)) +
-    (paid ? '' : item('New wallet balance', CM.money(CR.state.wallet) + ' ETB')) +
-    item('New available limit', CM.money(CR.available()) + ' ETB') +
     item('Transaction ID', (paid || tx).ref, true) +
     item('Date and time', (paid || tx).at) +
     '<div class="qr-mini"><img src="assets/receipt/qr-placeholder.svg" alt="Receipt QR"><span>Scan to open and verify this receipt.</span></div>';
