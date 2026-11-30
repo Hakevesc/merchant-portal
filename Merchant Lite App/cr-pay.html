@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pay supplier</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>
+  .page{position:relative;z-index:0;padding-bottom:120px}
+  .scan-btn{flex-shrink:0;width:52px;border:none;border-left:1px solid var(--field-line);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .scan-btn svg{width:20px;height:20px;stroke:var(--green-d);fill:none;stroke-width:2;stroke-linejoin:round}
+  .verified{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:14px;background:#f3f6fb;box-shadow:0 6px 16px rgba(30,64,120,.12)}
+  .verified b{display:block;font-size:13.5px}
+  .verified small{font-size:11px;color:var(--green-d);font-weight:700}
+  .viewfinder{position:relative;height:230px;border-radius:18px;background:#111827;overflow:hidden;margin-bottom:14px}
+  .viewfinder::before{content:'';position:absolute;inset:40px 70px;border:3px solid #fff;border-radius:14px;opacity:.85}
+  .viewfinder::after{content:'';position:absolute;left:70px;right:70px;top:50%;height:2px;background:#2ec56d;box-shadow:0 0 12px #2ec56d;animation:scanline 1.6s ease-in-out infinite alternate}
+  @keyframes scanline{from{transform:translateY(-60px)}to{transform:translateY(60px)}}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">PAY SUPPLIER</div>
+  </div>
+  <div class="page" id="body">
+    <div class="field-label" style="margin-top:4px">Supplier till number</div>
+    <div class="field" id="tillField"><input id="till" inputmode="numeric" autocomplete="off" placeholder="Enter till number"><button class="scan-btn" id="scanBtn" aria-label="Scan QR code"></button></div>
+    <div id="tillInfo"></div>
+
+    <div class="field-label">Amount</div>
+    <div class="field" id="amountField"><input id="amount" inputmode="decimal" autocomplete="off"><span class="suffix">ETB</span></div>
+    <div class="field-note" id="amountNote"></div>
+
+    <div class="sec">Paid from</div>
+    <div class="card kvs" id="source"></div>
+  </div>
+</div>
+<div class="footer" id="foot"><button class="btn btn-primary" id="payBtn" disabled>Pay</button></div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="scanSheet">
+  <div class="sheet-title">Scan supplier QR</div>
+  <div class="viewfinder" id="viewfinder"></div>
+  <div class="btn-row"><button class="btn btn-ghost" id="denyBtn">Camera not allowed</button><button class="btn btn-primary" id="snapBtn">Scan</button></div>
+</div>
+<div class="sheet" id="confSheet">
+  <div class="sheet-title">Confirm payment</div>
+  <div class="kvs" id="confBody" style="font-size:12.5px"></div>
+  <div style="height:14px"></div>
+  <div class="btn-row"><button class="btn btn-ghost" onclick="CM.closeSheet()">Cancel</button><button class="btn btn-primary" id="confBtn">Confirm</button></div>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  var l = CR.loan(new URLSearchParams(location.search).get('id'));
+  $('backBtn').innerHTML = I.back;
+  CR.helpButton($('helpBtn'));
+  if (!l || l.product !== 'fmcg') { location.replace('cr-home.html'); return; }
+  /* Leaving mid-way asks first (URS design standards). */
+  $('backBtn').onclick = function () { if (!done && $('till').value && !confirm('Leave without paying your supplier?')) return; location.href = 'cr-loan.html?id=' + l.id; };
+  $('scanBtn').innerHTML = CR.PICON.qr;
+
+  var co = CR.COMPANIES[l.company], left = Math.round((l.amount - (l.supplierPaid || 0)) * 100) / 100, done = false;
+  $('amount').value = left.toFixed(2);
+  $('source').innerHTML = '<div class="kv"><span>Funding source</span><b>' + CR.PRODUCTS.fmcg.title + ' loan · ' + CR.lender(l.lender).bank + '</b></div>' +
+    '<div class="kv"><span>Loan money left for stock</span><b>' + CM.money(left) + ' ETB</b></div>';
+
+  function supplier() { return CR.supplierByTill($('till').value.replace(/\D/g, '')); }
+  function render() {
+    var s = supplier(), t = $('till').value.replace(/\D/g, ''), a = +$('amount').value || 0;
+    $('tillInfo').innerHTML = s ? '<div class="verified"><span class="co-av" style="background:' + s.color + '">' + s.short + '</span><span><b>' + s.name + '</b><small>✓ Verified supplier · Till ' + t + '</small></span></div>'
+      : t.length >= 6 ? '<div class="field-note error">No supplier found for this till number. Check it or scan the QR code.</div>' : '';
+    $('tillField').classList.toggle('error', !s && t.length >= 6);
+    var bad = a > left ? 'You can pay up to ' + CM.money(left) + ' ETB from this loan.' : '';
+    $('amountField').classList.toggle('error', !!bad);
+    $('amountNote').className = 'field-note' + (bad ? ' error' : '');
+    $('amountNote').textContent = bad || 'Up to ' + CM.money(left) + ' ETB';
+    $('payBtn').disabled = !s || !(a > 0) || !!bad;
+  }
+  $('till').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 8); render(); };
+  $('amount').oninput = function () { this.value = this.value.replace(/[^\d.]/g, ''); render(); };
+
+  /* QR: a successful scan fills the till; a denied camera keeps manual entry. */
+  $('scanBtn').onclick = function () { CM.openSheet('scanSheet'); };
+  $('snapBtn').onclick = function () { $('till').value = co.till; CM.closeSheet(); render(); CM.toast('QR scanned: ' + co.name); };
+  $('denyBtn').onclick = function () { CM.closeSheet(); CM.toast('Camera access is off. Type the till number instead.'); setTimeout(function () { $('till').focus(); }, 300); };
+
+  $('payBtn').onclick = function () {
+    var s = supplier(), a = +$('amount').value;
+    $('confBody').innerHTML = '<div class="kv"><span>Supplier</span><b>' + s.name + '</b></div><div class="kv"><span>Till number</span><b>' + s.till + '</b></div>' +
+      '<div class="kv total"><span>Amount</span><b>' + CM.money(a) + ' ETB</b></div><div class="kv"><span>Paid from</span><b>' + CR.lender(l.lender).bank + ' stock loan</b></div>';
+    CM.openSheet('confSheet');
+  };
+  $('confBtn').onclick = function () {
+    var s = supplier(), a = +$('amount').value;
+    CM.closeSheet();
+    setTimeout(function () {
+      CR.askPin({ title: 'Enter M-PESA PIN', sub: 'Pay ' + CM.money(a) + ' ETB to ' + s.name, onOk: function () {
+        var r = CR.paySupplier(l.id, s.till, s.name, a);
+        done = true;
+        $('body').innerHTML = '<div class="watermark"></div><div class="sum-card"><div class="result-ico">' + I.check + '</div><div class="result-title">Payment successful</div>' +
+          ['Supplier|' + s.name, 'Till number|' + s.till, 'Amount|' + CM.money(a) + ' ETB', 'Paid from|' + CR.lender(l.lender).bank + ' stock loan', 'Transaction ID|' + r.ref, 'Date and time|' + r.at].map(function (x) {
+            x = x.split('|'); return '<div class="sum-item"><div class="grow"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '</div></div></div>';
+          }).join('') + '</div>';
+        $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="rcpt">' + I.download + 'Receipt</button><button class="btn btn-primary" onclick="location.href=\'cr-loan.html?id=' + l.id + '\'">Done</button></div>';
+        var rb = $('rcpt');
+        rb.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=supplier', rb); };
+      } });
+    }, 250);
+  };
+  render();
+})();
+</script>
+</body>
+</html>

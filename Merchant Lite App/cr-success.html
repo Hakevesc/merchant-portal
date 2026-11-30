@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Loan approved</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>
+  .page{padding-bottom:170px}
+  .qr-mini{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+  .qr-mini img{width:64px;height:64px}
+  /* Secondary actions in one light bar, split by thin dividers. */
+  .links{display:flex;align-items:center;margin-top:10px;padding:4px;border-radius:14px;background:var(--green-l)}
+  .links button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border:none;background:none;cursor:pointer;
+    font-family:inherit;font-size:12px;font-weight:700;color:var(--green-d);white-space:nowrap}
+  .links button + button{border-left:1px solid rgba(27,115,65,.2)}
+  .links svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='cr-home.html'" aria-label="Close" id="closeBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">LOAN APPROVED</div>
+  </div>
+  <div class="page">
+    <div class="watermark"></div>
+    <div class="sum-card" id="summary"></div>
+  </div>
+</div>
+<div class="footer">
+  <div id="primary"></div>
+  <div class="links"><button id="viewBtn">View loan</button><button id="dlBtn">Download receipt</button><button id="shareBtn">Share</button></div>
+</div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  $('closeBtn').innerHTML = I.close;
+  CR.helpButton($('helpBtn'));
+  var l = CR.loan(new URLSearchParams(location.search).get('id'));
+  if (!l) { location.replace('cr-home.html'); return; }
+  var lend = CR.lender(l.lender), p = CR.PRODUCTS[l.product], tx = l.history[0];
+
+  function item(k, v, copy) {
+    return '<div class="sum-item"><div class="grow"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>' +
+      (copy ? '<button class="copy-btn" data-copy="' + v + '" aria-label="Copy ' + k + '">' + I.copy + '</button>' : '') + '</div>';
+  }
+  /* URS §10: the final success page. */
+  $('summary').innerHTML = '<div class="result-ico">' + I.check + '</div><div class="result-title">Your loan is approved</div>' +
+    item('Loan amount', CM.money(l.amount) + ' ETB sent to your wallet') +
+    item('Lender and product', lend.bank + ' · ' + p.title + (l.company ? ' · ' + CR.COMPANIES[l.company].name : '')) +
+    item('Fee', CM.money(l.fee) + ' ETB') +
+    item('Total to repay', CM.money(l.total) + ' ETB') +
+    item('Due date', CR.dateLabel(l.due)) +
+    item('New wallet balance', CM.money(CR.state.wallet) + ' ETB') +
+    item('New available limit', CM.money(CR.available()) + ' ETB') +
+    item('Transaction ID', tx.ref, true) +
+    item('Date and time', tx.at) +
+    '<div class="qr-mini"><img src="assets/receipt/qr-placeholder.svg" alt="Receipt QR"><span>Scan to open and verify this receipt.</span></div>';
+  document.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { CM.copy(b.dataset.copy, 'Transaction ID'); }; });
+
+  /* FMCG money is for stock: pay the supplier next (URS FR 10). */
+  $('primary').innerHTML = l.product === 'fmcg'
+    ? '<button class="btn btn-primary" onclick="location.href=\'cr-pay.html?id=' + l.id + '\'">Pay ' + CR.COMPANIES[l.company].name + '</button>'
+    : '<button class="btn btn-primary" onclick="location.href=\'cr-home.html\'">Done</button>';
+  var EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.9"/></svg>';
+  $('viewBtn').innerHTML = EYE + 'View Loan';
+  $('dlBtn').innerHTML = I.download + 'Receipt';
+  $('shareBtn').innerHTML = I.share + 'Share';
+  $('viewBtn').onclick = function () { location.href = 'cr-loan.html?id=' + l.id; };
+  var dl = $('dlBtn');
+  dl.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=disburse', dl); };
+  $('shareBtn').onclick = function () {
+    var text = 'M-PESA loan approved: ' + CM.money(l.amount) + ' ETB from ' + lend.bank + '. Total to repay ' + CM.money(l.total) + ' ETB by ' + CR.dateLabel(l.due) + '. Ref ' + tx.ref + '.';
+    if (navigator.share) navigator.share({ title: 'Loan approved', text: text }).catch(function () {}); else CM.copy(text, 'Loan details');
+  };
+})();
+</script>
+</body>
+</html>

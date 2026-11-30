@@ -93,6 +93,7 @@
 
 <script src="cm.js"></script>
 <script src="df.js"></script>
+<script src="cr.js"></script>
 <script>
 (function () {
   var S = CM.state, M = CM.MERCHANT;
@@ -103,11 +104,15 @@
   var setup = q.get('setup') === '1';
   /* ?float=1 is the receipt for the last Distribute Float transfer. */
   var fl = q.get('float') === '1' ? DF.last() : null;
+  /* ?crloan=ID&crkind=disburse|repay|supplier is a Credit receipt. */
+  var crl = q.get('crloan') ? CR.loan(q.get('crloan')) : null, crk = q.get('crkind') || 'disburse';
+  var crh = crl ? crl.history.filter(function (h) { return h.type === crk; }).slice(-1)[0] : null;
+  if (q.get('crloan') && !crh) { document.body.textContent = 'Loan transaction not found.'; return; }
   if (q.get('float') === '1' && !fl) { document.body.textContent = 'No float transfer found.'; return; }
-  var b = setup || fl ? null : CM.batch(q.get('ref')) || S.history[0];
-  if (!fl && (setup ? !c : !b)) { document.body.textContent = setup ? 'No cash sweep set up.' : 'Sweep not found.'; return; }
+  var b = setup || fl || crh ? null : CM.batch(q.get('ref')) || S.history[0];
+  if (!fl && !crh && (setup ? !c : !b)) { document.body.textContent = setup ? 'No cash sweep set up.' : 'Sweep not found.'; return; }
   var t = b && CM.batchTotals(b);
-  var ref = fl ? fl.ref : setup ? c.ref : b.ref;
+  var ref = crh ? crh.ref : fl ? fl.ref : setup ? c.ref : b.ref;
 
   function birr(n) { return CM.money(n) + ' BIRR'; }
   function label(am, en) { return '<span class="amharic">' + am + ' /</span> ' + en; }
@@ -145,9 +150,40 @@
     return words(whole) + ' Birr' + (rest ? ' and ' + words(rest) + ' Cents' : '') + ' Only';
   }
 
-  document.title = (fl ? 'M-PESA Distribute Float Receipt ' : 'M-PESA Cash Sweep Receipt ') + ref;
+  document.title = (crh ? 'M-PESA Loan Receipt ' : fl ? 'M-PESA Distribute Float Receipt ' : 'M-PESA Cash Sweep Receipt ') + ref;
 
-  if (fl) renderFloat(); else if (setup) renderSetup(); else renderSweep();
+  if (crh) renderCredit(); else if (fl) renderFloat(); else if (setup) renderSetup(); else renderSweep();
+
+  /* Credit: loan received, repayment or supplier payment. */
+  function renderCredit() {
+    var lend = CR.lender(crl.lender).bank, prod = CR.PRODUCTS[crl.product].title + (crl.company ? ' · ' + CR.COMPANIES[crl.company].name : '');
+    var at = String(crh.at).split(', '), when = stampDate(at[0], at[1]);
+    var me = CM.esc(CR.MERCHANT.name), short = CR.MERCHANT.short;
+    var who = crk === 'disburse' ? [lend, '—', me, short] : crk === 'repay' ? [me, short, lend, '—'] : [me, short, CM.esc(crh.supplier), crh.till];
+    var detail = crk === 'disburse' ? 'Loan disbursement · ' + prod : crk === 'repay' ? 'Loan repayment · ' + prod : 'Supplier payment from stock loan';
+    document.getElementById('info').innerHTML =
+      row('የላኪ ስም', 'SENDER NAME', who[0]) + row('የላኪ አጭር ኮድ', 'SENDER SHORT CODE', who[1]) +
+      row('የተቀባይ ስም', 'RECEIVER NAME', who[2]) + row('የተቀባይ አጭር ኮድ', 'RECEIVER SHORT CODE', who[3]) +
+      row('መጠን', 'AMOUNT', birr(crh.amount)) + row('የብድር መታወቂያ', 'LOAN ID', crl.id) +
+      row('የግብይት መታወቂያ', 'TRANSACTION ID', crh.ref) + row('የግብይት ዝርዝር', 'TRANSACTION DETAIL', detail);
+    var sub = crk === 'disburse'
+      ? '<tr class="sum"><td colspan="2">የአገልግሎት ክፍያ / FEE (' + (crl.rate * 100).toFixed(1).replace('.0', '') + '%)</td><td class="amount-cell">' + birr(crl.fee) + '</td></tr>' +
+        '<tr class="total-row sum"><td colspan="2">ጠቅላላ የሚመለስ / TOTAL TO REPAY</td><td class="amount-cell">' + birr(crl.total) + '</td></tr>'
+      : crk === 'repay'
+      ? '<tr class="sum"><td colspan="2">ቀሪ ዕዳ / BALANCE LEFT</td><td class="amount-cell">' + birr(CR.balanceOf(crl)) + '</td></tr>' +
+        '<tr class="total-row sum"><td colspan="2">ጠቅላላ / TOTAL PAID</td><td class="amount-cell">' + birr(crh.amount) + '</td></tr>'
+      : '<tr class="total-row sum"><td colspan="2">ጠቅላላ / TOTAL AMOUNT</td><td class="amount-cell">' + birr(crh.amount) + '</td></tr>';
+    document.getElementById('table').innerHTML =
+      '<thead><tr><th style="width:33%">' + label('ደረሰኝ ቁጥር', 'RECEIPT NO') + '</th><th style="width:33%">' + label('የግብይት ቀንና ሰዓት', 'TRANSACTION DATE &amp; TIME') + '</th>' +
+        '<th style="width:34%">' + label('መጠን', 'AMOUNT') + '</th></tr></thead><tbody>' +
+      '<tr><td>' + crh.ref + '</td><td>' + when + '</td><td class="amount-cell">' + birr(crh.amount) + '</td></tr>' + sub + '</tbody>';
+    document.getElementById('extra').innerHTML =
+      group('ጠቅላላ መጠን በቃላት', 'TOTAL AMOUNT IN WORD', amountWords(crh.amount), 'amount-words') +
+      group('አበዳሪ', 'LENDER', lend) +
+      group('የመክፈያ ቀን', 'DUE DATE', CR.dateLabel(crl.due)) +
+      group('የግብይት ዓይነት', 'TRANSACTION TYPE', crk === 'disburse' ? 'Loan Disbursement' : crk === 'repay' ? 'Loan Repayment' : 'Supplier Payment') +
+      group('የግብይት መነሻ', 'USED CHANNEL', 'M-PESA Merchant App');
+  }
 
   /* Distribute Float: same fields as the M-PESA Distribute Float receipt. */
   function renderFloat() {
@@ -252,7 +288,7 @@
       var page = document.getElementById('page'), h = Math.max(1123, Math.ceil(page.offsetHeight));
       return html2pdf().set({
         margin: 0,
-        filename: (fl ? 'M-PESA_Distribute_Float_' : 'M-PESA_Cash_Sweep_') + ref + '.pdf',
+        filename: (crh ? 'M-PESA_Loan_' : fl ? 'M-PESA_Distribute_Float_' : 'M-PESA_Cash_Sweep_') + ref + '.pdf',
         image: { type: 'jpeg', quality: 0.96 },
         html2canvas: { scale: 2, useCORS: true, width: 794, height: h, windowWidth: 794 },
         jsPDF: { unit: 'px', format: [794, h], orientation: 'portrait', hotfixes: ['px_scaling'] }

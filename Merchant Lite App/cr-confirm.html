@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Confirm</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>
+  .page{padding-bottom:120px}
+  .terms-note{margin-top:12px;font-size:11.5px;line-height:1.5;color:var(--muted);text-align:center;padding:0 6px}
+  .terms-note a{color:var(--green-d);font-weight:700}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">CONFIRM</div>
+  </div>
+  <div class="page">
+    <div class="watermark"></div>
+    <div class="sum-card" id="summary"></div>
+    <p class="terms-note" id="termsNote"></p>
+  </div>
+</div>
+<div class="footer"><button class="btn btn-primary" id="confirmBtn">Confirm</button></div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="termsSheet">
+  <div class="sheet-title">Loan terms</div>
+  <div class="kvs" style="font-size:12px">
+    <div class="kv"><span>Price</span><b>One-off fee, shown before you confirm</b></div>
+    <div class="kv"><span>Repayment</span><b>Collected from your wallet on the due date</b></div>
+    <div class="kv"><span>Late payment</span><b>0.5% of the amount per day and a lower score</b></div>
+    <div class="kv"><span>Early repayment</span><b>Allowed any time, no extra charge</b></div>
+  </div>
+  <div style="height:14px"></div>
+  <button class="btn btn-primary" onclick="CM.closeSheet()">Got it</button>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  var req = null;
+  try { req = JSON.parse(sessionStorage.getItem('cr_req') || 'null'); } catch (e) {}
+  $('backBtn').innerHTML = I.back;
+  $('backBtn').onclick = function () { location.href = req && req.back ? req.back : 'cr-home.html'; };
+  CR.helpButton($('helpBtn'));
+  var o = req && CR.offer(req.offer);
+  if (!o || CR.amountProblem(o, req.amount)) { location.replace('cr-home.html'); return; }
+
+  var l = CR.lender(o.lender), qt = CR.quote(o, req.amount), p = CR.PRODUCTS[o.product];
+  function item(k, v) { return '<div class="sum-item"><div class="grow"><div class="k">' + k + '</div><div class="v">' + v + '</div></div></div>'; }
+  /* URS §9: one review before the PIN, key facts included. Consent was
+     given on the amount screen, so there's no second checkbox here. */
+  $('summary').innerHTML =
+    '<div style="display:flex;justify-content:center;margin-bottom:6px">' + CM.bankAv(l) + '</div>' +
+    '<div class="sum-name">' + p.title + (o.company ? ' · ' + CR.COMPANIES[o.company].name : '') + '</div>' +
+    item('Lender', l.bank) +
+    item('Loan amount', CM.money(qt.amount) + ' ETB') +
+    item('Fee (' + (o.rate * 100).toFixed(1).replace('.0', '') + '%)', CM.money(qt.fee) + ' ETB') +
+    item('Total to repay', '<b style="color:var(--green-d)">' + CM.money(qt.total) + ' ETB</b>') +
+    item('Repayment period', o.days + ' days, one payment') +
+    item('Due date', CR.dateLabel(qt.due)) +
+    item('Late penalty', CM.money(qt.penalty) + ' ETB per day after the due date') +
+    item('Repayment method', 'Wallet, collected on the due date') +
+    item('Disbursement account', 'Working account · ' + CR.MERCHANT.name + ' ' + CR.MERCHANT.short);
+  $('termsNote').innerHTML = 'By confirming you agree to ' + l.bank + '’s loan terms. <a href="#" id="termsLink">Full terms</a>';
+  $('termsLink').onclick = function (e) { e.preventDefault(); CM.openSheet('termsSheet'); };
+
+  $('confirmBtn').onclick = function () {
+    CR.askPin({ title: 'Enter M-PESA PIN', sub: 'Confirm your loan of ' + CM.money(qt.amount) + ' ETB', onOk: function () {
+      var loan = CR.takeLoan(req);
+      try { sessionStorage.removeItem('cr_req'); } catch (e) {}
+      location.replace('cr-success.html?id=' + loan.id);
+    } });
+  };
+})();
+</script>
+</body>
+</html>

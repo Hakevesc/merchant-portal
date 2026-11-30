@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Credit Score</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>
+  .checking{text-align:center;padding:30px 10px}
+  .checking h3{font-size:16px;margin:18px 0 6px}
+  .checking p{font-size:12.5px;color:var(--muted);margin:0}
+  .ticks{margin:22px auto 0;max-width:260px;text-align:left;display:grid;gap:10px;font-size:12.5px}
+  .ticks div{display:flex;align-items:center;gap:10px;color:var(--faint)}
+  .ticks div.done{color:var(--ink)}
+  .ticks i{width:18px;height:18px;border-radius:50%;border:2px solid #d1d5db;flex-shrink:0}
+  .ticks div.done i{border-color:var(--green);background:var(--green)}
+  .demo-res{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+  .demo-res a{font-size:10.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='cr-menu.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">CREDIT SCORE</div>
+  </div>
+  <div class="page" id="body"></div>
+</div>
+<div class="footer" id="foot" style="display:none"></div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, body = document.getElementById('body'), foot = document.getElementById('foot');
+  document.getElementById('backBtn').innerHTML = I.back;
+  CR.helpButton(document.getElementById('helpBtn'));
+  if (!CR.state.credit) { location.replace('cr-activate.html'); return; }
+
+  /* URS FR 03: success, pending review, not eligible yet, or error. The
+     prototype shows success; ?result= previews the others. */
+  var result = new URLSearchParams(location.search).get('result') || 'success';
+
+  body.innerHTML = '<div class="checking"><div class="spin"></div><h3>Checking your business activity</h3>' +
+    '<p>This usually takes a few seconds.</p><div class="ticks">' +
+    '<div id="t1"><i></i>Sales and payments received</div><div id="t2"><i></i>Wallet balance history</div><div id="t3"><i></i>Calculating your score and limit</div></div></div>';
+  [1, 2, 3].forEach(function (n) { setTimeout(function () { document.getElementById('t' + n).classList.add('done'); }, n * 700); });
+  setTimeout(show, 2600);
+
+  function scoreCard() {
+    var pct = (CR.SCORE - 300) / 600 * 100;
+    return '<div class="card"><div class="score-top"><span>Credit score</span><b>' + CR.SCORE + ' · Good</b></div>' +
+      '<div class="score-bar"><i style="left:' + pct + '%"></i></div><div class="score-ends"><span>300</span><span>900</span></div></div>';
+  }
+  function show() {
+    foot.style.display = '';
+    if (result === 'pending') {
+      body.innerHTML = '<div class="card" style="text-align:center"><div class="result-ico info">' + I.clock + '</div><div class="result-title info">We’re reviewing your activity</div>' +
+        '<p class="muted" style="font-size:12.5px;margin:0">Your limit isn’t ready yet. We’ll send an SMS and an app notification as soon as it is — usually within 24 hours.</p></div>';
+      foot.innerHTML = '<button class="btn btn-primary" onclick="location.href=\'cr-menu.html\'">Done</button>';
+    } else if (result === 'ineligible') {
+      body.innerHTML = '<div class="card" style="text-align:center"><div class="result-ico warn">' + I.alert + '</div><div class="result-title warn">Not eligible yet</div>' +
+        '<p class="muted" style="font-size:12.5px;margin:0 0 12px">There isn’t enough recent activity on your till to offer credit yet. This isn’t a mark against you.</p></div>' +
+        '<div class="sec">How to qualify</div><div class="card steps"><div><span>Receive more customer payments through M-PESA.</span></div><div><span>Keep money in your working account between days.</span></div><div><span>Try again in 30 days.</span></div></div>';
+      foot.innerHTML = '<button class="btn btn-primary" onclick="location.href=\'cr-menu.html\'">Done</button>';
+    } else if (result === 'error') {
+      body.innerHTML = '<div class="card" style="text-align:center"><div class="result-ico bad">' + I.x + '</div><div class="result-title bad">We couldn’t check your score</div>' +
+        '<p class="muted" style="font-size:12.5px;margin:0">Something went wrong on our side. Your activation is saved.</p></div>';
+      foot.innerHTML = '<div class="btn-row"><a class="btn btn-ghost" href="tel:700">Contact support</a><button class="btn btn-primary" onclick="location.href=\'cr-scoring.html\'">Try again</button></div>';
+    } else {
+      CR.state.scored = true; CR.save();
+      body.innerHTML = '<div class="card" style="text-align:center;margin-bottom:12px"><div class="result-ico">' + I.check + '</div><div class="result-title">Credit activated. You qualify!</div>' +
+        '<div class="muted" style="font-size:11px;font-weight:600">YOUR CREDIT LIMIT</div><div style="font-size:26px;font-weight:700;margin-top:4px">' + CM.money(CR.LIMIT) + ' <small style="font-size:13px">ETB</small></div></div>' +
+        scoreCard() + '<div class="sec">Products you qualify for</div>' +
+        Object.keys(CR.PRODUCTS).map(function (k) {
+          var p = CR.PRODUCTS[k], max = Math.max.apply(null, CR.offersFor(k).map(function (o) { return o.max; }));
+          return '<div class="prod"><span class="ico">' + CR.PICON[p.icon] + '</span><span class="tx"><b>' + p.title + '</b><small>Up to ' + CM.money(Math.min(max, CR.LIMIT)) + ' ETB</small></span></div>';
+        }).join('');
+      foot.innerHTML = '<button class="btn btn-primary" onclick="location.href=\'cr-home.html\'">Go to Credit</button>';
+    }
+    body.insertAdjacentHTML('beforeend', '<div class="demo-res">Preview: <a href="?result=success">success</a><a href="?result=pending">pending</a><a href="?result=ineligible">not eligible</a><a href="?result=error">error</a></div>');
+  }
+})();
+</script>
+</body>
+</html>

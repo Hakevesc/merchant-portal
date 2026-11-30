@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Loan</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>
+  .page{padding-bottom:120px}
+  .bal-k{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.4px}
+  .bal-v{font-size:26px;font-weight:700;margin-top:4px}
+  .bar{height:8px;border-radius:4px;background:#eef0f2;margin-top:12px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--green);border-radius:4px}
+  .h-row{display:flex;align-items:center;gap:12px;padding:12px 14px}
+  .h-row + .h-row{border-top:1px solid var(--line)}
+  .h-row .tile-ico{width:38px;height:38px}
+  .h-row .tile-ico svg{width:18px;height:18px}
+  .h-row .tx{flex:1;min-width:0}
+  .h-row .tx b{display:block;font-size:12.5px}
+  .h-row .tx small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+  .h-row .a{font-size:12.5px;font-weight:700;white-space:nowrap}
+  .h-row button{border:none;background:none;cursor:pointer;padding:4px;display:flex}
+  .h-row button svg{width:16px;height:16px;stroke:var(--ink-2);fill:none;stroke-width:2}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='cr-home.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="moreBtn" aria-label="More options"></button>
+    <div class="header-title">LOAN DETAIL</div>
+  </div>
+  <div class="page" id="body"></div>
+</div>
+<div class="footer" id="foot"></div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="moreSheet">
+  <div class="sheet-title">Loan options</div>
+  <div class="sheet-list">
+    <button class="opt" id="acctOpt"><span class="opt-ico" id="acctIco"></span><span><span class="opt-title" style="display:block;font-size:13.5px">Account details</span><span class="opt-sub" style="display:block">Loan number, lender, terms and contract</span></span></button>
+    <button class="opt" id="helpOpt"><span class="opt-ico" id="helpIco"></span><span><span class="opt-title" style="display:block;font-size:13.5px">Need help</span><span class="opt-sub" style="display:block">Call 700 or visit an M-PESA shop</span></span></button>
+  </div>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  $('backBtn').innerHTML = I.back;
+  $('moreBtn').innerHTML = CR.PICON.dots;
+  $('moreBtn').querySelector('svg').style.cssText = 'fill:#1a1a1a;stroke:none';
+  $('acctIco').innerHTML = I.info;
+  $('helpIco').innerHTML = I.alert;
+  var l = CR.loan(new URLSearchParams(location.search).get('id'));
+  if (!l) { location.replace('cr-home.html'); return; }
+  /* ⋮ menu: account details and help. */
+  $('moreBtn').onclick = function () { CM.openSheet('moreSheet'); };
+  $('acctOpt').onclick = function () { location.href = 'cr-account.html?id=' + l.id; };
+  $('helpOpt').onclick = function () { CM.closeSheet(); setTimeout(CR.openHelp, 250); };
+  var lend = CR.lender(l.lender), p = CR.PRODUCTS[l.product], st = CR.statusOf(l), bal = CR.balanceOf(l);
+  var paidPct = Math.round(l.paid / l.total * 100);
+
+  /* URS FR 11: original amount, balance, due date, status and history. */
+  var NAMES = { disburse: 'Loan received', repay: 'Repayment', supplier: 'Paid supplier' };
+  var ICO = { disburse: I.download, repay: I.check, supplier: I.swap };
+  $('body').innerHTML =
+    '<div class="card"><div class="offer-top">' + CM.bankAv(lend, true) + '<b>' + p.title + (l.company ? ' · ' + CR.COMPANIES[l.company].name : '') +
+      '<small class="muted" style="display:block;font-weight:600;font-size:11px">' + lend.bank + ' · ' + l.id + '</small></b><span class="pill ' + st.cls + '">' + st.label + '</span></div>' +
+      '<div style="margin-top:16px"><div class="bal-k">BALANCE TO REPAY</div><div class="bal-v">' + CM.money(bal) + ' <small style="font-size:13px">ETB</small></div></div>' +
+      '<div class="bar"><i style="width:' + paidPct + '%"></i></div><div class="muted" style="font-size:11px;margin-top:6px">' + CM.money(l.paid) + ' of ' + CM.money(l.total) + ' ETB repaid (' + paidPct + '%)</div></div>' +
+    '<div class="sec">History</div><div class="card" style="padding:0">' +
+      l.history.slice().reverse().map(function (h) {
+        var out = h.type !== 'disburse';
+        return '<div class="h-row"><span class="tile-ico' + (out ? ' idle' : '') + '">' + ICO[h.type] + '</span><span class="tx"><b>' + NAMES[h.type] + (h.supplier ? ' · ' + h.supplier : '') + '</b><small>' + h.at + ' · ' + h.ref + '</small></span>' +
+          '<span class="a" style="color:' + (out ? 'var(--ink)' : 'var(--green-d)') + '">' + (out ? '−' : '+') + CM.money(h.amount) + '</span>' +
+          '<button data-rc="' + h.type + '" aria-label="Download receipt">' + I.download + '</button></div>';
+      }).join('') + '</div>';
+  document.querySelectorAll('[data-rc]').forEach(function (b) {
+    b.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=' + b.dataset.rc, null); };
+  });
+
+  var left = Math.round((l.amount - (l.supplierPaid || 0)) * 100) / 100;
+  var payBtn = l.product === 'fmcg' && left > 0 && bal > 0 ? '<button class="btn btn-ghost" onclick="location.href=\'cr-pay.html?id=' + l.id + '\'">Pay supplier</button>' : '';
+  $('foot').innerHTML = bal > 0
+    ? (payBtn ? '<div class="btn-row">' + payBtn + '<button class="btn btn-primary" onclick="location.href=\'cr-repay.html?id=' + l.id + '\'">Repay</button></div>'
+      : '<button class="btn btn-primary" onclick="location.href=\'cr-repay.html?id=' + l.id + '\'">Repay</button>')
+    : '<button class="btn btn-ghost" onclick="location.href=\'cr-home.html\'">Back to Credit</button>';
+})();
+</script>
+</body>
+</html>

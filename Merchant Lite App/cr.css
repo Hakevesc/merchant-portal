@@ -1,0 +1,105 @@
+/* Merchant Credit & Savings — shared styles for the cr-*.html screens.
+   Loaded after cm.css and reuses its tokens, fields, sheets and buttons. */
+.header .icon-btn.right{grid-column:3;grid-row:1;margin:0 -6px 0 0}
+.pin-sub{text-align:center;font-size:12px;color:var(--muted);margin:-6px 0 16px}
+.page{position:relative;z-index:0}
+.sec{font-size:12.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;margin:20px 2px 10px;display:flex;align-items:center;justify-content:space-between}
+.sec span{font-size:11px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.05);padding:16px}
+.muted{color:var(--muted)}
+
+/* Red balance card: available limit and score bar */
+.hero{
+  /* Same red as the Cash Management balance card. */
+  border-radius:20px;padding:18px;color:#fff;background:linear-gradient(135deg,#e8343e 0%,#c41e2a 45%,#a81520 100%);
+  box-shadow:0 10px 22px rgba(168,21,32,.28);position:relative;overflow:hidden;
+}
+.hero::after{content:'';position:absolute;right:-40px;top:-50px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.10)}
+.hero .k{font-size:11px;font-weight:600;opacity:.85;letter-spacing:.3px}
+.hero .v{font-size:24px;font-weight:700;margin-top:4px}
+.hero .v small{font-size:12px;font-weight:600;margin-left:4px;opacity:.85}
+.hero-row{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22)}
+.hero-row .v{font-size:15px}
+
+/* Credit score bar (300–900) */
+.score{margin-top:14px}
+.score-top{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:600}
+.score-top b{font-size:15px}
+.score-bar{position:relative;height:8px;border-radius:4px;margin-top:8px;background:linear-gradient(90deg,#ef4444,#f59e0b 35%,#84cc16 65%,#16a34a)}
+.score-bar i{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #16a34a;transform:translateX(-50%);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+/* On the green card: a plain white fill on a light track. */
+.score-bar.white{height:6px;margin-top:10px;background:rgba(255,255,255,.28)}
+.score-bar.white i{position:static;display:block;height:100%;width:0;border:none;border-radius:3px;background:#fff;box-shadow:none;transform:none}
+.score-ends{display:flex;justify-content:space-between;font-size:9.5px;opacity:.85;margin-top:4px}
+.card .score-top{color:var(--ink)}
+.card .score-ends{color:var(--muted)}
+
+/* Product rows and lists */
+.prod{
+  display:flex;align-items:center;gap:16px;min-height:62px;padding:12px 18px;background:#fff;border-radius:12px;
+  text-decoration:none;color:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.10);
+}
+.prod + .prod{margin-top:8px}
+/* Bright green line icons and a small black chevron, as on the merchant home list. */
+.prod .ico{width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prod .ico svg{width:28px;height:28px;stroke:#2ec56d;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.prod .tx{flex:1;min-width:0}
+.prod .tx b{display:block;font-size:16px;font-weight:700;color:#1b1b1b;letter-spacing:-.1px}
+.prod .tx small{display:block;font-size:11px;color:#9b9b9b;margin-top:1px}
+.prod .chev{width:14px;height:14px;stroke:#1b1b1b;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.co-av{width:42px;height:42px;border-radius:12px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* Status pills: on track / due soon / overdue */
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--green-l);color:var(--green-d)}
+.pill.warn{background:#fff4e0;color:#b45309}
+.pill.bad{background:var(--red-l);color:var(--red-d)}
+.pill.idle{background:#f1f2f4;color:#6b7280}
+
+/* Filter chips (periods) */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex-shrink:0;height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--field-line);background:#fff;font-family:inherit;font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer}
+.chips button.on{background:var(--green);border-color:var(--green);color:#fff}
+
+/* Offer cards */
+.offer{display:block;width:100%;text-align:left;font-family:inherit;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer}
+.offer + .offer{margin-top:10px}
+.offer.on{border-color:var(--green);box-shadow:0 4px 14px rgba(31,168,86,.12)}
+.offer-top{display:flex;align-items:center;gap:10px}
+.offer-top b{flex:1;font-size:13.5px}
+.offer-top .radio{margin-left:auto}
+.offer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.offer-grid div{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.offer-grid strong{display:block;font-size:12.5px;color:var(--ink);margin-top:2px}
+
+/* Quote and key-value rows */
+.kvs .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:12.5px}
+.kvs .kv + .kv{border-top:1px solid var(--line)}
+.kvs .kv span{color:var(--muted)}
+.kvs .kv b{font-weight:700;text-align:right}
+.kvs .kv.total b{font-size:15px;color:var(--green-d)}
+
+/* Quick picks */
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.picks button{height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--field-line);background:var(--field);font-family:inherit;font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer}
+.picks button.on{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
+
+/* Consent */
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:12px;line-height:1.45;color:var(--ink-2);cursor:pointer}
+.consent input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--green);flex-shrink:0}
+.consent a{color:var(--green-d);font-weight:700}
+
+/* Steps list ("how it works") */
+.steps{counter-reset:s;display:grid;gap:12px}
+.steps div{display:flex;gap:12px;font-size:12.5px;line-height:1.45}
+.steps div::before{counter-increment:s;content:counter(s);width:24px;height:24px;flex-shrink:0;border-radius:50%;background:var(--green-l);color:var(--green-d);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.steps b{display:block}
+
+/* Empty state */
+.empty{text-align:center;padding:22px 12px;color:var(--muted);font-size:12.5px}
+.empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+
+/* Loader */
+.spin{width:54px;height:54px;border-radius:50%;border:4px solid var(--green-l);border-top-color:var(--green);margin:0 auto;animation:crspin 0.9s linear infinite}
+@keyframes crspin{to{transform:rotate(360deg)}}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Loan offers</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>
+  .page{padding-bottom:40px}.header-title{font-size:19px}
+  .offer{padding:14px 16px}
+  .offer-top b{font-size:15px}
+  .go{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#f1f2f4;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .go svg{width:15px;height:15px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  /* Amount / Fee / Period split by thin dividers. */
+  .offer-grid{grid-template-columns:1.3fr 1fr 1fr;gap:0;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .offer-grid div{padding:0 12px;font-size:10.5px;letter-spacing:.3px}
+  .offer-grid div:first-child{padding-left:0}
+  .offer-grid div + div{border-left:1px solid var(--line)}
+  .offer-grid strong{font-size:15px;margin-top:3px}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title" id="title">LOAN OFFERS</div>
+  </div>
+  <div class="page">
+    <div class="chips" id="periods"></div>
+    <div style="margin-top:12px" id="offers"></div>
+  </div>
+</div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var product = q.get('product') || 'wc', company = q.get('company');
+  $('backBtn').innerHTML = I.back;
+  $('backBtn').onclick = function () { location.href = product === 'fmcg' ? 'cr-companies.html' : 'cr-home.html'; };
+  CR.helpButton($('helpBtn'));
+  if (!S.credit) { location.replace('cr-activate.html'); return; }
+  if (product === 'fmcg' && !company) { location.replace('cr-companies.html'); return; }
+
+  $('title').textContent = (company ? CR.COMPANIES[company].name : CR.PRODUCTS[product].title).toUpperCase();
+  var all = CR.offersFor(product, company), period = 'all';
+  var CHEV = '<span class="go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
+
+  /* URS FR 06: the offers, with period filters. Picking one opens the amount screen. */
+  $('periods').innerHTML = ['all', 7, 14, 30, 60].map(function (p) { return '<button data-p="' + p + '">' + (p === 'all' ? 'All' : p + ' days') + '</button>'; }).join('');
+  document.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { period = b.dataset.p; render(); }; });
+
+  function render() {
+    document.querySelectorAll('[data-p]').forEach(function (b) { b.classList.toggle('on', b.dataset.p === String(period)); });
+    var v = all.filter(function (o) { return period === 'all' || o.days === +period; });
+    $('offers').innerHTML = v.length ? v.map(function (o) {
+      var l = CR.lender(o.lender);
+      return '<button class="offer" data-o="' + o.id + '"><div class="offer-top">' + CM.bankAv(l, true) + '<b>' + l.bank + '</b>' + CHEV + '</div><div class="offer-grid">' +
+        '<div>AMOUNT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
+        '<div>FEE<strong>' + (o.rate * 100).toFixed(1).replace('.0', '') + '%</strong></div>' +
+        '<div>PERIOD<strong>' + o.days + ' days</strong></div></div></button>';
+    }).join('') : '<div class="card empty"><b>No offer available</b>There’s no offer for you for this period. Try another period.</div>';
+    document.querySelectorAll('[data-o]').forEach(function (b) {
+      b.onclick = function () { location.href = 'cr-amount.html?offer=' + b.dataset.o; };
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>

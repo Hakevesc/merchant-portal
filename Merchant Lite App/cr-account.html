@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Account details</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>
+  .page{padding-bottom:40px}
+  /* Same shape as Lehulum's Account Detail: identity, a status card, then the details. */
+  .ident{text-align:center;margin:-6px 0 16px}
+  .ident .bank-av{width:64px;height:64px;margin:0 auto 10px}
+  .ident h2{font-size:17px;font-weight:700;margin:0}
+  .ident p{font-size:12px;color:var(--muted);margin:4px 0 0}
+  .state{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:16px;background:var(--green-l);margin-bottom:14px}
+  .state .k{font-size:11px;color:var(--green-d);font-weight:600}
+  .state .v{font-size:15px;font-weight:700;margin-top:2px;color:var(--ink)}
+  .state a{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;background:var(--green);color:#fff;font-size:12.5px;font-weight:700;text-decoration:none}
+  .state a svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.4}
+  .rows .row{display:flex;align-items:center;gap:12px;padding:12px 16px}
+  .rows .row + .row{border-top:1px solid var(--line)}
+  .rows .row .grow{flex:1;min-width:0}
+  .rows .row .k{font-size:11px;color:var(--muted)}
+  .rows .row .v{font-size:13.5px;font-weight:600;margin-top:2px}
+  .rows .row button{flex-shrink:0;width:32px;height:32px;border-radius:50%;border:none;background:#f1f2f4;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .rows .row button svg{width:15px;height:15px;stroke:var(--ink-2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" aria-label="Back" id="backBtn"></button>
+    <div class="header-title">ACCOUNT DETAILS</div>
+  </div>
+  <div class="page" id="body"></div>
+</div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  var l = CR.loan(new URLSearchParams(location.search).get('id'));
+  $('backBtn').innerHTML = I.back;
+  if (!l) { location.replace('cr-home.html'); return; }
+  $('backBtn').onclick = function () { location.href = 'cr-loan.html?id=' + l.id; };
+
+  var lend = CR.lender(l.lender), p = CR.PRODUCTS[l.product], st = CR.statusOf(l), bal = CR.balanceOf(l);
+  var acct = l.lender.toUpperCase().slice(0, 2) + '-' + l.id.replace(/\D/g, '').padStart(8, '0');
+  function row(k, v, action) { return '<div class="row"><div class="grow"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>' + (action || '') + '</div>'; }
+
+  $('body').innerHTML =
+    '<div class="ident">' + CM.bankAv(lend) + '<h2>' + p.title + (l.company ? ' · ' + CR.COMPANIES[l.company].name : '') + '</h2><p>' + lend.bank + ' · ' + l.id + '</p></div>' +
+    '<div class="state"><div><div class="k">Loan status</div><div class="v">' + st.label + (bal > 0 ? ' · ' + CM.money(bal) + ' ETB left' : '') + '</div></div>' +
+      (bal > 0 ? '<a href="cr-repay.html?id=' + l.id + '">Repay <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' : '') + '</div>' +
+    '<div class="card rows" style="padding:0">' +
+      row('Loan account number', acct, '<button id="copyAcct" aria-label="Copy loan account number">' + I.copy + '</button>') +
+      row('Borrower', CR.MERCHANT.name + ' · ' + CR.MERCHANT.short) +
+      row('Lender', lend.bank) +
+      row('Product', CR.PRODUCTS[l.product].name + (l.company ? ' · ' + CR.COMPANIES[l.company].name : '')) +
+      row('Disbursed to', 'Working account · ' + CR.MERCHANT.short) +
+      row('Principal', CM.money(l.amount) + ' ETB') +
+      row('Fee', CM.money(l.fee) + ' ETB (' + (l.rate * 100).toFixed(1).replace('.0', '') + '% one-off)') +
+      row('Total to repay', CM.money(l.total) + ' ETB') +
+      row('Repayment period', l.days + ' days, one payment') +
+      row('Taken on', CR.dateLabel(l.taken)) +
+      row('Due date', CR.dateLabel(l.due)) +
+      row('Late penalty', '0.5% of the principal per day') +
+      row('Repayment method', 'Wallet, collected on the due date') +
+      row('Loan contract', 'Disbursement receipt (PDF)', '<button id="dlContract" aria-label="Download loan contract">' + I.download + '</button>') +
+    '</div>';
+  $('copyAcct').onclick = function () { CM.copy(acct, 'Loan account number'); };
+  var dl = $('dlContract');
+  dl.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=disburse', dl); };
+})();
+</script>
+</body>
+</html>

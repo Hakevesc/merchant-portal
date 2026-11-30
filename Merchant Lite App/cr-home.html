@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Credit</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>
+  .page{padding-bottom:40px}
+  /* Red band behind the white balance card (merchant home style). */
+  /* Red top with the M-PESA pattern, as on the merchant home. Header and
+     band sit on it, so the header scrolls with the page here. */
+  .phone-scroll{position:relative}
+  .red-top{
+    position:absolute;left:0;right:0;top:0;height:205px;z-index:0;overflow:hidden;
+    background:radial-gradient(120% 130% at 18% 0%,#e42a20 0%,#d01c1a 42%,#b81217 78%,#a5101a 100%);
+  }
+  .red-top::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:url('assets/mpesa-pattern.png') no-repeat right bottom;background-size:auto 205%;
+    -webkit-mask-image:linear-gradient(100deg,transparent 2%,rgba(0,0,0,.45) 24%,#000 58%);
+    mask-image:linear-gradient(100deg,transparent 2%,rgba(0,0,0,.45) 24%,#000 58%);
+  }
+  .header{background:transparent;position:relative;z-index:1;padding-bottom:16px}
+  .page{position:relative;z-index:1}
+  .pinned{position:sticky;top:0;z-index:5;background:#fff;padding-bottom:4px}
+  .pin-body{position:relative;z-index:1;padding:0 16px}
+  .header-title{color:#fff}
+  .header .icon-btn svg{stroke:#fff}
+  .header #moreBtn svg{fill:#fff !important}
+  .red-band{padding-top:4px}
+  .bal-card{background:#fff;border-radius:14px;padding:12px 15px 13px;box-shadow:0 6px 16px rgba(0,0,0,.10)}
+  .b-grid{display:flex;gap:10px}
+  .b-col{flex:1;min-width:0}
+  .b-label{font-size:11px;color:#9b9b9b;margin-bottom:3px;white-space:nowrap}
+  .b-value{font-size:23.5px;font-weight:700;color:#1b1b1b;letter-spacing:-.5px;line-height:1.15;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .b-value.small{font-size:17.5px;letter-spacing:-.2px}
+  .b-unit{font-size:.56em;font-weight:700;color:#6b6b6b;letter-spacing:0;margin-left:3px}
+  .b-divider{height:1px;background:#eee;margin:11px 0 10px}
+  .eye-btn{border:none;background:none;padding:0;cursor:pointer;display:flex}
+  .eye-btn svg{width:18px;height:18px}
+  .quick{
+    display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px;border-radius:14px;cursor:pointer;text-decoration:none;
+    background:#fff;border:1.5px dashed var(--green);color:inherit;
+  }
+  .quick .qico{width:40px;height:40px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .quick .qico svg{width:20px;height:20px;fill:#fff;stroke:none}
+  .quick b{display:block;font-size:14px}
+  .quick small{font-size:11.5px;color:var(--muted)}
+  .loan-row{display:flex;align-items:center;gap:12px;padding:13px 14px;text-decoration:none;color:inherit}
+  .loan-row + .loan-row{border-top:1px solid var(--line)}
+  .loan-row .tx{flex:1;min-width:0}
+  .loan-row .tx b{display:block;font-size:13px}
+  .loan-row .tx small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  .loan-row .amt{text-align:right;font-size:13px;font-weight:700}
+  .loan-row .amt .pill{margin-top:4px}
+  .menu-sheet .opt{width:100%}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <!-- Pinned: red top, balance card and Quick Apply. Only the lists below scroll. -->
+  <div class="pinned">
+  <div class="red-top" aria-hidden="true"></div>
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='cr-menu.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="moreBtn" aria-label="Credit settings"></button>
+    <div class="header-title">CREDIT</div>
+  </div>
+  <div class="pin-body">
+    <div class="red-band"><div class="bal-card" id="hero"></div></div>
+    <a class="quick" href="cr-quick.html"><span class="qico" id="boltIco"></span><span><b>Quick Apply</b><small>Tell us how much you need and for how long</small></span></a>
+  </div>
+  </div>
+  <div class="page">
+
+    <div class="sec">Loan products</div>
+    <div id="products"></div>
+
+    <div class="sec">Loans taken <span id="loanCount"></span></div>
+    <div class="card" style="padding:0" id="loans"></div>
+  </div>
+</div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet menu-sheet" id="moreSheet">
+  <div class="sheet-title">Credit settings</div>
+  <div class="sheet-list">
+    <button class="opt" id="helpOpt"><span class="opt-ico" id="helpIco"></span><span><span class="opt-title" style="display:block;font-size:13.5px">Help &amp; FAQ</span><span class="opt-sub" style="display:block">Call 700 or visit an M-PESA shop</span></span></button>
+    <button class="opt" id="optOutOpt"><span class="opt-ico" style="background:var(--red)" id="outIco"></span><span><span class="opt-title" style="display:block;font-size:13.5px">Opt out of credit</span><span class="opt-sub" style="display:block">Turn credit off for this business</span></span></button>
+  </div>
+</div>
+<div class="sheet" id="outSheet"><div id="outBody"></div></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, S = CR.state;
+  document.getElementById('backBtn').innerHTML = I.back;
+  document.getElementById('moreBtn').innerHTML = CR.PICON.dots;
+  document.getElementById('moreBtn').querySelector('svg').style.cssText = 'fill:#fff;stroke:none';
+  document.getElementById('boltIco').innerHTML = CR.PICON.bolt;
+  document.getElementById('helpIco').innerHTML = I.info;
+  document.getElementById('outIco').innerHTML = I.x;
+  if (!S.credit) { location.replace('cr-activate.html'); return; }
+  if (!S.scored) { location.replace('cr-scoring.html'); return; }
+
+  /* URS FR 04: total unpaid, available limit, score bar. */
+  /* White card on a red band, like the merchant home balance card. */
+  var EYE = '<svg class="eye" viewBox="0 0 24 24" fill="none" stroke="#8d8d8d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.9"/></svg>';
+  var EYE_OFF = EYE.replace('</svg>', '<path d="M3.5 20.5 20.5 3.5"/></svg>');
+  var hidden = false;
+  function paintCard() {
+    var amt = hidden ? '••••••' : CM.money(CR.available());
+    document.getElementById('hero').innerHTML =
+      '<div class="b-grid"><div class="b-col"><div class="b-label">Available Limit</div>' +
+        '<div class="b-value"><span>' + amt + '<small class="b-unit">ETB</small></span><button class="eye-btn" id="eyeBtn" aria-label="' + (hidden ? 'Show' : 'Hide') + ' limit">' + (hidden ? EYE_OFF : EYE) + '</button></div></div>' +
+        '<div class="b-col" style="flex:0 0 96px"><div class="b-label">Credit Score</div><div class="b-value small">' + CR.SCORE + '<small class="b-unit">Good</small></div></div></div>' +
+      '<div class="b-divider"></div>' +
+      '<div class="b-grid"><div class="b-col"><div class="b-label">Total Unpaid</div><div class="b-value small">' + CM.money(CR.outstanding()) + '<small class="b-unit">ETB</small></div></div>' +
+        '<div class="b-col" style="flex:0 0 96px"><div class="b-label">Active Loans</div><div class="b-value small">' + CR.activeLoans().length + '</div></div></div>';
+    document.getElementById('eyeBtn').onclick = function () { hidden = !hidden; paintCard(); };
+  }
+  paintCard();
+
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+  document.getElementById('products').innerHTML = Object.keys(CR.PRODUCTS).map(function (k) {
+    var p = CR.PRODUCTS[k];
+    /* FMCG chooses a company first (URS FR 05); the others go straight to offers. */
+    var href = k === 'fmcg' ? 'cr-companies.html' : 'cr-offers.html?product=' + k;
+    return '<a class="prod" href="' + href + '"><span class="ico">' + CR.PICON[p.icon] + '</span><span class="tx"><b>' + p.title + '</b></span>' + CHEV + '</a>';
+  }).join('');
+
+  var loans = S.loans.slice().sort(function (a, b) { return CR.balanceOf(b) - CR.balanceOf(a) || new Date(a.due) - new Date(b.due); });
+  document.getElementById('loanCount').textContent = CR.activeLoans().length + ' active';
+  document.getElementById('loans').innerHTML = loans.length ? loans.map(function (l) {
+    var st = CR.statusOf(l), p = CR.PRODUCTS[l.product], lend = CR.lender(l.lender);
+    return '<a class="loan-row" href="cr-loan.html?id=' + l.id + '">' + CM.bankAv(lend, true) +
+      '<span class="tx"><b>' + p.title + (l.company ? ' · ' + CR.COMPANIES[l.company].name : '') + '</b><small>' + lend.bank + ' · due ' + CR.dateLabel(l.due) + '</small></span>' +
+      '<span class="amt">' + CM.money(CR.balanceOf(l)) + ' ETB<br><span class="pill ' + st.cls + '">' + st.label + '</span></span></a>';
+  }).join('') : '<div class="empty"><b>No loans yet</b>Loans you take show here with their due date and status.</div>';
+
+  /* ---- Settings: help and opt-out (URS FR 13) ---- */
+  document.getElementById('moreBtn').onclick = function () { CM.openSheet('moreSheet'); };
+  document.getElementById('helpOpt').onclick = function () { CM.closeSheet(); setTimeout(function () { CM.toast('Call 700 (free) or visit your nearest M-PESA shop.'); }, 200); };
+  document.getElementById('optOutOpt').onclick = function () {
+    CM.closeSheet();
+    var owed = CR.outstanding();
+    document.getElementById('outBody').innerHTML = owed > 0
+      ? '<div class="sheet-title">Repay before opting out</div><div class="notice warn" style="margin-bottom:14px">' + I.alert +
+        '<span>You still owe <b>' + CM.money(owed) + ' ETB</b>. Repay all your loans and you can opt out.</span></div>' +
+        '<div class="btn-row"><button class="btn btn-ghost" onclick="CM.closeSheet()">Not now</button><button class="btn btn-primary" id="goRepay">Repay now</button></div>'
+      : '<div class="sheet-title">Opt out of credit?</div><p class="muted" style="font-size:12.5px;text-align:center;margin:0 0 14px">Credit will be turned off for ' + CR.MERCHANT.name +
+        '. You won’t see offers until you activate again, which you can do any time.</p>' +
+        '<div class="btn-row"><button class="btn btn-ghost" onclick="CM.closeSheet()">Cancel</button><button class="btn btn-danger" id="doOut">Opt out</button></div>';
+    setTimeout(function () {
+      CM.openSheet('outSheet');
+      var r = document.getElementById('goRepay');
+      if (r) r.onclick = function () { location.href = 'cr-loan.html?id=' + CR.activeLoans()[0].id; };
+      var o = document.getElementById('doOut');
+      if (o) o.onclick = function () {
+        CM.closeSheet();
+        setTimeout(function () {
+          CR.askPin({ title: 'Confirm opt-out', sub: 'Enter your PIN to turn off credit', onOk: function () {
+            S.credit = false; S.scored = false; CR.save();
+            CM.toast('Credit turned off. You can activate it again any time.');
+            setTimeout(function () { location.href = 'cr-menu.html'; }, 1000);
+          } });
+        }, 250);
+      };
+    }, 250);
+  };
+
+  var done = new URLSearchParams(location.search).get('done');
+  if (done === 'repay') CM.toast('Repayment received. Your limit is updated.');
+})();
+</script>
+</body>
+</html>

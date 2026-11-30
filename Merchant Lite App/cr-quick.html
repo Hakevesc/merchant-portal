@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Quick Apply</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>
+  .page{padding-bottom:120px}
+  .big-amt{text-align:center;margin:-6px 0 4px}
+  .big-amt input{width:100%;border:none;outline:none;background:none;text-align:center;font-family:inherit;font-size:34px;font-weight:700;color:var(--ink)}
+  .big-amt small{font-size:12px;font-weight:700;color:var(--muted)}
+  input[type=range]{width:100%;accent-color:var(--green);margin-top:12px}
+  .range-ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='cr-home.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">QUICK APPLY</div>
+  </div>
+  <div class="page" id="body">
+    <div class="card">
+      <div class="muted" style="font-size:11px;font-weight:700;text-align:center;letter-spacing:.4px">HOW MUCH DO YOU NEED?</div>
+      <div class="big-amt"><input id="amount" inputmode="decimal" autocomplete="off" aria-label="Amount"><small>ETB</small></div>
+      <input type="range" id="slider" step="100">
+      <div class="range-ends"><span id="minL"></span><span id="maxL"></span></div>
+    </div>
+    <div class="field-note" id="note" style="text-align:center"></div>
+
+    <div class="sec">Repay in</div>
+    <div class="chips" id="periods"></div>
+    <div id="result"></div>
+  </div>
+</div>
+<div class="footer" id="foot"><button class="btn btn-primary" id="checkBtn">Check my offer</button></div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  $('backBtn').innerHTML = I.back;
+  CR.helpButton($('helpBtn'));
+  if (!CR.state.credit) { location.replace('cr-activate.html'); return; }
+
+  /* Quick Apply draws on the cash products (Working Capital and BNPL). */
+  var pool = CR.OFFERS.filter(function (o) { return o.product === 'wc' || o.product === 'bnpl'; });
+  var MIN = Math.min.apply(null, pool.map(function (o) { return o.min; }));
+  var MAX = Math.min(CR.available(), Math.max.apply(null, pool.map(function (o) { return o.max; })));
+  var days = 14;
+  $('slider').min = MIN; $('slider').max = MAX; $('slider').value = Math.min(5000, MAX);
+  $('amount').value = $('slider').value;
+  $('minL').textContent = CM.money(MIN).replace('.00', '') + ' ETB';
+  $('maxL').textContent = CM.money(MAX).replace('.00', '') + ' ETB';
+  $('periods').innerHTML = [7, 14, 30, 60].map(function (d) { return '<button data-d="' + d + '">' + d + ' days</button>'; }).join('');
+
+  function amt() { return +$('amount').value || 0; }
+  function render() {
+    document.querySelectorAll('[data-d]').forEach(function (b) { b.classList.toggle('on', +b.dataset.d === days); });
+    $('note').innerHTML = 'Available limit <b>' + CM.money(CR.available()) + ' ETB</b>';
+  }
+  function reset() { $('result').innerHTML = ''; $('foot').innerHTML = '<button class="btn btn-primary" id="checkBtn">Check my offer</button>'; $('checkBtn').onclick = check; render(); }
+
+  $('slider').oninput = function () { $('amount').value = this.value; reset(); };
+  $('amount').oninput = function () { this.value = this.value.replace(/[^\d.]/g, ''); $('slider').value = amt(); reset(); };
+  document.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { days = +b.dataset.d; reset(); }; });
+
+  function offerCard(o, a) {
+    var l = CR.lender(o.lender), qt = CR.quote(o, a);
+    return '<div class="card kvs" style="margin-top:12px"><div class="offer-top" style="margin-bottom:6px">' + CM.bankAv(l, true) + '<b>' + l.bank + ' · ' + CR.PRODUCTS[o.product].title + '</b></div>' +
+      '<div class="kv"><span>Amount</span><b>' + CM.money(a) + ' ETB</b></div><div class="kv"><span>Fee (' + (o.rate * 100).toFixed(1).replace('.0', '') + '%)</span><b>' + CM.money(qt.fee) + ' ETB</b></div>' +
+      '<div class="kv"><span>Period</span><b>' + o.days + ' days</b></div><div class="kv"><span>Due date</span><b>' + CR.dateLabel(qt.due) + '</b></div>' +
+      '<div class="kv total"><span>Total to repay</span><b>' + CM.money(qt.total) + ' ETB</b></div></div>';
+  }
+  function go(o, a) {
+    try { sessionStorage.setItem('cr_req', JSON.stringify({ reqId: 'R' + Date.now(), offer: o.id, amount: a, back: 'cr-quick.html' })); } catch (e) {}
+    location.href = 'cr-confirm.html';
+  }
+
+  /* URS FR 07: never shown as approved before the check responds. */
+  function check() {
+    var a = amt();
+    if (!(a > 0)) { CM.toast('Enter the amount you need.'); return; }
+    $('result').innerHTML = '<div class="card" style="text-align:center;margin-top:14px;padding:22px"><div class="spin" style="width:38px;height:38px;border-width:3px"></div><div class="muted" style="font-size:12.5px;margin-top:12px">Checking your score, limit and offers…</div></div>';
+    $('foot').innerHTML = '<button class="btn btn-primary" disabled>Checking…</button>';
+    setTimeout(function () {
+      var forPeriod = pool.filter(function (o) { return o.days === days; }).sort(function (x, y) { return x.rate - y.rate; });
+      var fit = forPeriod.filter(function (o) { return a >= o.min && a <= Math.min(o.max, CR.available()); })[0];
+      if (fit) {
+        $('result').innerHTML = '<div class="sec">Your offer</div>' + offerCard(fit, a);
+        $('foot').innerHTML = '<button class="btn btn-primary" id="goBtn">Continue</button>';
+        $('goBtn').onclick = function () { go(fit, a); };
+        return;
+      }
+      /* Nearest amount the merchant can get for this period. */
+      var alt = forPeriod.map(function (o) {
+        var cap = Math.min(o.max, CR.available());
+        return cap >= o.min ? { o: o, a: Math.max(o.min, Math.min(a, cap)) } : null;
+      }).filter(Boolean).sort(function (x, y) { return Math.abs(x.a - a) - Math.abs(y.a - a); })[0];
+      if (alt) {
+        $('result').innerHTML = '<div class="notice warn" style="margin-top:14px">' + I.alert + '<span>We can’t offer ' + CM.money(a) + ' ETB over ' + days + ' days. The nearest you qualify for is <b>' + CM.money(alt.a) + ' ETB</b>.</span></div>' + offerCard(alt.o, alt.a);
+        $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="chgBtn">Change request</button><button class="btn btn-primary" id="accBtn">Accept</button></div>';
+        $('accBtn').onclick = function () { go(alt.o, alt.a); };
+        $('chgBtn').onclick = function () { $('amount').value = alt.a; $('slider').value = alt.a; reset(); };
+        return;
+      }
+      $('result').innerHTML = '<div class="notice bad" style="margin-top:14px">' + I.alert + '<span>No offer is available for ' + days + ' days right now. Try a lower amount, another period, or see the standard offers.</span></div>';
+      $('foot').innerHTML = '<button class="btn btn-ghost" onclick="location.href=\'cr-home.html\'">See standard offers</button>';
+    }, 1500);
+  }
+  $('checkBtn').onclick = check;
+  render();
+})();
+</script>
+</body>
+</html>

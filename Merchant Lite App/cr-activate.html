@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Credit</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>.page{padding-bottom:120px}</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='cr-menu.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">CREDIT</div>
+  </div>
+  <div class="page">
+    <!-- Score card before activation (URS FR 02) -->
+    <div class="hero">
+      <div class="k">YOUR CREDIT SCORE</div>
+      <div class="v">— — —</div>
+      <div style="font-size:12px;opacity:.9;margin-top:6px;line-height:1.4">Your score and limit are calculated after you activate credit, from how your business uses M-PESA.</div>
+    </div>
+
+    <div class="sec">How it works</div>
+    <div class="card steps">
+      <div><span><b>Activate once</b>Agree to the terms and confirm with your PIN.</span></div>
+      <div><span><b>Get your score and limit</b>We check your business activity and show the products you qualify for.</span></div>
+      <div><span><b>Borrow and repay</b>Pick an offer, see the fee, total and due date, then repay from your wallet.</span></div>
+    </div>
+
+    <div class="sec">Key terms</div>
+    <div class="card kvs">
+      <div class="kv"><span>Fee</span><b>1% – 6% one-off, by lender and period</b></div>
+      <div class="kv"><span>Repayment periods</span><b>7 to 60 days</b></div>
+      <div class="kv"><span>Late penalty</span><b>0.5% of the amount per day</b></div>
+      <div class="kv"><span>Repayment</span><b>From your M-PESA wallet</b></div>
+    </div>
+
+    <label class="consent"><input type="checkbox" id="agree"><span>I agree to the <a href="#" id="termsLink">credit terms and conditions</a> and to M-PESA using my business transaction data to calculate my credit score.</span></label>
+  </div>
+</div>
+
+<div class="footer">
+  <button class="btn btn-primary" id="activateBtn" disabled>Activate</button>
+</div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="termsSheet">
+  <div class="sheet-title">Credit terms</div>
+  <div class="kvs" style="font-size:12px">
+    <div class="kv"><span>Lenders</span><b>Partner banks named on each offer</b></div>
+    <div class="kv"><span>Price</span><b>One-off fee shown before you agree</b></div>
+    <div class="kv"><span>Due date</span><b>Collected from your wallet on the due date</b></div>
+    <div class="kv"><span>Late payment</span><b>0.5% per day and a lower score</b></div>
+    <div class="kv"><span>Opt out</span><b>Any time with nothing owed</b></div>
+  </div>
+  <div style="height:14px"></div>
+  <button class="btn btn-primary" onclick="CM.closeSheet()">Got it</button>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON;
+  document.getElementById('backBtn').innerHTML = I.back;
+  CR.helpButton(document.getElementById('helpBtn'));
+  if (CR.state.credit) { location.replace('cr-home.html'); return; }
+
+  document.getElementById('termsLink').onclick = function (e) { e.preventDefault(); CM.openSheet('termsSheet'); };
+  /* Activate stays disabled until consent (URS FR 02). */
+  document.getElementById('agree').onchange = function () { document.getElementById('activateBtn').disabled = !this.checked; };
+  document.getElementById('activateBtn').onclick = function () {
+    CR.askPin({ title: 'Confirm activation', sub: 'Enter your PIN to activate credit', onOk: function () {
+      CR.state.credit = true; CR.state.scored = false; CR.save();
+      location.href = 'cr-scoring.html';
+    } });
+  };
+})();
+</script>
+</body>
+</html>
