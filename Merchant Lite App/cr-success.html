@@ -46,27 +46,29 @@
   var l = CR.loan(new URLSearchParams(location.search).get('id'));
   if (!l) { location.replace('cr-home.html'); return; }
   var lend = CR.lender(l.lender), p = CR.PRODUCTS[l.product], tx = l.history[0];
+  var paid = l.history.filter(function (h) { return h.type === 'supplier'; })[0];
 
   function item(k, v, copy) {
     return '<div class="sum-item"><div class="grow"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>' +
       (copy ? '<button class="copy-btn" data-copy="' + v + '" aria-label="Copy ' + k + '">' + I.copy + '</button>' : '') + '</div>';
   }
   /* URS §10: the final success page. */
-  $('summary').innerHTML = '<div class="result-ico">' + I.check + '</div><div class="result-title">Your loan is approved</div>' +
-    item('Loan amount', CM.money(l.amount) + ' ETB sent to your wallet') +
+  $('summary').innerHTML = '<div class="result-ico">' + I.check + '</div><div class="result-title">' + (paid ? 'Paid to ' + paid.supplier : 'Your loan is approved') + '</div>' +
+    (paid ? item('Amount paid', CM.money(paid.amount) + ' ETB to till ' + paid.till) + (paid.note ? item('Narrative', CM.esc(paid.note)) : '')
+          : item('Loan amount', CM.money(l.amount) + ' ETB sent to your wallet')) +
     item('Lender and product', lend.bank + ' · ' + p.title + (l.company ? ' · ' + CR.COMPANIES[l.company].name : '')) +
     item('Fee', CM.money(l.fee) + ' ETB') +
     item('Total to repay', CM.money(l.total) + ' ETB') +
     item('Due date', CR.dateLabel(l.due)) +
-    item('New wallet balance', CM.money(CR.state.wallet) + ' ETB') +
+    (paid ? '' : item('New wallet balance', CM.money(CR.state.wallet) + ' ETB')) +
     item('New available limit', CM.money(CR.available()) + ' ETB') +
-    item('Transaction ID', tx.ref, true) +
-    item('Date and time', tx.at) +
+    item('Transaction ID', (paid || tx).ref, true) +
+    item('Date and time', (paid || tx).at) +
     '<div class="qr-mini"><img src="assets/receipt/qr-placeholder.svg" alt="Receipt QR"><span>Scan to open and verify this receipt.</span></div>';
   document.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { CM.copy(b.dataset.copy, 'Transaction ID'); }; });
 
   /* FMCG money is for stock: pay the supplier next (URS FR 10). */
-  $('primary').innerHTML = l.product === 'fmcg'
+  $('primary').innerHTML = l.product === 'fmcg' && !paid
     ? '<button class="btn btn-primary" onclick="location.href=\'cr-pay.html?id=' + l.id + '\'">Pay ' + CR.COMPANIES[l.company].name + '</button>'
     : '<button class="btn btn-primary" onclick="location.href=\'cr-home.html\'">Done</button>';
   var EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.9"/></svg>';
@@ -75,7 +77,7 @@
   $('shareBtn').innerHTML = I.share + 'Share';
   $('viewBtn').onclick = function () { location.href = 'cr-loan.html?id=' + l.id; };
   var dl = $('dlBtn');
-  dl.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=disburse', dl); };
+  dl.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=' + (paid ? 'supplier' : 'disburse'), dl); };
   $('shareBtn').onclick = function () {
     var text = 'M-PESA loan approved: ' + CM.money(l.amount) + ' ETB from ' + lend.bank + '. Total to repay ' + CM.money(l.total) + ' ETB by ' + CR.dateLabel(l.due) + '. Ref ' + tx.ref + '.';
     if (navigator.share) navigator.share({ title: 'Loan approved', text: text }).catch(function () {}); else CM.copy(text, 'Loan details');

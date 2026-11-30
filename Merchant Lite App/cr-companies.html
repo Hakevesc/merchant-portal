@@ -29,12 +29,13 @@
   CR.helpButton(document.getElementById('helpBtn'));
   if (!CR.state.credit) { location.replace('cr-activate.html'); return; }
   var CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
-  /* URS FR 05: each company with its logo and how many offers it has. */
+  /* URS FR 05: each company with its terms. One 14-day offer each, so the
+     next step is straight to the till and amount. */
   document.getElementById('list').innerHTML = Object.keys(CR.COMPANIES).map(function (k) {
-    var c = CR.COMPANIES[k], offers = CR.offersFor('fmcg', k);
+    var c = CR.COMPANIES[k], o = CR.offersFor('fmcg', k)[0];
     /* A light tint of the brand colour keeps the list calm. */
-    return '<a class="prod" href="cr-offers.html?product=fmcg&company=' + k + '"><span class="co-av" style="background:' + c.color + '1a;color:' + c.color + '">' + c.short + '</span>' +
-      '<span class="tx"><b>' + c.name + '</b><small>' + offers.length + ' offers</small></span>' + CHEV + '</a>';
+    return '<a class="prod" href="cr-stock.html?company=' + k + '"><span class="co-av" style="background:' + c.color + '1a;color:' + c.color + '">' + c.short + '</span>' +
+      '<span class="tx"><b>' + c.name + '</b><small>Interest ' + (o.rate * 100).toFixed(1).replace('.0', '') + '% · Penalty ' + (CR.PENALTY * 100).toFixed(1).replace('.0', '') + '%/day · ' + o.days + ' days</small></span>' + CHEV + '</a>';
   }).join('');
 })();
 </script>

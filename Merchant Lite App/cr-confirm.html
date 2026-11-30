@@ -55,6 +55,8 @@
   if (!o || CR.amountProblem(o, req.amount)) { location.replace('cr-home.html'); return; }
 
   var l = CR.lender(o.lender), qt = CR.quote(o, req.amount), p = CR.PRODUCTS[o.product];
+  /* Stock loans go straight to the supplier's till instead of the wallet. */
+  var sup = req.till ? CR.supplierByTill(req.till) : null;
   function item(k, v) { return '<div class="sum-item"><div class="grow"><div class="k">' + k + '</div><div class="v">' + v + '</div></div></div>'; }
   /* URS §9: one review before the PIN, key facts included. Consent was
      given on the amount screen, so there's no second checkbox here. */
@@ -69,13 +71,16 @@
     item('Due date', CR.dateLabel(qt.due)) +
     item('Late penalty', CM.money(qt.penalty) + ' ETB per day after the due date') +
     item('Repayment method', 'Wallet, collected on the due date') +
-    item('Disbursement account', 'Working account · ' + CR.MERCHANT.name + ' ' + CR.MERCHANT.short);
+    (sup ? item('Paid to', sup.name + ' · Till ' + req.till) + (req.note ? item('Narrative', CM.esc(req.note)) : '')
+         : item('Disbursement account', 'Working account · ' + CR.MERCHANT.name + ' ' + CR.MERCHANT.short));
   $('termsNote').innerHTML = 'By confirming you agree to ' + l.bank + '’s loan terms. <a href="#" id="termsLink">Full terms</a>';
   $('termsLink').onclick = function (e) { e.preventDefault(); CM.openSheet('termsSheet'); };
 
   $('confirmBtn').onclick = function () {
-    CR.askPin({ title: 'Enter M-PESA PIN', sub: 'Confirm your loan of ' + CM.money(qt.amount) + ' ETB', onOk: function () {
+    CR.askPin({ title: 'Enter M-PESA PIN', sub: sup ? 'Pay ' + CM.money(qt.amount) + ' ETB to ' + sup.name + ' on credit' : 'Confirm your loan of ' + CM.money(qt.amount) + ' ETB', onOk: function () {
       var loan = CR.takeLoan(req);
+      /* Once only, even if the same request comes back (URS FR 09). */
+      if (sup && !(loan.supplierPaid > 0)) CR.paySupplier(loan.id, req.till, sup.name, loan.amount, req.note);
       try { sessionStorage.removeItem('cr_req'); } catch (e) {}
       location.replace('cr-success.html?id=' + loan.id);
     } });

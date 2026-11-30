@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Stock on credit</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>
+  .page{padding-bottom:120px}.header-title{font-size:19px}
+  .terms-strip{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#f7f9fa;border:1px solid var(--line)}
+  .terms-strip .tx{flex:1;min-width:0;font-size:11.5px;color:var(--muted)}
+  .terms-strip .tx b{display:block;font-size:13px;color:var(--ink)}
+  .scan-btn{flex-shrink:0;width:52px;border:none;border-left:1px solid var(--field-line);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .scan-btn svg{width:20px;height:20px;stroke:var(--green-d);fill:none;stroke-width:2;stroke-linejoin:round}
+  .verified{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;font-weight:700;color:var(--green-d)}
+  .verified svg{width:16px;height:16px;stroke:var(--green-d);fill:none;stroke-width:2.6}
+  .viewfinder{position:relative;height:230px;border-radius:18px;background:#111827;overflow:hidden;margin-bottom:14px}
+  .viewfinder::before{content:'';position:absolute;inset:40px 70px;border:3px solid #fff;border-radius:14px;opacity:.85}
+  .viewfinder::after{content:'';position:absolute;left:70px;right:70px;top:50%;height:2px;background:#2ec56d;box-shadow:0 0 12px #2ec56d;animation:scanline 1.6s ease-in-out infinite alternate}
+  @keyframes scanline{from{transform:translateY(-60px)}to{transform:translateY(60px)}}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='cr-companies.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title" id="title">STOCK ON CREDIT</div>
+  </div>
+  <div class="page">
+    <!-- One page, like Transfer: who to pay, how much and a note. -->
+    <div class="terms-strip" id="terms"></div>
+
+    <div class="field-label">Supplier till number</div>
+    <div class="field" id="tillField"><input id="till" inputmode="numeric" autocomplete="off" placeholder="Enter till number"><button class="scan-btn" id="scanBtn" aria-label="Scan QR code"></button></div>
+    <div id="tillInfo"></div>
+
+    <div class="field-label">Amount</div>
+    <div class="field" id="amountField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Enter amount"><span class="suffix">ETB</span></div>
+    <div class="field-note" id="amountNote"></div>
+
+    <div class="field-label">Narrative</div>
+    <div class="field"><input id="note" autocomplete="off" maxlength="60" placeholder="e.g. Invoice 2214 (optional)"></div>
+
+    <div class="sec">Your quote</div>
+    <div class="card kvs" id="quote"></div>
+
+    <label class="consent"><input type="checkbox" id="agree"><span>I agree to the loan terms: the total is collected from my wallet on the due date, and late payment adds <b id="penTxt"></b> per day. <a href="#" id="termsLink">Full terms</a></span></label>
+  </div>
+</div>
+<div class="footer"><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="scanSheet">
+  <div class="sheet-title">Scan supplier QR</div>
+  <div class="viewfinder"></div>
+  <div class="btn-row"><button class="btn btn-ghost" id="denyBtn">Camera not allowed</button><button class="btn btn-primary" id="snapBtn">Scan</button></div>
+</div>
+<div class="sheet" id="termsSheet">
+  <div class="sheet-title">Loan terms</div>
+  <div class="kvs" id="termsBody" style="font-size:12px"></div>
+  <div style="height:14px"></div>
+  <button class="btn btn-primary" onclick="CM.closeSheet()">Got it</button>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
+  var key = new URLSearchParams(location.search).get('company'), co = CR.COMPANIES[key];
+  $('backBtn').innerHTML = I.back;
+  CR.helpButton($('helpBtn'));
+  if (!S.credit) { location.replace('cr-activate.html'); return; }
+  if (!co) { location.replace('cr-companies.html'); return; }
+  var o = CR.offersFor('fmcg', key)[0], l = CR.lender(o.lender);
+  var pct = function (r) { return (r * 100).toFixed(1).replace('.0', '') + '%'; };
+  $('title').textContent = co.name.toUpperCase();
+  $('scanBtn').innerHTML = CR.PICON.qr;
+  $('terms').innerHTML = CM.bankAv(l, true) + '<div class="tx"><b>' + l.bank + '</b>Interest ' + pct(o.rate) + ' · Penalty ' + pct(CR.PENALTY) + '/day · ' + o.days + ' days</div>';
+  $('penTxt').textContent = pct(CR.PENALTY) + ' of the amount';
+
+  /* Only this company's till is accepted for its stock loan. */
+  function supplier() { var t = $('till').value.replace(/\D/g, ''); return t === co.till ? co : null; }
+  function amount() { return +$('amount').value || 0; }
+
+  function render() {
+    var t = $('till').value.replace(/\D/g, ''), s = supplier(), a = amount();
+    $('tillInfo').innerHTML = s ? '<div class="verified">' + I.check + s.name + ' · verified</div>'
+      : t.length >= 6 ? '<div class="field-note error">This till isn’t ' + co.name + '. Check it or scan their QR code.</div>' : '';
+    $('tillField').classList.toggle('error', !s && t.length >= 6);
+
+    var problem = CR.amountProblem(o, a), bad = a && problem;
+    $('amountField').classList.toggle('error', !!bad);
+    $('amountNote').className = 'field-note' + (bad ? ' error' : '');
+    $('amountNote').innerHTML = bad ? problem : CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + ' ETB · available limit <b>' + CM.money(CR.available()) + ' ETB</b>';
+
+    var q = CR.quote(o, a || 0);
+    $('quote').innerHTML =
+      '<div class="kv"><span>Interest (' + pct(o.rate) + ')</span><b>' + CM.money(q.fee) + ' ETB</b></div>' +
+      '<div class="kv"><span>Due date</span><b>' + CR.dateLabel(q.due) + ' (' + o.days + ' days)</b></div>' +
+      '<div class="kv"><span>Late penalty</span><b>' + CM.money(q.penalty) + ' ETB / day</b></div>' +
+      '<div class="kv total"><span>Total to repay</span><b>' + CM.money(q.total) + ' ETB</b></div>';
+    $('termsBody').innerHTML = '<div class="kv"><span>Lender</span><b>' + l.bank + '</b></div>' + $('quote').innerHTML +
+      '<div class="kv"><span>Paid to</span><b>' + co.name + ' till, not your wallet</b></div>';
+    $('goBtn').disabled = !s || !!problem || !$('agree').checked;
+  }
+
+  $('till').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 8); render(); };
+  $('amount').oninput = function () {
+    var v = this.value.replace(/[^\d.]/g, '').replace(/\.(?=.*\.)/g, '').replace(/(\.\d{2})\d+$/, '$1');
+    if (v !== this.value) this.value = v;
+    render();
+  };
+  $('agree').onchange = render;
+  $('termsLink').onclick = function (e) { e.preventDefault(); CM.openSheet('termsSheet'); };
+
+  /* QR fills the till; a denied camera keeps manual entry (URS FR 10). */
+  $('scanBtn').onclick = function () { CM.openSheet('scanSheet'); };
+  $('snapBtn').onclick = function () { $('till').value = co.till; CM.closeSheet(); render(); CM.toast('QR scanned: ' + co.name); };
+  $('denyBtn').onclick = function () { CM.closeSheet(); CM.toast('Camera access is off. Type the till number instead.'); setTimeout(function () { $('till').focus(); }, 300); };
+
+  $('goBtn').onclick = function () {
+    try {
+      sessionStorage.setItem('cr_req', JSON.stringify({ reqId: 'R' + Date.now(), offer: o.id, amount: amount(), till: co.till, note: $('note').value.trim(),
+        back: 'cr-stock.html?company=' + key }));
+    } catch (e) {}
+    location.href = 'cr-confirm.html';
+  };
+  render();
+})();
+</script>
+</body>
+</html>

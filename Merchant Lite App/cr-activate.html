@@ -75,8 +75,9 @@
   document.getElementById('agree').onchange = function () { document.getElementById('activateBtn').disabled = !this.checked; };
   document.getElementById('activateBtn').onclick = function () {
     CR.askPin({ title: 'Confirm activation', sub: 'Enter your PIN to activate credit', onOk: function () {
-      CR.state.credit = true; CR.state.scored = false; CR.save();
-      location.href = 'cr-scoring.html';
+      /* Activation lands straight on the credit home with the limit ready. */
+      CR.state.credit = true; CR.state.scored = true; CR.save();
+      location.href = 'cr-home.html';
     } });
   };
 })();

@@ -28,13 +28,10 @@ window.CR = (function () {
 
   /* rate = one-off fee on the amount; penalty = per day after the due date. */
   var OFFERS = [
-    { id: 'u7', product: 'fmcg', company: 'unilever', lender: 'dashen', min: 500, max: 15000, rate: 0.015, days: 7 },
+    /* Stock on credit: one 14-day offer per company, paid straight to its till. */
     { id: 'u14', product: 'fmcg', company: 'unilever', lender: 'awash', min: 500, max: 20000, rate: 0.025, days: 14 },
-    { id: 'u30', product: 'fmcg', company: 'unilever', lender: 'cbe', min: 1000, max: 30000, rate: 0.04, days: 30 },
-    { id: 'h14', product: 'fmcg', company: 'habesha', lender: 'awash', min: 1000, max: 25000, rate: 0.02, days: 14 },
-    { id: 'h30', product: 'fmcg', company: 'habesha', lender: 'dashen', min: 1000, max: 40000, rate: 0.035, days: 30 },
-    { id: 'c7', product: 'fmcg', company: 'coke', lender: 'cbe', min: 500, max: 10000, rate: 0.012, days: 7 },
-    { id: 'c30', product: 'fmcg', company: 'coke', lender: 'coop', min: 1000, max: 30000, rate: 0.038, days: 30 },
+    { id: 'h14', product: 'fmcg', company: 'habesha', lender: 'dashen', min: 1000, max: 25000, rate: 0.02, days: 14 },
+    { id: 'c14', product: 'fmcg', company: 'coke', lender: 'cbe', min: 500, max: 15000, rate: 0.018, days: 14 },
     { id: 'w14', product: 'wc', lender: 'dashen', min: 500, max: 20000, rate: 0.02, days: 14 },
     { id: 'w30', product: 'wc', lender: 'awash', min: 1000, max: 35000, rate: 0.035, days: 30 },
     { id: 'w60', product: 'wc', lender: 'cbe', min: 2000, max: 50000, rate: 0.06, days: 60 },
@@ -142,10 +139,10 @@ window.CR = (function () {
     save();
     return state.last;
   }
-  function paySupplier(id, till, supplier, amount) {
+  function paySupplier(id, till, supplier, amount, note) {
     var l = loan(id), r = ref('CRS');
     l.supplierPaid = Math.round(((l.supplierPaid || 0) + amount) * 100) / 100;
-    l.history.push({ type: 'supplier', amount: amount, at: stamp(), ref: r, till: till, supplier: supplier });
+    l.history.push({ type: 'supplier', amount: amount, at: stamp(), ref: r, till: till, supplier: supplier, note: note || '' });
     state.wallet = Math.round((state.wallet - amount) * 100) / 100;
     state.last = { loanId: id, kind: 'supplier', amount: amount, ref: r, at: stamp(), till: till, supplier: supplier };
     save();
