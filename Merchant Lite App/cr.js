@@ -2,7 +2,7 @@
    screens (Merchant Credit and Savings URS). Loaded after cm.js, which
    supplies icons, money formatting, sheets, toasts and PDF receipts. */
 window.CR = (function () {
-  var KEY = 'cr_state_v1';
+  var KEY = 'cr_state_v2';
   var DAY = 864e5;
 
   var LENDERS = {
@@ -32,9 +32,12 @@ window.CR = (function () {
     { id: 'u14', product: 'fmcg', company: 'unilever', lender: 'awash', min: 500, max: 20000, rate: 0.025, days: 14 },
     { id: 'h14', product: 'fmcg', company: 'habesha', lender: 'dashen', min: 1000, max: 25000, rate: 0.02, days: 14 },
     { id: 'c14', product: 'fmcg', company: 'coke', lender: 'cbe', min: 500, max: 15000, rate: 0.018, days: 14 },
-    { id: 'w14', product: 'wc', lender: 'dashen', min: 500, max: 20000, rate: 0.02, days: 14 },
-    { id: 'w30', product: 'wc', lender: 'awash', min: 1000, max: 35000, rate: 0.035, days: 30 },
-    { id: 'w60', product: 'wc', lender: 'cbe', min: 2000, max: 50000, rate: 0.06, days: 60 },
+    /* Working Capital is priced like the customer Term Loan (Lehulum): an
+       access fee once, a daily fee for each day, and longer loans repaid in
+       instalments. periods = the repayment periods the merchant can pick. */
+    { id: 'w10', product: 'wc', lender: 'dashen', name: '10-Day Working Capital', min: 500, max: 20000, access: 0.04, daily: 0.0015, days: 10, periods: [10], inst: 1 },
+    { id: 'w30', product: 'wc', lender: 'awash', name: '30-Day Working Capital', min: 1000, max: 35000, access: 0.04, daily: 0.0015, days: 30, periods: [10, 30], inst: 1 },
+    { id: 'w60', product: 'wc', lender: 'cbe', name: '60-Day Working Capital', min: 2000, max: 50000, access: 0.04, daily: 0.0015, days: 60, periods: [60], inst: 2 },
     { id: 'd30', product: 'drive', lender: 'awash', min: 5000, max: 40000, rate: 0.03, days: 30 },
     { id: 'd60', product: 'drive', lender: 'dashen', min: 5000, max: 50000, rate: 0.055, days: 60 },
     { id: 'b7', product: 'bnpl', lender: 'cbe', min: 200, max: 8000, rate: 0.01, days: 7 },
@@ -60,10 +63,10 @@ window.CR = (function () {
 
   /* A loan the merchant already has, for the "Active" demo flow. */
   function seedLoans() {
-    var o = offer('w30');
     return [{
-      id: 'LN-48211', offer: 'w30', product: 'wc', lender: 'awash', amount: 6000, fee: 210, total: 6210,
-      days: 30, taken: addDays(-28).toISOString(), due: addDays(2).toISOString(), paid: 1000, rate: o.rate,
+      id: 'LN-48211', offer: 'w30', product: 'wc', lender: 'awash', amount: 6000, fee: 510, access: 240, dailyFee: 270, total: 6510,
+      days: 30, taken: addDays(-28).toISOString(), due: addDays(2).toISOString(), paid: 1000, rate: 0.085,
+      instalments: [{ n: 1, amount: 6510, due: addDays(2).toISOString() }],
       history: [
         { type: 'disburse', amount: 6000, at: dateLabel(addDays(-28)) + ', 10:12 AM', ref: 'CRK7Q2LM9P' },
         { type: 'repay', amount: 1000, at: dateLabel(addDays(-6)) + ', 4:40 PM', ref: 'CRR4D8XN2C' }
@@ -92,10 +95,37 @@ window.CR = (function () {
   function available() { return Math.max(0, LIMIT - exposure()); }
   function loan(id) { return state.loans.filter(function (l) { return l.id === id; })[0] || null; }
 
-  function quote(o, amount) {
-    var fee = Math.round(amount * o.rate * 100) / 100;
-    return { amount: amount, fee: fee, total: Math.round((amount + fee) * 100) / 100, due: addDays(o.days), penalty: Math.round(amount * PENALTY * 100) / 100 };
+  function r2(n) { return Math.round(n * 100) / 100; }
+  /* Price an amount. Term-loan offers (access + daily fee) split the total
+     into equal instalments, the last taking any rounding; due dates spread
+     evenly over the period. Others charge one flat fee, paid once. */
+  function quote(o, amount, days) {
+    days = days || o.days;
+    var access = 0, dailyFee = 0, fee, n = o.inst || 1;
+    if (o.access != null) { access = r2(amount * o.access); dailyFee = r2(amount * o.daily * days); fee = r2(access + dailyFee); }
+    else fee = r2(amount * o.rate);
+    var total = r2(amount + fee), each = r2(total / n), insts = [];
+    for (var k = 0; k < n; k++) {
+      insts.push({ n: k + 1, amount: k === n - 1 ? r2(total - each * (n - 1)) : each, due: addDays(Math.round(days * (k + 1) / n)) });
+    }
+    return { amount: amount, fee: fee, access: access, dailyFee: dailyFee, total: total, days: days, instalments: insts,
+      due: insts[n - 1].due, penalty: r2(amount * PENALTY) };
   }
+  /* "2%" for a flat fee, "4% + 0.15%/day" for term-loan pricing. */
+  function feeLabel(o) {
+    var pct = function (r) { return (r * 100).toFixed(2).replace(/\.?0+$/, '') + '%'; };
+    return o.access != null ? pct(o.access) + ' + ' + pct(o.daily) + '/day' : pct(o.rate);
+  }
+  /* Instalments with what's been paid on each (payments fill them in order). */
+  function instOf(l) {
+    var list = l.instalments || [{ n: 1, amount: l.total, due: l.due }], left = l.paid;
+    return list.map(function (i) {
+      var paid = r2(Math.min(i.amount, Math.max(0, left)));
+      left = r2(left - paid);
+      return { n: i.n, of: list.length, amount: i.amount, due: i.due, paid: paid, left: r2(i.amount - paid) };
+    });
+  }
+  function nextInst(l) { return instOf(l).filter(function (i) { return i.left > 0.004; })[0] || null; }
   /* Why an amount can't be borrowed from an offer, or '' when it can. */
   function amountProblem(o, amount) {
     if (!(amount > 0)) return 'required';
@@ -108,7 +138,7 @@ window.CR = (function () {
   /* status for colour: on track (green), due soon (amber, ≤3 days), overdue (red), paid. */
   function statusOf(l) {
     if (balanceOf(l) <= 0.004) return { key: 'paid', label: 'Paid', cls: 'ok' };
-    var days = Math.round((new Date(l.due) - today()) / DAY);
+    var next = nextInst(l), days = Math.round((new Date(next ? next.due : l.due) - today()) / DAY);
     if (days < 0) return { key: 'overdue', label: 'Overdue', cls: 'bad', days: days };
     if (days <= 3) return { key: 'soon', label: days === 0 ? 'Due today' : 'Due in ' + days + (days === 1 ? ' day' : ' days'), cls: 'warn', days: days };
     return { key: 'ok', label: 'On track', cls: 'ok', days: days };
@@ -117,10 +147,12 @@ window.CR = (function () {
   /* Book a loan once per pending request (FR 09: no duplicate booking). */
   function takeLoan(req) {
     if (state.last && state.last.reqId === req.reqId) return loan(state.last.loanId);
-    var o = offer(req.offer), q = quote(o, req.amount), r = ref('CR');
+    var o = offer(req.offer), q = quote(o, req.amount, req.days), r = ref('CR');
     var l = {
       id: 'LN-' + String(Date.now()).slice(-5), offer: o.id, product: o.product, company: o.company || null, lender: o.lender,
-      amount: q.amount, fee: q.fee, total: q.total, days: o.days, rate: o.rate, taken: new Date().toISOString(), due: q.due.toISOString(), paid: 0,
+      amount: q.amount, fee: q.fee, access: q.access, dailyFee: q.dailyFee, total: q.total, days: q.days,
+      rate: o.rate != null ? o.rate : r2(q.fee / q.amount * 10000) / 10000, taken: new Date().toISOString(), due: q.due.toISOString(), paid: 0,
+      instalments: q.instalments.map(function (i) { return { n: i.n, amount: i.amount, due: i.due.toISOString() }; }),
       supplierPaid: 0, history: [{ type: 'disburse', amount: q.amount, at: stamp(), ref: r }]
     };
     state.loans.unshift(l);
@@ -253,7 +285,7 @@ window.CR = (function () {
     state: state, save: save, LENDERS: LENDERS, PRODUCTS: PRODUCTS, COMPANIES: COMPANIES, OFFERS: OFFERS, PENALTY: PENALTY,
     LIMIT: LIMIT, SCORE: SCORE, MERCHANT: MERCHANT,
     offer: offer, offersFor: offersFor, lender: lender, loan: loan, balanceOf: balanceOf, activeLoans: activeLoans,
-    outstanding: outstanding, available: available, quote: quote, amountProblem: amountProblem, statusOf: statusOf,
+    outstanding: outstanding, available: available, quote: quote, feeLabel: feeLabel, instOf: instOf, nextInst: nextInst, amountProblem: amountProblem, statusOf: statusOf,
     takeLoan: takeLoan, repay: repay, paySupplier: paySupplier, supplierByTill: supplierByTill,
     askPin: askPin, helpButton: helpButton, openHelp: openHelp, PICON: PICON, dateLabel: dateLabel, stamp: stamp, addDays: addDays
   };

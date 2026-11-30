@@ -57,7 +57,9 @@
   $('amount').value = $('slider').value;
   $('minL').textContent = CM.money(MIN).replace('.00', '') + ' ETB';
   $('maxL').textContent = CM.money(MAX).replace('.00', '') + ' ETB';
-  $('periods').innerHTML = [7, 14, 30, 60].map(function (d) { return '<button data-d="' + d + '">' + d + ' days</button>'; }).join('');
+  /* Every period the cash offers support (Working Capital and BNPL). */
+  var PERIODS = pool.reduce(function (acc, o) { (o.periods || [o.days]).forEach(function (d) { if (acc.indexOf(d) < 0) acc.push(d); }); return acc; }, []).sort(function (a, b) { return a - b; });
+  $('periods').innerHTML = PERIODS.map(function (d) { return '<button data-d="' + d + '">' + d + ' days</button>'; }).join('');
 
   function amt() { return +$('amount').value || 0; }
   function render() {
@@ -71,14 +73,14 @@
   document.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { days = +b.dataset.d; reset(); }; });
 
   function offerCard(o, a) {
-    var l = CR.lender(o.lender), qt = CR.quote(o, a);
+    var l = CR.lender(o.lender), qt = CR.quote(o, a, days);
     return '<div class="card kvs" style="margin-top:12px"><div class="offer-top" style="margin-bottom:6px">' + CM.bankAv(l, true) + '<b>' + l.bank + ' · ' + CR.PRODUCTS[o.product].title + '</b></div>' +
-      '<div class="kv"><span>Amount</span><b>' + CM.money(a) + ' ETB</b></div><div class="kv"><span>Fee (' + (o.rate * 100).toFixed(1).replace('.0', '') + '%)</span><b>' + CM.money(qt.fee) + ' ETB</b></div>' +
-      '<div class="kv"><span>Period</span><b>' + o.days + ' days</b></div><div class="kv"><span>Due date</span><b>' + CR.dateLabel(qt.due) + '</b></div>' +
+      '<div class="kv"><span>Amount</span><b>' + CM.money(a) + ' ETB</b></div><div class="kv"><span>Fee (' + CR.feeLabel(o) + ')</span><b>' + CM.money(qt.fee) + ' ETB</b></div>' +
+      '<div class="kv"><span>Period</span><b>' + days + ' days' + (qt.instalments.length > 1 ? ', ' + qt.instalments.length + ' instalments' : '') + '</b></div><div class="kv"><span>Due date</span><b>' + CR.dateLabel(qt.due) + '</b></div>' +
       '<div class="kv total"><span>Total to repay</span><b>' + CM.money(qt.total) + ' ETB</b></div></div>';
   }
   function go(o, a) {
-    try { sessionStorage.setItem('cr_req', JSON.stringify({ reqId: 'R' + Date.now(), offer: o.id, amount: a, back: 'cr-quick.html' })); } catch (e) {}
+    try { sessionStorage.setItem('cr_req', JSON.stringify({ reqId: 'R' + Date.now(), offer: o.id, amount: a, days: days, back: 'cr-quick.html' })); } catch (e) {}
     location.href = 'cr-confirm.html';
   }
 
@@ -89,7 +91,9 @@
     $('result').innerHTML = '<div class="card" style="text-align:center;margin-top:14px;padding:22px"><div class="spin" style="width:38px;height:38px;border-width:3px"></div><div class="muted" style="font-size:12.5px;margin-top:12px">Checking your score, limit and offers…</div></div>';
     $('foot').innerHTML = '<button class="btn btn-primary" disabled>Checking…</button>';
     setTimeout(function () {
-      var forPeriod = pool.filter(function (o) { return o.days === days; }).sort(function (x, y) { return x.rate - y.rate; });
+      /* Offers for this period, cheapest total first. */
+      var forPeriod = pool.filter(function (o) { return (o.periods || [o.days]).indexOf(days) >= 0; })
+        .sort(function (x, y) { return CR.quote(x, a, days).total - CR.quote(y, a, days).total; });
       var fit = forPeriod.filter(function (o) { return a >= o.min && a <= Math.min(o.max, CR.available()); })[0];
       if (fit) {
         $('result').innerHTML = '<div class="sec">Your offer</div>' + offerCard(fit, a);

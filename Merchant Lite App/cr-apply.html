@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Apply</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>
+  .page{padding-bottom:120px}.header-title{font-size:19px}
+  .inst{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#f7f9fa;border:1px solid var(--line)}
+  .inst + .inst{margin-top:8px}
+  .inst .num{width:30px;height:30px;border-radius:50%;background:var(--green-l);color:var(--green-d);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .inst .tx{flex:1;min-width:0;font-size:11px;color:var(--muted)}
+  .inst .tx b{display:block;font-size:13px;color:var(--ink)}
+  .inst .amt{text-align:right;font-size:13.5px;font-weight:700}
+  .inst .amt small{display:block;font-size:10.5px;font-weight:600;color:var(--muted)}
+  /* Confirm sheet, like Lehulum's APPLY FOR LOAN sheet. */
+  .badge{display:block;width:max-content;margin:0 auto 12px;padding:4px 12px;border-radius:999px;background:var(--green-l);color:var(--green-d);font-size:10.5px;font-weight:800;letter-spacing:.6px}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">APPLY</div>
+  </div>
+  <div class="page">
+    <div class="offer on" id="offerCard" style="cursor:default"></div>
+
+    <div class="field-label">Amount</div>
+    <div class="field" id="amountField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,000"><span class="suffix">ETB</span></div>
+    <div class="field-note" id="amountNote"></div>
+
+    <div id="periodBox" style="display:none">
+      <div class="sec">Repay in</div>
+      <div class="chips" id="periods"></div>
+    </div>
+
+    <div class="sec">Repayment schedule</div>
+    <div id="schedule"></div>
+
+    <div class="sec">Charges</div>
+    <div class="card kvs" id="charges"></div>
+
+    <label class="consent"><input type="checkbox" id="agree"><span>I agree to the <a href="#" id="termsLink">loan terms</a>. Late repayment adds a 0.5% daily penalty and can lower my credit score.</span></label>
+  </div>
+</div>
+<div class="footer"><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="confSheet">
+  <span class="badge">APPLY FOR LOAN</span>
+  <div style="display:flex;justify-content:center;margin-bottom:10px" id="confLogo"></div>
+  <div class="kvs" id="confBody" style="font-size:12.5px"></div>
+  <div style="height:14px"></div>
+  <div class="btn-row"><button class="btn btn-ghost" onclick="CM.closeSheet()">Cancel</button><button class="btn btn-primary" id="applyBtn">Apply</button></div>
+</div>
+<div class="sheet" id="termsSheet">
+  <div class="sheet-title">Loan terms</div>
+  <div class="kvs" style="font-size:12px">
+    <div class="kv"><span>Access fee</span><b>4% of the amount, once</b></div>
+    <div class="kv"><span>Daily fee</span><b>0.15% of the amount for each day of the loan</b></div>
+    <div class="kv"><span>Repayment</span><b>From your wallet on each instalment date</b></div>
+    <div class="kv"><span>Late payment</span><b>0.5% of the amount per day and a lower score</b></div>
+    <div class="kv"><span>Early repayment</span><b>Allowed any time</b></div>
+  </div>
+  <div style="height:14px"></div>
+  <button class="btn btn-primary" onclick="CM.closeSheet()">Got it</button>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
+  var o = CR.offer(new URLSearchParams(location.search).get('offer'));
+  $('backBtn').innerHTML = I.back;
+  CR.helpButton($('helpBtn'));
+  if (!S.credit) { location.replace('cr-activate.html'); return; }
+  if (!o) { location.replace('cr-home.html'); return; }
+  $('backBtn').onclick = function () { location.href = 'cr-offers.html?product=' + o.product; };
+
+  var l = CR.lender(o.lender), days = o.days;
+  var pct = function (r) { return (r * 100).toFixed(2).replace(/\.?0+$/, '') + '%'; };
+  $('offerCard').innerHTML = '<div class="offer-top">' + CM.bankAv(l, true) + '<b>' + o.name +
+    '<small class="muted" style="display:block;font-size:11px;font-weight:600">' + l.bank + ' · ' + CR.PRODUCTS[o.product].name + '</small></b></div>' +
+    '<div class="offer-grid"><div>CREDIT LIMIT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
+    '<div>FEES<strong>' + CR.feeLabel(o) + '</strong></div><div>INSTALMENTS<strong>' + (o.inst || 1) + '</strong></div></div>';
+
+  /* A period choice only when the offer has more than one. */
+  var periods = o.periods || [o.days];
+  if (periods.length > 1) {
+    $('periodBox').style.display = '';
+    $('periods').innerHTML = periods.map(function (d) { return '<button data-d="' + d + '">' + d + ' days</button>'; }).join('');
+    document.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { days = +b.dataset.d; render(); }; });
+  }
+
+  function amount() { return +$('amount').value || 0; }
+  function dueIn(d) { var n = Math.round((new Date(d) - new Date().setHours(0, 0, 0, 0)) / 864e5); return n === 1 ? 'Due in 1 day' : 'Due in ' + n + ' days'; }
+
+  function render() {
+    document.querySelectorAll('[data-d]').forEach(function (b) { b.classList.toggle('on', +b.dataset.d === days); });
+    var a = amount(), problem = CR.amountProblem(o, a), bad = a && problem;
+    $('amountField').classList.toggle('error', !!bad);
+    $('amountNote').className = 'field-note' + (bad ? ' error' : '');
+    $('amountNote').innerHTML = bad ? problem : 'Available limit: <b>' + CM.money(CR.available()) + ' ETB</b>';
+
+    var q = CR.quote(o, a || 0, days);
+    /* One card per instalment: amount, how soon and the date. */
+    $('schedule').innerHTML = q.instalments.map(function (i) {
+      return '<div class="inst"><span class="num">' + i.n + '</span><span class="tx"><b>Instalment ' + i.n + ' of ' + q.instalments.length + '</b>' + dueIn(i.due) + '</span>' +
+        '<span class="amt">' + CM.money(i.amount) + ' ETB<small>' + CR.dateLabel(i.due) + '</small></span></div>';
+    }).join('');
+    $('charges').innerHTML =
+      '<div class="kv"><span>Access fee (' + pct(o.access) + ')</span><b>' + CM.money(q.access) + ' ETB</b></div>' +
+      '<div class="kv"><span>Daily fee (' + pct(o.daily) + ' × ' + days + ' days)</span><b>' + CM.money(q.dailyFee) + ' ETB</b></div>' +
+      '<div class="kv"><span>Late penalty</span><b>' + CM.money(q.penalty) + ' ETB / day</b></div>' +
+      '<div class="kv total"><span>Total repayment</span><b>' + CM.money(q.total) + ' ETB</b></div>';
+    $('goBtn').disabled = !!problem || !$('agree').checked;
+  }
+
+  $('amount').oninput = function () {
+    var v = this.value.replace(/[^\d.]/g, '').replace(/\.(?=.*\.)/g, '').replace(/(\.\d{2})\d+$/, '$1');
+    if (v !== this.value) this.value = v;
+    render();
+  };
+  $('agree').onchange = render;
+  $('termsLink').onclick = function (e) { e.preventDefault(); CM.openSheet('termsSheet'); };
+
+  /* Confirm as a bottom sheet over this page, then the PIN. */
+  $('goBtn').onclick = function () {
+    var q = CR.quote(o, amount(), days), dates = q.instalments.map(function (i) { return CR.dateLabel(i.due); }).join(' & ');
+    $('confLogo').innerHTML = CM.bankAv(l);
+    $('confBody').innerHTML =
+      '<div class="kv"><span>To</span><b>Working account · ' + CR.MERCHANT.short + '</b></div>' +
+      '<div class="kv"><span>Loan amount</span><b>' + CM.money(q.amount) + ' ETB</b></div>' +
+      '<div class="kv"><span>Access fee (' + pct(o.access) + ')</span><b>' + CM.money(q.access) + ' ETB</b></div>' +
+      '<div class="kv"><span>Daily fee (' + pct(o.daily) + '/day)</span><b>' + CM.money(q.dailyFee) + ' ETB</b></div>' +
+      '<div class="kv"><span>Instalments</span><b>' + q.instalments.length + ' × ' + CM.money(q.instalments[0].amount) + ' ETB</b></div>' +
+      '<div class="kv"><span>Repay by</span><b>' + dates + '</b></div>' +
+      '<div class="kv total"><span>Total repayment</span><b style="color:var(--red-d)">' + CM.money(q.total) + ' ETB</b></div>';
+    CM.openSheet('confSheet');
+  };
+  $('applyBtn').onclick = function () {
+    var a = amount(), req = { reqId: 'R' + Date.now(), offer: o.id, amount: a, days: days };
+    CM.closeSheet();
+    setTimeout(function () {
+      CR.askPin({ title: 'Enter M-PESA PIN', sub: 'Apply for ' + CM.money(a) + ' ETB from ' + l.bank, onOk: function () {
+        var loan = CR.takeLoan(req);
+        location.replace('cr-success.html?id=' + loan.id);
+      } });
+    }, 250);
+  };
+  render();
+})();
+</script>
+</body>
+</html>

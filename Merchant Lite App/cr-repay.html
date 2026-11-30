@@ -51,12 +51,18 @@
   var bal = CR.balanceOf(l), lend = CR.lender(l.lender);
   /* Minimum: 20% of the balance (at least 100 ETB, never more than owed). */
   var MIN = Math.min(bal, Math.max(100, Math.round(bal * 0.2)));
-  var choice = 'full';
+  /* Instalment loans pay the next instalment by default (Lehulum), or all. */
+  var next = l.instalments ? CR.nextInst(l) : null;
+  if (next) MIN = next.left;
+  var choice = next && new URLSearchParams(location.search).get('mode') !== 'all' ? 'min' : 'full';
   $('head').innerHTML = '<div class="kv"><span>Loan</span><b>' + CR.PRODUCTS[l.product].title + ' · ' + lend.bank + '</b></div>' +
-    '<div class="kv"><span>Balance to repay</span><b>' + CM.money(bal) + ' ETB</b></div><div class="kv"><span>Due date</span><b>' + CR.dateLabel(l.due) + '</b></div>';
+    '<div class="kv"><span>Balance to repay</span><b>' + CM.money(bal) + ' ETB</b></div><div class="kv"><span>' + (next ? 'Next due' : 'Due date') + '</span><b>' + CR.dateLabel(next ? next.due : l.due) + '</b></div>';
 
   /* URS FR 11: Full, Minimum and Custom. */
-  var OPTS = [['full', 'Full balance', CM.money(bal) + ' ETB · clears the loan'], ['min', 'Minimum', CM.money(MIN) + ' ETB'], ['custom', 'Custom amount', 'Choose how much to pay now']];
+  var OPTS = next
+    ? [['min', 'Instalment ' + next.n + ' of ' + next.of, CM.money(MIN) + ' ETB' + (next.paid > 0 ? ' left' : '') + ' · due ' + CR.dateLabel(next.due)],
+       ['full', 'Repay all', CM.money(bal) + ' ETB · clears the loan'], ['custom', 'Custom amount', 'Choose how much to pay now']]
+    : [['full', 'Full balance', CM.money(bal) + ' ETB · clears the loan'], ['min', 'Minimum', CM.money(MIN) + ' ETB'], ['custom', 'Custom amount', 'Choose how much to pay now']];
   $('choices').innerHTML = OPTS.map(function (o) {
     return '<button class="opt" data-c="' + o[0] + '"><span style="flex:1;min-width:0"><span class="opt-title" style="display:block;font-size:13.5px">' + o[1] + '</span>' +
       '<span class="opt-sub" style="display:block">' + o[2] + '</span></span><span class="radio"></span></button>';
@@ -91,8 +97,8 @@
       CR.askPin({ title: 'Enter M-PESA PIN', sub: 'Repay ' + CM.money(a) + ' ETB to ' + lend.bank, onOk: function () {
         var r = CR.repay(l.id, a), left = CR.balanceOf(l);
         $('body').innerHTML = '<div class="watermark"></div><div class="sum-card"><div class="result-ico">' + I.check + '</div><div class="result-title">' + (left > 0 ? 'Repayment received' : 'Loan fully repaid') + '</div>' +
-          [['Amount paid', CM.money(r.amount) + ' ETB'], ['Lender', lend.bank], ['Balance left', CM.money(left) + ' ETB'], ['New available limit', CM.money(CR.available()) + ' ETB'],
-           ['New wallet balance', CM.money(S.wallet) + ' ETB'], ['Transaction ID', r.ref], ['Date and time', r.at]].map(function (x) {
+          [['Amount paid', CM.money(r.amount) + ' ETB'], ['Lender', lend.bank], ['Balance left', CM.money(left) + ' ETB'],
+           ['Transaction ID', r.ref], ['Date and time', r.at]].map(function (x) {
             return '<div class="sum-item"><div class="grow"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '</div></div></div>';
           }).join('') + '</div>';
         $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="rcpt">' + I.download + 'Receipt</button><button class="btn btn-primary" onclick="location.href=\'cr-home.html?done=repay\'">Done</button></div>';

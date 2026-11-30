@@ -59,7 +59,9 @@
     item('Lender and product', lend.bank + ' · ' + p.title + (l.company ? ' · ' + CR.COMPANIES[l.company].name : '')) +
     item('Fee', CM.money(l.fee) + ' ETB') +
     item('Total to repay', CM.money(l.total) + ' ETB') +
-    item('Due date', CR.dateLabel(l.due)) +
+    (l.instalments && l.instalments.length > 1
+      ? l.instalments.map(function (i) { return item('Instalment ' + i.n + ' of ' + l.instalments.length, CM.money(i.amount) + ' ETB · ' + CR.dateLabel(i.due)); }).join('')
+      : item('Due date', CR.dateLabel(l.due))) +
     item('Transaction ID', (paid || tx).ref, true) +
     item('Date and time', (paid || tx).at) +
     '<div class="qr-mini"><img src="assets/receipt/qr-placeholder.svg" alt="Receipt QR"><span>Scan to open and verify this receipt.</span></div>';

@@ -21,6 +21,15 @@
   .h-row .tx small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
   .h-row .a{font-size:12.5px;font-weight:700;white-space:nowrap}
   .h-row button{border:none;background:none;cursor:pointer;padding:4px;display:flex}
+  .ins{display:flex;align-items:center;gap:12px;padding:12px 14px}
+  .ins + .ins{border-top:1px solid var(--line)}
+  .ins .tx{flex:1;min-width:0}
+  .ins .tx b{display:block;font-size:12.5px}
+  .ins .tx small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+  .ins .mini{height:4px;border-radius:2px;background:#eef0f2;margin-top:6px;overflow:hidden}
+  .ins .mini i{display:block;height:100%;background:var(--green)}
+  .ins .a{text-align:right;font-size:12.5px;font-weight:700;white-space:nowrap}
+  .ins .a .pill{margin-top:4px}
   .h-row button svg{width:16px;height:16px;stroke:var(--ink-2);fill:none;stroke-width:2}
 </style>
 </head>
@@ -64,6 +73,21 @@
   var lend = CR.lender(l.lender), p = CR.PRODUCTS[l.product], st = CR.statusOf(l), bal = CR.balanceOf(l);
   var paidPct = Math.round(l.paid / l.total * 100);
 
+  /* One row per instalment, coloured like Lehulum: paid, partly paid,
+     overdue, due soon or upcoming. */
+  function instRow(i) {
+    var days = Math.round((new Date(i.due) - new Date().setHours(0, 0, 0, 0)) / 864e5), pill;
+    if (i.left <= 0.004) pill = '<span class="pill ok">Paid</span>';
+    else if (days < 0) pill = '<span class="pill bad">Overdue</span>';
+    else if (i.paid > 0) pill = '<span class="pill warn">Partly paid</span>';
+    else if (days <= 3) pill = '<span class="pill warn">' + (days === 0 ? 'Due today' : 'Due in ' + days + (days === 1 ? ' day' : ' days')) + '</span>';
+    else pill = '<span class="pill idle">Upcoming</span>';
+    return '<div class="ins"><span class="tx"><b>Instalment ' + i.n + ' of ' + i.of + '</b><small>Due ' + CR.dateLabel(i.due) +
+      (i.paid > 0 && i.left > 0.004 ? ' · paid ' + CM.money(i.paid) + ' of ' + CM.money(i.amount) : '') + '</small>' +
+      '<div class="mini"><i style="width:' + Math.round(i.paid / i.amount * 100) + '%"></i></div></span>' +
+      '<span class="a">' + CM.money(i.amount) + ' ETB<br>' + pill + '</span></div>';
+  }
+
   /* URS FR 11: original amount, balance, due date, status and history. */
   var NAMES = { disburse: 'Loan received', repay: 'Repayment', supplier: 'Paid supplier' };
   var ICO = { disburse: I.download, repay: I.check, supplier: I.swap };
@@ -72,6 +96,7 @@
       '<small class="muted" style="display:block;font-weight:600;font-size:11px">' + lend.bank + ' · ' + l.id + '</small></b><span class="pill ' + st.cls + '">' + st.label + '</span></div>' +
       '<div style="margin-top:16px"><div class="bal-k">BALANCE TO REPAY</div><div class="bal-v">' + CM.money(bal) + ' <small style="font-size:13px">ETB</small></div></div>' +
       '<div class="bar"><i style="width:' + paidPct + '%"></i></div><div class="muted" style="font-size:11px;margin-top:6px">' + CM.money(l.paid) + ' of ' + CM.money(l.total) + ' ETB repaid (' + paidPct + '%)</div></div>' +
+    (l.instalments ? '<div class="sec">Instalment detail</div><div class="card" style="padding:0">' + CR.instOf(l).map(instRow).join('') + '</div>' : '') +
     '<div class="sec">History</div><div class="card" style="padding:0">' +
       l.history.slice().reverse().map(function (h) {
         var out = h.type !== 'disburse';
@@ -85,6 +110,12 @@
 
   var left = Math.round((l.amount - (l.supplierPaid || 0)) * 100) / 100;
   var payBtn = l.product === 'fmcg' && left > 0 && bal > 0 ? '<button class="btn btn-ghost" onclick="location.href=\'cr-pay.html?id=' + l.id + '\'">Pay supplier</button>' : '';
+  /* Instalment loans: repay the next instalment or settle the whole loan. */
+  if (l.instalments && bal > 0) {
+    $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" onclick="location.href=\'cr-repay.html?id=' + l.id + '&mode=all\'">Settle all</button>' +
+      '<button class="btn btn-primary" onclick="location.href=\'cr-repay.html?id=' + l.id + '\'">Repay</button></div>';
+    return;
+  }
   $('foot').innerHTML = bal > 0
     ? (payBtn ? '<div class="btn-row">' + payBtn + '<button class="btn btn-primary" onclick="location.href=\'cr-repay.html?id=' + l.id + '\'">Repay</button></div>'
       : '<button class="btn btn-primary" onclick="location.href=\'cr-repay.html?id=' + l.id + '\'">Repay</button>')

@@ -52,7 +52,7 @@
   var o = req && CR.offer(req.offer);
   if (!o || CR.amountProblem(o, req.amount)) { location.replace('cr-home.html'); return; }
 
-  var l = CR.lender(o.lender), qt = CR.quote(o, req.amount), p = CR.PRODUCTS[o.product];
+  var l = CR.lender(o.lender), qt = CR.quote(o, req.amount, req.days), p = CR.PRODUCTS[o.product];
   /* Stock loans go straight to the supplier's till instead of the wallet. */
   var sup = req.till ? CR.supplierByTill(req.till) : null;
   function item(k, v) { return '<div class="sum-item"><div class="grow"><div class="k">' + k + '</div><div class="v">' + v + '</div></div></div>'; }
@@ -63,9 +63,9 @@
     '<div class="sum-name">' + p.title + (o.company ? ' · ' + CR.COMPANIES[o.company].name : '') + '</div>' +
     item('Lender', l.bank) +
     item('Loan amount', CM.money(qt.amount) + ' ETB') +
-    item('Fee (' + (o.rate * 100).toFixed(1).replace('.0', '') + '%)', CM.money(qt.fee) + ' ETB') +
+    item('Fee (' + CR.feeLabel(o) + ')', CM.money(qt.fee) + ' ETB') +
     item('Total to repay', '<b style="color:var(--green-d)">' + CM.money(qt.total) + ' ETB</b>') +
-    item('Repayment period', o.days + ' days, one payment') +
+    item('Repayment period', qt.days + ' days, ' + (qt.instalments.length > 1 ? qt.instalments.length + ' instalments' : 'one payment')) +
     item('Due date', CR.dateLabel(qt.due)) +
     item('Late penalty', CM.money(qt.penalty) + ' ETB per day after the due date') +
     item('Repayment method', 'Wallet, collected on the due date') +
