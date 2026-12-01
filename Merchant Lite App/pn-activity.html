@@ -16,7 +16,6 @@
     <div class="header-title">ACTIVITY LOG</div>
   </div>
   <div class="page">
-    <p class="field-note" style="margin:0 0 12px">Every change to who gets payment notifications, newest first (PRD audit trail).</p>
     <div class="pn-card pn-list" id="log"></div>
   </div>
 </div>
@@ -41,8 +40,8 @@
     var k = ICO[x.what] || ['warn', '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/></svg>'];
     var title = x.who ? x.what + ' ' + CM.esc(x.who) : x.what;
     return '<div class="log-row"><span class="dot ' + k[0] + '">' + k[1] + '</span><span class="tx"><b>' + title + '</b>' +
-      '<small>' + (x.msisdn ? PN.fmtMsisdn(x.msisdn) + ' · ' : '') + 'By owner · ' + PN.dateLabel(x.at) + ', ' + PN.timeLabel(x.at) + '</small></span></div>';
-  }).join('') : '<div class="empty"><b>No activity yet</b>Changes to your employee list show here.</div>';
+      '<small>' + PN.dateLabel(x.at) + ', ' + PN.timeLabel(x.at) + '</small></span></div>';
+  }).join('') : '<div class="empty"><b>No activity yet</b></div>';
 })();
 </script>
 </body>

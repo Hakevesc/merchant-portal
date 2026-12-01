@@ -36,9 +36,9 @@
 <div class="sheet" id="moreSheet">
   <div class="sheet-title">Payment notifications</div>
   <div class="sheet-list">
-    <button class="opt" onclick="location.href='pn-preview.html'"><span class="opt-ico" id="ico1"></span><span><span class="opt-title" style="display:block;font-size:13.5px">What each person receives</span><span class="opt-sub" style="display:block">Owner, employee and customer SMS</span></span></button>
-    <button class="opt" onclick="location.href='pn-activity.html'"><span class="opt-ico" id="ico2"></span><span><span class="opt-title" style="display:block;font-size:13.5px">Activity log</span><span class="opt-sub" style="display:block">Who added, changed or removed employees</span></span></button>
-    <button class="opt" id="helpOpt"><span class="opt-ico" id="ico3"></span><span><span class="opt-title" style="display:block;font-size:13.5px">Need help</span><span class="opt-sub" style="display:block">Call 700 or visit an M-PESA shop</span></span></button>
+    <button class="opt" onclick="location.href='pn-preview.html'"><span class="opt-ico" id="ico1"></span><span><span class="opt-title" style="display:block;font-size:13.5px">SMS preview</span></span></button>
+    <button class="opt" onclick="location.href='pn-activity.html'"><span class="opt-ico" id="ico2"></span><span><span class="opt-title" style="display:block;font-size:13.5px">Activity log</span></span></button>
+    <button class="opt" id="helpOpt"><span class="opt-ico" id="ico3"></span><span><span class="opt-title" style="display:block;font-size:13.5px">Need help</span></span></button>
   </div>
 </div>
 
@@ -62,11 +62,11 @@
   function paintSummary() {
     var L = PN.list(), act = L.filter(function (e) { return e.status === 'active'; }).length, off = L.length - act;
     $('summary').innerHTML = '<div class="pn-sum"><span class="ic">' + BELL + '</span><span class="tx"><b>' + L.length + ' <small>of ' + PN.MAX + ' employees</small></b>' +
-      '<span>Till ' + PN.MERCHANT.short + ' · ' + PN.MERCHANT.name + '</span></span></div>' +
+      '<span>Till ' + PN.MERCHANT.short + '</span></span></div>' +
       '<div class="pn-bar"><i style="width:' + Math.round(L.length / PN.MAX * 100) + '%"></i></div>' +
       '<div class="pn-counts"><div><b>' + act + '</b><small>Active</small></div><div><b>' + off + '</b><small>Inactive</small></div><div><b>' + (PN.MAX - L.length) + '</b><small>Places left</small></div></div>';
     $('alertsOn').checked = S.enabled;
-    $('alertNote').textContent = S.enabled ? 'Active employees get an SMS for every payment to your till.' : 'Off. No employee gets payment SMS. You still do.';
+    $('alertNote').textContent = S.enabled ? 'SMS for every payment' : 'Off for all employees';
   }
   function paintList() {
     var L = PN.list(), q = $('q').value.trim().toLowerCase().replace(/\s/g, '');
@@ -82,11 +82,11 @@
     });
     $('list').innerHTML = v.length ? v.map(function (e) {
       return '<button class="emp" data-e="' + e.id + '"><span class="av' + (e.status === 'active' ? '' : ' off') + '">' + PN.initials(e.name) + '</span>' +
-        '<span class="tx"><b>' + CM.esc(e.name) + '</b><small>' + PN.fmtMsisdn(e.msisdn) + ' · ' + (e.status === 'active' ? 'Last alert ' + PN.ago(e.last).toLowerCase() : 'Not getting alerts') + '</small></span>' +
+        '<span class="tx"><b>' + CM.esc(e.name) + '</b><small>' + PN.fmtMsisdn(e.msisdn) + '</small></span>' +
         PN.pill(e.status) + CHEV + '</button>';
     }).join('') : L.length
-      ? '<div class="empty"><b>No match</b>No employee matches this search or filter.</div>'
-      : '<div class="empty"><b>No employees yet</b>Add the cashiers who should get an SMS when a customer pays your till.</div>';
+      ? '<div class="empty"><b>No match</b></div>'
+      : '<div class="empty"><b>No employees yet</b></div>';
     document.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { location.href = 'pn-employee.html?id=' + b.dataset.e; }; });
   }
 
@@ -100,7 +100,7 @@
   };
   $('q').oninput = paintList;
   $('addBtn').onclick = function () {
-    if (PN.counted() >= PN.MAX) { CM.toast('You have ' + PN.MAX + ' employees, the most allowed. Remove one to add another.'); return; }
+    if (PN.counted() >= PN.MAX) { CM.toast('Limit of ' + PN.MAX + ' employees reached.'); return; }
     location.href = 'pn-add.html';
   };
   var done = new URLSearchParams(location.search).get('done');

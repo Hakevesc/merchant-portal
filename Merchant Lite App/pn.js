@@ -54,7 +54,7 @@ window.PN = (function () {
     var e = find(id); if (!e) return null;
     e.status = status; audit(status === 'active' ? 'Activated' : status === 'inactive' ? 'Deactivated' : 'Removed', e); save(); return e;
   }
-  function setEnabled(on) { state.enabled = on; state.log.unshift({ at: new Date().toISOString(), what: on ? 'Turned on employee alerts' : 'Turned off employee alerts' }); save(); }
+  function setEnabled(on) { state.enabled = on; state.log.unshift({ at: new Date().toISOString(), what: on ? 'Alerts turned on' : 'Alerts turned off' }); save(); }
 
   var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function dateLabel(d) { d = new Date(d); return d.getDate() + ' ' + M[d.getMonth()] + ' ' + d.getFullYear(); }
