@@ -140,9 +140,9 @@
       '<div class="kv"><span>Loan amount</span><b>' + CM.money(q.amount) + ' ETB</b></div>' +
       '<div class="kv"><span>Access fee (' + pct(o.access) + ')</span><b>' + CM.money(q.access) + ' ETB</b></div>' +
       '<div class="kv"><span>Daily fee (' + pct(o.daily) + '/day)</span><b>' + CM.money(q.dailyFee) + ' ETB</b></div>' +
+      '<div class="kv total"><span>Total repayment</span><b style="color:var(--red-d)">' + CM.money(q.total) + ' ETB</b></div>' +
       '<div class="kv"><span>Instalments</span><b>' + q.instalments.length + ' × ' + CM.money(q.instalments[0].amount) + ' ETB</b></div>' +
-      '<div class="kv"><span>Repay by</span><b>' + dates + '</b></div>' +
-      '<div class="kv total"><span>Total repayment</span><b style="color:var(--red-d)">' + CM.money(q.total) + ' ETB</b></div>';
+      '<div class="kv"><span>Repay by</span><b>' + dates + '</b></div>';
     CM.openSheet('confSheet');
   };
   $('applyBtn').onclick = function () {

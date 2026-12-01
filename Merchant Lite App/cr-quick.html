@@ -130,10 +130,11 @@
   function offerCard(o, a) {
     var l = CR.lender(o.lender), qt = CR.quote(o, a, days);
     return '<div class="card kvs" style="margin-top:12px"><div class="offer-top" style="margin-bottom:6px">' + CM.bankAv(l, true) + '<b>' + l.bank + ' · ' + (o.company ? CR.COMPANIES[o.company].name : CR.PRODUCTS[o.product].title) + '</b></div>' +
-      '<div class="kv"><span>Due date</span><b>' + CR.dateLabel(qt.due) + '</b></div>' +
-      '<div class="kv"><span>Amount</span><b>' + CM.money(a) + ' ETB</b></div><div class="kv"><span>Fee (' + CR.feeLabel(o) + ')</span><b>' + CM.money(qt.fee) + ' ETB</b></div>' +
+      /* Order: period, amount, fee, total, due date. */
       '<div class="kv"><span>Period</span><b>' + days + ' days' + (qt.instalments.length > 1 ? ', ' + qt.instalments.length + ' instalments' : '') + '</b></div>' +
-      '<div class="kv total"><span>Total to repay</span><b>' + CM.money(qt.total) + ' ETB</b></div></div>';
+      '<div class="kv"><span>Amount</span><b>' + CM.money(a) + ' ETB</b></div><div class="kv"><span>Fee (' + CR.feeLabel(o) + ')</span><b>' + CM.money(qt.fee) + ' ETB</b></div>' +
+      '<div class="kv total"><span>Total to repay</span><b>' + CM.money(qt.total) + ' ETB</b></div>' +
+      '<div class="kv"><span>Due date</span><b>' + CR.dateLabel(qt.due) + '</b></div></div>';
   }
   function go(o, a) {
     /* Stock loans are paid to the supplier's till, so they continue on the stock page. */
