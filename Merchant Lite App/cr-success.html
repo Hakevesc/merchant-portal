@@ -92,7 +92,7 @@
   $('viewBtn').innerHTML = EYE + 'View Loan';
   $('dlBtn').innerHTML = I.download + 'Receipt';
   $('shareBtn').innerHTML = I.share + 'Share';
-  $('viewBtn').onclick = function () { location.href = 'cr-loans.html'; };
+  $('viewBtn').onclick = function () { location.href = 'cr-home.html?show=loans'; };
   var dl = $('dlBtn');
   dl.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=' + (paid ? 'supplier' : 'disburse'), dl); };
   $('shareBtn').onclick = function () {

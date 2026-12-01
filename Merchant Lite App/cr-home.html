@@ -182,6 +182,12 @@
 
   var done = new URLSearchParams(location.search).get('done');
   if (done === 'repay') CM.toast('Repayment received. Your limit is updated.');
+  /* From View Loan: open on the Credit Accounts list, just under the pinned card. */
+  if (new URLSearchParams(location.search).get('show') === 'loans') {
+    var sec = document.getElementById('loans').previousElementSibling;
+    sec.style.scrollMarginTop = (document.querySelector('.pinned').offsetHeight + 8) + 'px';
+    setTimeout(function () { sec.scrollIntoView({ block: 'start' }); }, 50);
+  }
 })();
 </script>
 </body>
