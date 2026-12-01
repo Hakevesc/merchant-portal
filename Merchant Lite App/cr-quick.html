@@ -7,36 +7,77 @@
 <link rel="stylesheet" href="cm.css">
 <link rel="stylesheet" href="cr.css">
 <style>
-  .page{padding-bottom:120px}
-  .big-amt{text-align:center;margin:-6px 0 4px}
-  .big-amt input{width:100%;border:none;outline:none;background:none;text-align:center;font-family:inherit;font-size:34px;font-weight:700;color:var(--ink)}
-  .big-amt small{font-size:12px;font-weight:700;color:var(--muted)}
-  input[type=range]{width:100%;accent-color:var(--green);margin-top:12px}
-  .range-ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:600}
+  .page{padding-bottom:120px;position:relative;z-index:1}
+  .phone-scroll{position:relative}
+  /* Red hero with the M-PESA pattern (merchant home style). */
+  .red-top{
+    position:absolute;left:0;right:0;top:0;height:205px;z-index:0;overflow:hidden;border-radius:0 0 28px 28px;
+    background:radial-gradient(120% 130% at 18% 0%,#e42a20 0%,#d01c1a 42%,#b81217 78%,#a5101a 100%);
+  }
+  .red-top::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    /* Same pattern size and place as the merchant home header , but smaller so more of the circle shows. */
+    background:url('assets/mpesa-pattern.png') no-repeat right -30px top -40px;background-size:auto 250px;
+    -webkit-mask-image:linear-gradient(100deg,transparent 2%,rgba(0,0,0,.45) 24%,#000 58%);
+    mask-image:linear-gradient(100deg,transparent 2%,rgba(0,0,0,.45) 24%,#000 58%);
+  }
+  .header{background:transparent;position:relative;z-index:1}
+  .header-title{color:#fff}
+  .header .icon-btn svg{stroke:#fff}
+  /* Product tabs: white segmented control on the red. */
+  .seg{display:flex;gap:4px;margin:0 0 14px;padding:4px;border-radius:22px;background:rgba(255,255,255,.18)}
+  .seg button{flex:1;height:34px;border:none;border-radius:18px;background:none;font-family:inherit;font-size:12px;font-weight:700;color:#fff;cursor:pointer;white-space:nowrap}
+  .seg button.on{background:#fff;color:var(--red-d);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  /* Amount card overlapping the hero. */
+  .amt-card{background:#fff;border-radius:22px;padding:18px 18px 14px;box-shadow:0 10px 26px rgba(15,23,42,.12);text-align:center}
+  .amt-card .q{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .big-amt input{width:100%;border:none;outline:none;background:none;text-align:center;font-family:inherit;font-size:44px;font-weight:800;letter-spacing:-1px;color:var(--ink);padding:0;margin-top:4px}
+  .big-amt small{display:block;font-size:14px;font-weight:700;color:var(--muted);margin-top:-4px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;margin:18px 0 8px;border-radius:3px;outline:none;cursor:pointer;
+    background:linear-gradient(90deg,var(--red) 0,var(--red) var(--fill,0%),#e7e9ec var(--fill,0%),#e7e9ec 100%)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--red);border:4px solid #fff;box-shadow:0 2px 8px rgba(196,30,42,.45)}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--red);border:4px solid #fff;box-shadow:0 2px 8px rgba(196,30,42,.45)}
+  .range-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2);font-weight:600}
+  .upto{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:11px 14px;border-radius:14px;background:var(--red-l);font-size:12.5px;color:var(--ink-2)}
+  .upto svg{width:18px;height:18px;flex-shrink:0;fill:var(--red);stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .upto b{color:var(--red-d)}
+  .sec-t{font-size:15px;font-weight:800;color:var(--ink);margin:20px 2px 10px}
+  /* Period chips: number over "days", equal widths. */
+  .days{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+  .days button{height:56px;border-radius:16px;border:1px solid #e5e7eb;background:#fff;font-family:inherit;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.05);color:var(--ink)}
+  .days button b{display:block;font-size:15px;font-weight:800;line-height:1.1}
+  .days button small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+  .days button.on{background:linear-gradient(135deg,#e8343e 0%,#c41e2a 100%);border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(196,30,42,.3)}
+  .days button.on small{color:rgba(255,255,255,.85)}
+  /* Red action buttons on this page. */
+  .btn-red{background:linear-gradient(135deg,#e8343e 0%,#c41e2a 100%);color:#fff;box-shadow:0 8px 18px rgba(196,30,42,.28)}
+  .btn-red:disabled{opacity:.5;box-shadow:none}
 </style>
 </head>
 <body>
 <div class="phone-scroll">
+  <div class="red-top" aria-hidden="true"></div>
   <div class="header">
     <button class="icon-btn" onclick="location.href='cr-home.html'" aria-label="Back" id="backBtn"></button>
     <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
     <div class="header-title">QUICK APPLY</div>
   </div>
   <div class="page" id="body">
-    <div class="card">
-      <div class="muted" style="font-size:11px;font-weight:700;text-align:center;letter-spacing:.4px">HOW MUCH DO YOU NEED?</div>
+    <div class="seg" id="tabs"></div>
+    <div class="amt-card">
+      <div class="q">How much do you need?</div>
       <div class="big-amt"><input id="amount" inputmode="decimal" autocomplete="off" aria-label="Amount"><small>ETB</small></div>
-      <input type="range" id="slider" step="100">
+      <input type="range" id="slider" step="100" aria-label="Amount slider">
       <div class="range-ends"><span id="minL"></span><span id="maxL"></span></div>
     </div>
-    <div class="field-note" id="note" style="text-align:center"></div>
+    <div class="upto" id="note"></div>
 
-    <div class="sec">Repay in</div>
-    <div class="chips" id="periods"></div>
+    <div class="sec-t">Repay in</div>
+    <div class="days" id="periods"></div>
     <div id="result"></div>
   </div>
 </div>
-<div class="footer" id="foot"><button class="btn btn-primary" id="checkBtn">Check my offer</button></div>
+<div class="footer" id="foot"><button class="btn btn-red" id="checkBtn">Check My Offer</button></div>
 <div class="gesture-bar"></div>
 
 <script src="cm.js"></script>
@@ -48,38 +89,55 @@
   CR.helpButton($('helpBtn'));
   if (!CR.state.credit) { location.replace('cr-activate.html'); return; }
 
-  /* Quick Apply draws on the cash products (Working Capital and BNPL). */
-  var pool = CR.OFFERS.filter(function (o) { return o.product === 'wc' || o.product === 'bnpl'; });
-  var MIN = Math.min.apply(null, pool.map(function (o) { return o.min; }));
-  var MAX = Math.min(CR.available(), Math.max.apply(null, pool.map(function (o) { return o.max; })));
-  var days = 14;
-  $('slider').min = MIN; $('slider').max = MAX; $('slider').value = Math.min(5000, MAX);
-  $('amount').value = $('slider').value;
-  $('minL').textContent = CM.money(MIN).replace('.00', '') + ' ETB';
-  $('maxL').textContent = CM.money(MAX).replace('.00', '') + ' ETB';
-  /* Every period the cash offers support (Working Capital and BNPL). */
-  var PERIODS = pool.reduce(function (acc, o) { (o.periods || [o.days]).forEach(function (d) { if (acc.indexOf(d) < 0) acc.push(d); }); return acc; }, []).sort(function (a, b) { return a - b; });
-  $('periods').innerHTML = PERIODS.map(function (d) { return '<button data-d="' + d + '">' + d + ' days</button>'; }).join('');
+  /* Tabs choose which offers Quick Apply looks at. */
+  var CHECK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" stroke="none"/><path d="m7.5 12.5 3 3 6-6.5" fill="none"/></svg>';
+  var TABS = [['all', 'All'], ['fmcg', 'Stock'], ['wc', 'Working Capital']];
+  var tab = 'all', pool, days;
+  $('tabs').innerHTML = TABS.map(function (t) { return '<button data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+  document.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { setTab(b.dataset.t); }; });
+
+  function setTab(t) {
+    tab = t;
+    pool = CR.OFFERS.filter(function (o) { return t === 'all' || o.product === t; });
+    var MIN = Math.min.apply(null, pool.map(function (o) { return o.min; }));
+    var MAX = Math.min(CR.available(), Math.max.apply(null, pool.map(function (o) { return o.max; })));
+    $('slider').min = MIN; $('slider').max = MAX;
+    var a = Math.max(MIN, Math.min(amt() || 5000, MAX));
+    $('slider').value = a; $('amount').value = a;
+    $('minL').textContent = CM.money(MIN).replace('.00', '') + ' ETB';
+    $('maxL').textContent = CM.money(MAX).replace('.00', '') + ' ETB';
+    /* Every period these offers support; keep the chosen one if it's still there. */
+    var PERIODS = pool.reduce(function (acc, o) { (o.periods || [o.days]).forEach(function (d) { if (acc.indexOf(d) < 0) acc.push(d); }); return acc; }, []).sort(function (x, y) { return x - y; });
+    if (PERIODS.indexOf(days) < 0) days = PERIODS.indexOf(14) >= 0 ? 14 : PERIODS[0];
+    $('periods').innerHTML = PERIODS.map(function (d) { return '<button data-d="' + d + '"><b>' + d + '</b><small>days</small></button>'; }).join('');
+    document.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { days = +b.dataset.d; reset(); }; });
+    reset();
+  }
 
   function amt() { return +$('amount').value || 0; }
   function render() {
+    document.querySelectorAll('[data-t]').forEach(function (b) { b.classList.toggle('on', b.dataset.t === tab); });
     document.querySelectorAll('[data-d]').forEach(function (b) { b.classList.toggle('on', +b.dataset.d === days); });
-    $('note').innerHTML = 'Available limit <b>' + CM.money(CR.available()) + ' ETB</b>';
+    var sl = $('slider'), f = (sl.value - sl.min) / ((sl.max - sl.min) || 1) * 100;
+    sl.style.setProperty('--fill', Math.max(0, Math.min(100, f)) + '%');
+    $('note').innerHTML = CHECK + '<span>You can get up to <b>' + CM.money(+sl.max).replace('.00', '') + ' ETB</b></span>';
   }
-  function reset() { $('result').innerHTML = ''; $('foot').innerHTML = '<button class="btn btn-primary" id="checkBtn">Check my offer</button>'; $('checkBtn').onclick = check; render(); }
+  function reset() { $('result').innerHTML = ''; $('foot').innerHTML = '<button class="btn btn-red" id="checkBtn">Check My Offer</button>'; $('checkBtn').onclick = check; render(); }
 
   $('slider').oninput = function () { $('amount').value = this.value; reset(); };
   $('amount').oninput = function () { this.value = this.value.replace(/[^\d.]/g, ''); $('slider').value = amt(); reset(); };
-  document.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { days = +b.dataset.d; reset(); }; });
 
   function offerCard(o, a) {
     var l = CR.lender(o.lender), qt = CR.quote(o, a, days);
-    return '<div class="card kvs" style="margin-top:12px"><div class="offer-top" style="margin-bottom:6px">' + CM.bankAv(l, true) + '<b>' + l.bank + ' · ' + CR.PRODUCTS[o.product].title + '</b></div>' +
+    return '<div class="card kvs" style="margin-top:12px"><div class="offer-top" style="margin-bottom:6px">' + CM.bankAv(l, true) + '<b>' + l.bank + ' · ' + (o.company ? CR.COMPANIES[o.company].name : CR.PRODUCTS[o.product].title) + '</b></div>' +
+      '<div class="kv"><span>Due date</span><b>' + CR.dateLabel(qt.due) + '</b></div>' +
       '<div class="kv"><span>Amount</span><b>' + CM.money(a) + ' ETB</b></div><div class="kv"><span>Fee (' + CR.feeLabel(o) + ')</span><b>' + CM.money(qt.fee) + ' ETB</b></div>' +
-      '<div class="kv"><span>Period</span><b>' + days + ' days' + (qt.instalments.length > 1 ? ', ' + qt.instalments.length + ' instalments' : '') + '</b></div><div class="kv"><span>Due date</span><b>' + CR.dateLabel(qt.due) + '</b></div>' +
+      '<div class="kv"><span>Period</span><b>' + days + ' days' + (qt.instalments.length > 1 ? ', ' + qt.instalments.length + ' instalments' : '') + '</b></div>' +
       '<div class="kv total"><span>Total to repay</span><b>' + CM.money(qt.total) + ' ETB</b></div></div>';
   }
   function go(o, a) {
+    /* Stock loans are paid to the supplier's till, so they continue on the stock page. */
+    if (o.product === 'fmcg') { location.href = 'cr-stock.html?company=' + o.company + '&amount=' + a; return; }
     try { sessionStorage.setItem('cr_req', JSON.stringify({ reqId: 'R' + Date.now(), offer: o.id, amount: a, days: days, back: 'cr-quick.html' })); } catch (e) {}
     location.href = 'cr-confirm.html';
   }
@@ -89,7 +147,7 @@
     var a = amt();
     if (!(a > 0)) { CM.toast('Enter the amount you need.'); return; }
     $('result').innerHTML = '<div class="card" style="text-align:center;margin-top:14px;padding:22px"><div class="spin" style="width:38px;height:38px;border-width:3px"></div><div class="muted" style="font-size:12.5px;margin-top:12px">Checking your score, limit and offers…</div></div>';
-    $('foot').innerHTML = '<button class="btn btn-primary" disabled>Checking…</button>';
+    $('foot').innerHTML = '<button class="btn btn-red" disabled>Checking…</button>';
     setTimeout(function () {
       /* Offers for this period, cheapest total first. */
       var forPeriod = pool.filter(function (o) { return (o.periods || [o.days]).indexOf(days) >= 0; })
@@ -97,7 +155,7 @@
       var fit = forPeriod.filter(function (o) { return a >= o.min && a <= Math.min(o.max, CR.available()); })[0];
       if (fit) {
         $('result').innerHTML = '<div class="sec">Your offer</div>' + offerCard(fit, a);
-        $('foot').innerHTML = '<button class="btn btn-primary" id="goBtn">Continue</button>';
+        $('foot').innerHTML = '<button class="btn btn-red" id="goBtn">Continue</button>';
         $('goBtn').onclick = function () { go(fit, a); };
         return;
       }
@@ -108,7 +166,7 @@
       }).filter(Boolean).sort(function (x, y) { return Math.abs(x.a - a) - Math.abs(y.a - a); })[0];
       if (alt) {
         $('result').innerHTML = '<div class="notice warn" style="margin-top:14px">' + I.alert + '<span>We can’t offer ' + CM.money(a) + ' ETB over ' + days + ' days. The nearest you qualify for is <b>' + CM.money(alt.a) + ' ETB</b>.</span></div>' + offerCard(alt.o, alt.a);
-        $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="chgBtn">Change request</button><button class="btn btn-primary" id="accBtn">Accept</button></div>';
+        $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="chgBtn">Change request</button><button class="btn btn-red" id="accBtn">Accept</button></div>';
         $('accBtn').onclick = function () { go(alt.o, alt.a); };
         $('chgBtn').onclick = function () { $('amount').value = alt.a; $('slider').value = alt.a; reset(); };
         return;
@@ -117,8 +175,7 @@
       $('foot').innerHTML = '<button class="btn btn-ghost" onclick="location.href=\'cr-home.html\'">See standard offers</button>';
     }, 1500);
   }
-  $('checkBtn').onclick = check;
-  render();
+  setTab('all');
 })();
 </script>
 </body>

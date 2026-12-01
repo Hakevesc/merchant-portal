@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="cm.css">
 <link rel="stylesheet" href="cr.css">
 <style>
-  .page{padding-bottom:40px}
+  .page{padding-bottom:110px}
   /* Red band behind the white balance card (merchant home style). */
   /* Red top with the M-PESA pattern, as on the merchant home. Header and
      band sit on it, so the header scrolls with the page here. */
@@ -18,7 +18,8 @@
   }
   .red-top::after{
     content:'';position:absolute;inset:0;pointer-events:none;
-    background:url('assets/mpesa-pattern.png') no-repeat right bottom;background-size:auto 205%;
+    /* Same pattern size and place as the merchant home header , but smaller so more of the circle shows. */
+    background:url('assets/mpesa-pattern.png') no-repeat right -30px top -40px;background-size:auto 250px;
     -webkit-mask-image:linear-gradient(100deg,transparent 2%,rgba(0,0,0,.45) 24%,#000 58%);
     mask-image:linear-gradient(100deg,transparent 2%,rgba(0,0,0,.45) 24%,#000 58%);
   }
@@ -39,15 +40,21 @@
   .b-unit{font-size:.56em;font-weight:700;color:#6b6b6b;letter-spacing:0;margin-left:3px}
   .b-divider{height:1px;background:#eee;margin:11px 0 10px}
   .eye-btn{border:none;background:none;padding:0;cursor:pointer;display:flex}
+  /* Score gauge in the card's top-right corner. */
+  .score-col{flex:0 0 108px;text-align:center;text-decoration:none;color:inherit;cursor:pointer}
+  .score-col .b-label{margin-bottom:0}
+  .gauge{display:block;width:108px;height:72px}
   .eye-btn svg{width:18px;height:18px}
-  .quick{
-    display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px;border-radius:14px;cursor:pointer;text-decoration:none;
-    background:#fff;border:1.5px dashed var(--green);color:inherit;
+  .quick-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:26px;text-decoration:none;
+    background:linear-gradient(135deg,#e8343e 0%,#c41e2a 100%);color:#fff;font-size:13.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+    box-shadow:0 8px 18px rgba(196,30,42,.28);
   }
-  .quick .qico{width:40px;height:40px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-  .quick .qico svg{width:20px;height:20px;fill:#fff;stroke:none}
-  .quick b{display:block;font-size:14px}
-  .quick small{font-size:11.5px;color:var(--muted)}
+  .quick-btn svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  /* Supplier logos on the Stock on credit row, overlapping like the bank logos. */
+  .co-stack{display:flex;margin-right:4px}
+  .co-stack .co-logo{border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  .co-stack .co-logo + .co-logo{margin-left:-8px}
   .loan-row{display:flex;align-items:center;gap:12px;padding:13px 14px;text-decoration:none;color:inherit}
   .loan-row + .loan-row{border-top:1px solid var(--line)}
   .loan-row .tx{flex:1;min-width:0}
@@ -70,7 +77,6 @@
   </div>
   <div class="pin-body">
     <div class="red-band"><div class="bal-card" id="hero"></div></div>
-    <a class="quick" href="cr-quick.html"><span class="qico" id="boltIco"></span><span><b>Quick Apply</b><small>Tell us how much you need and for how long</small></span></a>
   </div>
   </div>
   <div class="page">
@@ -78,10 +84,14 @@
     <div class="sec">Loan products</div>
     <div id="products"></div>
 
-    <div class="sec">Loans taken <span id="loanCount"></span></div>
-    <div class="card" style="padding:0" id="loans"></div>
+    <div class="sec">Credit Accounts <span id="loanCount"></span></div>
+    <div id="loans"></div>
+
+    <div class="sec">Transactions</div>
+    <div class="card" style="padding:0" id="txns"></div>
   </div>
 </div>
+<div class="footer" style="box-shadow:none"><a class="quick-btn" href="cr-quick.html" id="quickBtn"></a></div>
 <div class="gesture-bar"></div>
 
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
@@ -102,7 +112,7 @@
   document.getElementById('backBtn').innerHTML = I.back;
   document.getElementById('moreBtn').innerHTML = CR.PICON.dots;
   document.getElementById('moreBtn').querySelector('svg').style.cssText = 'fill:#fff;stroke:none';
-  document.getElementById('boltIco').innerHTML = CR.PICON.bolt;
+  document.getElementById('quickBtn').innerHTML = CR.PICON.bolt + 'Quick Apply';
   document.getElementById('helpIco').innerHTML = I.info;
   document.getElementById('outIco').innerHTML = I.x;
   if (!S.credit) { location.replace('cr-activate.html'); return; }
@@ -118,7 +128,7 @@
     document.getElementById('hero').innerHTML =
       '<div class="b-grid"><div class="b-col"><div class="b-label">Available Limit</div>' +
         '<div class="b-value"><span>' + amt + '<small class="b-unit">ETB</small></span><button class="eye-btn" id="eyeBtn" aria-label="' + (hidden ? 'Show' : 'Hide') + ' limit">' + (hidden ? EYE_OFF : EYE) + '</button></div></div>' +
-        '<div class="b-col" style="flex:0 0 96px"><div class="b-label">Credit Score</div><div class="b-value small">' + CR.SCORE + '<small class="b-unit">Good</small></div></div></div>' +
+        '<a class="b-col score-col" href="cr-score.html" aria-label="Open credit score"><div class="b-label">Credit Score</div>' + CR.gauge(CR.score()) + '</a></div>' +
       '<div class="b-divider"></div>' +
       '<div class="b-grid"><div class="b-col"><div class="b-label">Total Unpaid</div><div class="b-value small">' + CM.money(CR.outstanding()) + '<small class="b-unit">ETB</small></div></div>' +
         '<div class="b-col" style="flex:0 0 96px"><div class="b-label">Active Loans</div><div class="b-value small">' + CR.activeLoans().length + '</div></div></div>';
@@ -131,17 +141,13 @@
     var p = CR.PRODUCTS[k];
     /* FMCG chooses a company first (URS FR 05); the others go straight to offers. */
     var href = k === 'fmcg' ? 'cr-companies.html' : 'cr-offers.html?product=' + k;
-    return '<a class="prod" href="' + href + '"><span class="ico">' + CR.PICON[p.icon] + '</span><span class="tx"><b>' + p.title + '</b></span>' + CHEV + '</a>';
+    var logos = k === 'fmcg' ? '<span class="co-stack">' + Object.keys(CR.COMPANIES).map(function (c) { return CR.coLogo(CR.COMPANIES[c], 26); }).join('') + '</span>' : '';
+    return '<a class="prod" href="' + href + '"><span class="ico">' + CR.PICON[p.icon] + '</span><span class="tx"><b>' + p.title + '</b></span>' + logos + CHEV + '</a>';
   }).join('');
 
-  var loans = S.loans.slice().sort(function (a, b) { return CR.balanceOf(b) - CR.balanceOf(a) || new Date(a.due) - new Date(b.due); });
   document.getElementById('loanCount').textContent = CR.activeLoans().length + ' active';
-  document.getElementById('loans').innerHTML = loans.length ? loans.map(function (l) {
-    var st = CR.statusOf(l), p = CR.PRODUCTS[l.product], lend = CR.lender(l.lender);
-    return '<a class="loan-row" href="cr-loan.html?id=' + l.id + '">' + CM.bankAv(lend, true) +
-      '<span class="tx"><b>' + p.title + (l.company ? ' · ' + CR.COMPANIES[l.company].name : '') + '</b><small>' + lend.bank + ' · due ' + CR.dateLabel(l.due) + '</small></span>' +
-      '<span class="amt">' + CM.money(CR.balanceOf(l)) + ' ETB<br><span class="pill ' + st.cls + '">' + st.label + '</span></span></a>';
-  }).join('') : '<div class="empty"><b>No loans yet</b>Loans you take show here with their due date and status.</div>';
+  CR.renderAccounts(document.getElementById('loans'));
+  CR.renderTxns(document.getElementById('txns'), 5);
 
   /* ---- Settings: help and opt-out (URS FR 13) ---- */
   document.getElementById('moreBtn').onclick = function () { CM.openSheet('moreSheet'); };

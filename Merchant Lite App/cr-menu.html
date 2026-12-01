@@ -82,21 +82,27 @@
 
   .page{padding:0 16px 40px}
 
-  /* ---------- Horizontal quick pills (Repay Loan / Deposit Now) ---------- */
+  /* ---------- Horizontal quick pills (Quick Apply / Deposit Now) ---------- */
   .pill-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
   .pill-btn{
-    display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:14px;
+    display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;
     background:#fff;border:1px solid #eceef2;box-shadow:0 2px 8px rgba(0,0,0,.04);
     cursor:pointer;font-family:inherit;text-align:left;transition:transform .12s;
   }
   .pill-btn:active{transform:scale(.98)}
-  .pill-ico{
-    width:32px;height:32px;border-radius:10px;background:#fef2f2;color:var(--red);
-    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  /* Square icon box, fixed size so it never stretches. */
+  .pill-btn .pill-ico{
+    flex:0 0 40px;width:40px;height:40px;border-radius:11px;background:#fef2f2;color:var(--red);
+    display:flex;align-items:center;justify-content:center;
   }
-  .pill-ico svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .pill-btn span{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink)}
+  .pill-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pill-btn > span:not(.pill-ico){flex:1;min-width:0;font-size:12.5px;font-weight:700;line-height:1.25;color:var(--ink)}
   .pill-btn .chev{width:15px;height:15px;stroke:#9ca3af;flex-shrink:0}
+  /* Quick Apply: the red credit button. */
+  .pill-btn.red{background:linear-gradient(135deg,#e8343e 0%,#c41e2a 100%);border-color:transparent;box-shadow:0 6px 14px rgba(196,30,42,.25)}
+  .pill-btn.red .pill-ico{background:rgba(255,255,255,.18);color:#fff}
+  .pill-btn.red > span:not(.pill-ico){color:#fff}
+  .pill-btn.red .chev{stroke:#fff}
 
   /* ---------- 2x2 Quick action grid (matches index.html green-bordered style) ---------- */
   .qa-grid{
@@ -167,14 +173,14 @@
 
   <div class="page">
     <div class="pill-row">
-      <button class="pill-btn" id="repayQuick">
+      <button class="pill-btn red" id="repayQuick">
         <span class="pill-ico" id="repayIco"></span>
-        <span>Repay Loan</span>
+        <span>Quick<br>Apply</span>
         <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button class="pill-btn" id="depositQuick">
         <span class="pill-ico" id="depositIco"></span>
-        <span>Deposit Now</span>
+        <span>Deposit<br>Now</span>
         <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
       </button>
     </div>
@@ -235,7 +241,7 @@
     CM.toast(active.length ? active.length + ' active credit' + (active.length > 1 ? 's' : '') + ' — tap Upcoming Payments to review.' : 'All caught up. No pending alerts.');
   };
   document.getElementById('savIco').outerHTML = I.info;
-  document.getElementById('repayIco').innerHTML = CR.PICON.cash;
+  document.getElementById('repayIco').innerHTML = CR.PICON.bolt;
   document.getElementById('depositIco').innerHTML = DEPOSIT;
   document.getElementById('qaTermIco').innerHTML = HAND_COIN;
   document.getElementById('qaSavIco').innerHTML = PIG;
@@ -296,9 +302,7 @@
   document.getElementById('qaSavings').onclick = openSavings;
 
   document.getElementById('repayQuick').onclick = function () {
-    if (!S.credit) { location.href = 'cr-activate.html'; return; }
-    if (active.length) location.href = 'cr-repay.html?id=' + active[0].id;
-    else CM.toast('You have no active loans to repay.');
+    location.href = S.credit ? 'cr-quick.html' : 'cr-activate.html';
   };
   document.getElementById('qaTerm').onclick = function () { location.href = S.credit ? 'cr-offers.html' : 'cr-activate.html'; };
   document.getElementById('qaStock').onclick = function () { location.href = S.credit ? 'cr-companies.html' : 'cr-activate.html'; };

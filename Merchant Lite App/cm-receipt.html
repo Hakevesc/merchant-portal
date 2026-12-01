@@ -167,7 +167,7 @@
       row('መጠን', 'AMOUNT', birr(crh.amount)) + row('የብድር መታወቂያ', 'LOAN ID', crl.id) +
       row('የግብይት መታወቂያ', 'TRANSACTION ID', crh.ref) + row('የግብይት ዝርዝር', 'TRANSACTION DETAIL', detail);
     var sub = crk === 'disburse'
-      ? '<tr class="sum"><td colspan="2">የአገልግሎት ክፍያ / FEE' + (crl.access ? ' (ACCESS + DAILY)' : ' (' + (crl.rate * 100).toFixed(1).replace('.0', '') + '%)') + '</td><td class="amount-cell">' + birr(crl.fee) + '</td></tr>' +
+      ? '<tr class="sum"><td colspan="2">የአገልግሎት ክፍያ / FEES' + (crl.access || crl.interest ? '' : ' (' + (crl.rate * 100).toFixed(1).replace('.0', '') + '%)') + '</td><td class="amount-cell">' + birr(crl.fee) + '</td></tr>' +
         '<tr class="total-row sum"><td colspan="2">ጠቅላላ የሚመለስ / TOTAL TO REPAY</td><td class="amount-cell">' + birr(crl.total) + '</td></tr>'
       : crk === 'repay'
       ? '<tr class="sum"><td colspan="2">ቀሪ ዕዳ / BALANCE LEFT</td><td class="amount-cell">' + birr(CR.balanceOf(crl)) + '</td></tr>' +

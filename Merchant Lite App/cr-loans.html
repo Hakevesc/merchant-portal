@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My loans</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>.page{padding-bottom:40px}.sec .muted{float:right;font-weight:600;text-transform:none;letter-spacing:0}</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='cr-home.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">MY LOANS</div>
+  </div>
+  <div class="page">
+    <div class="sec">Credit Accounts <span class="muted" id="count"></span></div>
+    <div id="loans"></div>
+    <div class="sec">Transactions</div>
+    <div class="card" style="padding:0" id="txns"></div>
+  </div>
+</div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  document.getElementById('backBtn').innerHTML = CM.ICON.back;
+  CR.helpButton(document.getElementById('helpBtn'));
+  if (!CR.state.credit) { location.replace('cr-activate.html'); return; }
+  document.getElementById('count').textContent = CR.activeLoans().length + ' active';
+  CR.renderAccounts(document.getElementById('loans'));
+  CR.renderTxns(document.getElementById('txns'));
+})();
+</script>
+</body>
+</html>

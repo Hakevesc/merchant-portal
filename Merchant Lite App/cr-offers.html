@@ -7,8 +7,12 @@
 <link rel="stylesheet" href="cm.css">
 <link rel="stylesheet" href="cr.css">
 <style>
-  .page{padding-bottom:40px}.header-title{font-size:19px}
-  .offer{padding:14px 16px}
+  .page{padding-bottom:40px}
+  .filters{margin:6px 0 14px}
+  .offer{padding:14px 16px;border:none;border-radius:18px;box-shadow:0 2px 14px rgba(15,23,42,.08)}
+  .offer + .offer{margin-top:12px}
+  .offer-top .bank-av{width:40px;height:40px}
+  .dd{background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.05)}
   .offer-top b{font-size:15px}
   .go{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#f1f2f4;display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .go svg{width:15px;height:15px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -21,13 +25,15 @@
   /* Term-loan cards (Working Capital), like Lehulum's offer cards. */
   .tl-card{cursor:default}
   .tl-card .offer-top b small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
-  .tl-cond{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
-  .tl-cond summary{font-size:12px;font-weight:700;color:var(--green-d);cursor:pointer;list-style:none}
-  .tl-cond summary::-webkit-details-marker{display:none}
-  .tl-cond summary::after{content:' ›';}
-  .tl-cond[open] summary::after{content:' ˅'}
-  .tl-cond .kvs{margin-top:6px;font-size:12px}
-  .tl-apply{margin-top:12px;height:42px;font-size:12.5px}
+  /* Loan conditions toggle and Apply on one row; conditions open below. */
+  .tl-row{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .tl-toggle{display:flex;align-items:center;gap:4px;border:none;background:none;padding:0;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--green-d);cursor:pointer}
+  .tl-toggle svg{width:15px;height:15px;stroke:var(--green-d);fill:none;stroke-width:2.4;transition:transform .2s}
+  .tl-card.open .tl-toggle svg{transform:rotate(180deg)}
+  .tl-apply{margin-left:auto;width:auto;min-width:120px;height:40px;padding:0 26px;font-size:12.5px}
+  .tl-cond{display:none;margin-top:10px}
+  .tl-card.open .tl-cond{display:block}
+  .tl-cond .kvs{font-size:12px}
 </style>
 </head>
 <body>
@@ -38,7 +44,10 @@
     <div class="header-title" id="title">LOAN OFFERS</div>
   </div>
   <div class="page">
-    <div class="chips" id="periods"></div>
+    <div class="filters">
+      <div class="dd-wrap"><button type="button" class="dd" id="bankDd" aria-haspopup="listbox" aria-expanded="false"></button><div class="dd-menu" id="bankMenu" role="listbox"></div></div>
+      <div class="dd-wrap"><button type="button" class="dd" id="periodDd" aria-haspopup="listbox" aria-expanded="false"></button><div class="dd-menu" id="periodMenu" role="listbox" style="left:auto;right:0"></div></div>
+    </div>
     <div style="margin-top:12px" id="offers"></div>
   </div>
 </div>
@@ -58,29 +67,49 @@
   if (product === 'fmcg' && !company) { location.replace('cr-companies.html'); return; }
 
   $('title').textContent = (company ? CR.COMPANIES[company].name : CR.PRODUCTS[product].title).toUpperCase();
-  var all = CR.offersFor(product, company), period = 'all';
+  var all = CR.offersFor(product, company), bank = '', period = 'all';
   var CHEV = '<span class="go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
 
   /* URS FR 06: the offers, with period filters. Picking one opens the amount screen. */
-  /* The filters follow the periods these offers actually have. */
-  var PERIODS = ['all'].concat(all.reduce(function (acc, o) { (o.periods || [o.days]).forEach(function (d) { if (acc.indexOf(d) < 0) acc.push(d); }); return acc; }, []).sort(function (a, b) { return a - b; }));
-  $('periods').innerHTML = PERIODS.map(function (p) { return '<button data-p="' + p + '">' + (p === 'all' ? 'All' : p + ' days') + '</button>'; }).join('');
-  document.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { period = b.dataset.p; render(); }; });
+  /* Bank and period dropdowns, like Lehulum's Term Loan filters. */
+  var CARET = '<svg class="caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+  var BANKS = all.reduce(function (acc, x) { if (acc.indexOf(x.lender) < 0) acc.push(x.lender); return acc; }, []);
+  var PERIODS = all.reduce(function (acc, x) { (x.periods || [x.days]).forEach(function (d) { if (acc.indexOf(d) < 0) acc.push(d); }); return acc; }, []).sort(function (x, y) { return x - y; });
+  $('bankDd').onclick = function (e) {
+    e.stopPropagation();
+    CR.dropdown(this, $('bankMenu'), [{ id: '', label: 'All Banks', av: CR.ALL_AV }].concat(BANKS.map(function (id) {
+      return { id: id, label: CR.lender(id).bank, av: CM.bankAv(CR.lender(id), true) };
+    })), bank, function (v) { bank = v; render(); });
+  };
+  $('periodDd').onclick = function (e) {
+    e.stopPropagation();
+    CR.dropdown(this, $('periodMenu'), [{ id: 'all', label: 'All Periods', av: CR.ALL_AV }].concat(PERIODS.map(function (d) {
+      return { id: String(d), label: d + ' days', av: '<span class="di">' + CM.ICON.clock + '</span>' };
+    })), String(period), function (v) { period = v; render(); });
+  };
 
   function render() {
-    document.querySelectorAll('[data-p]').forEach(function (b) { b.classList.toggle('on', b.dataset.p === String(period)); });
-    var v = all.filter(function (o) { return period === 'all' || (o.periods || [o.days]).indexOf(+period) >= 0; });
+    var bk = bank ? CR.lender(bank) : null;
+    $('bankDd').innerHTML = (bk ? CM.bankAv(bk, true) : '') + '<span class="t">' + (bk ? bk.bank : 'All Banks') + '</span>' + CARET;
+    $('periodDd').innerHTML = '<span class="t">' + (period === 'all' ? 'All Periods' : period + ' days') + '</span>' + CARET;
+    $('bankDd').classList.toggle('on', !!bank);
+    $('periodDd').classList.toggle('on', period !== 'all');
+    var v = all.filter(function (o) { return (period === 'all' || (o.periods || [o.days]).indexOf(+period) >= 0) && (!bank || o.lender === bank); });
     $('offers').innerHTML = v.length ? v.map(function (o) {
-      var l = CR.lender(o.lender);
+      var l = CR.lender(o.lender), p = CR.PRODUCTS[o.product];
       if (o.access != null) return termCard(o, l);
-      return '<button class="offer" data-o="' + o.id + '"><div class="offer-top">' + CM.bankAv(l, true) + '<b>' + l.bank + '</b>' + CHEV + '</div><div class="offer-grid">' +
-        '<div>AMOUNT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
-        '<div>FEE<strong>' + (o.rate * 100).toFixed(1).replace('.0', '') + '%</strong></div>' +
-        '<div>PERIOD<strong>' + o.days + ' days</strong></div></div></button>';
-    }).join('') : '<div class="card empty"><b>No offer available</b>There’s no offer for you for this period. Try another period.</div>';
+      /* Same card as Working Capital: name, lender, limit, fee, period, Apply. */
+      return '<div class="offer tl-card"><div class="offer-top">' + CM.bankAv(l, true) + '<b>' + o.days + '-Day ' + p.title + '<small>' + l.bank + '</small></b></div>' +
+        '<div class="offer-grid"><div>CREDIT LIMIT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
+        '<div>FEE<strong>' + CR.pct(o.rate) + '</strong></div><div>REPAY IN<strong>' + o.days + ' days</strong></div></div>' +
+        '<div class="tl-row"><button type="button" class="tl-toggle">Loan conditions<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' + '<button class="btn btn-primary tl-apply" data-o="' + o.id + '">Apply</button>' + '</div><div class="tl-cond"><div class="kvs">' +
+          '<div class="kv"><span>Fee</span><b>' + CR.pct(o.rate) + ' of the amount</b></div><div class="kv"><span>Late penalty / day</span><b>' + CR.pct(CR.PENALTY) + '</b></div>' +
+          '<div class="kv"><span>Repayment</span><b>One payment after ' + o.days + ' days</b></div></div></div></div>';
+    }).join('') : '<div class="card empty"><b>No offer available</b>No offer matches these filters. Try another bank or period.</div>';
     document.querySelectorAll('[data-o]').forEach(function (b) {
       b.onclick = function () { location.href = 'cr-amount.html?offer=' + b.dataset.o; };
     });
+    document.querySelectorAll('.tl-toggle').forEach(function (t) { t.onclick = function () { t.closest('.tl-card').classList.toggle('open'); }; });
     document.querySelectorAll('[data-apply]').forEach(function (b) {
       b.onclick = function () { location.href = 'cr-apply.html?offer=' + b.dataset.apply; };
     });
@@ -93,10 +122,9 @@
     return '<div class="offer tl-card"><div class="offer-top">' + CM.bankAv(l, true) + '<b>' + o.name + '<small>' + l.bank + '</small></b></div>' +
       '<div class="offer-grid"><div>CREDIT LIMIT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
       '<div>REPAY IN<strong>' + (o.periods || [o.days]).join(' / ') + ' days</strong></div><div>INSTALMENTS<strong>' + (o.inst || 1) + '</strong></div></div>' +
-      '<details class="tl-cond"><summary>Loan conditions</summary><div class="kvs">' +
+      '<div class="tl-row"><button type="button" class="tl-toggle">Loan conditions<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' + '<button class="btn btn-primary tl-apply" data-apply="' + o.id + '">Apply</button>' + '</div><div class="tl-cond"><div class="kvs">' +
         '<div class="kv"><span>Access fee</span><b>' + pct(o.access) + '</b></div><div class="kv"><span>Daily fee</span><b>' + pct(o.daily) + '</b></div>' +
-        '<div class="kv"><span>Late penalty / day</span><b>' + pct(CR.PENALTY) + '</b></div><div class="kv"><span>Instalments</span><b>' + (o.inst || 1) + '</b></div></div></details>' +
-      '<button class="btn btn-primary tl-apply" data-apply="' + o.id + '">Apply</button></div>';
+        '<div class="kv"><span>Late penalty / day</span><b>' + pct(CR.PENALTY) + '</b></div><div class="kv"><span>Instalments</span><b>' + (o.inst || 1) + '</b></div></div></div></div>';
   }
   render();
 })();

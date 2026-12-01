@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="cm.css">
 <link rel="stylesheet" href="cr.css">
 <style>
-  .page{padding-bottom:120px}
+  .page{padding-bottom:160px}
 </style>
 </head>
 <body>
@@ -20,10 +20,9 @@
   <div class="page">
     <div class="watermark"></div>
     <div class="sum-card" id="summary"></div>
-    <label class="consent"><input type="checkbox" id="agree"><span id="termsNote"></span></label>
   </div>
 </div>
-<div class="footer"><button class="btn btn-primary" id="confirmBtn" disabled>Confirm</button></div>
+<div class="footer"><label class="consent" style="margin:0 0 12px"><input type="checkbox" id="agree"><span id="termsNote"></span></label><button class="btn btn-primary" id="confirmBtn" disabled>Confirm</button></div>
 <div class="gesture-bar"></div>
 
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
@@ -61,15 +60,17 @@
   $('summary').innerHTML =
     '<div style="display:flex;justify-content:center;margin-bottom:6px">' + CM.bankAv(l) + '</div>' +
     '<div class="sum-name">' + p.title + (o.company ? ' · ' + CR.COMPANIES[o.company].name : '') + '</div>' +
+    /* Order: lender, repayment period, loan amount, every fee, total,
+       due date, repayment method, then where the money goes. */
     item('Lender', l.bank) +
-    item('Loan amount', CM.money(qt.amount) + ' ETB') +
-    item('Fee (' + CR.feeLabel(o) + ')', CM.money(qt.fee) + ' ETB') +
-    item('Total to repay', '<b style="color:var(--green-d)">' + CM.money(qt.total) + ' ETB</b>') +
     item('Repayment period', qt.days + ' days, ' + (qt.instalments.length > 1 ? qt.instalments.length + ' instalments' : 'one payment')) +
-    item('Due date', CR.dateLabel(qt.due)) +
-    item('Late penalty', CM.money(qt.penalty) + ' ETB per day after the due date') +
+    item('Loan amount', CM.money(qt.amount) + ' ETB') +
+    CR.feeRows(o, qt).map(function (r) { return item(r[0], CM.money(r[1]) + ' ETB'); }).join('') +
+    item('Late penalty (' + CR.pct(CR.PENALTY) + '/Day)', '0.00 ETB') +
+    item('Total repayment', '<b style="color:var(--green-d)">' + CM.money(qt.total) + ' ETB</b>') +
+    item('Due date', CR.dateLabel(qt.due) + ' (' + qt.days + ' days)') +
     item('Repayment method', 'Wallet, collected on the due date') +
-    (sup ? item('Paid to', sup.name + ' · Till ' + req.till) + (req.note ? item('Narrative', CM.esc(req.note)) : '')
+    (sup ? item('Paid to', sup.name + ' · Till ' + req.till) + (req.note ? item('Description', CM.esc(req.note)) : '')
          : item('Disbursement account', 'Working account · ' + CR.MERCHANT.name + ' ' + CR.MERCHANT.short));
   $('termsNote').innerHTML = 'I agree to ' + l.bank + '’s loan terms. <a href="#" id="termsLink">Full terms</a>';
   /* Confirm only once the terms are accepted. */

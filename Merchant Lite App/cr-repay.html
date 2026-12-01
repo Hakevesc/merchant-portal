@@ -6,7 +6,17 @@
 <title>Repay</title>
 <link rel="stylesheet" href="cm.css">
 <link rel="stylesheet" href="cr.css">
-<style>.page{position:relative;z-index:0;padding-bottom:120px}.opt + .opt{margin-top:10px}</style>
+<style>.page{position:relative;z-index:0;padding-bottom:120px}.opt + .opt{margin-top:10px}
+  .rp-tag{flex-shrink:0;padding:4px 10px;border-radius:999px;background:#f1f2f4;color:#4b5563;font-size:11px;font-weight:600}
+  .rp-inst{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .rp-inst .k{font-size:13px;font-weight:700;color:var(--ink)}
+  .rp-inst .d{margin-left:auto;text-align:right}
+  .rp-inst .d small{display:block;font-size:11px;color:var(--muted)}
+  .rp-inst .d b{font-size:13.5px;color:var(--ink)} .rp-inst .d b.hot{color:var(--red-d)}
+  .rp-label{font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:10px}
+  .rp-all{display:block;width:100%;height:48px;margin-top:14px;border:1.5px solid var(--red);border-radius:12px;background:#fff;color:var(--red-d);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .rp-all.on{background:var(--red-l)}
+</style>
 </head>
 <body>
 <div class="phone-scroll">
@@ -16,14 +26,14 @@
     <div class="header-title">REPAY LOAN</div>
   </div>
   <div class="page" id="body">
-    <div class="card kvs" id="head"></div>
-    <div class="sec">How much?</div>
-    <div id="choices"></div>
-    <div id="customBox" style="display:none">
-      <div class="field-label">Custom amount</div>
+    <div class="loan-sum" id="head"></div>
+    <div class="sec">Choose Repayment</div>
+    <div class="loan-sum">
+      <div class="rp-label">Set Partial Amount</div>
       <div class="field" id="customField"><input id="custom" inputmode="decimal" autocomplete="off" placeholder="Enter amount"><span class="suffix">ETB</span></div>
+      <div class="field-note" id="note"></div>
+      <button type="button" class="rp-all" id="allBtn"></button>
     </div>
-    <div class="field-note" id="note"></div>
   </div>
 </div>
 <div class="footer" id="foot"><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
@@ -54,32 +64,28 @@
   /* Instalment loans pay the next instalment by default (Lehulum), or all. */
   var next = l.instalments ? CR.nextInst(l) : null;
   if (next) MIN = next.left;
-  var choice = next && new URLSearchParams(location.search).get('mode') !== 'all' ? 'min' : 'full';
-  $('head').innerHTML = '<div class="kv"><span>Loan</span><b>' + CR.PRODUCTS[l.product].title + ' · ' + lend.bank + '</b></div>' +
-    '<div class="kv"><span>Balance to repay</span><b>' + CM.money(bal) + ' ETB</b></div><div class="kv"><span>' + (next ? 'Next due' : 'Due date') + '</span><b>' + CR.dateLabel(next ? next.due : l.due) + '</b></div>';
+  /* Compact head: the loan and the instalment due now. */
+  var due = next ? next.due : l.due, dn = CR.daysTo(due);
+  $('head').innerHTML =
+    '<div class="ls-top">' + CM.bankAv(lend, true) + '<div class="tx"><b>' + CR.loanTitle(l) + '</b><small>' + lend.bank + '</small></div><span class="rp-tag">' + (l.product === 'fmcg' ? 'Stock loan' : 'Cash loan') + '</span></div>' +
+    '<div class="rp-inst"><span class="k">Instalment</span>' + (next ? '<span class="ls-pill">' + next.n + ' of ' + next.of + '</span>' : '') +
+    '<span class="d"><small>' + CR.dueIn(due) + '</small><b' + (dn <= 3 ? ' class="hot"' : '') + '>' + CR.dateLabel(due) + '</b></span></div>';
 
-  /* URS FR 11: Full, Minimum and Custom. */
-  var OPTS = next
-    ? [['min', 'Instalment ' + next.n + ' of ' + next.of, CM.money(MIN) + ' ETB' + (next.paid > 0 ? ' left' : '') + ' · due ' + CR.dateLabel(next.due)],
-       ['full', 'Repay all', CM.money(bal) + ' ETB · clears the loan'], ['custom', 'Custom amount', 'Choose how much to pay now']]
-    : [['full', 'Full balance', CM.money(bal) + ' ETB · clears the loan'], ['min', 'Minimum', CM.money(MIN) + ' ETB'], ['custom', 'Custom amount', 'Choose how much to pay now']];
-  $('choices').innerHTML = OPTS.map(function (o) {
-    return '<button class="opt" data-c="' + o[0] + '"><span style="flex:1;min-width:0"><span class="opt-title" style="display:block;font-size:13.5px">' + o[1] + '</span>' +
-      '<span class="opt-sub" style="display:block">' + o[2] + '</span></span><span class="radio"></span></button>';
-  }).join('');
-  document.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { choice = b.dataset.c; render(); if (choice === 'custom') $('custom').focus(); }; });
+  /* Partial amount, prefilled with what's due now; Repay All fills the balance. */
+  $('custom').value = String(new URLSearchParams(location.search).get('mode') === 'all' ? bal : MIN);
+  $('allBtn').textContent = 'Repay All - ' + CM.money(bal) + ' ETB';
+  $('allBtn').onclick = function () { $('custom').value = String(bal); render(); };
   $('custom').oninput = function () { this.value = this.value.replace(/[^\d.]/g, '').replace(/\.(?=.*\.)/g, '').replace(/(\.\d{2})\d+$/, '$1'); render(); };
 
-  function amount() { return choice === 'full' ? bal : choice === 'min' ? MIN : +$('custom').value || 0; }
+  function amount() { return +$('custom').value || 0; }
   function render() {
-    document.querySelectorAll('[data-c]').forEach(function (b) { b.classList.toggle('on', b.dataset.c === choice); });
-    $('customBox').style.display = choice === 'custom' ? '' : 'none';
     var a = amount(), msg = '', low = false;
-    if (choice === 'custom' && a > bal) msg = 'You owe ' + CM.money(bal) + ' ETB. Enter that or less.';
+    $('allBtn').classList.toggle('on', Math.abs(a - bal) < 0.005);
+    if (a > bal + 0.004) msg = 'You owe ' + CM.money(bal) + ' ETB. Enter that or less.';
     else if (a > S.wallet) { msg = 'Not enough in your wallet (balance ' + CM.money(S.wallet) + ' ETB).'; low = true; }
-    $('customField').classList.toggle('error', choice === 'custom' && !!msg && !low);
+    $('customField').classList.toggle('error', !!msg && !low);
     $('note').className = 'field-note' + (msg ? ' error' : '');
-    $('note').innerHTML = msg ? msg + (low ? ' <a href="#" id="topUp" style="color:var(--green-d);font-weight:700">Top up</a>' : '') : 'Paid from your wallet · balance <b>' + CM.money(S.wallet) + ' ETB</b>';
+    $('note').innerHTML = msg ? msg + (low ? ' <a href="#" id="topUp" style="color:var(--green-d);font-weight:700">Top up</a>' : '') : '<b>Balance:</b> ' + CM.money(bal) + ' ETB';
     var t = $('topUp'); if (t) t.onclick = function (e) { e.preventDefault(); CM.toast('Top up: move money into your working account, then come back to repay.'); };
     $('goBtn').disabled = !(a > 0) || !!msg;
   }

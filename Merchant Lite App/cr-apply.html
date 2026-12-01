@@ -115,9 +115,10 @@
         '<span class="amt">' + CM.money(i.amount) + ' ETB<small>' + CR.dateLabel(i.due) + '</small></span></div>';
     }).join('');
     $('charges').innerHTML =
+      '<div class="kv"><span>Due date</span><b>' + CR.dateLabel(q.due) + ' (' + days + ' days)</b></div>' +
       '<div class="kv"><span>Access fee (' + pct(o.access) + ')</span><b>' + CM.money(q.access) + ' ETB</b></div>' +
       '<div class="kv"><span>Daily fee (' + pct(o.daily) + ' × ' + days + ' days)</span><b>' + CM.money(q.dailyFee) + ' ETB</b></div>' +
-      '<div class="kv"><span>Late penalty</span><b>' + CM.money(q.penalty) + ' ETB / day</b></div>' +
+      '<div class="kv"><span>Late penalty (' + CR.pct(CR.PENALTY) + '/Day)</span><b>0.00 ETB</b></div>' +
       '<div class="kv total"><span>Total repayment</span><b>' + CM.money(q.total) + ' ETB</b></div>';
     $('goBtn').disabled = !!problem || !$('agree').checked;
   }

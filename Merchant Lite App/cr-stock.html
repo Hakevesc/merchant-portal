@@ -8,17 +8,19 @@
 <link rel="stylesheet" href="cr.css">
 <style>
   .page{padding-bottom:120px}.header-title{font-size:19px}
-  .terms-strip{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#f7f9fa;border:1px solid var(--line)}
+  .terms-strip{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;background:#f7f9fa;border:1px solid var(--line);
+    font-family:inherit;text-align:left;cursor:pointer}
+  .terms-strip .chg{flex-shrink:0;font-size:11.5px;font-weight:700;color:var(--green-d)}
   .terms-strip .tx{flex:1;min-width:0;font-size:11.5px;color:var(--muted)}
   .terms-strip .tx b{display:block;font-size:13px;color:var(--ink)}
+  .terms-strip.empty{background:#fff;border-style:dashed}
+  .terms-strip .pick-av{width:36px;height:36px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .terms-strip .pick-av svg{width:18px;height:18px;stroke:var(--green-d);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .quote-empty{padding:6px 0;font-size:12.5px;color:var(--muted);text-align:center}
   .scan-btn{flex-shrink:0;width:52px;border:none;border-left:1px solid var(--field-line);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .scan-btn svg{width:20px;height:20px;stroke:var(--green-d);fill:none;stroke-width:2;stroke-linejoin:round}
   .verified{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;font-weight:700;color:var(--green-d)}
   .verified svg{width:16px;height:16px;stroke:var(--green-d);fill:none;stroke-width:2.6}
-  .viewfinder{position:relative;height:230px;border-radius:18px;background:#111827;overflow:hidden;margin-bottom:14px}
-  .viewfinder::before{content:'';position:absolute;inset:40px 70px;border:3px solid #fff;border-radius:14px;opacity:.85}
-  .viewfinder::after{content:'';position:absolute;left:70px;right:70px;top:50%;height:2px;background:#2ec56d;box-shadow:0 0 12px #2ec56d;animation:scanline 1.6s ease-in-out infinite alternate}
-  @keyframes scanline{from{transform:translateY(-60px)}to{transform:translateY(60px)}}
 </style>
 </head>
 <body>
@@ -30,7 +32,8 @@
   </div>
   <div class="page">
     <!-- One page, like Transfer: who to pay, how much and a note. -->
-    <div class="terms-strip" id="terms"></div>
+    <div class="field-label" style="margin-top:0">Bank</div>
+    <button type="button" class="terms-strip" id="terms"></button>
 
     <div class="field-label">Supplier till number</div>
     <div class="field" id="tillField"><input id="till" inputmode="numeric" autocomplete="off" placeholder="Enter till number"><button class="scan-btn" id="scanBtn" aria-label="Scan QR code"></button></div>
@@ -40,8 +43,8 @@
     <div class="field" id="amountField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Enter amount"><span class="suffix">ETB</span></div>
     <div class="field-note" id="amountNote"></div>
 
-    <div class="field-label">Narrative</div>
-    <div class="field"><input id="note" autocomplete="off" maxlength="60" placeholder="e.g. Invoice 2214 (optional)"></div>
+    <div class="field-label">Description <span style="text-transform:none;font-weight:600;color:var(--muted)">(optional)</span></div>
+    <div class="field"><input id="note" autocomplete="off" maxlength="60" placeholder="e.g. Invoice 2214"></div>
 
     <div class="sec">Your quote</div>
     <div class="card kvs" id="quote"></div>
@@ -51,10 +54,9 @@
 <div class="gesture-bar"></div>
 
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
-<div class="sheet" id="scanSheet">
-  <div class="sheet-title">Scan supplier QR</div>
-  <div class="viewfinder"></div>
-  <div class="btn-row"><button class="btn btn-ghost" id="denyBtn">Camera not allowed</button><button class="btn btn-primary" id="snapBtn">Scan</button></div>
+<div class="sheet" id="bankSheet">
+  <div class="sheet-title">Choose bank</div>
+  <div class="sheet-list" id="bankList"></div>
 </div>
 
 <script src="cm.js"></script>
@@ -67,11 +69,34 @@
   CR.helpButton($('helpBtn'));
   if (!S.credit) { location.replace('cr-activate.html'); return; }
   if (!co) { location.replace('cr-companies.html'); return; }
-  var o = CR.offersFor('fmcg', key)[0], l = CR.lender(o.lender);
+  /* Every bank that finances this company. None is picked by default: the
+     merchant chooses (a bank comes back preset only when returning from Confirm). */
+  var offers = CR.offersFor('fmcg', key).sort(function (x, y) { return CR.quote(x, 1000).fee - CR.quote(y, 1000).fee; });
+  var qs = new URLSearchParams(location.search);
+  var o = offers.filter(function (x) { return x.lender === qs.get('bank'); })[0] || null, l = o ? CR.lender(o.lender) : null;
   var pct = function (r) { return (r * 100).toFixed(1).replace('.0', '') + '%'; };
   $('title').textContent = co.name.toUpperCase();
   $('scanBtn').innerHTML = CR.PICON.qr;
-  $('terms').innerHTML = CM.bankAv(l, true) + '<div class="tx"><b>' + l.bank + '</b>Interest ' + pct(o.rate) + ' · Penalty ' + pct(CR.PENALTY) + '/day · ' + o.days + ' days</div>';
+  function termsOf(x) { return (x.interest ? 'Interest ' + pct(x.interest) + ' · ' : '') + 'Access fee ' + pct(x.access) + ' · Penalty ' + pct(CR.PENALTY) + '/day · ' + x.days + ' days'; }
+  function paintBank() {
+    $('terms').classList.toggle('empty', !o);
+    $('terms').innerHTML = o
+      ? CM.bankAv(l, true) + '<div class="tx"><b>' + l.bank + '</b>' + termsOf(o) + '</div>' + (offers.length > 1 ? '<span class="chg">Change</span>' : '')
+      : '<span class="pick-av">' + I.bank + '</span><div class="tx"><b>Choose bank</b>' + offers.length + (offers.length === 1 ? ' bank finances ' : ' banks finance ') + co.name + '</div><span class="chg">Select</span>';
+  }
+  paintBank();
+  $('terms').onclick = function () {
+    if (o && offers.length < 2) return;
+    $('bankList').innerHTML = offers.map(function (x) {
+      return '<button class="opt' + (x === o ? ' on' : '') + '" data-bank="' + x.id + '">' + CM.bankAv(CR.lender(x.lender)) +
+        '<span style="flex:1;min-width:0"><span class="opt-title" style="display:block;font-size:13.5px">' + CR.lender(x.lender).bank + '</span>' +
+        '<span class="opt-sub" style="display:block">' + termsOf(x) + '</span></span><span class="radio"></span></button>';
+    }).join('');
+    document.querySelectorAll('[data-bank]').forEach(function (b) {
+      b.onclick = function () { o = CR.offer(b.dataset.bank); l = CR.lender(o.lender); CM.closeSheet(); paintBank(); render(); };
+    });
+    CM.openSheet('bankSheet');
+  };
 
   /* Only this company's till is accepted for its stock loan. */
   function supplier() { var t = $('till').value.replace(/\D/g, ''); return t === co.till ? co : null; }
@@ -79,10 +104,24 @@
 
   function render() {
     var t = $('till').value.replace(/\D/g, ''), s = supplier(), a = amount();
+    /* A line under the till always says where it stands: a hint, too short,
+       not this supplier, or verified. Errors show once the merchant has typed. */
+    var tillErr = t.length >= 6 ? 'This till isn’t ' + co.name + '. Check it or scan their QR code.'
+      : t && touched.till ? 'Till numbers are 6 digits.' : '';
     $('tillInfo').innerHTML = s ? '<div class="verified">' + I.check + s.name + ' · verified</div>'
-      : t.length >= 6 ? '<div class="field-note error">This till isn’t ' + co.name + '. Check it or scan their QR code.</div>' : '';
-    $('tillField').classList.toggle('error', !s && t.length >= 6);
+      : tillErr ? '<div class="field-note error">' + tillErr + '</div>'
+      : '';
+    $('tillField').classList.toggle('error', !s && !!tillErr);
 
+    var limitNote = 'Available limit <b>' + CM.money(CR.available()) + ' ETB</b>';
+    if (!o) {
+      $('amountField').classList.remove('error');
+      $('amountNote').className = 'field-note';
+      $('amountNote').innerHTML = limitNote;
+      $('quote').innerHTML = '<div class="quote-empty">Choose a bank to see the charges.</div>';
+      $('goBtn').disabled = true;
+      return;
+    }
     var problem = CR.amountProblem(o, a), bad = a && problem;
     $('amountField').classList.toggle('error', !!bad);
     $('amountNote').className = 'field-note' + (bad ? ' error' : '');
@@ -90,14 +129,16 @@
 
     var q = CR.quote(o, a || 0);
     $('quote').innerHTML =
-      '<div class="kv"><span>Interest (' + pct(o.rate) + ')</span><b>' + CM.money(q.fee) + ' ETB</b></div>' +
       '<div class="kv"><span>Due date</span><b>' + CR.dateLabel(q.due) + ' (' + o.days + ' days)</b></div>' +
-      '<div class="kv"><span>Late penalty</span><b>' + CM.money(q.penalty) + ' ETB / day</b></div>' +
+      CR.feeRows(o, q).map(function (r) { return '<div class="kv"><span>' + r[0] + '</span><b>' + CM.money(r[1]) + ' ETB</b></div>'; }).join('') +
+      '<div class="kv"><span>Late penalty (' + CR.pct(CR.PENALTY) + '/Day)</span><b>0.00 ETB</b></div>' +
       '<div class="kv total"><span>Total to repay</span><b>' + CM.money(q.total) + ' ETB</b></div>';
     $('goBtn').disabled = !s || !!problem;
   }
 
+  var touched = { till: false };
   $('till').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 8); render(); };
+  $('till').onblur = function () { touched.till = true; render(); };
   $('amount').oninput = function () {
     var v = this.value.replace(/[^\d.]/g, '').replace(/\.(?=.*\.)/g, '').replace(/(\.\d{2})\d+$/, '$1');
     if (v !== this.value) this.value = v;
@@ -105,14 +146,19 @@
   };
 
   /* QR fills the till; a denied camera keeps manual entry (URS FR 10). */
-  $('scanBtn').onclick = function () { CM.openSheet('scanSheet'); };
-  $('snapBtn').onclick = function () { $('till').value = co.till; CM.closeSheet(); render(); CM.toast('QR scanned: ' + co.name); };
-  $('denyBtn').onclick = function () { CM.closeSheet(); CM.toast('Camera access is off. Type the till number instead.'); setTimeout(function () { $('till').focus(); }, 300); };
+  /* Coming from Quick Apply with the amount already chosen. */
+  var pre = new URLSearchParams(location.search).get('amount');
+  if (pre) $('amount').value = pre;
+  $('scanBtn').onclick = function () {
+    CR.scanQR({ title: 'Scan ' + co.name + '’s QR', sub: 'Point your camera at the supplier’s QR code and keep it inside the frame.',
+      onScan: function () { $('till').value = co.till; render(); CM.toast('QR scanned: ' + co.name); },
+      onType: function () { setTimeout(function () { $('till').focus(); }, 250); } });
+  };
 
   $('goBtn').onclick = function () {
     try {
       sessionStorage.setItem('cr_req', JSON.stringify({ reqId: 'R' + Date.now(), offer: o.id, amount: amount(), till: co.till, note: $('note').value.trim(),
-        back: 'cr-stock.html?company=' + key }));
+        back: 'cr-stock.html?company=' + key + '&bank=' + o.lender }));
     } catch (e) {}
     location.href = 'cr-confirm.html';
   };

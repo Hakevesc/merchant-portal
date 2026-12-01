@@ -51,8 +51,8 @@
   setTimeout(show, 2600);
 
   function scoreCard() {
-    var pct = (CR.SCORE - 300) / 600 * 100;
-    return '<div class="card"><div class="score-top"><span>Credit score</span><b>' + CR.SCORE + ' · Good</b></div>' +
+    var sc = CR.score() || CR.SCORE, pct = (sc - 300) / 600 * 100;
+    return '<div class="card"><div class="score-top"><span>Credit score</span><b>' + sc + ' · ' + CR.band(sc)[2] + '</b></div>' +
       '<div class="score-bar"><i style="left:' + pct + '%"></i></div><div class="score-ends"><span>300</span><span>900</span></div></div>';
   }
   function show() {

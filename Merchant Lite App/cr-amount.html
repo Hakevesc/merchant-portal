@@ -62,9 +62,9 @@
 
     var qt = CR.quote(o, amt || 0);
     $('quote').innerHTML =
-      '<div class="kv"><span>Fee (' + (o.rate * 100).toFixed(1).replace('.0', '') + '%)</span><b>' + CM.money(qt.fee) + ' ETB</b></div>' +
       '<div class="kv"><span>Due date</span><b>' + CR.dateLabel(qt.due) + ' (' + o.days + ' days)</b></div>' +
-      '<div class="kv"><span>Late penalty</span><b>' + CM.money(qt.penalty) + ' ETB / day</b></div>' +
+      '<div class="kv"><span>Fee (' + (o.rate * 100).toFixed(1).replace('.0', '') + '%)</span><b>' + CM.money(qt.fee) + ' ETB</b></div>' +
+      '<div class="kv"><span>Late penalty (' + CR.pct(CR.PENALTY) + '/Day)</span><b>0.00 ETB</b></div>' +
       '<div class="kv total"><span>Total to repay</span><b>' + CM.money(qt.total) + ' ETB</b></div>';
     $('borrowBtn').disabled = !!problem;
   }

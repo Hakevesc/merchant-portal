@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Update Credit Score</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<style>
+  .page{padding-bottom:190px}
+  .intro{display:flex;gap:12px;padding:14px;border-radius:16px;background:var(--green-l);margin-bottom:6px}
+  .intro .ic{width:38px;height:38px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .intro .ic svg{width:20px;height:20px;stroke:var(--green-d);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .intro b{display:block;font-size:13px;color:var(--ink)} .intro p{margin:3px 0 0;font-size:11.5px;line-height:1.45;color:var(--ink-2)}
+  .picker{display:flex;align-items:center;gap:10px;width:100%;height:54px;padding:0 14px;border:1px solid var(--field-line);border-radius:14px;background:#fff;font-family:inherit;text-align:left;cursor:pointer}
+  .picker .t{flex:1;font-size:13px;font-weight:600;color:var(--muted)}
+  .picker.set .t{color:var(--ink)}
+  .picker .chev{width:16px;height:16px;stroke:#9aa0a6;fill:none;stroke-width:2}
+  .picker .ph{width:30px;height:30px;border-radius:50%;background:#f1f2f4;display:flex;align-items:center;justify-content:center}
+  .picker .ph svg{width:16px;height:16px;stroke:#9aa0a6;fill:none;stroke-width:2}
+  .drop{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:22px 12px;border:1.5px dashed #cfd5db;border-radius:16px;background:#fafbfc;font-family:inherit;cursor:pointer}
+  .drop .ic svg{width:28px;height:28px;stroke:var(--green-d);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .drop b{font-size:13px;color:var(--ink)} .drop small{font-size:11px;color:var(--muted)}
+  .file{display:none;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .file.show{display:flex}
+  .file .pdf{width:38px;height:38px;border-radius:10px;background:var(--red-l);color:var(--red-d);font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .file .info{flex:1;min-width:0} .file .info b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .file .info small{display:block;font-size:11px;color:var(--muted);margin-top:2px} .file .info small.ok{color:var(--green-d);font-weight:600}
+  .file .bar{height:4px;border-radius:2px;background:#eef0f2;margin-top:6px;overflow:hidden} .file .bar i{display:block;height:100%;width:0;background:var(--green);transition:width .12s}
+  .file.done .bar{display:none}
+  .file .x{border:none;background:none;padding:4px;cursor:pointer;display:flex} .file .x svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
+  .search{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;margin-bottom:10px;border:1px solid var(--field-line);border-radius:12px}
+  .search svg{width:16px;height:16px;stroke:#9aa0a6;fill:none;stroke-width:2}
+  .search input{flex:1;border:none;outline:none;font-family:inherit;font-size:13px}
+  #bankList{max-height:52vh;overflow-y:auto}
+  .no-bank{text-align:center;font-size:12.5px;color:var(--muted);padding:16px 0}
+  /* Processing: full screen after submitting. */
+  .stage{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:#fff;padding:24px 16px 28px}
+  .stage.show{display:flex}
+  .stage .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .stage .doc{width:84px;height:104px;border-radius:12px;background:var(--green-l);border:2px solid var(--green);padding:14px 12px;display:flex;flex-direction:column;gap:7px;margin-bottom:22px;position:relative;overflow:hidden}
+  .stage .doc i{display:block;height:6px;border-radius:3px;background:#bfe6cc}
+  .stage .doc i:nth-child(2n){width:70%}
+  .stage .doc::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--green);box-shadow:0 0 10px var(--green);animation:scan 1.6s ease-in-out infinite}
+  @keyframes scan{0%{top:6%}50%{top:90%}100%{top:6%}}
+  .stage h2{font-size:19px;line-height:1.3;margin:0} .stage p{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='cr-score.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">UPDATE CREDIT SCORE</div>
+  </div>
+  <div class="page">
+    <div class="intro"><span class="ic" id="introIco"></span><span><b>Upload your bank statement</b><p>Your business income and spending history help us give you a fairer score and a higher limit.</p></span></div>
+
+    <div class="field-label">Bank</div>
+    <button class="picker" id="picker" type="button"><span class="ph" id="pickLogo"></span><span class="t" id="pickName">Select your bank</span><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+
+    <div class="field-label">Statement period</div>
+    <div class="chips" id="period"><button type="button" data-v="3">3 months</button><button type="button" class="on" data-v="6">6 months</button><button type="button" data-v="12">12 months</button></div>
+
+    <div class="field-label">Statement file</div>
+    <button class="drop" id="drop" type="button"><span class="ic" id="upIco"></span><b>Tap to upload statement</b><small>PDF only · up to 10 MB</small></button>
+    <input type="file" id="fileIn" accept="application/pdf,.pdf" hidden>
+    <div class="file" id="file"><span class="pdf">PDF</span><span class="info"><b id="fName"></b><small id="fMeta"></small><div class="bar"><i id="fBar"></i></div></span><button class="x" type="button" id="clearBtn" aria-label="Remove file"></button></div>
+  </div>
+</div>
+<div class="footer">
+  <label class="consent" style="margin:0 0 12px"><input type="checkbox" id="agree"><span>I allow M-PESA and its partner banks to read this statement and my business details to work out my credit score and limit.</span></label>
+  <button class="btn btn-primary" id="submit" disabled>Update My Score</button>
+</div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="bankSheet">
+  <div class="sheet-title">Select bank</div>
+  <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bankQ" placeholder="Search by bank name" autocomplete="off"></label>
+  <div class="sheet-list" id="bankList"></div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="mid"><div class="doc"><i></i><i></i><i></i><i></i><i></i><i></i></div><h2>We are processing<br>your request</h2><p>You will receive confirmation by SMS</p></div>
+  <button class="btn btn-primary" type="button" onclick="location.replace('cr-score.html')">Done</button>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  $('backBtn').innerHTML = I.back;
+  CR.helpButton($('helpBtn'));
+  if (!CR.state.credit) { location.replace('cr-activate.html'); return; }
+  $('introIco').innerHTML = '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+  $('upIco').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>';
+  $('pickLogo').innerHTML = I.bank;
+  $('clearBtn').innerHTML = I.x;
+
+  /* Bank: searchable list with logos. */
+  var BANKS = ['Commercial Bank of Ethiopia', 'Awash Bank', 'Bank of Abyssinia', 'Oromia International Bank', 'Hibret Bank', 'Dashen Bank',
+    'Zemen Bank', 'Amhara Bank', 'Cooperative Bank of Oromia', 'Nib International Bank', 'Wegagen Bank'];
+  var bank = null, file = null, uploading = false;
+  function av(n) { return CM.bankAv({ bank: n, short: n[0], color: '#9aa0a6' }, true); }
+  function renderBanks() {
+    var q = $('bankQ').value.trim().toLowerCase();
+    var list = BANKS.filter(function (n) { return n.toLowerCase().indexOf(q) >= 0; });
+    $('bankList').innerHTML = list.length ? list.map(function (n) {
+      return '<button class="opt' + (n === bank ? ' on' : '') + '" data-bank="' + n + '">' + av(n) + '<span class="opt-title" style="flex:1;font-size:13.5px">' + n + '</span><span class="radio"></span></button>';
+    }).join('') : '<div class="no-bank">No bank matches your search</div>';
+    $('bankList').querySelectorAll('[data-bank]').forEach(function (b) {
+      b.onclick = function () {
+        bank = b.dataset.bank;
+        $('pickLogo').outerHTML = '<span id="pickLogo">' + av(bank) + '</span>';
+        $('pickName').textContent = bank;
+        $('picker').classList.add('set');
+        CM.closeSheet(); check();
+      };
+    });
+  }
+  $('picker').onclick = function () { $('bankQ').value = ''; renderBanks(); CM.openSheet('bankSheet'); };
+  $('bankQ').oninput = renderBanks;
+
+  $('period').querySelectorAll('button').forEach(function (c) {
+    c.onclick = function () { $('period').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === c); }); };
+  });
+
+  /* File: the chosen PDF with an upload bar. */
+  $('drop').onclick = function () { $('fileIn').click(); };
+  $('fileIn').onchange = function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    if (!/\.pdf$/i.test(f.name)) { CM.toast('Choose a PDF statement.'); this.value = ''; return; }
+    if (f.size > 10 * 1048576) { CM.toast('That file is over 10 MB.'); this.value = ''; return; }
+    setFile(f.name, f.size);
+  };
+  function setFile(name, size) {
+    file = { name: name, size: size };
+    $('drop').style.display = 'none';
+    $('file').className = 'file show';
+    $('fName').textContent = name;
+    $('fMeta').className = ''; $('fMeta').textContent = 'Uploading…';
+    var p = 0; uploading = true; check();
+    var t = setInterval(function () {
+      p = Math.min(100, p + 9 + Math.random() * 12);
+      $('fBar').style.width = p + '%';
+      if (p >= 100) {
+        clearInterval(t); uploading = false;
+        $('file').classList.add('done');
+        $('fMeta').className = 'ok'; $('fMeta').textContent = '✓ Uploaded · ' + Math.max(0.1, size / 1048576).toFixed(1) + ' MB';
+        check();
+      }
+    }, 120);
+  }
+  $('clearBtn').onclick = function () {
+    file = null; $('fileIn').value = '';
+    $('file').className = 'file'; $('fBar').style.width = '0';
+    $('drop').style.display = ''; check();
+  };
+
+  /* Needs the bank, an uploaded statement and the consent. */
+  function check() { $('submit').disabled = !(bank && file && !uploading && $('agree').checked); }
+  $('agree').onchange = check;
+  $('submit').onclick = function () {
+    CR.queueScore(30, 8000);
+    $('stage').classList.add('show');
+  };
+})();
+</script>
+</body>
+</html>

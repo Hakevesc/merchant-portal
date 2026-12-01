@@ -31,11 +31,16 @@
   var CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
   /* URS FR 05: each company with its terms. One 14-day offer each, so the
      next step is straight to the till and amount. */
-  document.getElementById('list').innerHTML = Object.keys(CR.COMPANIES).map(function (k) {
-    var c = CR.COMPANIES[k], o = CR.offersFor('fmcg', k)[0];
-    /* A light tint of the brand colour keeps the list calm. */
-    return '<a class="prod" href="cr-stock.html?company=' + k + '"><span class="co-av" style="background:' + c.color + '1a;color:' + c.color + '">' + c.short + '</span>' +
-      '<span class="tx"><b>' + c.name + '</b><small>Interest ' + (o.rate * 100).toFixed(1).replace('.0', '') + '% · Penalty ' + (CR.PENALTY * 100).toFixed(1).replace('.0', '') + '%/day · ' + o.days + ' days</small></span>' + CHEV + '</a>';
+  var bank = '';
+  document.getElementById('list').innerHTML = Object.keys(CR.COMPANIES).filter(function (k) {
+    return !bank || CR.offersFor('fmcg', k).some(function (o) { return o.lender === bank; });
+  }).map(function (k) {
+    var c = CR.COMPANIES[k], offers = CR.offersFor('fmcg', k).filter(function (o) { return !bank || o.lender === bank; });
+    var low = function (f) { return Math.min.apply(null, offers.map(function (o) { return o[f] || 0; })); };
+    var terms = (offers[0].interest ? 'Interest from ' + CR.pct(low('interest')) + ' \u00b7 ' : '') + 'Access fee from ' + CR.pct(low('access')) +
+      ' \u00b7 ' + offers[0].days + ' days \u00b7 ' + offers.length + (offers.length === 1 ? ' bank' : ' banks');
+    return '<a class="prod" href="cr-stock.html?company=' + k + (bank ? '&bank=' + bank : '') + '">' + CR.coLogo(c, 42) +
+      '<span class="tx"><b>' + c.name + '</b><small>' + terms + '</small></span>' + CHEV + '</a>';
   }).join('');
 })();
 </script>

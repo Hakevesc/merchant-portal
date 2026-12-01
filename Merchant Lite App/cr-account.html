@@ -62,7 +62,9 @@
       row('Product', CR.PRODUCTS[l.product].name + (l.company ? ' · ' + CR.COMPANIES[l.company].name : '')) +
       row('Disbursed to', 'Working account · ' + CR.MERCHANT.short) +
       row('Principal', CM.money(l.amount) + ' ETB') +
-      row('Fee', CM.money(l.fee) + ' ETB' + (l.access ? ' (access ' + CM.money(l.access) + ' + daily ' + CM.money(l.dailyFee) + ')' : ' (' + (l.rate * 100).toFixed(1).replace('.0', '') + '% one-off)')) +
+      row('Fees', CM.money(l.fee) + ' ETB' + (l.access || l.interest
+        ? ' (' + [l.interest ? 'interest ' + CM.money(l.interest) : '', l.access ? 'access ' + CM.money(l.access) : '', l.dailyFee ? 'daily ' + CM.money(l.dailyFee) : ''].filter(Boolean).join(' + ') + ')'
+        : ' (' + (l.rate * 100).toFixed(1).replace('.0', '') + '% one-off)')) +
       row('Total to repay', CM.money(l.total) + ' ETB') +
       row('Repayment period', l.days + ' days, one payment') +
       row('Taken on', CR.dateLabel(l.taken)) +
