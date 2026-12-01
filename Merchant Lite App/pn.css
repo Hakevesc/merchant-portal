@@ -1,0 +1,74 @@
+/* Payment Notifications screens (on top of cm.css + cr.css). */
+.page{padding-bottom:120px}
+.pn-card{background:#fff;border-radius:18px;box-shadow:0 2px 14px rgba(15,23,42,.08);padding:16px}
+.pn-card + .pn-card{margin-top:12px}
+
+/* Summary: seats used and status counts. */
+.pn-sum{display:flex;align-items:center;gap:14px}
+.pn-sum .ic{width:46px;height:46px;border-radius:14px;background:var(--green-l);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pn-sum .ic svg{width:24px;height:24px;stroke:var(--green-d);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pn-sum .tx{flex:1;min-width:0}
+.pn-sum .tx b{display:block;font-size:20px;font-weight:800;color:var(--ink)} .pn-sum .tx b small{font-size:12px;font-weight:600;color:var(--muted)}
+.pn-sum .tx span{font-size:11.5px;color:var(--muted)}
+.pn-bar{height:6px;border-radius:3px;background:#eef0f2;margin:12px 0 10px;overflow:hidden}
+.pn-bar i{display:block;height:100%;border-radius:3px;background:var(--green)}
+.pn-counts{display:flex;gap:8px}
+.pn-counts div{flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:#f7f8fa}
+.pn-counts b{display:block;font-size:15px;color:var(--ink)} .pn-counts small{font-size:10.5px;color:var(--muted);font-weight:600}
+
+/* Alerts on/off. */
+.pn-toggle{display:flex;align-items:center;gap:12px}
+.pn-toggle .tx{flex:1;min-width:0}
+.pn-toggle b{display:block;font-size:13.5px;color:var(--ink)} .pn-toggle small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+
+/* Filter chips. */
+.pn-chips{display:flex;gap:8px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}
+.pn-chips::-webkit-scrollbar{display:none}
+.pn-chips button{flex-shrink:0;height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--field-line);background:#fff;font-family:inherit;font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer}
+.pn-chips button.on{background:var(--green);border-color:var(--green);color:#fff}
+.pn-chips button small{font-weight:600;opacity:.8;margin-left:3px}
+
+/* Search. */
+.pn-search{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;margin-bottom:10px;border:1px solid var(--field-line);border-radius:12px;background:#fff}
+.pn-search svg{width:16px;height:16px;stroke:#9aa0a6;fill:none;stroke-width:2}
+.pn-search input{flex:1;min-width:0;border:none;outline:none;font-family:inherit;font-size:13px;background:none}
+
+/* Employee rows. */
+.pn-list{padding:0;overflow:hidden}
+.emp{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:none;background:none;font-family:inherit;text-align:left;cursor:pointer}
+.emp + .emp{border-top:1px solid var(--line)}
+.emp:active{background:#f7f8fa}
+.av{width:40px;height:40px;border-radius:50%;background:var(--green-l);color:var(--green-d);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.av.off{background:#f1f2f4;color:#9aa0a6}
+.emp .tx{flex:1;min-width:0}
+.emp .tx b{display:block;font-size:13px;color:var(--ink)}
+.emp .tx small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.emp .chev{width:16px;height:16px;stroke:#9aa0a6;fill:none;stroke-width:2;flex-shrink:0}
+
+/* SMS preview bubbles. */
+.sms{position:relative;padding:11px 13px;border-radius:14px 14px 14px 4px;background:#f1f3f5;font-size:11.5px;line-height:1.5;color:var(--ink-2)}
+.sms-h{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font-size:11.5px;font-weight:700;color:var(--ink)}
+.sms-h:first-of-type{margin-top:4px}
+.sms-h .tag2{margin-left:auto;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--green-l);color:var(--green-d)}
+.sms-h .tag2.lim{background:#fff4e0;color:#b45309}
+
+/* Employee profile. */
+.prof{text-align:center}
+.prof .av{width:64px;height:64px;font-size:20px;margin:0 auto 10px}
+.prof b{display:block;font-size:17px;color:var(--ink)}
+.prof .num{font-size:13px;color:var(--muted);margin-top:2px}
+.prof .pill{margin-top:8px}
+
+/* Activity log. */
+.log-row{display:flex;gap:12px;padding:12px 14px}
+.log-row + .log-row{border-top:1px solid var(--line)}
+.log-row .dot{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--green-l)}
+.log-row .dot svg{width:16px;height:16px;stroke:var(--green-d);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.log-row .dot.warn{background:#fff4e0} .log-row .dot.warn svg{stroke:#b45309}
+.log-row .dot.bad{background:var(--red-l)} .log-row .dot.bad svg{stroke:var(--red-d)}
+.log-row .tx{flex:1;min-width:0} .log-row b{display:block;font-size:12.5px} .log-row small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+
+/* Lookup result under the number field. */
+.who{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:14px;background:#f3fbf6;border:1.5px solid #bfe7cf}
+.who .tx{flex:1;min-width:0} .who b{display:block;font-size:13.5px} .who small{font-size:11px;color:var(--green-d);font-weight:700}
+.prefix{display:flex;align-items:center;padding:0 0 0 14px;font-size:15px;font-weight:700;color:var(--muted)}

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Employee</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="pn.css">
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='pn-home.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">EMPLOYEE DETAILS</div>
+  </div>
+  <div class="page" id="body"></div>
+</div>
+<div class="footer" id="foot"></div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="askSheet">
+  <div class="sheet-title" id="askTitle"></div>
+  <p class="field-note" id="askText" style="text-align:center;font-size:12.5px;line-height:1.5;margin:0 0 16px"></p>
+  <div class="btn-row"><button class="btn btn-ghost" onclick="CM.closeSheet()">Cancel</button><button class="btn" id="askBtn"></button></div>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="pn.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  $('backBtn').innerHTML = I.back;
+  CR.helpButton($('helpBtn'));
+  var e = PN.find(new URLSearchParams(location.search).get('id'));
+  if (!e || e.status === 'removed') { location.replace('pn-home.html'); return; }
+
+  function row(k, v) { return '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>'; }
+  function paint() {
+    var on = e.status === 'active';
+    $('body').innerHTML =
+      '<div class="pn-card prof"><span class="av' + (on ? '' : ' off') + '">' + PN.initials(e.name) + '</span><b>' + CM.esc(e.name) + '</b><div class="num">' + PN.fmtMsisdn(e.msisdn) + '</div>' + PN.pill(e.status) + '</div>' +
+      '<div class="sec">Details</div><div class="pn-card kvs">' +
+        row('Mobile number', PN.fmtMsisdn(e.msisdn)) + row('Status', on ? 'Gets payment SMS' : 'No payment SMS') +
+        row('Added on', PN.dateLabel(e.added)) + row('Alerts received', e.notifs.toLocaleString('en-US')) + row('Last alert', PN.ago(e.last)) +
+        row('Merchant', PN.MERCHANT.name + ' · ' + PN.MERCHANT.short) + '</div>' +
+      '<div class="sec">What ' + CM.esc(e.name.split(' ')[0]) + ' receives</div><div class="pn-card"><div class="sms">' + PN.sms('employee') + '</div>' +
+        '<div class="field-note" style="margin-top:10px">Limited details only: no customer name and number in full, no merchant balance.</div></div>' +
+      (!PN.state.enabled && on ? '<div class="notice warn" style="margin-top:12px">' + I.alert + '<span>Employee alerts are turned off for your till, so no employee gets SMS right now.</span></div>' : '');
+    $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-danger" id="rmBtn">Remove</button>' +
+      '<button class="btn ' + (on ? 'btn-ghost' : 'btn-primary') + '" id="stBtn">' + (on ? 'Deactivate' : 'Activate') + '</button></div>';
+    $('stBtn').onclick = function () { ask(on ? 'deactivate' : 'activate'); };
+    $('rmBtn').onclick = function () { ask('remove'); };
+  }
+
+  /* Each change: confirm, Operator PIN, then the result (USSD 1.2–1.7). */
+  var COPY = {
+    deactivate: ['Deactivate employee?', ' will stop getting payment SMS. You can activate them again any time.', 'Deactivate', 'btn-primary'],
+    activate: ['Activate employee?', ' will start getting an SMS for every payment to your till.', 'Activate', 'btn-primary'],
+    remove: ['Remove employee?', ' will be taken off your list and stop getting payment SMS. To add them back, add the number again.', 'Remove', 'btn-danger']
+  };
+  function ask(kind) {
+    var c = COPY[kind];
+    $('askTitle').textContent = c[0];
+    $('askText').innerHTML = '<b style="color:var(--ink)">' + CM.esc(e.name) + ' (' + PN.fmtMsisdn(e.msisdn) + ')</b>' + c[1];
+    $('askBtn').className = 'btn ' + c[3]; $('askBtn').textContent = c[2];
+    $('askBtn').onclick = function () {
+      CM.closeSheet();
+      setTimeout(function () {
+        CR.askPin({ title: 'Enter Operator PIN', sub: c[2] + ' ' + e.name, onOk: function () {
+          if (kind === 'remove') { PN.setStatus(e.id, 'removed'); location.href = 'pn-home.html?done=' + encodeURIComponent(e.name + ' was removed from your notification list.'); return; }
+          PN.setStatus(e.id, kind === 'activate' ? 'active' : 'inactive');
+          paint();
+          CM.toast(kind === 'activate' ? e.name + ' will now receive payment notifications.' : e.name + ' will no longer receive payment notifications.');
+        } });
+      }, 250);
+    };
+    CM.openSheet('askSheet');
+  }
+  paint();
+})();
+</script>
+</body>
+</html>

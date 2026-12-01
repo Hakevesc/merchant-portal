@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>What Each Person Receives</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="pn.css">
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='pn-home.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">SMS PREVIEW</div>
+  </div>
+  <div class="page">
+    <p class="field-note" style="margin:0 0 12px">When a customer pays your till, three separate SMS are sent. Each person sees only what their role allows.</p>
+    <div class="pn-card" id="msgs"></div>
+  </div>
+</div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="pn.js"></script>
+<script>
+(function () {
+  document.getElementById('backBtn').innerHTML = CM.ICON.back;
+  CR.helpButton(document.getElementById('helpBtn'));
+  document.getElementById('msgs').innerHTML = [
+    ['You (owner)', 'Full details', '', 'owner'],
+    ['Your employees', 'Limited', ' lim', 'employee'],
+    ['The customer', 'Receipt', '', 'customer']
+  ].map(function (r) {
+    return '<div class="sms-h">' + r[0] + '<span class="tag2' + r[2] + '">' + r[1] + '</span></div><div class="sms">' + PN.sms(r[3]) + '</div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

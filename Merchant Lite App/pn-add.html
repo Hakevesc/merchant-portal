@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Add Employee</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="pn.css">
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='pn-home.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">ADD EMPLOYEE</div>
+  </div>
+  <div class="page" id="body">
+    <div class="field-label" style="margin-top:4px">Employee mobile number</div>
+    <div class="field" id="numField"><input id="num" inputmode="numeric" autocomplete="off" placeholder="07XX XXX XXX" maxlength="12" aria-label="Employee mobile number"></div>
+    <div id="numInfo"></div>
+
+    <div class="sec">What they will receive</div>
+    <div class="pn-card">
+      <div class="sms" id="preview"></div>
+      <div class="field-note" style="margin-top:10px">Employees see the amount, time and transaction number. They never see the customer's name and number in full or your balance.</div>
+    </div>
+  </div>
+</div>
+<div class="footer">
+  <label class="consent" style="margin:0 0 12px"><input type="checkbox" id="agree"><span>This person works for <b id="biz"></b> and agrees to receive payment notifications.</span></label>
+  <button class="btn btn-primary" id="goBtn" disabled>Add Employee</button>
+</div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="confSheet">
+  <div class="sheet-title">Employee registration</div>
+  <div class="kvs" id="confBody" style="font-size:12.5px"></div>
+  <p class="field-note" style="text-align:center;margin:12px 0 0">Receive payment notifications?</p>
+  <div style="height:12px"></div>
+  <div class="btn-row"><button class="btn btn-ghost" onclick="CM.closeSheet()">Cancel</button><button class="btn btn-primary" id="confBtn">Confirm</button></div>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="pn.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  $('backBtn').innerHTML = I.back;
+  CR.helpButton($('helpBtn'));
+  $('biz').textContent = PN.MERCHANT.name;
+  $('preview').textContent = PN.sms('employee');
+  if (PN.counted() >= PN.MAX) { location.replace('pn-home.html'); return; }
+
+  var name = null, touched = false;
+  function digits() { return $('num').value.replace(/\D/g, ''); }
+  /* Validate the number: format, already added, on M-PESA (PRD FR-007, BR dup). */
+  function check() {
+    var m = digits(), err = '', info = '';
+    name = null;
+    if (m.length === 10) {
+      if (!PN.validNumber(m)) err = 'Enter a mobile number that starts with 07 or 09.';
+      else if (PN.byNumber(m)) err = 'This number is already on your list (' + PN.byNumber(m).name + ').';
+      else { name = PN.lookup(m); if (!name) err = 'This number isn’t registered on M-PESA. Ask the employee to register first.'; }
+    } else if (m.length && touched) err = 'Mobile numbers have 10 digits.';
+    if (name) info = '<div class="who"><span class="av">' + PN.initials(name) + '</span><span class="tx"><b>' + name + '</b><small>' + I.check.replace('<svg', '<svg style="width:12px;height:12px;stroke:var(--green-d);fill:none;stroke-width:3;vertical-align:-1px"') + ' Registered on M-PESA</small></span></div>';
+    $('numField').classList.toggle('error', !!err);
+    $('numInfo').innerHTML = err ? '<div class="field-note error">' + err + '</div>' : info;
+    $('goBtn').disabled = !(name && $('agree').checked);
+  }
+  $('num').oninput = function () {
+    var d = digits().slice(0, 10);
+    this.value = d.replace(/^(\d{4})(\d{0,3})(\d{0,3}).*$/, function (_, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
+    check();
+  };
+  $('num').onblur = function () { touched = true; check(); };
+  $('agree').onchange = check;
+
+  $('goBtn').onclick = function () {
+    var m = digits();
+    $('confBody').innerHTML = '<div class="kv"><span>Name</span><b>' + name + '</b></div><div class="kv"><span>Mobile number</span><b>' + PN.fmtMsisdn(m) + '</b></div>' +
+      '<div class="kv"><span>Merchant</span><b>' + PN.MERCHANT.name + ' · ' + PN.MERCHANT.short + '</b></div><div class="kv"><span>Alerts</span><b>Every payment to your till</b></div>';
+    CM.openSheet('confSheet');
+  };
+  $('confBtn').onclick = function () {
+    var m = digits();
+    CM.closeSheet();
+    setTimeout(function () {
+      CR.askPin({ title: 'Enter Operator PIN', sub: 'Add ' + name + ' to payment notifications', onOk: function () {
+        var e = PN.add(m, name);
+        $('body').innerHTML = '<div class="watermark"></div><div class="sum-card" style="text-align:center"><div class="result-ico">' + I.check + '</div>' +
+          '<div class="result-title">Employee successfully registered</div>' +
+          '<div class="prof" style="margin-top:8px"><span class="av">' + PN.initials(e.name) + '</span><b>' + e.name + '</b><div class="num">' + PN.fmtMsisdn(e.msisdn) + '</div>' + PN.pill('active') + '</div>' +
+          '<p class="field-note" style="margin:14px 0 0">' + e.name.split(' ')[0] + ' will now receive merchant payment notifications.</p></div>';
+        document.querySelector('.footer').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" onclick="location.href=\'pn-add.html\'">Add Another</button><button class="btn btn-primary" onclick="location.href=\'pn-home.html\'">Done</button></div>';
+      } });
+    }, 250);
+  };
+  check();
+})();
+</script>
+</body>
+</html>

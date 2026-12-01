@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Payment Notifications</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="pn.css">
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='self-service.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="moreBtn" aria-label="More options"></button>
+    <div class="header-title">PAYMENT NOTIFICATIONS</div>
+  </div>
+  <div class="page">
+    <div class="pn-card" id="summary"></div>
+
+    <div class="pn-card pn-toggle" style="margin-top:12px">
+      <span class="tx"><b>Employee payment alerts</b><small id="alertNote"></small></span>
+      <label class="switch"><input type="checkbox" id="alertsOn" aria-label="Employee payment alerts"><span></span></label>
+    </div>
+
+    <div class="sec">Employees <span id="count"></span></div>
+    <label class="pn-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search name or number" autocomplete="off"></label>
+    <div class="pn-chips" id="chips"></div>
+    <div class="pn-card pn-list" id="list"></div>
+  </div>
+</div>
+<div class="footer"><button class="btn btn-primary" id="addBtn">Add Employee</button></div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="moreSheet">
+  <div class="sheet-title">Payment notifications</div>
+  <div class="sheet-list">
+    <button class="opt" onclick="location.href='pn-preview.html'"><span class="opt-ico" id="ico1"></span><span><span class="opt-title" style="display:block;font-size:13.5px">What each person receives</span><span class="opt-sub" style="display:block">Owner, employee and customer SMS</span></span></button>
+    <button class="opt" onclick="location.href='pn-activity.html'"><span class="opt-ico" id="ico2"></span><span><span class="opt-title" style="display:block;font-size:13.5px">Activity log</span><span class="opt-sub" style="display:block">Who added, changed or removed employees</span></span></button>
+    <button class="opt" id="helpOpt"><span class="opt-ico" id="ico3"></span><span><span class="opt-title" style="display:block;font-size:13.5px">Need help</span><span class="opt-sub" style="display:block">Call 700 or visit an M-PESA shop</span></span></button>
+  </div>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="pn.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, S = PN.state, $ = function (id) { return document.getElementById(id); };
+  $('backBtn').innerHTML = I.back;
+  $('moreBtn').innerHTML = CR.PICON.dots;
+  $('moreBtn').querySelector('svg').style.cssText = 'fill:#1a1a1a;stroke:none';
+  $('ico1').innerHTML = I.mail; $('ico2').innerHTML = I.history; $('ico3').innerHTML = I.alert;
+  $('moreBtn').onclick = function () { CM.openSheet('moreSheet'); };
+  $('helpOpt').onclick = function () { CM.closeSheet(); setTimeout(function () { CM.toast('Call 700 (free) or visit your nearest M-PESA shop.'); }, 200); };
+
+  var BELL = '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+  var filter = 'all';
+
+  function paintSummary() {
+    var L = PN.list(), act = L.filter(function (e) { return e.status === 'active'; }).length, off = L.length - act;
+    $('summary').innerHTML = '<div class="pn-sum"><span class="ic">' + BELL + '</span><span class="tx"><b>' + L.length + ' <small>of ' + PN.MAX + ' employees</small></b>' +
+      '<span>Till ' + PN.MERCHANT.short + ' · ' + PN.MERCHANT.name + '</span></span></div>' +
+      '<div class="pn-bar"><i style="width:' + Math.round(L.length / PN.MAX * 100) + '%"></i></div>' +
+      '<div class="pn-counts"><div><b>' + act + '</b><small>Active</small></div><div><b>' + off + '</b><small>Inactive</small></div><div><b>' + (PN.MAX - L.length) + '</b><small>Places left</small></div></div>';
+    $('alertsOn').checked = S.enabled;
+    $('alertNote').textContent = S.enabled ? 'Active employees get an SMS for every payment to your till.' : 'Off. No employee gets payment SMS. You still do.';
+  }
+  function paintList() {
+    var L = PN.list(), q = $('q').value.trim().toLowerCase().replace(/\s/g, '');
+    var n = { all: L.length, active: 0, inactive: 0 };
+    L.forEach(function (e) { n[e.status] = (n[e.status] || 0) + 1; });
+    $('chips').innerHTML = [['all', 'All'], ['active', 'Active'], ['inactive', 'Inactive']].map(function (c) {
+      return '<button data-f="' + c[0] + '" class="' + (filter === c[0] ? 'on' : '') + '">' + c[1] + '<small>' + (n[c[0]] || 0) + '</small></button>';
+    }).join('');
+    document.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { filter = b.dataset.f; paintList(); }; });
+    $('count').textContent = L.length + ' of ' + PN.MAX;
+    var v = L.filter(function (e) {
+      return (filter === 'all' || e.status === filter) && (!q || e.name.toLowerCase().replace(/\s/g, '').indexOf(q) >= 0 || e.msisdn.indexOf(q) >= 0);
+    });
+    $('list').innerHTML = v.length ? v.map(function (e) {
+      return '<button class="emp" data-e="' + e.id + '"><span class="av' + (e.status === 'active' ? '' : ' off') + '">' + PN.initials(e.name) + '</span>' +
+        '<span class="tx"><b>' + CM.esc(e.name) + '</b><small>' + PN.fmtMsisdn(e.msisdn) + ' · ' + (e.status === 'active' ? 'Last alert ' + PN.ago(e.last).toLowerCase() : 'Not getting alerts') + '</small></span>' +
+        PN.pill(e.status) + CHEV + '</button>';
+    }).join('') : L.length
+      ? '<div class="empty"><b>No match</b>No employee matches this search or filter.</div>'
+      : '<div class="empty"><b>No employees yet</b>Add the cashiers who should get an SMS when a customer pays your till.</div>';
+    document.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { location.href = 'pn-employee.html?id=' + b.dataset.e; }; });
+  }
+
+  /* Turning alerts off stops every employee SMS at once (PRD FR-012). */
+  $('alertsOn').onchange = function () {
+    var on = this.checked;
+    this.checked = !on;
+    CR.askPin({ title: 'Enter Operator PIN', sub: (on ? 'Turn on' : 'Turn off') + ' employee payment alerts', onOk: function () {
+      PN.setEnabled(on); paintSummary(); CM.toast(on ? 'Employee payment alerts are on.' : 'Employee payment alerts are off.');
+    } });
+  };
+  $('q').oninput = paintList;
+  $('addBtn').onclick = function () {
+    if (PN.counted() >= PN.MAX) { CM.toast('You have ' + PN.MAX + ' employees, the most allowed. Remove one to add another.'); return; }
+    location.href = 'pn-add.html';
+  };
+  var done = new URLSearchParams(location.search).get('done');
+  if (done) { history.replaceState(null, '', 'pn-home.html'); setTimeout(function () { CM.toast(done); }, 300); }
+  paintSummary(); paintList();
+})();
+</script>
+</body>
+</html>
