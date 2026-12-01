@@ -227,6 +227,31 @@ window.CR = (function () {
     el.querySelectorAll('[data-loan]').forEach(function (c) { c.onclick = function () { location.href = 'cr-loan.html?id=' + c.dataset.loan; }; });
     el.querySelectorAll('[data-repay]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); location.href = 'cr-repay.html?id=' + b.dataset.repay; }; });
   }
+  /* One transaction in a bottom sheet: what, how much, lender, loan,
+     reference and time, with View loan and Receipt. */
+  function txDetail(l, h) {
+    var lend = lender(l.lender), inn = h.type === 'disburse';
+    var NAME = { disburse: 'Loan disbursed', repay: 'Loan repayment', supplier: 'Paid to supplier' };
+    var row = function (k, v) { return '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>'; };
+    var el = document.createElement('div');
+    el.className = 'tx-sheet';
+    el.innerHTML = '<div class="txs-card" role="dialog" aria-label="Transaction details"><div class="txs-grip"></div>' +
+      '<div class="txs-head"><span class="ti' + (inn ? ' in' : '') + '"><svg viewBox="0 0 24 24"><path d="' + (inn ? 'M17 7 7 17M15 17H7V9' : 'M7 17 17 7M9 7h8v8') + '"/></svg></span>' +
+      '<b>' + NAME[h.type] + '</b><div class="txs-amt' + (inn ? ' in' : '') + '">' + (inn ? '+' : '-') + CM.money(h.amount) + ' <small>ETB</small></div></div>' +
+      '<div class="kvs">' + row('Loan', loanTitle(l)) + row('Lender', lend.bank) + (h.supplier ? row('Paid to', h.supplier) : '') +
+        row(inn ? 'Sent to' : 'Paid from', 'Wallet · ' + MERCHANT.name) +
+        '<div class="kv"><span>Transaction ID</span><b>' + h.ref + '<button type="button" class="copy-btn" aria-label="Copy transaction ID">' + CM.ICON.copy + '</button></b></div>' +
+        row('Date and time', h.at) + row('Status', '<span class="pill ok">Successful</span>') + '</div>' +
+      '<div class="btn-row"><button class="btn btn-ghost" type="button" data-act="rc">' + CM.ICON.download + 'Receipt</button><button class="btn btn-primary" type="button" data-act="loan">View loan</button></div></div>';
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('show'); });
+    function close() { el.classList.remove('show'); setTimeout(function () { el.remove(); }, 220); }
+    el.onclick = function (e) { if (e.target === el) close(); };
+    el.querySelector('.copy-btn').onclick = function () { CM.copy(h.ref, 'Transaction ID'); };
+    el.querySelector('[data-act="rc"]').onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=' + h.type, this); };
+    el.querySelector('[data-act="loan"]').onclick = function () { location.href = 'cr-loan.html?id=' + l.id; };
+  }
+
   /* Latest money movements across all loans (newest loan first). */
   function renderTxns(el, max) {
     var UP = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>', DOWN = '<svg viewBox="0 0 24 24"><path d="M17 7 7 17M15 17H7V9"/></svg>';
@@ -234,10 +259,16 @@ window.CR = (function () {
     state.loans.forEach(function (l) { l.history.slice().reverse().forEach(function (h) { tx.push({ l: l, h: h }); }); });
     el.innerHTML = tx.length ? tx.slice(0, max || tx.length).map(function (t) {
       var inn = t.h.type === 'disburse';
-      return '<div class="tx-row"><span class="ti' + (inn ? ' in' : '') + '">' + (inn ? DOWN : UP) + '</span>' +
+      return '<button type="button" class="tx-row" data-tx="' + t.l.id + '|' + t.h.ref + '"><span class="ti' + (inn ? ' in' : '') + '">' + (inn ? DOWN : UP) + '</span>' +
         '<span class="tx"><b>' + PRODUCTS[t.l.product].title + ' ' + NAME[t.h.type] + '</b><small>' + (t.h.supplier || lender(t.l.lender).bank) + '</small></span>' +
-        '<span class="a' + (inn ? ' in' : '') + '">' + (inn ? '+' : '-') + CM.money(t.h.amount) + '<small>' + String(t.h.at).split(',')[0] + '</small></span></div>';
+        '<span class="a' + (inn ? ' in' : '') + '">' + (inn ? '+' : '-') + CM.money(t.h.amount) + '<small>' + String(t.h.at).split(',')[0] + '</small></span></button>';
     }).join('') : '<div class="empty"><b>No transactions yet</b>Disbursements and repayments show here.</div>';
+    el.querySelectorAll('[data-tx]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.tx.split('|'), l = loan(k[0]);
+        txDetail(l, l.history.filter(function (h) { return h.ref === k[1]; })[0]);
+      };
+    });
   }
 
   /* Book a loan once per pending request (FR 09: no duplicate booking). */
@@ -413,6 +444,28 @@ window.CR = (function () {
     el.querySelector('.qs-type').onclick = function () { close(); if (opt.onType) opt.onType(); };
   }
 
+  /* Amount fields show thousands separators (44,400). num() reads them
+     back; fmtNum() formats a value set from code. Typing is re-formatted
+     after the page's own input handler has run. */
+  function num(v) { return +String(v == null ? '' : v).replace(/,/g, '') || 0; }
+  function fmtNum(v) {
+    v = String(v == null ? '' : v).replace(/,/g, '');
+    if (v === '') return '';
+    var p = v.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return p.join('.');
+  }
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t.matches || !t.matches('input[inputmode="decimal"]')) return;
+    var fromEnd = t.value.length - (t.selectionStart == null ? t.value.length : t.selectionStart);
+    var f = fmtNum(t.value);
+    if (f === t.value) return;
+    t.value = f;
+    var pos = Math.max(0, f.length - fromEnd);
+    try { t.setSelectionRange(pos, pos); } catch (x) {}
+  });
+
   /* Help on every page (URS design standards). */
   function openHelp() {
     var I = CM.ICON, s = document.getElementById('crHelp');
@@ -461,6 +514,6 @@ window.CR = (function () {
     offer: offer, offersFor: offersFor, lender: lender, loan: loan, balanceOf: balanceOf, activeLoans: activeLoans,
     outstanding: outstanding, available: available, quote: quote, feeLabel: feeLabel, feeRows: feeRows, pct: pct, instOf: instOf, nextInst: nextInst, amountProblem: amountProblem, statusOf: statusOf,
     takeLoan: takeLoan, repay: repay, paySupplier: paySupplier, supplierByTill: supplierByTill,
-    askPin: askPin, scanQR: scanQR, gauge: gauge, BANDS: BANDS, band: band, score: score, scorePending: scorePending, queueScore: queueScore, dropdown: dropdown, ALL_AV: ALL_AV, coLogo: coLogo, helpButton: helpButton, openHelp: openHelp, PICON: PICON, dateLabel: dateLabel, stamp: stamp, daysTo: daysTo, dueIn: dueIn, shortDate: shortDate, loanTitle: loanTitle, finalDue: finalDue, loanSummary: loanSummary, renderAccounts: renderAccounts, renderTxns: renderTxns, addDays: addDays
+    askPin: askPin, scanQR: scanQR, num: num, fmtNum: fmtNum, gauge: gauge, BANDS: BANDS, band: band, score: score, scorePending: scorePending, queueScore: queueScore, dropdown: dropdown, ALL_AV: ALL_AV, coLogo: coLogo, helpButton: helpButton, openHelp: openHelp, PICON: PICON, dateLabel: dateLabel, stamp: stamp, daysTo: daysTo, dueIn: dueIn, shortDate: shortDate, loanTitle: loanTitle, finalDue: finalDue, loanSummary: loanSummary, renderAccounts: renderAccounts, renderTxns: renderTxns, addDays: addDays
   };
 })();

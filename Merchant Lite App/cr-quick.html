@@ -103,7 +103,7 @@
     var MAX = Math.min(CR.available(), Math.max.apply(null, pool.map(function (o) { return o.max; })));
     $('slider').min = MIN; $('slider').max = MAX;
     var a = Math.max(MIN, Math.min(amt() || 5000, MAX));
-    $('slider').value = a; $('amount').value = a;
+    $('slider').value = a; $('amount').value = CR.fmtNum(a);
     $('minL').textContent = CM.money(MIN).replace('.00', '') + ' ETB';
     $('maxL').textContent = CM.money(MAX).replace('.00', '') + ' ETB';
     /* Every period these offers support; keep the chosen one if it's still there. */
@@ -114,7 +114,7 @@
     reset();
   }
 
-  function amt() { return +$('amount').value || 0; }
+  function amt() { return CR.num($('amount').value); }
   function render() {
     document.querySelectorAll('[data-t]').forEach(function (b) { b.classList.toggle('on', b.dataset.t === tab); });
     document.querySelectorAll('[data-d]').forEach(function (b) { b.classList.toggle('on', +b.dataset.d === days); });
@@ -124,7 +124,7 @@
   }
   function reset() { $('result').innerHTML = ''; $('foot').innerHTML = '<button class="btn btn-red" id="checkBtn">Check My Offer</button>'; $('checkBtn').onclick = check; render(); }
 
-  $('slider').oninput = function () { $('amount').value = this.value; reset(); };
+  $('slider').oninput = function () { $('amount').value = CR.fmtNum(this.value); reset(); };
   $('amount').oninput = function () { this.value = this.value.replace(/[^\d.]/g, ''); $('slider').value = amt(); reset(); };
 
   function offerCard(o, a) {
@@ -132,7 +132,8 @@
     return '<div class="card kvs" style="margin-top:12px"><div class="offer-top" style="margin-bottom:6px">' + CM.bankAv(l, true) + '<b>' + l.bank + ' · ' + (o.company ? CR.COMPANIES[o.company].name : CR.PRODUCTS[o.product].title) + '</b></div>' +
       /* Order: period, amount, fee, total, due date. */
       '<div class="kv"><span>Period</span><b>' + days + ' days' + (qt.instalments.length > 1 ? ', ' + qt.instalments.length + ' instalments' : '') + '</b></div>' +
-      '<div class="kv"><span>Amount</span><b>' + CM.money(a) + ' ETB</b></div><div class="kv"><span>Fee (' + CR.feeLabel(o) + ')</span><b>' + CM.money(qt.fee) + ' ETB</b></div>' +
+      '<div class="kv"><span>Amount</span><b>' + CM.money(a) + ' ETB</b></div>' +
+      CR.feeRows(o, qt).map(function (r) { return '<div class="kv"><span>' + r[0] + '</span><b>' + CM.money(r[1]) + ' ETB</b></div>'; }).join('') +
       '<div class="kv total"><span>Total to repay</span><b>' + CM.money(qt.total) + ' ETB</b></div>' +
       '<div class="kv"><span>Due date</span><b>' + CR.dateLabel(qt.due) + '</b></div></div>';
   }
@@ -169,7 +170,7 @@
         $('result').innerHTML = '<div class="notice warn" style="margin-top:14px">' + I.alert + '<span>We can’t offer ' + CM.money(a) + ' ETB over ' + days + ' days. The nearest you qualify for is <b>' + CM.money(alt.a) + ' ETB</b>.</span></div>' + offerCard(alt.o, alt.a);
         $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="chgBtn">Change request</button><button class="btn btn-red" id="accBtn">Accept</button></div>';
         $('accBtn').onclick = function () { go(alt.o, alt.a); };
-        $('chgBtn').onclick = function () { $('amount').value = alt.a; $('slider').value = alt.a; reset(); };
+        $('chgBtn').onclick = function () { $('amount').value = CR.fmtNum(alt.a); $('slider').value = alt.a; reset(); };
         return;
       }
       $('result').innerHTML = '<div class="notice bad" style="margin-top:14px">' + I.alert + '<span>No offer is available for ' + days + ' days right now. Try a lower amount, another period, or see the standard offers.</span></div>';

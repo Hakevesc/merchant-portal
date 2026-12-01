@@ -100,7 +100,7 @@
 
   /* Only this company's till is accepted for its stock loan. */
   function supplier() { var t = $('till').value.replace(/\D/g, ''); return t === co.till ? co : null; }
-  function amount() { return +$('amount').value || 0; }
+  function amount() { return CR.num($('amount').value); }
 
   function render() {
     var t = $('till').value.replace(/\D/g, ''), s = supplier(), a = amount();
@@ -148,7 +148,7 @@
   /* QR fills the till; a denied camera keeps manual entry (URS FR 10). */
   /* Coming from Quick Apply with the amount already chosen. */
   var pre = new URLSearchParams(location.search).get('amount');
-  if (pre) $('amount').value = pre;
+  if (pre) $('amount').value = CR.fmtNum(pre);
   $('scanBtn').onclick = function () {
     CR.scanQR({ title: 'Scan ' + co.name + '’s QR', sub: 'Point your camera at the supplier’s QR code and keep it inside the frame.',
       onScan: function () { $('till').value = co.till; render(); CM.toast('QR scanned: ' + co.name); },

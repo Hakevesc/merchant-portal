@@ -194,7 +194,8 @@
 .tl-btns{display:flex;gap:10px;margin-top:18px} .tl-btns .btn{flex:1;height:44px}
 
 /* Transaction rows. */
-.tx-row{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.tx-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:none;background:none;font-family:inherit;text-align:left;cursor:pointer}
+.tx-row:active{background:#f7f8fa}
 .tx-row + .tx-row{border-top:1px solid var(--line)}
 .tx-row .ti{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--red-l)}
 .tx-row .ti svg{width:16px;height:16px;stroke:var(--red-d);fill:none;stroke-width:2.2;stroke-linecap:round}
@@ -223,3 +224,20 @@
 .qs-mid b{font-size:16px;font-weight:800}
 .qs-mid p{margin:8px 0 0;max-width:260px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.82)}
 .qs-type{border:none;background:none;color:#fff;font-family:inherit;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.9}
+
+/* Transaction detail sheet. */
+.tx-sheet{position:fixed;inset:0;z-index:450;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;opacity:0;transition:opacity .2s}
+.tx-sheet.show{opacity:1}
+.txs-card{width:100%;background:#fff;border-radius:24px 24px 0 0;padding:10px 18px 40px;transform:translateY(30px);transition:transform .25s}
+.tx-sheet.show .txs-card{transform:none}
+.txs-grip{width:40px;height:4px;border-radius:2px;background:#d9dde1;margin:0 auto 14px}
+.txs-head{text-align:center;margin-bottom:8px}
+.txs-head .ti{width:46px;height:46px;border-radius:14px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:var(--red-l)}
+.txs-head .ti svg{width:20px;height:20px;stroke:var(--red-d);fill:none;stroke-width:2.2;stroke-linecap:round}
+.txs-head .ti.in{background:var(--green-l)} .txs-head .ti.in svg{stroke:var(--green-d)}
+.txs-head b{display:block;font-size:14px;color:var(--ink-2)}
+.txs-amt{font-size:26px;font-weight:800;color:var(--red-d);margin-top:2px} .txs-amt.in{color:var(--green-d)}
+.txs-amt small{font-size:13px;font-weight:700}
+.txs-card .kvs{margin:6px 0 16px}
+.txs-card .kv b{display:flex;align-items:center;gap:6px}
+.txs-card .copy-btn{width:26px;height:26px;margin:-4px 0}

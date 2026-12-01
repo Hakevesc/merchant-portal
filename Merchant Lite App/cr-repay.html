@@ -88,12 +88,12 @@
     '<span class="d"><small>' + CR.dueIn(due) + '</small><b' + (dn <= 3 ? ' class="hot"' : '') + '>' + CR.dateLabel(due) + '</b></span></div>';
 
   /* Partial amount, prefilled with what's due now; Repay All fills the balance. */
-  $('custom').value = String(new URLSearchParams(location.search).get('mode') === 'all' ? bal : MIN);
+  $('custom').value = CR.fmtNum(new URLSearchParams(location.search).get('mode') === 'all' ? bal : MIN);
   $('allBtn').textContent = 'Repay All - ' + CM.money(bal) + ' ETB';
-  $('allBtn').onclick = function () { $('custom').value = String(bal); render(); };
+  $('allBtn').onclick = function () { $('custom').value = CR.fmtNum(bal); render(); };
   $('custom').oninput = function () { this.value = this.value.replace(/[^\d.]/g, '').replace(/\.(?=.*\.)/g, '').replace(/(\.\d{2})\d+$/, '$1'); render(); };
 
-  function amount() { return +$('custom').value || 0; }
+  function amount() { return CR.num($('custom').value); }
   function render() {
     var a = amount(), msg = '', low = false;
     $('allBtn').classList.toggle('on', Math.abs(a - bal) < 0.005);

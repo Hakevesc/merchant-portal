@@ -60,13 +60,13 @@
   $('scanBtn').innerHTML = CR.PICON.qr;
 
   var co = CR.COMPANIES[l.company], left = Math.round((l.amount - (l.supplierPaid || 0)) * 100) / 100, done = false;
-  $('amount').value = left.toFixed(2);
+  $('amount').value = CR.fmtNum(left.toFixed(2));
   $('source').innerHTML = '<div class="kv"><span>Funding source</span><b>' + CR.PRODUCTS.fmcg.title + ' loan · ' + CR.lender(l.lender).bank + '</b></div>' +
     '<div class="kv"><span>Loan money left for stock</span><b>' + CM.money(left) + ' ETB</b></div>';
 
   function supplier() { return CR.supplierByTill($('till').value.replace(/\D/g, '')); }
   function render() {
-    var s = supplier(), t = $('till').value.replace(/\D/g, ''), a = +$('amount').value || 0;
+    var s = supplier(), t = $('till').value.replace(/\D/g, ''), a = CR.num($('amount').value);
     $('tillInfo').innerHTML = s ? '<div class="verified"><span class="co-av" style="background:' + s.color + '">' + s.short + '</span><span><b>' + s.name + '</b><small>✓ Verified supplier · Till ' + t + '</small></span></div>'
       : t.length >= 6 ? '<div class="field-note error">No supplier found for this till number. Check it or scan the QR code.</div>' : '';
     $('tillField').classList.toggle('error', !s && t.length >= 6);
@@ -87,13 +87,13 @@
   };
 
   $('payBtn').onclick = function () {
-    var s = supplier(), a = +$('amount').value;
+    var s = supplier(), a = CR.num($('amount').value);
     $('confBody').innerHTML = '<div class="kv"><span>Supplier</span><b>' + s.name + '</b></div><div class="kv"><span>Till number</span><b>' + s.till + '</b></div>' +
       '<div class="kv total"><span>Amount</span><b>' + CM.money(a) + ' ETB</b></div><div class="kv"><span>Paid from</span><b>' + CR.lender(l.lender).bank + ' stock loan</b></div>';
     CM.openSheet('confSheet');
   };
   $('confBtn').onclick = function () {
-    var s = supplier(), a = +$('amount').value;
+    var s = supplier(), a = CR.num($('amount').value);
     CM.closeSheet();
     setTimeout(function () {
       CR.askPin({ title: 'Enter M-PESA PIN', sub: 'Pay ' + CM.money(a) + ' ETB to ' + s.name, onOk: function () {

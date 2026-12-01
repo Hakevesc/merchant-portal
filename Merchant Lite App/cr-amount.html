@@ -51,7 +51,7 @@
     '<div class="offer-grid"><div>AMOUNT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
     '<div>FEE<strong>' + (o.rate * 100).toFixed(1).replace('.0', '') + '%</strong></div><div>PERIOD<strong>' + o.days + ' days</strong></div></div>';
 
-  function amount() { return +$('amount').value || 0; }
+  function amount() { return CR.num($('amount').value); }
   function render() {
     var amt = amount();
     /* URS FR 08: only amounts inside the offer and the available limit. */

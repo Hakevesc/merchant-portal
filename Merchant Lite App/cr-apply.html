@@ -98,7 +98,7 @@
     document.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { days = +b.dataset.d; render(); }; });
   }
 
-  function amount() { return +$('amount').value || 0; }
+  function amount() { return CR.num($('amount').value); }
   function dueIn(d) { var n = Math.round((new Date(d) - new Date().setHours(0, 0, 0, 0)) / 864e5); return n === 1 ? 'Due in 1 day' : 'Due in ' + n + ' days'; }
 
   function render() {
