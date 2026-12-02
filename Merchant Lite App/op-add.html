@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Add New Operator</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="pn.css">
+<link rel="stylesheet" href="tx.css">
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='op-list.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">ADD NEW OPERATOR</div>
+  </div>
+  <div class="page" id="body">
+    <div class="field-label" style="margin-top:4px">Phone number</div>
+    <div class="field" id="phoneField"><span class="prefix">+251</span><input id="phone" inputmode="numeric" autocomplete="off" placeholder="9XX XXX XXX"></div>
+    <div id="phoneInfo"></div>
+    <div class="field-label">Year of birth</div>
+    <div class="field" id="yobField"><input id="yob" inputmode="numeric" autocomplete="off" placeholder="e.g. 1990" maxlength="4"></div>
+    <div id="yobInfo"></div>
+    <div class="field-label">Role</div>
+    <div id="roles"></div>
+    <div class="field-label">Language</div>
+    <div class="presets" id="langs" style="margin-top:0"></div>
+  </div>
+</div>
+<div class="footer"><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="tx.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, S = TX.state, $ = function (id) { return document.getElementById(id); };
+  $('backBtn').innerHTML = I.back;
+  CR.helpButton($('helpBtn'));
+  var v = { phone: '', name: null, yob: '', role: null, lang: 'English' };
+  var ROLE_KEYS = Object.keys(TX.ROLES).filter(function (k) { return k !== 'owner'; });
+  $('roles').innerHTML = ROLE_KEYS.map(function (k) {
+    return '<button type="button" class="pkg" data-r="' + k + '"><span class="tx"><b>' + TX.ROLES[k][0] + '</b><small>' + TX.ROLES[k][1] + '</small></span><span class="radio"></span></button>';
+  }).join('');
+  $('langs').innerHTML = TX.LANGS.map(function (l) { return '<button type="button" data-l="' + l + '">' + l + '</button>'; }).join('');
+  document.querySelectorAll('[data-r]').forEach(function (b) { b.onclick = function () { v.role = b.dataset.r; check(); }; });
+  document.querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { v.lang = b.dataset.l; check(); }; });
+
+  $('phone').oninput = function () {
+    var d = this.value.replace(/\D/g, '').replace(/^0/, '').slice(0, 9);
+    this.value = d.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*$/, function (_, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
+    v.phone = d; v.name = null;
+    var msg = '';
+    if (d.length === 9) {
+      if (!/^[79]/.test(d)) msg = 'Must start with 7 or 9.';
+      else if (S.operators.some(function (o) { return o.msisdn === '0' + d; })) msg = 'Already an operator.';
+      else { v.name = TX.personName('0' + d); if (!v.name) msg = 'Not registered on M-PESA.'; }
+    }
+    $('phoneField').classList.toggle('error', !!msg);
+    $('phoneInfo').innerHTML = msg ? '<div class="field-note error">' + msg + '</div>' : v.name ? '<div class="who"><span class="av">' + TX.initials(v.name) + '</span><span class="tx"><b>' + v.name + '</b><small>Registered on M-PESA</small></span></div>' : '';
+    check();
+  };
+  $('yob').oninput = function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 4); v.yob = this.value;
+    var y = +v.yob, now = new Date().getFullYear(), bad = v.yob.length === 4 && (y < now - 90 || y > now - 18);
+    $('yobField').classList.toggle('error', bad);
+    $('yobInfo').innerHTML = bad ? '<div class="field-note error">Operator must be 18 or older.</div>' : '';
+    check();
+  };
+  function yobOk() { var y = +v.yob, now = new Date().getFullYear(); return v.yob.length === 4 && y >= now - 90 && y <= now - 18; }
+  function check() {
+    document.querySelectorAll('[data-r]').forEach(function (b) { b.classList.toggle('on', b.dataset.r === v.role); b.querySelector('.radio').classList.toggle('on', b.dataset.r === v.role); });
+    document.querySelectorAll('[data-l]').forEach(function (b) { b.classList.toggle('on', b.dataset.l === v.lang); });
+    $('goBtn').disabled = !(v.name && yobOk() && v.role);
+  }
+  $('goBtn').onclick = function () {
+    TX.confirmPage({
+      av: TX.initials(v.name), name: 'Add New Operator', button: 'Add Operator',
+      rows: [['Name', v.name], ['Contact number', TX.fmtMsisdn('0' + v.phone)], ['Year of birth', v.yob], ['Operator role', TX.ROLES[v.role][0]], ['Operator language', v.lang]],
+      onConfirm: function () {
+        CR.askPin({ title: 'Enter Operator PIN', sub: 'Add ' + v.name + ' as ' + TX.ROLES[v.role][0], onOk: function () {
+          S.operators.push({ id: 'O' + Date.now(), name: v.name, msisdn: '0' + v.phone, yob: v.yob, role: v.role, lang: v.lang, added: new Date().toISOString() });
+          TX.save();
+          location.href = 'op-list.html?done=' + encodeURIComponent(v.name + ' added as ' + TX.ROLES[v.role][0]);
+        } });
+      }
+    });
+  };
+  check();
+})();
+</script>
+</body>
+</html>

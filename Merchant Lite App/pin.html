@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PIN</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="tx.css">
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" aria-label="Back" id="backBtn"></button>
+    <span></span>
+    <div class="header-title" id="title"></div>
+  </div>
+  <div class="on-page" id="body"></div>
+</div>
+<div class="footer"><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="tx.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  var mode = new URLSearchParams(location.search).get('mode') || 'change';
+  var from = new URLSearchParams(location.search).get('from');
+  var exit = from === 'signin' ? 'on-pin.html' : 'ac-menu.html';
+  var YOB = '1982', TEMP = '1234', CUR = '1234';
+  var QUESTIONS = ['Your mother’s first name', 'Your first school', 'Your place of birth'];
+
+  /* Steps per mode (manual slides 15–17). */
+  var STEPS = {
+    change: ['current', 'new', 'confirm', 'done'],
+    forgot: ['reset'],
+    unlock: ['yob', 'unlocked']
+  }[mode];
+  var TITLES = { change: '', forgot: 'RESET PIN', unlock: 'UNLOCK PIN' };
+  $('title').textContent = TITLES[mode];
+  $('backBtn').innerHTML = I.back;
+  var i = 0, newPin = '', val = '';
+  $('backBtn').onclick = function () { if (i > 0 && STEPS[i] !== 'done' && STEPS[i] !== 'unlocked') { i--; paint(); } else location.href = exit; };
+
+  function boxes(id) { return '<div class="pin-boxes" id="' + id + '">' + [0, 1, 2, 3].map(function () { return '<input inputmode="numeric" maxlength="1" type="password" autocomplete="off">'; }).join('') + '</div>'; }
+  function wireBoxes(id, onFull) {
+    var ins = document.querySelectorAll('#' + id + ' input');
+    ins.forEach(function (inp, k) {
+      inp.oninput = function () { inp.value = inp.value.replace(/\D/g, '').slice(-1); if (inp.value && ins[k + 1]) ins[k + 1].focus(); val = [].map.call(ins, function (x) { return x.value; }).join(''); $(id).classList.remove('err'); $('err').textContent = ''; onFull(val); };
+      inp.onkeydown = function (e) { if (e.key === 'Backspace' && !inp.value && ins[k - 1]) ins[k - 1].focus(); };
+    });
+    setTimeout(function () { ins[0].focus(); }, 50);
+  }
+  function fail(id, msg) { $(id).classList.add('err'); $('err').textContent = msg; document.querySelectorAll('#' + id + ' input').forEach(function (x) { x.value = ''; }); val = ''; $('goBtn').disabled = true; setTimeout(function () { document.querySelector('#' + id + ' input').focus(); }, 50); }
+  function result(title, sub) {
+    $('body').innerHTML = '<div class="pattern-bg"></div><div style="text-align:center;margin-top:60px;position:relative"><div class="result-ico">' + I.check + '</div><div class="result-title">' + title + '</div><p class="on-sub" style="margin-top:6px">' + sub + '</p></div>';
+    $('goBtn').disabled = false; $('goBtn').textContent = 'Done'; $('goBtn').onclick = function () { location.href = exit; };
+  }
+
+  function paint() {
+    var s = STEPS[i]; val = ''; $('goBtn').textContent = 'Continue'; $('goBtn').disabled = true;
+    var pinStep = { current: ['Enter current PIN', ''], new: ['Enter new PIN', ''], confirm: ['Confirm new PIN', ''], temp: ['Enter temporary PIN', 'We sent a temporary PIN by SMS to ' + TX.fmtMsisdn(TX.OWNER.msisdn) + '. (Demo: ' + TEMP + ')'] }[s];
+    if (pinStep) {
+      $('body').innerHTML = '<div class="pattern-bg"></div><div class="on-h1">' + pinStep[0] + '</div><p class="on-sub">' + pinStep[1] + '</p>' + boxes('pb') + '<div class="field-note error" id="err" style="text-align:center"></div>';
+      wireBoxes('pb', function (v) { $('goBtn').disabled = v.length < 4; });
+      $('goBtn').onclick = function () {
+        if (s === 'current' && val !== CUR) return fail('pb', 'Incorrect PIN. 2 attempts left.');
+        if (s === 'temp' && val !== TEMP) return fail('pb', 'Temporary PIN is not correct.');
+        if (s === 'new') { if (/^(\d)\1{3}$/.test(val) || val === '1234' || val === YOB) return fail('pb', 'Choose a harder PIN.'); newPin = val; }
+        if (s === 'confirm' && val !== newPin) return fail('pb', 'PINs don’t match. Try again.');
+        i++; paint();
+      };
+      return;
+    }
+    if (s === 'yob') {
+      $('body').innerHTML = '<div class="pattern-bg"></div><div class="on-h1">Enter year of birth</div><p class="on-sub">To confirm it’s you. (Demo: ' + YOB + ')</p>' +
+        '<div class="field" id="yobField"><input id="yob" inputmode="numeric" maxlength="4" placeholder="e.g. 1990" autocomplete="off"></div><div class="field-note error" id="err"></div>';
+      $('yob').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); $('yobField').classList.remove('error'); $('err').textContent = ''; $('goBtn').disabled = this.value.length < 4; };
+      $('goBtn').onclick = function () {
+        if ($('yob').value !== YOB) { $('yobField').classList.add('error'); $('err').textContent = 'Year of birth doesn’t match our records.'; return; }
+        i++; paint();
+      };
+      return;
+    }
+    if (s === 'question') {
+      $('body').innerHTML = '<div class="pattern-bg"></div><div class="on-h1">Security question</div><p class="on-sub">Answer at least one.</p>' +
+        QUESTIONS.map(function (q, k) { return '<div class="field-label">' + q + '</div><div class="field"><input data-q="' + k + '" autocomplete="off" placeholder="Your answer"></div>'; }).join('');
+      document.querySelectorAll('[data-q]').forEach(function (x) { x.oninput = function () { $('goBtn').disabled = ![].some.call(document.querySelectorAll('[data-q]'), function (y) { return y.value.trim().length > 1; }); }; });
+      $('goBtn').onclick = function () { i++; paint(); };
+      return;
+    }
+    if (s === 'done') { result('', 'You have successfully changed your PIN'); $('goBtn').textContent = 'Login'; $('goBtn').onclick = function () { location.href = 'on-pin.html'; }; return; }
+    if (s === 'reset') {
+      /* Forgot PIN: the call centre resets it (US-03). */
+      var R = [['Store / Business Number', '<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5V20h16V9.5"/>'], ['Operator initials', '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>'],
+        ['Any one account balance', '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>'], ['Amount of any one of your last five transactions', '<path d="M4 7h16M4 12h16M4 17h10"/>'], ['Nominated number', '<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M11 17.5h2"/>']];
+      $('body').innerHTML = '<div class="pattern-bg"></div><div style="text-align:center;position:relative"><div class="rs-ic"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0M4 4l16 16"/></svg></div>' +
+        '<b class="rs-t">Forgot your PIN?</b><p class="on-sub" style="margin:6px 10px 18px">Don’t worry! Contact our call centre to reset your PIN securely.</p></div>' +
+        '<div class="rs-card"><div class="rs-h">Have these details ready</div>' + R.map(function (r) { return '<div class="rs-row"><span class="rs-i"><svg viewBox="0 0 24 24">' + r[1] + '</svg></span>' + r[0] + '</div>'; }).join('') + '</div>' +
+        '<p style="text-align:center;font-size:12px;color:var(--muted);margin:16px 0 8px">Need help? Call us</p>' +
+        '<a class="rs-call" href="tel:727"><span class="rs-i"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><span><small>M-PESA Call Centre</small><b>727</b></span></a>';
+      document.querySelector('.footer').style.display = 'none';
+      return;
+    }
+    if (s === 'unlocked') return result('PIN unlocked', 'You can sign in with your PIN again.');
+  }
+  paint();
+})();
+</script>
+</body>
+</html>

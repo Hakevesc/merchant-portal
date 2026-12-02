@@ -1,0 +1,111 @@
+/* Phase 2 screens, on top of cm.css + cr.css. */
+.page{padding-bottom:130px}
+.tx-card{background:#fff;border-radius:18px;box-shadow:0 2px 14px rgba(15,23,42,.08);padding:16px}
+.tx-card + .tx-card{margin-top:12px}
+
+/* Bottom tab bar (same as the home). */
+.tab-nav{position:fixed;left:0;right:0;bottom:24px;z-index:110;display:flex;padding:11px 4px 10px;background:#fff;box-shadow:0 -1px 8px rgba(0,0,0,.06)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none}
+.tab-item svg{width:21px;height:21px;fill:none;stroke:#b3b3b3;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tab-item svg .fill{fill:#b3b3b3;stroke:none}
+.tab-item span{font-size:8.5px;font-weight:600;color:#a8a8a8;letter-spacing:.2px}
+.tab-item.on svg{stroke:#1fa855} .tab-item.on svg .fill{fill:#1fa855} .tab-item.on span{color:#1fa855}
+
+/* Menu rows (Transact / Account). */
+.m-list{padding:0;overflow:hidden}
+.m-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:none;background:none;font-family:inherit;text-align:left;cursor:pointer;text-decoration:none;color:inherit}
+.m-row + .m-row{border-top:1px solid var(--line)}
+.m-row:active{background:#f7f8fa}
+.m-ic{width:38px;height:38px;border-radius:12px;background:var(--green-l);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.m-ic svg{width:19px;height:19px;stroke:var(--green-d);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.m-ic.red{background:var(--red-l)} .m-ic.red svg{stroke:var(--red-d)}
+.m-row .tx{flex:1;min-width:0} .m-row b{display:block;font-size:13.5px;color:var(--ink)} .m-row small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.m-row .chev{width:16px;height:16px;stroke:#9aa0a6;fill:none;stroke-width:2;flex-shrink:0}
+
+/* Balance strip on the Transact tab. */
+.bal{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:16px;background:var(--green-grad);color:#fff;margin-bottom:6px}
+.bal small{display:block;font-size:11px;opacity:.9} .bal b{font-size:20px;font-weight:800}
+
+/* Form bits. */
+.prefix{display:flex;align-items:center;padding:0 0 0 14px;font-size:15px;font-weight:700;color:var(--muted)}
+.who{display:flex;align-items:center;gap:12px;margin-top:10px;padding:11px 14px;border-radius:14px;background:#f3fbf6;border:1.5px solid #bfe7cf}
+.who .av{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--green-d);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.who .tx{flex:1;min-width:0} .who b{display:block;font-size:13px} .who small{font-size:11px;color:var(--green-d);font-weight:700}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.presets button{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--field-line);background:#fff;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer}
+.presets button.on{background:var(--green);border-color:var(--green);color:#fff}
+.pkg{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-family:inherit;text-align:left;cursor:pointer}
+.pkg + .pkg{margin-top:8px}
+.pkg.on{border-color:var(--green);box-shadow:0 4px 14px rgba(31,168,86,.12)}
+.pkg .tx{flex:1} .pkg b{display:block;font-size:13px} .pkg small{font-size:11px;color:var(--muted)}
+.pkg .pr{font-size:13px;font-weight:800;color:var(--ink)}
+.grp{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;margin:12px 0 6px}
+.owner-card{display:flex;align-items:center;gap:12px}
+.owner-card .av{width:44px;height:44px;border-radius:50%;background:var(--green-l);color:var(--green-d);font-weight:800;display:flex;align-items:center;justify-content:center}
+.owner-card b{display:block;font-size:14px} .owner-card small{font-size:11.5px;color:var(--muted)}
+
+/* Confirm sheet head. */
+.cf-head{text-align:center;margin-bottom:6px}
+.cf-head .tag{display:inline-block;padding:5px 12px;border-radius:14px;background:var(--green-l);color:var(--green-d);font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+.cf-amt{font-size:28px;font-weight:800;margin-top:8px} .cf-amt small{font-size:13px;font-weight:700;color:var(--muted)}
+
+/* Result QR. */
+.qr-mini{display:flex;justify-content:center;margin-top:12px;padding-top:14px;border-top:1px solid var(--line)}
+.qr-mini img{display:block;width:84px;height:84px}
+
+/* Sign-in screens. */
+.on-page{padding:0 20px 150px;position:relative}
+.on-h1{text-align:center;font-size:21px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin:6px 0 18px;line-height:1.25}
+.on-sub{text-align:center;font-size:13px;color:var(--ink-2);margin:-8px 0 22px;line-height:1.5}
+.pin-boxes{display:flex;justify-content:center;gap:14px;margin:22px 0 10px}
+.pin-boxes input{width:58px;height:64px;border:1.5px solid #e2e5e9;border-radius:16px;background:#f6f7f9;text-align:center;
+  font-family:inherit;font-size:26px;font-weight:800;color:var(--ink);caret-color:var(--green);outline:none;
+  box-shadow:inset 0 1px 2px rgba(15,23,42,.04);transition:border-color .15s,background .15s,box-shadow .15s,transform .15s}
+.pin-boxes input[type=password]{font-size:30px;letter-spacing:0}
+.pin-boxes input:focus{border-color:var(--green);background:#fff;box-shadow:0 0 0 4px rgba(31,168,86,.14);transform:translateY(-1px)}
+.pin-boxes input:not(:placeholder-shown){border-color:#9ee0b8;background:#effaf3}
+.pin-boxes.err input{border-color:var(--red);background:#fff5f5;animation:pinshake .35s}
+.pin-boxes:not(:has(input:placeholder-shown)) input{border-color:var(--green);background:#e8f7ee}
+@keyframes pinshake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.btn-soft{background:#d9f5e3;color:var(--green-d);border:1.5px solid #9ee0b8}
+.pattern-bg{position:absolute;right:-120px;bottom:-60px;width:420px;height:420px;background:url('assets/mpesa-pattern.png') no-repeat center/contain;opacity:.08;pointer-events:none;z-index:0}
+
+/* OTP shows the digits; PIN label above the create/confirm boxes. */
+.pin-boxes.otp input{font-size:28px}
+.pin-label{text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-2);margin:22px 0 -8px}
+
+/* Forgot PIN (call centre). */
+.rs-ic{width:64px;height:64px;margin:6px auto 12px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center}
+.rs-ic svg{width:30px;height:30px;stroke:var(--green-d);fill:none;stroke-width:1.8;stroke-linecap:round}
+.rs-t{display:block;font-size:16px}
+.rs-card{position:relative;padding:4px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 12px rgba(15,23,42,.06)}
+.rs-h{font-size:12.5px;font-weight:800;padding:12px 0;border-bottom:1.5px solid var(--ink)}
+.rs-row{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:12.5px;color:var(--ink-2)}
+.rs-i{width:30px;height:30px;border-radius:9px;background:var(--green-l);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rs-i svg{width:16px;height:16px;stroke:var(--green-d);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rs-call{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;border-radius:16px;border:1.5px solid #bfe7cf;background:#fff;text-decoration:none;color:inherit}
+.rs-call small{display:block;font-size:11px;color:var(--muted)} .rs-call b{font-size:16px;color:var(--green-d)}
+
+/* Full-page Confirm / Success layer: a page, not a popup. */
+.tx-page{position:fixed;inset:0;z-index:200;background:#fff;display:none}
+.tx-page.show{display:block}
+.tx-page .page{padding-bottom:180px}
+.act-links{display:flex;align-items:center;margin-top:10px;padding:4px;border-radius:14px;background:var(--green-l)}
+.act-links button{flex:1;height:36px;border:none;background:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;color:var(--green-d);white-space:nowrap}
+.act-links button + button{border-left:1px solid rgba(27,115,65,.2)}
+.qr-mini button{border:none;background:none;padding:0;cursor:zoom-in}
+.tx-qr{position:fixed;inset:0;z-index:320;background:rgba(17,24,39,.45);display:none;align-items:flex-end}
+.tx-qr.on{display:flex}
+.tx-qr-card{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px 40px;text-align:center}
+.tx-qr-card img{width:220px;height:220px;margin:4px auto 10px;display:block}
+.tx-qr-card p{font-size:12px;color:var(--muted);margin:0 0 14px} .tx-qr-card b{color:var(--ink)}
+
+/* Success: QR in a fold-out panel, white square with a red outline. */
+.qr-fold{margin:6px 0 12px;border-radius:16px;background:#f1f3f6;overflow:hidden}
+.qr-head{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border:none;background:#eceff3;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink);cursor:pointer;position:relative}
+.qr-head svg{position:absolute;right:16px;width:18px;height:18px;stroke:var(--red);fill:none;stroke-width:2.4;transition:transform .2s}
+.qr-fold.open .qr-head svg{transform:rotate(180deg)}
+.qr-body{display:none;padding:14px 0 16px;justify-content:center}
+.qr-fold.open .qr-body{display:flex}
+.qr-box{padding:10px;border-radius:14px;background:#fff;border:2px solid var(--red);cursor:zoom-in}
+.qr-box img{display:block;width:120px;height:120px}

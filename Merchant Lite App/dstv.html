@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DStv</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="tx.css">
+<style>
+  body,.phone-scroll,.header{background:#f4f5f7}
+  .dv-logo{width:40px;height:40px;border-radius:50%;background:#0a8fd8;color:#fff;font-size:10.5px;font-weight:800;font-style:italic;display:flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:-.2px}
+  .sub{display:flex;align-items:center;gap:12px}
+  .sub b{display:block;font-size:15px} .sub small{font-size:12px;color:var(--muted)}
+  .cur{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .bx{width:40px;height:40px;border-radius:10px;background:#f1f2f4;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .bx svg,.sec-h svg{width:20px;height:20px;stroke:#6b7280;fill:none;stroke-width:1.8;stroke-linejoin:round}
+  .cur .tx{flex:1} .cur small{display:block;font-size:11.5px;color:var(--muted)} .cur b{font-size:14.5px}
+  .view{border:none;background:none;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--green-d);cursor:pointer;display:flex;align-items:center;gap:2px}
+  .view svg{width:14px;height:14px;stroke:var(--green-d);fill:none;stroke-width:2.4}
+  .svc{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;font-family:inherit;text-align:left;cursor:pointer}
+  .svc + .svc{margin-top:10px}
+  .svc .ic{width:36px;height:36px;border-radius:10px;background:var(--green-l);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .svc .ic svg{width:18px;height:18px;stroke:var(--green-d);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .svc .tx{flex:1;min-width:0} .svc b{display:block;font-size:13.5px} .svc small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .svc .chev{width:16px;height:16px;stroke:#9aa0a6;fill:none;stroke-width:2}
+  .h2{font-size:14px;font-weight:600;color:var(--ink-2);margin:18px 2px 10px}
+  /* "Current package / add-ons" card with the ACTIVE tag. */
+  .sec-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:12px}
+  .item{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fff}
+  .item + .item{margin-top:10px}
+  .item .tx{flex:1;min-width:0} .item b{display:block;font-size:14px} .item small{font-size:11.5px;color:var(--muted)}
+  .act{position:absolute;right:12px;top:-10px;padding:3px 12px;border-radius:10px;background:#e9ebee;font-size:9.5px;font-weight:800;letter-spacing:.4px;color:var(--ink-2)}
+  /* Package / add-on rows you can pick. */
+  .pick{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px solid transparent;border-radius:16px;background:#fff;font-family:inherit;text-align:left;cursor:pointer;box-shadow:0 1px 6px rgba(15,23,42,.05)}
+  .pick + .pick{margin-top:10px}
+  .pick .tx{flex:1;min-width:0} .pick b{display:block;font-size:14px} .pick small{font-size:11.5px;color:var(--muted)}
+  .pick .act-l{font-size:12px;font-weight:700;color:var(--green-d)}
+  .pick.on{border-color:var(--green)}
+  .pick .tick{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--green);display:none;align-items:center;justify-content:center}
+  .pick .tick svg{width:14px;height:14px;stroke:var(--green-d);fill:none;stroke-width:3}
+  .pick.on .tick{display:flex} .pick.on .act-l{display:none}
+  .pick[disabled]{cursor:default}
+  .pick .curtag{font-size:11px;font-weight:700;color:var(--muted)}
+  /* Period: dropdown (package) or chips (add-ons). */
+  .dur{display:flex;align-items:center;gap:10px;width:100%;height:52px;padding:0 14px;border:none;border-radius:16px;background:#fff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 1px 6px rgba(15,23,42,.05)}
+  .dur svg{width:18px;height:18px;stroke:#6b7280;fill:none;stroke-width:1.8} .dur .cv{margin-left:auto;stroke:var(--green-d)}
+  .pchips{display:flex;gap:8px;flex-wrap:wrap}
+  .pchips button{height:32px;padding:0 14px;border:none;border-radius:16px;background:#d9dcdf;font-family:inherit;font-size:11.5px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;gap:5px}
+  .pchips button.on{background:var(--green)}
+  .pchips svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:3}
+  .empty2{text-align:center;padding:50px 20px}
+  .empty2 svg{width:56px;height:56px;stroke:#9aa0a6;fill:none;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+  .empty2 b{display:block;font-size:15px;margin-top:10px} .empty2 p{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  /* Pay step. */
+  .big-in{display:flex;align-items:center;height:56px;padding:0 16px;border-radius:14px;background:#f6f7f9;border:1px solid #e5e7eb}
+  .big-in input{flex:1;border:none;outline:none;background:none;font-family:inherit;font-size:18px;font-weight:800}
+  .big-in span{font-size:13px;font-weight:700;color:var(--muted)}
+  .accts{display:flex;gap:8px;margin-top:12px;padding:8px;border-radius:14px;border:1px solid #e5e7eb;background:#fafbfc}
+  .acct2{flex:1;display:flex;align-items:center;gap:8px;padding:6px;border:none;background:none;font-family:inherit;text-align:left;cursor:pointer;border-radius:10px}
+  .acct2 + .acct2{border-left:1px solid #e5e7eb;border-radius:0 10px 10px 0}
+  .acct2 .ai{width:28px;height:28px;border-radius:8px;background:#eef0f3;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .acct2 .ai svg{width:15px;height:15px;stroke:#4b5563;fill:none;stroke-width:1.9}
+  .acct2 b{display:block;font-size:11.5px} .acct2 small{font-size:10.5px;color:var(--muted)}
+  .acct2 .radio{margin-left:auto}
+  .lines .kv{font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">DSTV</div>
+  </div>
+  <div class="page" id="body"></div>
+</div>
+<div class="footer" id="foot" style="display:none;background:transparent;box-shadow:none"><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="infoSheet"><div class="sheet-title">Current package</div><div class="kvs" id="infoBody" style="font-size:12.5px"></div><div style="height:14px"></div><button class="btn btn-ghost" onclick="CM.closeSheet()">Close</button></div>
+<div class="sheet" id="durSheet"><div class="sheet-title">Choose period</div><div class="sheet-list" id="durList"></div></div>
+<div class="sheet" id="askSheet" style="text-align:center">
+  <div class="sheet-title">Add extra add-ons</div>
+  <p style="font-size:13.5px;line-height:1.5;margin:0 8px 18px">Would you like to customise your subscription with additional channels or features?</p>
+  <div class="btn-row"><button class="btn btn-ghost" id="noBtn">No</button><button class="btn btn-primary" id="yesBtn">Yes</button></div>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="tx.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, S = TX.state, $ = function (id) { return document.getElementById(id); };
+  CR.helpButton($('helpBtn'));
+  $('backBtn').innerHTML = I.back;
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+  var TICK = '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>';
+  var BOX = '<svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>';
+  var LOGO = '<span class="dv-logo">DStv</span>';
+  /* Example packages and add-ons (prices per month). */
+  var PACKAGES = [{ id: 'gojo', name: 'Gojo', price: 290 }, { id: 'beteseb', name: 'Beteseb', price: 550 }, { id: 'meda', name: 'Meda', price: 750 }];
+  var ADDONS = [{ id: 'us', name: 'US Touch', price: 50 }, { id: 'fr', name: 'French Touch', price: 50 }, { id: 'tr', name: 'Turkish Touch', price: 50 }, { id: 'in', name: 'India Touch', price: 50 }];
+  var PERIODS = [[1, '1 Month'], [3, '3 Month'], [6, '6 Month'], [12, '1 Year']];
+  var find = function (L, id) { return L.filter(function (x) { return x.id === id; })[0]; };
+
+  var v = { card: '', name: null, cur: 'meda', curAddons: ['us'], due: null,
+            mode: null, pkg: null, pkgMonths: 1, addons: [], addMonths: 1, amount: 0, from: 'main', what: '' };
+  var view = 'card', stack = [];
+
+  function go(next) { stack.push(view); view = next; paint(); }
+  $('backBtn').onclick = function () {
+    if (stack.length) { view = stack.pop(); return paint(); }
+    location.href = new URLSearchParams(location.search).get('from') === 'home' ? 'index.html' : 'tr-menu.html';
+  };
+  function curPkg() { return find(PACKAGES, v.cur); }
+  function curTotal() { return curPkg().price + v.curAddons.reduce(function (s, id) { return s + find(ADDONS, id).price; }, 0); }
+  function money(n) { return CM.money(n); }
+  function foot(label, enabled, onClick) {
+    $('foot').style.display = label ? '' : 'none';
+    if (!label) return;
+    $('foot').innerHTML = '<button class="btn btn-primary" id="goBtn"' + (enabled ? '' : ' disabled') + '>' + label + '</button>';
+    $('goBtn').onclick = onClick;
+  }
+  function itemCard(title, inner) { return '<div class="tx-card"><div class="sec-h">' + BOX + title + '</div>' + inner + '</div>'; }
+
+  function paint() {
+    $('body').scrollTop = 0;
+    /* 1. Smart card number. */
+    if (view === 'card') {
+      foot(null);
+      $('body').innerHTML = '<div class="field-label" style="margin-top:4px">Smart card number</div><div class="field" id="cardField"><input id="card" inputmode="numeric" autocomplete="off" placeholder="10-digit smart card number" maxlength="10" value="' + v.card + '"></div><div id="cardInfo"></div>' +
+        '<p class="field-note">Demo: 0000000000 is not found.</p>';
+      $('card').oninput = function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 10); v.card = this.value;
+        if (v.card.length < 10) { $('cardField').classList.remove('error'); $('cardInfo').innerHTML = ''; return; }
+        v.name = TX.cardHolder(v.card);
+        if (!v.name) { $('cardField').classList.add('error'); $('cardInfo').innerHTML = '<div class="field-note error">Smart card not found.</div>'; return; }
+        var d = new Date(); d.setDate(d.getDate() + 6); v.due = d;
+        go('services');
+      };
+      setTimeout(function () { $('card').focus(); }, 50);
+      return;
+    }
+    /* 2. Subscriber and services. */
+    if (view === 'services') {
+      foot(null);
+      var plus = v.curAddons.length ? ' + Add-Ons' : '';
+      var svc = [
+        ['change', BOX.replace('<svg', '<svg'), 'Change Package', 'Upgrade or downgrade your plan'],
+        ['addons', '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13v7M13 16.5h7"/></svg>', 'Add Extra Add-ons', 'Include extra channels and bouquets'],
+        ['custom', '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 9h18M16 14h2"/></svg>', 'Pay a Custom Amount', 'Enter a specific amount to pay'],
+        ['current', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>', 'Pay Current Package', 'Due: ' + curPkg().name + plus + ' (' + money(curTotal()) + ' ETB)']
+      ];
+      $('body').innerHTML = '<div class="tx-card"><div class="sub">' + LOGO + '<span><b>' + v.name + '</b><small>' + v.card + '</small></span></div>' +
+        '<div class="cur"><span class="bx">' + BOX + '</span><span class="tx"><small>Current Package</small><b>' + curPkg().name + plus + '</b></span><button class="view" id="viewBtn">View<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div></div>' +
+        '<div class="h2">DStv Services</div><div class="tx-card">' + svc.map(function (s) {
+          return '<button class="svc" data-m="' + s[0] + '"><span class="ic">' + s[1] + '</span><span class="tx"><b>' + s[2] + '</b><small>' + s[3] + '</small></span>' + CHEV + '</button>';
+        }).join('') + '</div>';
+      $('viewBtn').onclick = function () {
+        $('infoBody').innerHTML = [['Package', curPkg().name + ' · ' + money(curPkg().price) + ' ETB/month']].concat(v.curAddons.map(function (id) { var a = find(ADDONS, id); return ['Add-on', a.name + ' · ' + money(a.price) + ' ETB/month']; }))
+          .concat([['Monthly total', money(curTotal()) + ' ETB'], ['Due date', TX.dateLabel(v.due)], ['Status', '<span class="pill ok">Active</span>']])
+          .map(function (r) { return '<div class="kv"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('');
+        CM.openSheet('infoSheet');
+      };
+      document.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () {
+        v.mode = b.dataset.m; v.pkg = null; v.pkgMonths = 1; v.addons = []; v.addMonths = 1;
+        if (v.mode === 'change') return go('package');
+        if (v.mode === 'addons') return go('addons');
+        v.amount = v.mode === 'current' ? curTotal() : 0; go('pay');
+      }; });
+      return;
+    }
+    /* 3a. Change package: current, period, packages, Confirm Package. */
+    if (view === 'package') {
+      var c = curPkg();
+      $('body').innerHTML = itemCard('Current Package', '<div class="item"><span class="act">ACTIVE</span>' + LOGO + '<span class="tx"><b>' + c.name + '</b><small>' + v.card + '</small></span></div>') +
+        '<div class="h2">Choose Period</div><button class="dur" id="durBtn"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Duration: ' + PERIODS.filter(function (p) { return p[0] === v.pkgMonths; })[0][1] + '<svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' +
+        '<div class="h2">Choose Packages</div>' + PACKAGES.map(function (p) {
+          var isCur = p.id === v.cur;
+          return '<button class="pick' + (v.pkg === p.id ? ' on' : '') + '" data-p="' + p.id + '"' + (isCur ? ' disabled' : '') + '>' + LOGO + '<span class="tx"><b>' + p.name + '</b><small>' + money(p.price) + ' ETB/Month</small></span>' +
+            (isCur ? '<span class="curtag">Current</span>' : '<span class="act-l">Change</span><span class="tick">' + TICK + '</span>') + '</button>';
+        }).join('');
+      $('durBtn').onclick = function () {
+        $('durList').innerHTML = PERIODS.map(function (p) { return '<button class="opt' + (p[0] === v.pkgMonths ? ' on' : '') + '" data-mo="' + p[0] + '"><span class="opt-title" style="flex:1;font-size:13.5px">' + p[1] + '</span><span class="radio"></span></button>'; }).join('');
+        document.querySelectorAll('[data-mo]').forEach(function (b) { b.onclick = function () { v.pkgMonths = +b.dataset.mo; CM.closeSheet(); paint(); }; });
+        CM.openSheet('durSheet');
+      };
+      document.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { v.pkg = b.dataset.p; paint(); }; });
+      foot('Confirm Package', !!v.pkg, function () { CM.openSheet('askSheet'); });
+      return;
+    }
+    /* 3b. Add-ons: current, period chips, list or empty state, Confirm Addon. */
+    if (view === 'addons') {
+      var mine = v.curAddons.map(function (id) { return find(ADDONS, id); });
+      var avail = ADDONS.filter(function (a) { return v.curAddons.indexOf(a.id) < 0; });
+      $('body').innerHTML = itemCard('Current Addons', mine.length ? mine.map(function (a) { return '<div class="item"><span class="act">ACTIVE</span>' + LOGO + '<span class="tx"><b>' + a.name + '</b><small>' + a.price + ' ETB/month</small></span></div>'; }).join('')
+          : '<p class="field-note" style="margin:0">No add-ons yet.</p>') +
+        '<div class="h2">Choose Period</div><div class="pchips">' + PERIODS.map(function (p) { return '<button data-am="' + p[0] + '" class="' + (p[0] === v.addMonths ? 'on' : '') + '">' + p[1] + (p[0] === v.addMonths ? TICK : '') + '</button>'; }).join('') + '</div>' +
+        '<div class="h2">Choose Addons</div>' + (avail.length ? avail.map(function (a) {
+          return '<button class="pick' + (v.addons.indexOf(a.id) >= 0 ? ' on' : '') + '" data-ad="' + a.id + '">' + LOGO + '<span class="tx"><b>' + a.name + '</b><small>' + money(a.price) + ' ETB/Month</small></span><span class="act-l">Add</span><span class="tick">' + TICK + '</span></button>';
+        }).join('') : '<div class="empty2">' + BOX.replace('<svg', '<svg') + '<b>No Add-ons</b><p>You don’t have any add-ons for this service yet</p></div>');
+      document.querySelectorAll('[data-am]').forEach(function (b) { b.onclick = function () { v.addMonths = +b.dataset.am; paint(); }; });
+      document.querySelectorAll('[data-ad]').forEach(function (b) { b.onclick = function () { var i = v.addons.indexOf(b.dataset.ad); if (i >= 0) v.addons.splice(i, 1); else v.addons.push(b.dataset.ad); paint(); }; });
+      foot('Confirm Addon', v.addons.length > 0, function () { summarise(); go('pay'); });
+      return;
+    }
+    /* 4. Pay: what's being paid, amount, which account. */
+    if (view === 'pay') {
+      if (v.mode === 'change' || v.mode === 'addons') summarise();
+      var lines = '';
+      if (v.mode === 'change' || (v.mode === 'addons' && v.pkg)) lines += '<div class="kv"><span>' + find(PACKAGES, v.pkg).name + ' × ' + v.pkgMonths + ' mo</span><b>' + money(find(PACKAGES, v.pkg).price * v.pkgMonths) + ' ETB</b></div>';
+      v.addons.forEach(function (id) { var a = find(ADDONS, id); lines += '<div class="kv"><span>' + a.name + ' × ' + v.addMonths + ' mo</span><b>' + money(a.price * v.addMonths) + ' ETB</b></div>'; });
+      var title = v.mode === 'custom' ? 'Enter Amount' : v.mode === 'current' ? 'Amount due' : 'Total to pay';
+      $('body').innerHTML = '<div class="tx-card"><div class="sub">' + LOGO + '<span><b>' + v.name + '</b><small>' + v.card + '</small></span></div></div>' +
+        '<div class="tx-card" style="margin-top:12px"><div style="font-size:14px;font-weight:600;margin-bottom:10px">' + title + '</div>' +
+        (lines ? '<div class="kvs lines" style="margin-bottom:12px">' + lines + '</div>' : '') +
+        '<div class="big-in"><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0.00"' + (v.mode === 'custom' ? '' : ' readonly') + '><span>ETB</span></div><div class="field-note" id="amtNote"></div>' +
+        '<div class="accts"><button type="button" class="acct2" data-f="main"><span class="ai"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h2"/></svg></span><span><b>Working Account</b><small>' + money(S.balance) + ' ETB</small></span><span class="radio"></span></button>' +
+        '<button type="button" class="acct2" data-f="mekoya"><span class="ai"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18v-3H3zM12 6v14"/></svg></span><span><b>Mekoya Account</b><small>100.00 ETB</small></span><span class="radio"></span></button></div></div>';
+      $('amt').value = v.amount ? CR.fmtNum(v.amount) : '';
+      $('amt').oninput = function () { this.value = this.value.replace(/[^\d.]/g, ''); v.amount = CR.num(this.value); sync(); };
+      document.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { v.from = b.dataset.f; sync(); }; });
+      foot('Continue', false, confirmPay);
+      sync();
+    }
+  }
+  function summarise() {
+    var p = v.pkg ? find(PACKAGES, v.pkg).price * v.pkgMonths : 0;
+    var a = v.addons.reduce(function (s, id) { return s + find(ADDONS, id).price * v.addMonths; }, 0);
+    v.amount = p + a;
+  }
+  function sync() {
+    document.querySelectorAll('[data-f]').forEach(function (b) { b.querySelector('.radio').classList.toggle('on', b.dataset.f === v.from); });
+    var bal = v.from === 'main' ? S.balance : 100, msg = '';
+    if (v.amount > 0 && v.amount < 50) msg = 'Minimum is 50.00 ETB.';
+    else if (v.amount > bal) msg = 'Not enough in this account.';
+    $('amtNote').className = 'field-note' + (msg ? ' error' : ''); $('amtNote').textContent = msg;
+    $('goBtn').disabled = !(v.amount > 0 && !msg);
+  }
+  /* Changing package: offer add-ons next. */
+  $('yesBtn').onclick = function () { CM.closeSheet(); go('addons'); };
+  $('noBtn').onclick = function () { CM.closeSheet(); summarise(); go('pay'); };
+
+  function confirmPay() {
+    var parts = [];
+    if (v.pkg) parts.push('Change to ' + find(PACKAGES, v.pkg).name + ' (' + v.pkgMonths + ' mo)');
+    if (v.addons.length) parts.push(v.addons.map(function (id) { return find(ADDONS, id).name; }).join(', ') + ' (' + v.addMonths + ' mo)');
+    v.what = parts.join(' + ') || (v.mode === 'current' ? 'Renew ' + curPkg().name : 'Custom amount');
+    TX.confirmPage({
+      av: 'DStv', name: 'Pay DStv', button: 'Pay',
+      rows: [['Subscriber', v.name + ' · ' + v.card], ['Payment', v.what], ['Amount', money(v.amount) + ' ETB'], ['Fee', '0.00 ETB'],
+        ['Total', '<span style="color:var(--green-d)">' + money(v.amount) + ' ETB</span>'], ['Pay from', v.from === 'main' ? 'Working Account' : 'Mekoya Account']],
+      onConfirm: function () {
+        CR.askPin({ title: 'Enter Operator PIN', sub: 'Pay ' + money(v.amount) + ' ETB to DStv', onOk: function () {
+          var t = { type: 'dstv', amount: v.amount, fee: 0, ref: TX.ref(), at: TX.stamp() };
+          if (v.from === 'main') TX.addTx(t);
+          if (v.pkg) v.cur = v.pkg;
+          v.curAddons = v.curAddons.concat(v.addons);
+          TX.successPage({
+            done: 'Payment successful', ref: t.ref, again: 'Pay another',
+            rows: [['Amount', money(v.amount) + ' ETB'], ['Subscriber', v.name + ' · ' + v.card], ['Payment', v.what], ['Package now', curPkg().name + (v.curAddons.length ? ' + Add-Ons' : '')],
+              ['Transaction ID', t.ref, 'copy'], ['Date and time', t.at]],
+            onDone: function () { location.href = 'tr-menu.html'; },
+            onAgain: function () { location.reload(); }
+          });
+        } });
+      }
+    });
+  }
+  paint();
+})();
+</script>
+</body>
+</html>

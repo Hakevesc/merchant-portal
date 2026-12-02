@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Transact</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="tx.css">
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header"><span></span><span></span><div class="header-title">TRANSACT</div></div>
+  <div class="page">
+    <div class="bal"><span><small>Working Account Balance</small><b id="bal"></b></span><span style="font-size:11px;opacity:.9" id="till"></span></div>
+    <div class="sec">Sell</div><div class="tx-card m-list" id="sell"></div>
+    <div class="sec">Move money</div><div class="tx-card m-list" id="move"></div>
+    <div class="sec">Pay</div><div class="tx-card m-list" id="pay"></div>
+  </div>
+</div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="tx.js"></script>
+<script>
+(function () {
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+  var IC = {
+    phone: '<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>',
+    box: '<svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>',
+    down: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+    up: '<svg viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>',
+    store: '<svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5V20h16V9.5"/><path d="M9.5 20v-5h5v5"/></svg>',
+    bank: '<svg viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v7M19 10v7M9.5 10v7M14.5 10v7M3 20h18"/></svg>',
+    tv: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M9 2.5l3 3.5 3-3.5"/></svg>',
+    float: '<svg viewBox="0 0 24 24"><path d="M12 3v6M8 7l4 4 4-4"/><rect x="3" y="13" width="18" height="8" rx="2"/></svg>'
+  };
+  function row(href, ic, t, s) { return '<a class="m-row" href="' + href + '"><span class="m-ic">' + IC[ic] + '</span><span class="tx"><b>' + t + '</b><small>' + s + '</small></span>' + CHEV + '</a>'; }
+  document.getElementById('bal').textContent = CM.money(TX.state.balance) + ' ETB';
+  document.getElementById('till').textContent = 'Till ' + TX.BIZ.short;
+  document.getElementById('sell').innerHTML = row('tx.html?type=airtime', 'phone', 'Sell Airtime', 'Top up any Safaricom number') + row('tx.html?type=package', 'box', 'Sell Package', 'Data, voice and combo bundles');
+  document.getElementById('move').innerHTML = row('tx.html?type=deposit', 'down', 'Deposit to Customer', 'Load cash into a customer wallet') +
+    row('tx.html?type=owner', 'up', 'Withdraw to Owner', 'Move money to the owner') + row('tx.html?type=agent', 'store', 'Withdraw from Agent', 'Cash out at an agent') +
+    row('tx.html?type=bank', 'bank', 'Send to Bank', 'To any bank account') + row('df-form.html', 'float', 'Distribute Float', 'To your stores');
+  document.getElementById('pay').innerHTML = row('dstv.html', 'tv', 'Pay DStv', 'Renew, change package or add-ons');
+  TX.nav('transact');
+})();
+</script>
+</body>
+</html>

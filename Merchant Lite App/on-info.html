@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Enter Your Information</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="tx.css">
+</head>
+<body>
+<div class="pattern-bg"></div>
+<div class="phone-scroll">
+  <div class="header"><button class="icon-btn" onclick="location.href='on-welcome.html'" aria-label="Back" id="backBtn"></button><span></span><span></span></div>
+  <div class="on-page" id="body">
+    <div class="on-h1">Enter your<br>information</div>
+    <div class="field-label">Phone number</div>
+    <div class="field" id="phoneField"><span class="prefix">+251</span><input id="phone" inputmode="numeric" autocomplete="off" placeholder="712 345 678"></div>
+    <div id="phoneInfo"></div>
+    <div class="field-label">Business number</div>
+    <div class="field" id="bizField"><input id="biz" inputmode="numeric" autocomplete="off" placeholder="Enter Business number" maxlength="7"></div>
+    <div id="bizInfo"></div>
+    <p class="field-note" style="margin-top:18px">Demo: business 779087 already has an account; 000000 fails activation.</p>
+  </div>
+</div>
+<div class="footer" id="foot" style="background:transparent;box-shadow:none">
+  <button class="btn btn-primary" id="upBtn" disabled>Continue</button>
+  <button class="btn btn-soft" id="loginBtn" style="margin-top:10px;display:none" disabled>Login</button>
+</div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop"></div>
+<div class="sheet" id="existsSheet" style="text-align:center">
+  <div class="result-ico info" style="margin-top:4px"><svg viewBox="0 0 24 24" style="width:26px;height:26px;stroke:#1d4ed8;fill:none;stroke-width:2.2"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg></div>
+  <div class="result-title info">User already has an account</div>
+  <p class="on-sub" style="margin:6px 0 16px">This business number already has an operator. Sign in instead.</p>
+  <div class="btn-row"><button class="btn btn-ghost" id="exCancel">Cancel</button><button class="btn btn-primary" onclick="location.href='on-info.html?mode=signin'">Sign In</button></div>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="tx.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  $('backBtn').innerHTML = I.back;
+  $('exCancel').onclick = function () { CM.closeSheet(); };
+  var biz = '', phone = '';
+  /* Get Started: one Continue (new operator, PIN still to create).
+     Sign In: Sign up (pending) or Login (already active). */
+  var signin = new URLSearchParams(location.search).get('mode') === 'signin', flow = 'pending';
+  if (signin) { $('upBtn').textContent = 'Sign up'; $('loginBtn').style.display = ''; $('backBtn').onclick = function () { location.href = 'on-welcome.html'; }; }
+  if (new URLSearchParams(location.search).get('demo') === 'exists') setTimeout(function () { $('phone').value = '712345678'; $('phone').oninput.call($('phone')); $('biz').value = '779087'; $('biz').oninput.call($('biz')); }, 0);
+  function check() {
+    var bErr = biz.length && biz.length < 6 ? '' : '', pErr = phone.length === 9 && !/^[79]/.test(phone) ? 'Must start with 7 or 9.' : '';
+    $('phoneField').classList.toggle('error', !!pErr);
+    $('phoneInfo').innerHTML = pErr ? '<div class="field-note error">' + pErr + '</div>' : '';
+    $('upBtn').disabled = $('loginBtn').disabled = !(biz.length >= 6 && phone.length === 9 && !pErr);
+  }
+  $('biz').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 7); biz = this.value; check(); };
+  $('phone').oninput = function () {
+    var d = this.value.replace(/\D/g, '').replace(/^0/, '').slice(0, 9);
+    this.value = d.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*$/, function (_, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
+    phone = d; check();
+  };
+  /* Activation can fail (manual slide 4): offer Retry. */
+  $('loginBtn').onclick = function () { flow = 'active'; go(this, 'Login'); };
+  $('upBtn').onclick = function () { flow = 'pending'; go(this, signin ? 'Sign up' : 'Continue'); };
+  function go(btn, label) {
+    btn.disabled = true; btn.textContent = 'Checking…';
+    setTimeout(function () {
+      if (biz === '779087' && flow === 'pending') { btn.textContent = label; btn.disabled = false; CM.openSheet('existsSheet'); return; }
+      if (biz === '000000') {
+        $('body').innerHTML = '<div style="text-align:center;margin-top:70px;position:relative"><div class="result-ico bad">' + I.x + '</div><div class="result-title bad">Activation failed</div>' +
+          '<p class="on-sub" style="margin-top:6px">We couldn’t verify business ' + biz + '. Check your mobile data and try again.</p></div>';
+        $('foot').innerHTML = '<button class="btn btn-primary" onclick="location.reload()">Retry</button>';
+        return;
+      }
+      try { sessionStorage.setItem('on_signup', JSON.stringify({ biz: biz, phone: '0' + phone, flow: flow })); } catch (e) {}
+      location.href = 'on-otp.html';
+    }, 900);
+  }
+})();
+</script>
+</body>
+</html>

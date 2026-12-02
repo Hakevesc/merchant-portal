@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Operators</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="pn.css">
+<link rel="stylesheet" href="tx.css">
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" onclick="location.href='ac-menu.html'" aria-label="Back" id="backBtn"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
+    <div class="header-title">OPERATORS</div>
+  </div>
+  <div class="page" id="body">
+    <div class="pn-card pn-list" id="list"></div>
+  </div>
+</div>
+<div class="footer" id="foot"><button class="btn btn-primary" id="addBtn">Add New Operator</button></div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="opSheet">
+  <div class="prof" id="opHead" style="text-align:center"></div>
+  <div class="kvs" id="opBody" style="font-size:12.5px;margin-top:8px"></div>
+  <div style="height:14px"></div>
+  <div class="btn-row" id="opBtns"></div>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="tx.js"></script>
+<script>
+(function () {
+  var I = CM.ICON, S = TX.state, $ = function (id) { return document.getElementById(id); };
+  $('backBtn').innerHTML = I.back;
+  CR.helpButton($('helpBtn'));
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+  function paint() {
+    $('list').innerHTML = S.operators.map(function (o) {
+      return '<button class="emp" data-o="' + o.id + '"><span class="av">' + TX.initials(o.name) + '</span><span class="tx"><b>' + o.name + '</b><small>' + TX.fmtMsisdn(o.msisdn) + '</small></span>' +
+        '<span class="pill ' + (o.role === 'owner' ? 'ok' : 'idle') + '">' + TX.ROLES[o.role][0] + '</span>' + CHEV + '</button>';
+    }).join('');
+    document.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { open(b.dataset.o); }; });
+  }
+  /* Operator details, with Remove (manual slide 14: choose, confirm, PIN). */
+  function open(id) {
+    var o = S.operators.filter(function (x) { return x.id === id; })[0];
+    $('opHead').innerHTML = '<span class="av">' + TX.initials(o.name) + '</span><b>' + o.name + '</b><div class="num">' + TX.fmtMsisdn(o.msisdn) + '</div>';
+    $('opBody').innerHTML = [['Role', TX.ROLES[o.role][0]], ['Can', TX.ROLES[o.role][1]], ['Language', o.lang], ['Added on', TX.dateLabel(o.added)]].map(function (r) {
+      return '<div class="kv"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+    }).join('');
+    $('opBtns').innerHTML = o.role === 'owner' ? '<button class="btn btn-ghost" onclick="CM.closeSheet()">Close</button>'
+      : '<button class="btn btn-ghost" onclick="CM.closeSheet()">Close</button><button class="btn btn-danger" id="rmBtn">Remove</button>';
+    if ($('rmBtn')) $('rmBtn').onclick = function () {
+      CM.closeSheet();
+      setTimeout(function () {
+        CR.askPin({ title: 'Enter Operator PIN', sub: 'Remove ' + o.name, onOk: function () {
+          S.operators = S.operators.filter(function (x) { return x.id !== id; }); TX.save(); paint(); CM.toast(o.name + ' removed');
+        } });
+      }, 250);
+    };
+    CM.openSheet('opSheet');
+  }
+  $('addBtn').onclick = function () { location.href = 'op-add.html'; };
+  var done = new URLSearchParams(location.search).get('done');
+  if (done) { history.replaceState(null, '', 'op-list.html'); setTimeout(function () { CM.toast(done); }, 300); }
+  paint();
+})();
+</script>
+</body>
+</html>

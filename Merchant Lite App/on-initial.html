@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Enter Operator Initial</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="tx.css">
+<style>
+  .owner{text-align:center;margin:-6px 0 24px}
+  .owner small{display:block;font-size:10px;font-weight:800;letter-spacing:.4px}
+  .owner span{font-size:13.5px}
+  .conf{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .conf .av{width:46px;height:46px;border-radius:50%;background:#e8f0fe;color:#2563eb;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .conf b{display:block;font-size:14px;font-weight:600} .conf span{font-size:13px}
+</style>
+</head>
+<body>
+<div class="pattern-bg"></div>
+<div class="phone-scroll">
+  <div class="header"><button class="icon-btn" onclick="location.href='on-otp.html'" aria-label="Back" id="backBtn"></button><span></span><span></span></div>
+  <div class="on-page">
+    <div class="on-h1">Enter operator initial</div>
+    <div class="owner"><small>MOBILE OWNER'S NAME</small><span id="owner"></span></div>
+    <div class="field-label">Operator initials</div>
+    <div class="field"><input id="ini" autocomplete="off" placeholder="Enter operator initials" maxlength="3" style="text-transform:uppercase"></div>
+    <p class="field-note">2 or 3 letters, e.g. AT.</p>
+  </div>
+</div>
+<div class="footer" style="background:transparent;box-shadow:none"><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="confSheet">
+  <div class="conf"><span class="av" id="cAv"></span><span><b id="cName"></b><span><b style="display:inline;font-weight:800">Operator Initials</b> <span id="cIni"></span></span></span></div>
+  <button class="btn btn-primary" id="cfBtn">Continue</button>
+</div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="tx.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  $('backBtn').innerHTML = CM.ICON.back;
+  var O = TX.OWNER;
+  $('owner').textContent = O.name.toUpperCase() + ' - ' + TX.BIZ.number;
+  $('ini').oninput = function () { this.value = this.value.replace(/[^a-z]/gi, '').toUpperCase().slice(0, 3); $('goBtn').disabled = this.value.length < 2; };
+  /* Confirm the operator in a bottom sheet, then create the PIN. */
+  $('goBtn').onclick = function () {
+    $('cAv').textContent = TX.initials(O.name); $('cName').textContent = O.name.toUpperCase(); $('cIni').textContent = $('ini').value;
+    CM.openSheet('confSheet');
+  };
+  $('cfBtn').onclick = function () {
+    var su = {}; try { su = JSON.parse(sessionStorage.getItem('on_signup') || '{}'); } catch (e) {}
+    location.href = su.flow === 'active' ? 'on-bio.html?next=on-pin.html' : 'on-pin.html?mode=create';
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Account</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="tx.css">
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header"><span></span><span></span><div class="header-title">ACCOUNT</div></div>
+  <div class="page">
+    <div class="tx-card owner-card" id="me"></div>
+    <div class="sec">Business</div><div class="tx-card m-list" id="biz"></div>
+    <div class="sec">Security</div><div class="tx-card m-list" id="sec"></div>
+    <div style="margin-top:14px" class="tx-card m-list"><button class="m-row" id="outBtn"><span class="m-ic red"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></span><span class="tx"><b style="color:var(--red-d)">Sign out</b></span></button></div>
+  </div>
+</div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="tx.js"></script>
+<script>
+(function () {
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+  var IC = {
+    ops: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18.5 14.5c1.6.8 2.5 2.4 2.5 4.5"/></svg>',
+    bell: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
+    lang: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>',
+    key: '<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l2 2M18 5l2 2"/></svg>',
+    help: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.1"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0"/></svg>'
+  };
+  function row(href, ic, t, s) { return '<a class="m-row" href="' + href + '"><span class="m-ic">' + IC[ic] + '</span><span class="tx"><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span>' + CHEV + '</a>'; }
+  var O = TX.OWNER;
+  document.getElementById('me').innerHTML = '<span class="av">' + TX.initials(O.name) + '</span><span style="flex:1"><b>' + O.name + '</b><small>' + TX.BIZ.name + ' · Business ' + TX.BIZ.number + '</small></span><span class="pill ok">Owner</span>';
+  document.getElementById('biz').innerHTML = row('op-list.html', 'ops', 'Operators', TX.state.operators.length + ' people can use this account') +
+    row('pn-home.html', 'bell', 'Payment Notifications', 'Employees who get payment SMS') + row('#lang', 'lang', 'Language', 'English');
+  document.getElementById('sec').innerHTML = row('pin.html?mode=change', 'key', 'Change PIN') + row('pin.html?mode=forgot', 'help', 'Forgot PIN') + row('pin.html?mode=unlock', 'lock', 'Unlock PIN');
+  document.querySelector('a[href="#lang"]').onclick = function (e) { e.preventDefault(); CM.toast('Language: English, Amharic, Afaan Oromoo, Tigrinya, Somali.'); };
+  document.getElementById('outBtn').onclick = function () { TX.state.signedIn = false; TX.save(); location.href = 'on-pin.html'; };
+  TX.nav('account');
+})();
+</script>
+</body>
+</html>

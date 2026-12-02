@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Fingerprint Login</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="tx.css">
+<style>
+  .fp{width:96px;height:96px;margin:70px auto 22px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center}
+  .fp svg,.auth svg{width:48px;height:48px;stroke:var(--green-d);fill:none;stroke-width:1.6;stroke-linecap:round}
+  /* System biometric prompt. */
+  .auth-bg{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:none;align-items:flex-end}
+  .auth-bg.on{display:flex}
+  .auth{width:100%;margin:0 0 24px;padding:22px 20px 18px;border-radius:24px 24px 0 0;background:#1f2125;color:#fff;text-align:center}
+  .auth .app{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;opacity:.8}
+  .auth b{display:block;font-size:17px;margin:10px 0 4px} .auth p{font-size:12.5px;opacity:.75;margin:0 0 18px}
+  .auth svg{stroke:#2ec56d;margin:0 auto 10px;display:block}
+  .auth .hint{font-size:12px;opacity:.8} .auth button{margin-top:16px;border:none;background:none;color:#8ab4ff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  .auth.ok svg{stroke:#2ec56d;animation:pop .3s}
+  @keyframes pop{50%{transform:scale(1.15)}}
+</style>
+</head>
+<body>
+<div class="pattern-bg"></div>
+<div class="phone-scroll">
+  <div class="header"><span></span><span></span><span></span></div>
+  <div class="on-page" style="text-align:center">
+    <div class="fp" id="fpIc"></div>
+    <div class="on-h1">Log in with fingerprint</div>
+    <p class="on-sub">Use your fingerprint instead of typing your PIN each time. You can turn this off in Account.</p>
+  </div>
+</div>
+<div class="footer" style="background:transparent;box-shadow:none">
+  <button class="btn btn-primary" id="useBtn">Use Fingerprint</button>
+  <button class="btn btn-soft" id="skipBtn" style="margin-top:10px">Not Now</button>
+</div>
+<div class="gesture-bar"></div>
+
+<div class="auth-bg" id="authBg"><div class="auth" id="auth">
+  <div class="app"><img src="assets/mpesa-logo.svg" alt="" style="height:12px"> M-PESA Business</div>
+  <b>Authentication required</b><p>Verify your identity</p>
+  <span id="authIc"></span><div class="hint" id="hint">Touch the fingerprint sensor</div>
+  <button type="button" id="cancelBtn">Cancel</button>
+</div></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="tx.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var FP = '<svg viewBox="0 0 24 24"><path d="M12 11v3a7 7 0 0 1-1.5 4.4M8.5 8.8A4 4 0 0 1 16 11v2a11 11 0 0 1-.8 4M6 12v-1a6 6 0 0 1 10.4-4.1M4.2 15.5A9 9 0 0 1 4 13v-2a8 8 0 0 1 2.3-5.6M18.6 6A8 8 0 0 1 20 11v2a14 14 0 0 1-.4 3.3M9 21a9.9 9.9 0 0 0 1-3"/></svg>';
+  $('fpIc').innerHTML = FP; $('authIc').innerHTML = FP;
+  var next = new URLSearchParams(location.search).get('next') || 'index.html';
+  $('skipBtn').onclick = function () { location.href = next; };
+  /* The phone's prompt: it confirms on its own here (prototype). */
+  var t;
+  $('useBtn').onclick = function () {
+    $('authBg').classList.add('on'); $('auth').classList.remove('ok'); $('hint').textContent = 'Touch the fingerprint sensor';
+    t = setTimeout(function () { $('auth').classList.add('ok'); $('hint').textContent = 'Fingerprint recognised'; setTimeout(function () { location.href = next; }, 700); }, 1600);
+  };
+  $('cancelBtn').onclick = function () { clearTimeout(t); $('authBg').classList.remove('on'); };
+})();
+</script>
+</body>
+</html>

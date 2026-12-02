@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Welcome</title>
+<link rel="stylesheet" href="cm.css">
+<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="tx.css">
+<style>
+  body{background:#f4f5f7}
+  .langs{display:flex;gap:16px;align-items:center;padding:18px 18px 0;overflow-x:auto;scrollbar-width:none}
+  .langs::-webkit-scrollbar{display:none}
+  .langs button{flex-shrink:0;border:none;background:none;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.4px;color:#6b7280;cursor:pointer;padding:6px 2px}
+  .langs button.on{background:var(--red-d);color:#fff;border-radius:14px;padding:6px 14px}
+  .app-ic{width:96px;height:96px;margin:40px auto 22px;border-radius:24px;background:#eef2f7;box-shadow:0 10px 24px rgba(15,23,42,.1);display:flex;align-items:center;justify-content:center}
+  .app-ic svg{width:44px;height:44px}
+  .brand{display:flex;align-items:center;justify-content:center;gap:12px}
+  .brand b{font-size:26px;font-weight:800;color:#2ea836;letter-spacing:-.5px}
+  .brand i{width:1.5px;height:28px;background:#374151}
+  .brand img{height:30px}
+  .hello{text-align:center;font-size:23px;line-height:1.35;color:#2b2f36;margin:22px 24px 20px}
+  .slides{position:relative;height:112px;margin:0 22px}
+  .slide{position:absolute;inset:0;display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:18px;background:#eef2f7;box-shadow:0 10px 24px rgba(15,23,42,.1);opacity:0;transform:translateX(24px);transition:opacity .35s,transform .35s}
+  .slide.on{opacity:1;transform:none}
+  .slide .ic{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .slide .ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .slide b{display:block;font-size:16px;color:#16181d} .slide span{font-size:12.5px;color:#4b5563;line-height:1.45}
+  .dots{display:flex;justify-content:center;gap:6px;margin:16px 0 0}
+  .dots i{width:6px;height:6px;border-radius:3px;background:#f3b7bb;transition:width .25s}
+  .dots i.on{width:34px;background:var(--red)}
+  .wfoot{position:absolute;left:0;right:0;bottom:24px;padding:12px 22px 16px;z-index:2}
+  .tc{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#e9f8ee;border:1.5px solid #bfe7cf;font-size:12px;line-height:1.5;color:var(--ink-2);margin-bottom:12px;cursor:pointer}
+  .tc input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--green);flex-shrink:0}
+  .tc a{color:var(--green-d);font-weight:700}
+  .btn[disabled]{background:#b9bcc0;box-shadow:none;opacity:1}
+</style>
+</head>
+<body>
+<div class="pattern-bg" style="bottom:20px;right:-150px;opacity:.06"></div>
+<div class="langs" id="langs"></div>
+<div class="app-ic"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="36" rx="3" fill="none" stroke="#dd383a" stroke-width="2.6"/><path d="M19 30l4-6 3 3 4-6v9z" fill="#dd383a"/><path d="M22 37h4" stroke="#dd383a" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+<div class="brand"><b>Business</b><i></i><img src="assets/mpesa-logo.svg" alt="M-PESA"></div>
+<div class="hello">Welcome to the new MPESA Business App</div>
+<div class="slides" id="slides"></div>
+<div class="dots" id="dots"></div>
+<div class="wfoot">
+  <label class="tc"><input type="checkbox" id="agree"><span>I agree to the <a href="#" onclick="CM.toast('Terms & Conditions');return false;">Terms &amp; Conditions</a> and <a href="#" onclick="CM.toast('Privacy Policy');return false;">Privacy Policy</a></span></label>
+  <button class="btn btn-primary" id="startBtn" disabled>Get Started</button>
+  <button class="btn btn-soft" id="signBtn" style="margin-top:10px">Sign In</button>
+</div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js"></script>
+<script src="cr.js"></script>
+<script src="tx.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var LANGS = ['EN', 'አማርኛ', 'AFAAN OROMOO', 'ትግርኛ', 'SOMALI'];
+  $('langs').innerHTML = LANGS.map(function (l, k) { return '<button class="' + (k ? '' : 'on') + '">' + l + '</button>'; }).join('');
+  document.querySelectorAll('#langs button').forEach(function (b) { b.onclick = function () { document.querySelectorAll('#langs button').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+  var SLIDES = [
+    ['#c41e2a', '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>', 'Expert Support', 'Get help from our expert support team anytime'],
+    ['#3b5bfd', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 'Instant Transfer', 'Send and receive money instantly with M-PESA'],
+    ['#0f9d77', '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/>', 'High-end Security', 'Your transactions are protected with high-end security']
+  ];
+  $('slides').innerHTML = SLIDES.map(function (s, k) { return '<div class="slide' + (k ? '' : ' on') + '"><span class="ic" style="background:' + s[0] + '"><svg viewBox="0 0 24 24">' + s[1] + '</svg></span><span><b>' + s[2] + '</b><span>' + s[3] + '</span></span></div>'; }).join('');
+  $('dots').innerHTML = SLIDES.map(function (s, k) { return '<i class="' + (k ? '' : 'on') + '"></i>'; }).join('');
+  var cur = 0;
+  function show(k) { cur = k; document.querySelectorAll('.slide').forEach(function (x, j) { x.classList.toggle('on', j === k); }); document.querySelectorAll('#dots i').forEach(function (x, j) { x.classList.toggle('on', j === k); }); }
+  setInterval(function () { show((cur + 1) % SLIDES.length); }, 3200);
+  document.querySelectorAll('#dots i').forEach(function (d, k) { d.onclick = function () { show(k); }; });
+  $('agree').onchange = function () { $('startBtn').disabled = !this.checked; };
+  $('startBtn').onclick = function () { location.href = 'on-info.html'; };
+  $('signBtn').onclick = function () { location.href = 'on-info.html?mode=signin'; };
+})();
+</script>
+</body>
+</html>
