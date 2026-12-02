@@ -771,7 +771,25 @@
     $('#startDate').value = rp.start; $('#endDate').value = rp.end;
     $('#dateError').textContent = '';
     rpLabel(); rpToggle(false);
+    /* Changing the period from the header rebuilds the statement straight away. */
+    if (inHeader) renderStatement();
   });
+
+  /* After a statement is generated, the period moves to the green header while
+     the search card is scrolled away, and back when it returns. */
+  let inHeader = false;
+  const periodHome = $('#periodPicker').parentElement;
+  function placePeriod(toHeader) {
+    if (toHeader === inHeader) return;
+    inHeader = toHeader;
+    if (rp.open) rpToggle(false);
+    (toHeader ? $('#hdrPeriod') : periodHome).appendChild($('#periodPicker'));
+    document.querySelector('.portal-topbar').classList.toggle('has-period', toHeader);
+  }
+  new IntersectionObserver((entries) => {
+    const away = !entries[0].isIntersecting;
+    placePeriod(away && !$('#statementPreview').classList.contains('hidden'));
+  }, { rootMargin: '-80px 0px 0px 0px' }).observe($('#accountSearchForm'));
   document.addEventListener('mousedown', (event) => {
     if (rp.open && !event.target.closest('#periodPicker')) rpToggle(false);
   });
