@@ -24,6 +24,10 @@
 #accountResult .lp-detail-body { border-radius: 0 0 16px 16px; }
 .st-push { margin-left: auto; }
 .st-period { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(280px, 1.3fr) auto; gap: 14px; align-items: end; }
+/* Number, period and Generate on one row. */
+.st-gen-form { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(280px, 1.2fr) auto; gap: 14px; align-items: end; margin-top: 4px; }
+.st-gen-form .form-group { margin: 0; }
+.st-gen-form .btn-check { height: 48px; }
 .st-period .form-group { margin: 0; }
 .st-period .btn-check { height: 48px; }
 
@@ -37,6 +41,8 @@
 
 @media (max-width: 860px) {
   .st-period { grid-template-columns: 1fr 1fr; }
+  .st-gen-form { grid-template-columns: 1fr 1fr; }
+  .st-gen-form .btn-check { grid-column: 1 / -1; }
   .st-period .btn-check { grid-column: 1 / -1; }
 }
 
@@ -169,6 +175,7 @@
 @media (max-width: 620px) {
   .st-method { width: 100%; }
   .st-period { grid-template-columns: 1fr; }
+  .st-gen-form { grid-template-columns: 1fr; }
   .st-push { margin-left: 0; }
 }
 

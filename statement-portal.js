@@ -38,54 +38,32 @@
 
 
   const PAGE_SIZE = 20;
+  /* Customers are found by MSISDN, partners by their ID. */
   const METHODS = {
-    customer: [['msisdn', 'MSISDN', 'Mobile number, e.g. 2517XXXXXXXX'], ['identity', 'Customer Identity ID', 'National ID or registered identity number']],
-    partner: [['shortcode', 'Partner Short Code', 'Short code, e.g. 400522']]
+    customer: ['MSISDN', 'Mobile number, e.g. 2517XXXXXXXX'],
+    partner: ['Partner ID', 'Partner ID, e.g. 400522']
   };
   const icons = () => { if (window.lucide && lucide.createIcons) lucide.createIcons(); };
 
-  /* Customer / Partner tabs drive which search methods are offered. */
-  function setCategory(category) {
-    state.category = category;
-    $$('[data-category]').forEach((b) => b.classList.toggle('active', b.dataset.category === category));
-    $('#searchMethod').innerHTML = METHODS[category].map((m) => '<option value="' + m[0] + '">Search by ' + m[1] + '</option>').join('');
-    updatePlaceholder();
-    $('#accountResult').classList.add('hidden');
-    $('#statementPreview').classList.add('hidden');
+  /* One field: a phone number is a customer (MSISDN), a short number a partner ID. */
+  function categoryOf(value) {
+    const digits = value.replace(/\D/g, '');
+    return /^(251|0)?[79]\d{8}$/.test(digits) ? 'customer' : 'partner';
   }
-  function method() { return METHODS[state.category].find((m) => m[0] === $('#searchMethod').value) || METHODS[state.category][0]; }
-  function updatePlaceholder() { $('#accountSearchInput').placeholder = method()[2]; }
+  function setCategory(category) { state.category = category; }
 
-  function accountList() {
-    if (state.category === 'partner') {
-      return [
-        { name: 'Working Account', type: 'Working', suffix: '•••• 0522' },
-        { name: 'Utility Account', type: 'Utility', suffix: '•••• 2276' },
-        { name: 'Merchant Account', type: 'Merchant', suffix: '•••• 1048' },
-        { name: 'Float Account', type: 'Float', suffix: '•••• 3301' },
-        { name: 'Commission Account', type: 'Commission', suffix: '•••• 6819' }
-      ];
-    }
-    return [
-      { name: 'Main M-PESA Account', type: 'Main', suffix: '•••• 7184' },
-      { name: 'Reward Account', type: 'Reward', suffix: '•••• 0092' }
-    ];
+  /* Statements always come from the main account. */
+  function mainAccount() {
+    return state.category === 'partner'
+      ? { name: 'Main Account', type: 'Main', suffix: '•••• 0522' }
+      : { name: 'Main M-PESA Account', type: 'Main', suffix: '•••• 7184' };
   }
 
-  function revealAccountResult(query) {
-    const m = method();
-    const holder = state.category === 'partner' ? 'Safaricom Ethiopia Demo Partner' : 'Demo Customer';
-    const masked = m[0] === 'identity' ? '••••••••' : (query.length > 5 ? query.slice(0, 4) + '••••••' : '••••••');
-    state.holder = holder;
-    state.idLabel = m[1];
-    state.identifier = masked;
-    $('#resultHeading').textContent = holder;
-    $('#resultIdentifier').textContent = m[1] + ': ' + masked;
-    state.accounts = accountList();
-    $('#accountSelect').innerHTML = state.accounts.map((a, i) => '<option value="' + i + '">' + html(a.name + ' · ' + a.suffix) + '</option>').join('');
-    $('#accountResult').classList.remove('hidden');
-    $('#statementPreview').classList.add('hidden');
-    $('#accountResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  function setHolder(query) {
+    state.holder = state.category === 'partner' ? 'Safaricom Ethiopia Demo Partner' : 'Demo Customer';
+    state.idLabel = METHODS[state.category][0];
+    state.identifier = query.length > 5 ? query.slice(0, 4) + '••••••' : '••••••';
+    state.accounts = [mainAccount()];
   }
 
   /* ── Demo transactions ─────────────────────────────────────
@@ -651,13 +629,12 @@
     const paidIn = state.rows.reduce((sum, row) => sum + row.paidIn, 0);
     const withdrawn = state.rows.reduce((sum, row) => sum + row.withdrawn, 0);
     const closing = opening + paidIn - withdrawn;
-    const account = state.accounts[Number($('#accountSelect').value)] || state.accounts[0];
+    const account = state.accounts[0];
     const reference = 'DEMO-STMT-' + dateInput(new Date()).replaceAll('-', '') + '-0001';
     state.report = {
       partner: state.category === 'partner', holder: state.holder,
-      idLabel: state.category === 'partner' ? 'Short Code' : 'MSISDN',
-      identifier: state.idLabel === 'Customer Identity ID' ? '2517••••••' : state.identifier,
-      identityId: state.idLabel === 'Customer Identity ID' ? state.identifier : '••••••••',
+      idLabel: state.category === 'partner' ? 'Partner ID' : 'MSISDN',
+      identifier: state.identifier,
       accountName: account.name + ' ' + account.suffix, accountType: account.type + ' Account',
       from: displayDate(start), to: displayDate(end), period: displayDate(start) + ' to ' + displayDate(end),
       operator: 'Demo Operator', reference, reportDate: dateTime(new Date()),
@@ -667,7 +644,6 @@
     $('#statementRecordCount').textContent = state.rows.length + ' transactions';
     const r = state.report;
     const holderRows = [['Account Holder', r.holder], [r.idLabel, r.identifier]];
-    if (!r.partner) holderRows.push(['Customer Identity ID', r.identityId]);
     holderRows.push(['Account', r.accountName], ['Account Type', r.accountType]);
     $('#docDetailsTitle').textContent = r.partner ? 'PARTNER DETAILS' : 'CUSTOMER DETAILS';
     $('#docHolder').innerHTML = holderRows.map((x) => '<dt>' + html(x[0].toUpperCase()) + '</dt><dd>' + html(x[1]) + '</dd>').join('');
@@ -801,21 +777,16 @@
   });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && rp.open) rpToggle(false); });
 
-  $$('[data-category]').forEach((button) => button.addEventListener('click', () => setCategory(button.dataset.category)));
-  $('#searchMethod').addEventListener('change', updatePlaceholder);
+  /* Generate: check the number, then build the statement for the period. */
   $('#accountSearchForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const query = $('#accountSearchInput').value.trim();
     $('#searchError').textContent = '';
-    if (!query) { $('#searchError').textContent = 'Enter a search value to continue.'; $('#accountSearchInput').focus(); return; }
-    revealAccountResult(query);
+    if (!query) { $('#searchError').textContent = 'Enter an MSISDN or a partner ID to continue.'; $('#accountSearchInput').focus(); return; }
+    setCategory(categoryOf(query));
+    setHolder(query);
+    renderStatement();
   });
-  $('#changeSearch').addEventListener('click', () => {
-    $('#accountResult').classList.add('hidden');
-    $('#statementPreview').classList.add('hidden');
-    $('#accountSearchInput').focus();
-  });
-  $('#generateStatement').addEventListener('click', renderStatement);
   $('#downloadStatementPdf').addEventListener('click', downloadStatementPdf);
   $('#downloadReceiptPdf').addEventListener('click', downloadReceiptPdf);
   $('#statementPagination').addEventListener('click', (event) => {
@@ -850,5 +821,6 @@
   $('#endDate').value = dateInput(today);
   rpLabel();
   setCategory('customer');
+  $('#accountSearchInput').placeholder = 'e.g. 2517XXXXXXXX or 400522';
   icons();
 }());

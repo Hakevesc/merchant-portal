@@ -44,69 +44,50 @@
         <div class="icon-wrap-green"><i data-lucide="file-text"></i></div>
         <div>
           <h2 class="card-title">Statement Generation</h2>
-          <p class="card-subtitle">Find a customer or partner account and generate a transaction statement.</p>
+          <p class="card-subtitle">Enter a customer MSISDN or a partner ID, choose the period and generate.</p>
         </div>
       </div>
 
-      <div class="tab-bar" role="group" aria-label="Account category">
-        <button class="tab-btn active" type="button" data-category="customer"><i data-lucide="user"></i> Customer</button>
-        <button class="tab-btn" type="button" data-category="partner"><i data-lucide="building-2"></i> Partner</button>
-      </div>
 
-      <form class="lp-search-form" id="accountSearchForm" novalidate>
-        <select class="form-select no-icon st-method" id="searchMethod" aria-label="Search by"></select>
-        <div class="input-wrapper">
-          <span class="input-icon"><i data-lucide="search"></i></span>
-          <input type="text" id="accountSearchInput" class="form-input" autocomplete="off" aria-label="Search value" />
+      <!-- One row: who, which period, Generate. Main account only. -->
+      <form class="st-gen-form" id="accountSearchForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="accountSearchInput" id="idLabel">MSISDN or Partner ID</label>
+          <div class="input-wrapper">
+            <span class="input-icon"><i data-lucide="search"></i></span>
+            <input type="text" id="accountSearchInput" class="form-input" autocomplete="off" inputmode="numeric" />
+          </div>
         </div>
-        <button type="submit" class="btn-check auto-w"><i data-lucide="search"></i> Find Account</button>
-      </form>
-      <p class="st-error" id="searchError" aria-live="polite"></p>
-    </div>
-
-    <!-- 2. Account and period -->
-    <div class="lp-detail-card tone-green hidden" id="accountResult">
-      <div class="lp-detail-header">
-        <i data-lucide="user-check"></i>
-        <div class="lp-detail-header-text">
-          <div class="lp-detail-title" id="resultHeading">Demo Customer</div>
-          <div class="lp-detail-subtitle" id="resultIdentifier">MSISDN: 2517••••••</div>
-        </div>
-        <button class="lp-btn-primary quiet st-push" type="button" id="changeSearch"><i data-lucide="rotate-ccw"></i> Change search</button>
-      </div>
-      <div class="lp-detail-body">
-        <div class="st-period">
-          <div class="form-group"><label class="form-label" for="accountSelect">Account</label><select class="form-select no-icon" id="accountSelect"></select></div>
-          <div class="form-group">
-            <label class="form-label" for="periodField">Statement period</label>
-            <div class="rp" id="periodPicker">
-              <button type="button" class="rp-field" id="periodField" aria-haspopup="dialog" aria-expanded="false">
-                <i data-lucide="calendar-days"></i><span class="rp-text" id="periodText">—</span><span class="rp-hint" id="periodHint"></span><i data-lucide="chevron-down" class="rp-caret"></i>
-              </button>
-              <input type="hidden" id="startDate" /><input type="hidden" id="endDate" />
-              <div class="rp-pop hidden" id="periodPop" role="dialog" aria-label="Choose statement period">
-                <div class="rp-presets" id="rpPresets"></div>
-                <div class="rp-cal">
-                  <div class="rp-head">
-                    <button type="button" class="rp-nav" id="rpPrev" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>
-                    <strong id="rpMonth"></strong>
-                    <button type="button" class="rp-nav" id="rpNext" aria-label="Next month"><i data-lucide="chevron-right"></i></button>
-                  </div>
-                  <div class="rp-week"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
-                  <div class="rp-grid" id="rpGrid"></div>
-                </div>
-                <div class="rp-foot">
-                  <span id="rpSummary"></span>
-                  <button type="button" class="lp-btn-primary quiet" id="rpCancel">Cancel</button>
-                  <button type="button" class="lp-btn-primary" id="rpApply">Apply</button>
-                </div>
+        <div class="form-group">
+          <label class="form-label" for="periodField">Statement period</label>
+        <div class="rp" id="periodPicker">
+          <button type="button" class="rp-field" id="periodField" aria-haspopup="dialog" aria-expanded="false">
+            <i data-lucide="calendar-days"></i><span class="rp-text" id="periodText">—</span><span class="rp-hint" id="periodHint"></span><i data-lucide="chevron-down" class="rp-caret"></i>
+          </button>
+          <input type="hidden" id="startDate" /><input type="hidden" id="endDate" />
+          <div class="rp-pop hidden" id="periodPop" role="dialog" aria-label="Choose statement period">
+            <div class="rp-presets" id="rpPresets"></div>
+            <div class="rp-cal">
+              <div class="rp-head">
+                <button type="button" class="rp-nav" id="rpPrev" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>
+                <strong id="rpMonth"></strong>
+                <button type="button" class="rp-nav" id="rpNext" aria-label="Next month"><i data-lucide="chevron-right"></i></button>
               </div>
+              <div class="rp-week"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+              <div class="rp-grid" id="rpGrid"></div>
+            </div>
+            <div class="rp-foot">
+              <span id="rpSummary"></span>
+              <button type="button" class="lp-btn-primary quiet" id="rpCancel">Cancel</button>
+              <button type="button" class="lp-btn-primary" id="rpApply">Apply</button>
             </div>
           </div>
-          <button class="btn-check auto-w" type="button" id="generateStatement"><i data-lucide="file-spreadsheet"></i> Generate</button>
         </div>
-        <p class="st-error" id="dateError" aria-live="polite"></p>
-      </div>
+        </div>
+        <button type="submit" class="btn-check auto-w" id="generateStatement"><i data-lucide="file-spreadsheet"></i> Generate</button>
+      </form>
+      <p class="st-error" id="searchError" aria-live="polite"></p>
+      <p class="st-error" id="dateError" aria-live="polite"></p>
     </div>
 
     <!-- 3. Statement -->
