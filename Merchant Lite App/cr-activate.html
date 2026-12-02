@@ -6,44 +6,55 @@
 <title>Credit</title>
 <link rel="stylesheet" href="cm.css">
 <link rel="stylesheet" href="cr.css">
-<style>.page{padding-bottom:120px}</style>
+<style>
+  /* Lehulum-style activation: photo top, short headline, three benefits. */
+  body,.phone-scroll{background:#fff}
+  .act-hero{position:absolute;left:0;right:0;top:0;height:520px;background:#fff url('assets/credit-bg.jpg') center top/100% auto no-repeat;z-index:0}
+  .act-hero::after{content:'';position:absolute;left:0;top:0;width:290px;height:330px;background:radial-gradient(ellipse 100% 100% at 0 0,#fff 0%,rgba(255,255,255,.92) 45%,rgba(255,255,255,0) 100%)}
+  .header{background:transparent;position:relative;z-index:2}
+  .headline{position:relative;z-index:2;padding:10px 20px 0;max-width:220px}
+  .headline h1{font-size:30px;font-weight:800;line-height:1.08;letter-spacing:-.6px;color:#17182a}
+  .headline h1 span{color:var(--red);white-space:nowrap}
+  .headline p{max-width:170px;margin-top:10px;font-size:13.5px;line-height:1.45;color:#2b2c3a}
+  .headline i{display:block;width:64px;height:3px;margin-top:12px;border-radius:2px;background:linear-gradient(90deg,var(--red) 60%,#ffb3b6 100%)}
+  .act-foot{position:absolute;left:0;right:0;bottom:24px;z-index:3;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+  .benefits{background:#fff;border-radius:22px;padding:16px 10px;box-shadow:0 8px 26px rgba(15,23,42,.10)}
+  .benefits h2{text-align:center;font-size:17px;font-weight:700;color:#17182a}
+  .b-row{margin-top:14px;display:flex}
+  .b{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:0 4px}
+  .b + .b{border-left:1px solid #ececf0}
+  .b svg{width:32px;height:32px;stroke:var(--green-d);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .b span{font-size:12px;line-height:1.3;font-weight:600;color:#2b2c3a}
+  .consent{margin:0;padding:12px 14px;border-radius:14px;background:#f3fbf6;border:1.5px solid #bfe7cf}
+  .act-foot .btn-row{display:flex;gap:10px}
+</style>
 </head>
 <body>
+<div class="act-hero" aria-hidden="true"></div>
 <div class="phone-scroll">
   <div class="header">
     <button class="icon-btn" onclick="location.href='cr-menu.html'" aria-label="Back" id="backBtn"></button>
     <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
-    <div class="header-title">CREDIT</div>
+    <div class="header-title"></div>
   </div>
-  <div class="page">
-    <!-- Score card before activation (URS FR 02) -->
-    <div class="hero">
-      <div class="k">YOUR CREDIT SCORE</div>
-      <div class="v">— — —</div>
-      <div style="font-size:12px;opacity:.9;margin-top:6px;line-height:1.4">Your score and limit are calculated after you activate credit, from how your business uses M-PESA.</div>
-    </div>
-
-    <div class="sec">How it works</div>
-    <div class="card steps">
-      <div><span><b>Activate once</b>Agree to the terms and confirm with your PIN.</span></div>
-      <div><span><b>Get your score and limit</b>We check your business activity and show the products you qualify for.</span></div>
-      <div><span><b>Borrow and repay</b>Pick an offer, see the fee, total and due date, then repay from your wallet.</span></div>
-    </div>
-
-    <div class="sec">Key terms</div>
-    <div class="card kvs">
-      <div class="kv"><span>Repayment periods</span><b>7 to 60 days</b></div>
-      <div class="kv"><span>Fee</span><b>1% – 6% one-off, by lender and period</b></div>
-      <div class="kv"><span>Late penalty</span><b>0.5% of the amount per day</b></div>
-      <div class="kv"><span>Repayment</span><b>From your M-PESA wallet</b></div>
-    </div>
-
-    <label class="consent"><input type="checkbox" id="agree"><span>I agree to the <a href="#" id="termsLink">credit terms and conditions</a> and to M-PESA using my business transaction data to calculate my credit score.</span></label>
+  <div class="headline">
+    <h1>Activate Business Credit By <span>M-PESA</span></h1>
+    <p>Stock and cash for your business, repaid from your wallet.</p>
+    <i></i>
   </div>
 </div>
-
-<div class="footer">
+<div class="act-foot">
+  <div class="benefits">
+    <h2>Credit Benefits</h2>
+    <div class="b-row">
+      <div class="b"><svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg><span>Stock and Working Capital</span></div>
+      <div class="b"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/></svg><span>Repay in 7 to 60 Days</span></div>
+      <div class="b"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9.5 9.5c0-1.2 1.1-2 2.5-2s2.5.8 2.5 2-1.1 1.8-2.5 2.2-2.5 1-2.5 2.3 1.1 2 2.5 2 2.5-.8 2.5-2"/></svg><span>Fees Shown Upfront</span></div>
+    </div>
+  </div>
+  <label class="consent"><input type="checkbox" id="agree"><span>Accept the <a href="#" id="termsLink">terms and conditions</a> and let M-PESA use your business activity to work out your score.</span></label>
   <button class="btn btn-primary" id="activateBtn" disabled>Activate</button>
+  <button class="btn btn-ghost" onclick="location.href='cr-menu.html'">Not now</button>
 </div>
 <div class="gesture-bar"></div>
 
