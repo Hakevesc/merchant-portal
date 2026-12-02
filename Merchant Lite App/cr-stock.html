@@ -82,7 +82,7 @@
   var pct = function (r) { return (r * 100).toFixed(1).replace('.0', '') + '%'; };
   $('title').textContent = co.name.toUpperCase();
   $('scanBtn').innerHTML = CR.PICON.qr;
-  function termsOf(x) { return (x.interest ? 'Interest ' + pct(x.interest) + ' · ' : '') + 'Access fee ' + pct(x.access) + ' · Penalty ' + pct(CR.PENALTY) + '/day · ' + x.days + ' days'; }
+  function termsOf(x) { return (x.interest ? 'Interest ' + pct(x.interest) + ' · ' : '') + 'Access fee ' + pct(x.access) + ' · ' + x.days + ' days'; }
   function paintBank() {
     $('terms').classList.toggle('empty', !o);
     $('terms').innerHTML = o
