@@ -16,6 +16,7 @@
   .terms-strip.empty{background:#fff;border-style:dashed}
   .terms-strip .pick-av{width:36px;height:36px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .bank-stack{display:flex;flex-shrink:0}
+  .dd-caret{width:18px;height:18px;flex-shrink:0;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .bank-stack .bank-av{width:30px;height:30px;border:2px solid #fff;box-shadow:0 1px 4px rgba(15,23,42,.12)}
   .bank-stack .bank-av + .bank-av{margin-left:-10px}
   .terms-strip .pick-av svg{width:18px;height:18px;stroke:var(--green-d);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -85,7 +86,8 @@
       ? CM.bankAv(l, true) + '<div class="tx"><b>' + l.bank + '</b>' + termsOf(o) + '</div>' + (offers.length > 1 ? '<span class="chg">Change</span>' : '')
       : '<span class="pick-av">' + I.bank + '</span><div class="tx"><b>Choose bank</b></div>' +
         /* The first three banks' logos, overlapping. */
-        '<span class="bank-stack">' + offers.slice(0, 3).map(function (x) { return CM.bankAv(CR.lender(x.lender), true); }).join('') + '</span>';
+        '<span class="bank-stack">' + offers.slice(0, 3).map(function (x) { return CM.bankAv(CR.lender(x.lender), true); }).join('') + '</span>' +
+        '<svg class="dd-caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
   }
   paintBank();
   $('terms').onclick = function () {
