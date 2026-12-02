@@ -6,9 +6,9 @@
 <title>Payment Notifications</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="pn.css?v=6">
+<link rel="stylesheet" href="pn.css?v=7">
 </head>
-<body>
+<body class="pn-home">
 <div class="phone-scroll">
   <div class="header">
     <button class="icon-btn" onclick="location.href='self-service.html'" aria-label="Back" id="backBtn"></button>
@@ -16,16 +16,16 @@
     <div class="header-title">PAYMENT NOTIFICATIONS</div>
   </div>
   <div class="page">
-    <div class="pn-card" id="summary"></div>
+    <div class="pn-card pn-summary" id="summary"></div>
 
     <div class="pn-card pn-toggle" style="margin-top:12px">
       <span class="tx"><b>Employee payment alerts</b><small id="alertNote"></small></span>
       <label class="switch"><input type="checkbox" id="alertsOn" aria-label="Employee payment alerts"><span></span></label>
     </div>
 
+    <div class="pn-chips" id="chips" role="group" aria-label="Filter employees"></div>
+    <label class="pn-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" aria-label="Search employees" placeholder="Search name or number" autocomplete="off"></label>
     <div class="sec">Employees <span id="count"></span></div>
-    <label class="pn-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search name or number" autocomplete="off"></label>
-    <div class="pn-chips" id="chips"></div>
     <div class="pn-card pn-list" id="list"></div>
   </div>
 </div>
@@ -61,7 +61,7 @@
 
   function paintSummary() {
     var L = PN.list(), act = L.filter(function (e) { return e.status === 'active'; }).length, off = L.length - act;
-    $('summary').innerHTML = '<div class="pn-sum"><span class="ic">' + BELL + '</span><span class="tx"><b>' + L.length + ' <small>of ' + PN.MAX + ' employees</small></b>' +
+    $('summary').innerHTML = '<div class="pn-sum"><span class="ic">' + BELL + '<i class="pn-live ' + (S.enabled ? 'on' : 'off') + '" role="img" aria-label="Alerts ' + (S.enabled ? 'on' : 'off') + '"></i></span><span class="tx"><b>' + L.length + ' <small>of ' + PN.MAX + ' employees</small></b>' +
       '<span>Till ' + PN.MERCHANT.short + '</span></span></div>' +
       '<div class="pn-bar"><i style="width:' + Math.round(L.length / PN.MAX * 100) + '%"></i></div>' +
       '<div class="pn-counts"><div><b>' + act + '</b><small>Active</small></div><div><b>' + off + '</b><small>Inactive</small></div><div><b>' + (PN.MAX - L.length) + '</b><small>Places left</small></div></div>';
@@ -73,7 +73,7 @@
     var n = { all: L.length, active: 0, inactive: 0 };
     L.forEach(function (e) { n[e.status] = (n[e.status] || 0) + 1; });
     $('chips').innerHTML = [['all', 'All'], ['active', 'Active'], ['inactive', 'Inactive']].map(function (c) {
-      return '<button data-f="' + c[0] + '" class="' + (filter === c[0] ? 'on' : '') + '">' + c[1] + '<small>' + (n[c[0]] || 0) + '</small></button>';
+      return '<button type="button" data-f="' + c[0] + '" class="' + (filter === c[0] ? 'on' : '') + '" aria-pressed="' + (filter === c[0]) + '">' + c[1] + '<small>' + (n[c[0]] || 0) + '</small></button>';
     }).join('');
     document.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { filter = b.dataset.f; paintList(); }; });
     $('count').textContent = L.length + ' of ' + PN.MAX;
