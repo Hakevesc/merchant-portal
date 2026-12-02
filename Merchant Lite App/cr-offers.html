@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Loan offers</title>
-<link rel="stylesheet" href="cm.css">
-<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="cm.css?v=5">
+<link rel="stylesheet" href="cr.css?v=5">
 <style>
   .page{padding-bottom:40px}
   .filters{margin:6px 0 14px}
@@ -53,13 +53,14 @@
 </div>
 <div class="gesture-bar"></div>
 
-<script src="cm.js"></script>
-<script src="cr.js"></script>
+<script src="cm.js?v=5"></script>
+<script src="cr.js?v=5"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
   var product = q.get('product') || 'wc', company = q.get('company');
+  if (product === 'drive' || product === 'bnpl') { location.replace('soon.html?back=cr-home.html&what=' + encodeURIComponent(CR.PRODUCTS[product].title)); return; }
   $('backBtn').innerHTML = I.back;
   $('backBtn').onclick = function () { location.href = product === 'fmcg' ? 'cr-companies.html' : 'cr-home.html'; };
   CR.helpButton($('helpBtn'));

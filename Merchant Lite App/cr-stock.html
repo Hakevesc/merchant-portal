@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Stock on credit</title>
-<link rel="stylesheet" href="cm.css">
-<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="cm.css?v=5">
+<link rel="stylesheet" href="cr.css?v=5">
 <style>
   .page{padding-bottom:120px}.header-title{font-size:19px}
   .terms-strip{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;background:#f7f9fa;border:1px solid var(--line);
@@ -15,6 +15,9 @@
   .terms-strip .tx b{display:block;font-size:13px;color:var(--ink)}
   .terms-strip.empty{background:#fff;border-style:dashed}
   .terms-strip .pick-av{width:36px;height:36px;border-radius:50%;background:var(--green-l);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .bank-stack{display:flex;flex-shrink:0}
+  .bank-stack .bank-av{width:30px;height:30px;border:2px solid #fff;box-shadow:0 1px 4px rgba(15,23,42,.12)}
+  .bank-stack .bank-av + .bank-av{margin-left:-10px}
   .terms-strip .pick-av svg{width:18px;height:18px;stroke:var(--green-d);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .quote-empty{padding:6px 0;font-size:12.5px;color:var(--muted);text-align:center}
   .scan-btn{flex-shrink:0;width:52px;border:none;border-left:1px solid var(--field-line);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -43,8 +46,6 @@
     <div class="field" id="amountField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Enter amount"><span class="suffix">ETB</span></div>
     <div class="field-note" id="amountNote"></div>
 
-    <div class="field-label">Description <span style="text-transform:none;font-weight:600;color:var(--muted)">(optional)</span></div>
-    <div class="field"><input id="note" autocomplete="off" maxlength="60" placeholder="e.g. Invoice 2214"></div>
 
     <div class="sec">Your quote</div>
     <div class="card kvs" id="quote"></div>
@@ -59,8 +60,8 @@
   <div class="sheet-list" id="bankList"></div>
 </div>
 
-<script src="cm.js"></script>
-<script src="cr.js"></script>
+<script src="cm.js?v=5"></script>
+<script src="cr.js?v=5"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
@@ -82,7 +83,9 @@
     $('terms').classList.toggle('empty', !o);
     $('terms').innerHTML = o
       ? CM.bankAv(l, true) + '<div class="tx"><b>' + l.bank + '</b>' + termsOf(o) + '</div>' + (offers.length > 1 ? '<span class="chg">Change</span>' : '')
-      : '<span class="pick-av">' + I.bank + '</span><div class="tx"><b>Choose bank</b>' + offers.length + (offers.length === 1 ? ' bank finances ' : ' banks finance ') + co.name + '</div><span class="chg">Select</span>';
+      : '<span class="pick-av">' + I.bank + '</span><div class="tx"><b>Choose bank</b></div>' +
+        /* The first three banks' logos, overlapping. */
+        '<span class="bank-stack">' + offers.slice(0, 3).map(function (x) { return CM.bankAv(CR.lender(x.lender), true); }).join('') + '</span>';
   }
   paintBank();
   $('terms').onclick = function () {
@@ -117,7 +120,7 @@
     if (!o) {
       $('amountField').classList.remove('error');
       $('amountNote').className = 'field-note';
-      $('amountNote').innerHTML = limitNote;
+      $('amountNote').innerHTML = '';
       $('quote').innerHTML = '<div class="quote-empty">Choose a bank to see the charges.</div>';
       $('goBtn').disabled = true;
       return;
@@ -125,7 +128,7 @@
     var problem = CR.amountProblem(o, a), bad = a && problem;
     $('amountField').classList.toggle('error', !!bad);
     $('amountNote').className = 'field-note' + (bad ? ' error' : '');
-    $('amountNote').innerHTML = bad ? problem : CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + ' ETB · available limit <b>' + CM.money(CR.available()) + ' ETB</b>';
+    $('amountNote').innerHTML = bad ? problem : '';
 
     var q = CR.quote(o, a || 0);
     $('quote').innerHTML =
@@ -157,7 +160,7 @@
 
   $('goBtn').onclick = function () {
     try {
-      sessionStorage.setItem('cr_req', JSON.stringify({ reqId: 'R' + Date.now(), offer: o.id, amount: amount(), till: co.till, note: $('note').value.trim(),
+      sessionStorage.setItem('cr_req', JSON.stringify({ reqId: 'R' + Date.now(), offer: o.id, amount: amount(), till: co.till, note: '',
         back: 'cr-stock.html?company=' + key + '&bank=' + o.lender }));
     } catch (e) {}
     location.href = 'cr-confirm.html';

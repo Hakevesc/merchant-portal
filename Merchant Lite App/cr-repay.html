@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Repay</title>
-<link rel="stylesheet" href="cm.css">
-<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="cm.css?v=5">
+<link rel="stylesheet" href="cr.css?v=5">
+<link rel="stylesheet" href="tx.css?v=5">
 <style>.page{position:relative;z-index:0;padding-bottom:120px}.opt + .opt{margin-top:10px}
   .rp-tag{flex-shrink:0;padding:4px 10px;border-radius:999px;background:#f1f2f4;color:#4b5563;font-size:11px;font-weight:600}
   .rp-inst{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -17,9 +18,6 @@
   .rp-all{display:block;width:100%;height:48px;margin-top:14px;border:1.5px solid var(--red);border-radius:12px;background:#fff;color:var(--red-d);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
   .rp-all.on{background:var(--red-l)}
   /* Repayment split, indented under the total. */
-  .qr-mini{display:flex;justify-content:center;margin-top:12px;padding-top:14px;border-top:1px solid var(--line)}
-  .qr-mini button{border:none;background:none;padding:0;cursor:zoom-in}
-  .qr-mini img{display:block;width:84px;height:84px}
   .qr-big{display:block;width:220px;height:220px;margin:4px auto 10px}
   .qr-ref{text-align:center;font-size:12px;color:var(--muted);margin-bottom:14px}
   .qr-ref b{color:var(--ink)}
@@ -63,8 +61,9 @@
   <button class="btn btn-ghost" onclick="CM.closeSheet()">Close</button>
 </div>
 
-<script src="cm.js"></script>
-<script src="cr.js"></script>
+<script src="cm.js?v=5"></script>
+<script src="cr.js?v=5"></script>
+<script src="tx.js?v=5"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
@@ -111,10 +110,13 @@
     /* Where the money goes: penalty first, then interest, then fees, then
        principal. Earlier payments have already cleared parts in that order. */
     var split = splitOf(a);
-    $('confBody').innerHTML = '<div class="kv"><span>Lender</span><b>' + lend.bank + '</b></div><div class="kv total"><span>Repayment</span><b>' + CM.money(a) + ' ETB</b></div>' +
-      split.map(function (p) { return '<div class="kv sub"><span>' + p[0] + '</span><b>' + CM.money(p[1]) + ' ETB</b></div>'; }).join('') +
-      '<div class="kv"><span>Balance after</span><b>' + CM.money(Math.max(0, bal - a)) + ' ETB</b></div><div class="kv"><span>From</span><b>Wallet · ' + CR.MERCHANT.name + '</b></div>';
-    CM.openSheet('confSheet');
+    TX.confirmPage({
+      av: CM.bankAv(lend), name: 'Repay loan', button: 'Repay',
+      rows: [['Lender', lend.bank], ['Repayment', '<span style="color:var(--green-d)">' + CM.money(a) + ' ETB</span>']]
+        .concat(split.map(function (p) { return [p[0], CM.money(p[1]) + ' ETB']; }))
+        .concat([['Balance after', CM.money(Math.max(0, bal - a)) + ' ETB'], ['From', 'Wallet · ' + CR.MERCHANT.name]]),
+      onConfirm: function () { $('confBtn').onclick(); }
+    });
   };
   function splitOf(a) {
     var od = Math.max(0, -CR.daysTo(next ? next.due : l.due));
@@ -133,16 +135,19 @@
     CM.closeSheet();
     setTimeout(function () {
       CR.askPin({ title: 'Enter M-PESA PIN', sub: 'Repay ' + CM.money(a) + ' ETB to ' + lend.bank, onOk: function () {
+        var tp = document.getElementById('txPage'); if (tp) tp.classList.remove('show');
         var split = splitOf(a), r = CR.repay(l.id, a), left = CR.balanceOf(l);
         $('body').innerHTML = '<div class="watermark"></div><div class="sum-card"><div class="result-ico">' + I.check + '</div><div class="result-title">' + (left > 0 ? 'Repayment received' : 'Loan fully repaid') + '</div>' +
           [['Amount paid', CM.money(r.amount) + ' ETB']].concat(split.map(function (p) { return [p[0] + ' paid', CM.money(p[1]) + ' ETB']; })).concat([['Lender', lend.bank], ['Balance left', CM.money(left) + ' ETB'],
            ['Transaction ID', r.ref], ['Date and time', r.at]]).map(function (x) {
             return '<div class="sum-item"><div class="grow"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '</div></div></div>';
           }).join('') +
-          '<div class="qr-mini"><button type="button" id="qrBtn" aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div></div>';
+          '<div class="qr-fold"><button type="button" class="qr-head" id="qrToggle" aria-expanded="false">Click to view QR code<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' +
+      '<div class="qr-body"><button type="button" class="qr-box" id="qrBtn" aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div></div></div>';
         /* Tap the QR to show it large. */
         $('qrRef').textContent = r.ref;
         $('qrBtn').onclick = function () { CM.openSheet('qrSheet'); };
+        $('qrToggle').onclick = function () { var f = this.parentElement, open = f.classList.toggle('open'); this.setAttribute('aria-expanded', open); };
         $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="rcpt">' + I.download + 'Receipt</button><button class="btn btn-primary" onclick="location.href=\'cr-home.html?done=repay\'">Done</button></div>';
         var rb = $('rcpt');
         rb.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=repay', rb); };

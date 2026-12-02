@@ -4,13 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Loan approved</title>
-<link rel="stylesheet" href="cm.css">
-<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="cm.css?v=5">
+<link rel="stylesheet" href="cr.css?v=5">
 <style>
   .page{padding-bottom:170px}
-  .qr-mini{display:flex;justify-content:center;margin-top:12px;padding-top:14px;border-top:1px solid var(--line)}
-  .qr-mini button{border:none;background:none;padding:0;cursor:zoom-in}
-  .qr-mini img{display:block;width:84px;height:84px}
   .qr-big{display:block;width:220px;height:220px;margin:4px auto 10px}
   .qr-ref{text-align:center;font-size:12px;color:var(--muted);margin-bottom:14px}
   .qr-ref b{color:var(--ink)}
@@ -47,8 +44,8 @@
   <div class="qr-ref">Transaction ID <b id="qrRef"></b></div>
   <button class="btn btn-ghost" onclick="CM.closeSheet()">Close</button>
 </div>
-<script src="cm.js"></script>
-<script src="cr.js"></script>
+<script src="cm.js?v=5"></script>
+<script src="cr.js?v=5"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
@@ -78,10 +75,12 @@
     (l.instalments && l.instalments.length > 1
       ? l.instalments.map(function (i) { return item('Instalment ' + i.n + ' of ' + l.instalments.length, CM.money(i.amount) + ' ETB · ' + CR.dateLabel(i.due)); }).join('')
       : item('Due date', CR.dateLabel(l.due))) +
-    '<div class="qr-mini"><button type="button" id="qrBtn" aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div>';
+    '<div class="qr-fold"><button type="button" class="qr-head" id="qrToggle" aria-expanded="false">Click to view QR code<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' +
+      '<div class="qr-body"><button type="button" class="qr-box" id="qrBtn" aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div></div>';
   /* Tap the QR to show it large, easy to scan from another phone. */
   $('qrRef').textContent = (paid || tx).ref;
   $('qrBtn').onclick = function () { CM.openSheet('qrSheet'); };
+  $('qrToggle').onclick = function () { var f = this.parentElement, open = f.classList.toggle('open'); this.setAttribute('aria-expanded', open); };
   document.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { CM.copy(b.dataset.copy, 'Transaction ID'); }; });
 
   /* FMCG money is for stock: pay the supplier next (URS FR 10). */

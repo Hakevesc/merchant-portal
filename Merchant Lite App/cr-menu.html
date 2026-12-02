@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Saving &amp; Credit</title>
-<link rel="stylesheet" href="cm.css">
-<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="cm.css?v=5">
+<link rel="stylesheet" href="cr.css?v=5">
 <style>
   body{background:#f7f8fa}
   .phone-scroll{background:#f7f8fa}
@@ -72,8 +72,23 @@
     font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;
     background:#f3f4f6;color:var(--ink-2);
   }
-  .bc-prog{height:5px;border-radius:999px;background:#eef0f3;margin:8px 0 7px;overflow:hidden}
-  .bc-prog i{display:block;height:100%;border-radius:999px;background:var(--red)}
+  /* Mudaye on each card: the animation shows the state (Lehulum style). */
+  .balance-card{position:relative;overflow:hidden}
+  .bc-mud{position:absolute;top:30px;right:12px;width:92px;height:92px;object-fit:contain;pointer-events:none}
+  .bc-bubble{position:absolute;top:10px;right:12px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 12px;border:none;border-radius:999px;
+    background:var(--red);color:#fff;font-family:inherit;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 4px 12px rgba(232,52,62,.3);animation:bcPop .5s cubic-bezier(.2,1.4,.4,1) .3s both}
+  .bc-bubble::after{content:'';position:absolute;left:20px;bottom:-4px;width:9px;height:9px;background:inherit;transform:rotate(45deg);border-radius:2px}
+  .bc-bubble svg{width:12px;height:12px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  @keyframes bcPop{from{opacity:0;transform:scale(.6) translateY(6px)}to{opacity:1;transform:none}}
+  .bc-stats{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:30px;max-width:230px}
+  .bc-stats > div + div{padding-left:14px;border-left:1px solid #e6e6ea}
+  .bc-stats span{display:block;font-size:11.5px;color:#6b7280}
+  .bc-stats b{display:block;margin-top:3px;font-size:14.5px;font-weight:700;color:var(--ink)}
+  .bc-stats b.warn{color:var(--red-d)} .bc-stats b.gain{color:#16a34a}
+  .balance-card .bc-head{padding-right:110px}
+  .bc-score{position:absolute;top:12px;right:10px;width:112px;border:none;background:none;padding:0;cursor:pointer;font-family:inherit;text-align:center}
+  .bc-score span{display:block;font-size:11px;color:#6b7280;margin-bottom:2px}
+  .bc-score .gauge{display:block;width:112px;height:75px}
   .bc-foot{font-size:11px;color:#6b7280;line-height:1.35}
 
   .dots{display:flex;justify-content:center;gap:6px;margin:4px 0 12px}
@@ -195,7 +210,7 @@
         <div class="qa-icon" id="qaSavIco"></div>
       </button>
       <button class="qa-card" id="qaStock">
-        <h4>Stock on<br>Credit</h4>
+        <h4>Merchant<br>OD</h4>
         <div class="qa-icon" id="qaStockIco"></div>
       </button>
       <button class="qa-card" id="qaActivity">
@@ -218,12 +233,11 @@
   <div class="sheet-title">Activate Savings</div>
   <div class="notice" style="margin-bottom:6px"><span id="savIco"></span><span>Put money aside for your business in a savings pocket with a partner bank. Move money in and out of your working account any time.</span></div>
   <label class="consent"><input type="checkbox" id="savAgree"><span>I agree to the M-PESA Savings <a href="#" onclick="return false">terms and conditions</a>.</span></label>
-  <div style="height:16px"></div>
   <button class="btn btn-primary" id="savGo" disabled>Activate</button>
 </div>
 
-<script src="cm.js"></script>
-<script src="cr.js"></script>
+<script src="cm.js?v=5"></script>
+<script src="cr.js?v=5"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state;
@@ -245,7 +259,8 @@
   document.getElementById('depositIco').innerHTML = DEPOSIT;
   document.getElementById('qaTermIco').innerHTML = HAND_COIN;
   document.getElementById('qaSavIco').innerHTML = PIG;
-  document.getElementById('qaStockIco').innerHTML = CR.PICON.card || CR.PICON.cash;
+  /* Merchant OD (overdraft): wallet with a plus. */
+  document.getElementById('qaStockIco').innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M12 13v4M10 15h4"/></svg>';
   document.getElementById('qaActIco').innerHTML = CHART;
 
   var active = CR.activeLoans();
@@ -259,34 +274,33 @@
     var pct = totalBorrowed > 0 ? Math.min(100, Math.round((totalPaid / totalBorrowed) * 100)) : 0;
     var next = active[0];
 
+    /* Credit: the score gauge on the right. */
+    var overdue = active.some(function (l) { return CR.statusOf(l).key === 'overdue'; });
+    var GO = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
     document.getElementById('creditCard').innerHTML =
-      '<div class="bc-head">' +
-        '<span class="bc-k">Available Credit <button class="bc-eye" id="eyeCredit" aria-label="Toggle balance">' + (hideAmt ? EYE_OFF : EYE_OPEN) + '</button></span>' +
-        '<span class="bc-badge' + (S.credit ? '' : ' off') + '">' + (S.credit ? 'Active' : 'Not activated') + '</span>' +
-      '</div>' +
+      '<button class="bc-score" type="button" id="crScore" aria-label="Open credit score"><span>Credit Score</span>' + CR.gauge(S.credit ? CR.score() : null) + '</button>' +
+      '<div class="bc-head"><span class="bc-k">Available Credit <button class="bc-eye" id="eyeCredit" aria-label="Toggle balance">' + (hideAmt ? EYE_OFF : EYE_OPEN) + '</button></span></div>' +
       '<div class="bc-val">' + (hideAmt ? '••••••' : CM.money(avail)) + '<small>ETB</small></div>' +
-      '<div class="bc-divider"></div>' +
-      '<div class="bc-sub-row"><span class="lbl">Total Repaid</span><span><b>' + (hideAmt ? '••••' : CM.money(totalPaid)) + '</b> of ' + CM.money(totalBorrowed) + ' ETB</span><span class="bc-pct">' + pct + '%</span></div>' +
-      '<div class="bc-prog"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="bc-foot">' + (S.credit
-        ? (active.length ? active.length + ' active credit' + (active.length > 1 ? 's' : '') + ' · next due ' + CM.money(CR.balanceOf(next)) + ' ETB on ' + CR.dateLabel(next.due) : 'No active loans · tap to borrow anytime')
-        : 'Tap to activate credit and unlock your business limit') + '</div>';
+      '<div class="bc-stats"><div><span>Total unpaid</span><b' + (overdue ? ' class="warn"' : '') + '>' + (hideAmt ? '••••' : CM.money(out)) + '</b></div>' +
+        '<div><span>Active loans</span><b>' + active.length + '</b></div></div>';
 
     document.getElementById('eyeCredit').onclick = function (e) {
       e.stopPropagation(); hideAmt = !hideAmt; renderCards();
     };
+    /* The score gauge opens the credit score page. */
+    document.getElementById('crScore').onclick = function (e) { e.stopPropagation(); location.href = S.credit ? 'cr-score.html' : 'cr-activate.html'; };
 
+    /* Savings: sad until saving starts, then dropping coins in. */
     var savBal = S.savings ? 12500 : 0;
+    var sState = S.savings ? ['mudaye_coin_deposit', 'Deposit now'] : ['sad_mudaye_idle', 'Start saving'];
     document.getElementById('savingsCard').innerHTML =
-      '<div class="bc-head">' +
-        '<span class="bc-k">M-PESA Savings</span>' +
-        '<span class="bc-badge' + (S.savings ? '' : ' off') + '">' + (S.savings ? 'Active' : 'Not activated') + '</span>' +
-      '</div>' +
+      '<button class="bc-bubble" type="button" id="svBubble">' + sState[1] + GO + '</button>' +
+      '<img class="bc-mud" src="assets/mudaye/' + sState[0] + '.webp" alt="">' +
+      '<div class="bc-head"><span class="bc-k">Total Savings</span></div>' +
       '<div class="bc-val">' + (hideAmt ? '••••••' : CM.money(savBal)) + '<small>ETB</small></div>' +
-      '<div class="bc-divider"></div>' +
-      '<div class="bc-sub-row"><span class="lbl">Interest Rate</span><b>7.5% p.a.</b></div>' +
-      '<div class="bc-prog"><i style="width:' + (S.savings ? '45%' : '0%') + ';background:var(--green)"></i></div>' +
-      '<div class="bc-foot">' + (S.savings ? 'Savings pocket active · withdraw to working account anytime' : 'Tap to activate your business savings pocket') + '</div>';
+      '<div class="bc-stats"><div><span>Interest rate</span><b class="gain">7.5% p.a.</b></div>' +
+        '<div><span>Accounts</span><b>' + (S.savings ? 1 : 0) + '</b></div></div>';
+    document.getElementById('svBubble').onclick = function (e) { e.stopPropagation(); openSavings(); };
   }
 
   renderCards();
@@ -305,7 +319,7 @@
     location.href = S.credit ? 'cr-quick.html' : 'cr-activate.html';
   };
   document.getElementById('qaTerm').onclick = function () { location.href = S.credit ? 'cr-offers.html' : 'cr-activate.html'; };
-  document.getElementById('qaStock').onclick = function () { location.href = S.credit ? 'cr-companies.html' : 'cr-activate.html'; };
+  document.getElementById('qaStock').onclick = function () { location.href = 'soon.html?back=cr-menu.html&what=Merchant%20OD'; };
   document.getElementById('qaActivity').onclick = function () { location.href = S.credit ? 'cr-home.html' : 'cr-activate.html'; };
 
   document.getElementById('savAgree').onchange = function () { document.getElementById('savGo').disabled = !this.checked; };

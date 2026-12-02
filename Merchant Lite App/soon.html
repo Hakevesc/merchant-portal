@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Coming Soon</title>
+<link rel="stylesheet" href="cm.css?v=5">
+<link rel="stylesheet" href="cr.css?v=5">
+<link rel="stylesheet" href="tx.css?v=5">
+<style>
+  .soon{position:relative;z-index:1;text-align:center;padding:40px 26px 0}
+  .soon svg.art{width:190px;height:170px;display:block;margin:0 auto 26px}
+  .soon .k{font-size:17px;letter-spacing:1px;color:#6b7280;font-weight:500}
+  .soon h1{font-size:27px;line-height:1.15;font-weight:800;letter-spacing:-.3px;color:#2b2c30;margin:6px 0 14px;text-transform:uppercase}
+  .soon p{font-size:13px;line-height:1.55;color:#4b5563;max-width:260px;margin:0 auto}
+  .soon .what{display:inline-block;margin-top:16px;padding:5px 14px;border-radius:14px;background:var(--green-l);color:var(--green-d);font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="pattern-bg" style="opacity:.07"></div>
+<div class="phone-scroll">
+  <div class="header"><button class="icon-btn" aria-label="Close" id="closeBtn"></button><span></span><span></span></div>
+  <div class="soon">
+    <svg class="art" viewBox="0 0 190 170" aria-hidden="true">
+      <rect x="62" y="14" width="66" height="128" rx="10" fill="#e8343e"/>
+      <rect x="68" y="24" width="54" height="104" rx="3" fill="#fff"/>
+      <path d="M14 82c14-16 36-12 52-2 20 12 38 8 52-6 12-12 30-14 44-2" fill="none" stroke="#2ea836" stroke-width="16" stroke-linecap="round"/>
+      <path d="M70 84l14-22 10 12 16-22 12 30z" fill="#c41e2a"/>
+      <path d="M84 62l26-14 12 34-16-12z" fill="#e8343e"/>
+      <circle cx="150" cy="96" r="2" fill="#e8343e" opacity=".5"/>
+    </svg>
+    <div class="k">COMING SOON!</div>
+    <h1>Something great<br>is on the way!</h1>
+    <p>We’re working hard to bring you exciting new features and an even better experience.</p>
+    <span class="what" id="what"></span>
+  </div>
+</div>
+<div class="footer" style="background:transparent;box-shadow:none"><button class="btn btn-primary" id="goBtn">Close</button></div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js?v=5"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), back = q.get('back') || 'cr-home.html', what = q.get('what');
+  document.getElementById('closeBtn').innerHTML = CM.ICON.close;
+  if (what) document.getElementById('what').textContent = what; else document.getElementById('what').remove();
+  document.getElementById('closeBtn').onclick = document.getElementById('goBtn').onclick = function () { location.href = back; };
+})();
+</script>
+</body>
+</html>

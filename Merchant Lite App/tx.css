@@ -100,12 +100,3 @@
 .tx-qr-card img{width:220px;height:220px;margin:4px auto 10px;display:block}
 .tx-qr-card p{font-size:12px;color:var(--muted);margin:0 0 14px} .tx-qr-card b{color:var(--ink)}
 
-/* Success: QR in a fold-out panel, white square with a red outline. */
-.qr-fold{margin:6px 0 12px;border-radius:16px;background:#f1f3f6;overflow:hidden}
-.qr-head{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border:none;background:#eceff3;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink);cursor:pointer;position:relative}
-.qr-head svg{position:absolute;right:16px;width:18px;height:18px;stroke:var(--red);fill:none;stroke-width:2.4;transition:transform .2s}
-.qr-fold.open .qr-head svg{transform:rotate(180deg)}
-.qr-body{display:none;padding:14px 0 16px;justify-content:center}
-.qr-fold.open .qr-body{display:flex}
-.qr-box{padding:10px;border-radius:14px;background:#fff;border:2px solid var(--red);cursor:zoom-in}
-.qr-box img{display:block;width:120px;height:120px}

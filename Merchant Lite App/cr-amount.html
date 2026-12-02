@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Loan amount</title>
-<link rel="stylesheet" href="cm.css">
-<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="cm.css?v=5">
+<link rel="stylesheet" href="cr.css?v=5">
 <style>.page{padding-bottom:120px}.header-title{font-size:19px}</style>
 </head>
 <body>
@@ -32,8 +32,8 @@
 
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
 
-<script src="cm.js"></script>
-<script src="cr.js"></script>
+<script src="cm.js?v=5"></script>
+<script src="cr.js?v=5"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
@@ -58,7 +58,7 @@
     var problem = CR.amountProblem(o, amt), bad = amt && problem;
     $('amountField').classList.toggle('error', !!bad);
     $('amountNote').className = 'field-note' + (bad ? ' error' : '');
-    $('amountNote').innerHTML = bad ? problem : 'Available limit <b>' + CM.money(CR.available()) + ' ETB</b> · Wallet balance ' + CM.money(S.wallet) + ' ETB';
+    $('amountNote').innerHTML = bad ? problem : '';
 
     var qt = CR.quote(o, amt || 0);
     $('quote').innerHTML =

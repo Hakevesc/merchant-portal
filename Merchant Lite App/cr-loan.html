@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Loan</title>
-<link rel="stylesheet" href="cm.css">
-<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="cm.css?v=5">
+<link rel="stylesheet" href="cr.css?v=5">
 <style>
   .page{padding-bottom:120px}
   .bal-k{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.4px}
@@ -54,8 +54,8 @@
   </div>
 </div>
 
-<script src="cm.js"></script>
-<script src="cr.js"></script>
+<script src="cm.js?v=5"></script>
+<script src="cr.js?v=5"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
@@ -90,18 +90,19 @@
   }
 
   /* URS FR 11: original amount, balance, due date, status and history. */
-  var NAMES = { disburse: 'Loan received', repay: 'Repayment', supplier: 'Paid supplier' };
-  var ICO = { disburse: I.download, repay: I.check, supplier: I.swap };
+  var NAMES = { disburse: 'Loan received', repay: 'Repayment', supplier: 'Paid supplier', interest: 'Interest accrued', penalty: 'Late penalty' };
+  var ICO = { disburse: I.download, repay: I.check, supplier: I.swap, interest: I.percent, penalty: I.alert };
   $('body').innerHTML = CR.loanSummary(l) +
     '<div class="sec">Instalment Detail</div><div class="tl-card">' + CR.instOf(l).map(instRow).join('') +
       (bal > 0 ? '<div class="tl-btns"><button class="btn btn-primary" onclick="location.href=\'cr-repay.html?id=' + l.id + '\'">Repay</button>' +
         '<button class="btn btn-ghost" onclick="location.href=\'cr-repay.html?id=' + l.id + '&mode=all\'">Settle All</button></div>' : '') + '</div>' +
     '<div class="sec">History</div><div class="card" style="padding:0">' +
-      l.history.slice().reverse().map(function (h) {
-        var out = h.type !== 'disburse';
-        return '<div class="h-row"><span class="tile-ico' + (out ? ' idle' : '') + '">' + ICO[h.type] + '</span><span class="tx"><b>' + NAMES[h.type] + (h.supplier ? ' · ' + h.supplier : '') + '</b><small>' + h.at + ' · ' + h.ref + '</small></span>' +
-          '<span class="a" style="color:' + (out ? 'var(--ink)' : 'var(--green-d)') + '">' + (out ? '−' : '+') + CM.money(h.amount) + '</span>' +
-          '<button data-rc="' + h.type + '" aria-label="Download receipt">' + I.download + '</button></div>';
+      CR.historyOf(l).reverse().map(function (h) {
+        var out = h.type !== 'disburse', ch = h.type === 'interest' || h.type === 'penalty';
+        var sub = ch ? (h.type === 'interest' ? 'Accrued over ' + h.days + ' days' : h.days + (h.days === 1 ? ' day' : ' days') + ' late') + ' · ' + h.at.split(',')[0] : h.at + ' · ' + h.ref;
+        return '<div class="h-row"><span class="tile-ico' + (ch ? ' warn' : out ? ' idle' : '') + '">' + ICO[h.type] + '</span><span class="tx"><b>' + NAMES[h.type] + (h.supplier ? ' · ' + h.supplier : '') + '</b><small>' + sub + '</small></span>' +
+          '<span class="a" style="color:' + (ch ? '#b45309' : out ? 'var(--ink)' : 'var(--green-d)') + '">' + (ch ? '' : out ? '−' : '+') + CM.money(h.amount) + '</span>' +
+          (ch ? '<span style="width:24px"></span>' : '<button data-rc="' + h.type + '" aria-label="Download receipt">' + I.download + '</button>') + '</div>';
       }).join('') + '</div>';
   document.querySelectorAll('[data-rc]').forEach(function (b) {
     b.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=' + b.dataset.rc, null); };

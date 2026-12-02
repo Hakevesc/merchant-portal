@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Credit</title>
-<link rel="stylesheet" href="cm.css">
-<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="cm.css?v=5">
+<link rel="stylesheet" href="cr.css?v=5">
 <style>
   .page{padding-bottom:110px}
   /* Red band behind the white balance card (merchant home style). */
@@ -84,7 +84,7 @@
     <div class="sec">Loan products</div>
     <div id="products"></div>
 
-    <div class="sec">Credit Accounts <span id="loanCount"></span></div>
+    <div class="sec">Loans Taken <span id="loanCount"></span></div>
     <div id="loans"></div>
 
     <div class="sec">Transactions</div>
@@ -104,8 +104,8 @@
 </div>
 <div class="sheet" id="outSheet"><div id="outBody"></div></div>
 
-<script src="cm.js"></script>
-<script src="cr.js"></script>
+<script src="cm.js?v=5"></script>
+<script src="cr.js?v=5"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state;
@@ -140,7 +140,8 @@
   document.getElementById('products').innerHTML = Object.keys(CR.PRODUCTS).map(function (k) {
     var p = CR.PRODUCTS[k];
     /* FMCG chooses a company first (URS FR 05); the others go straight to offers. */
-    var href = k === 'fmcg' ? 'cr-companies.html' : 'cr-offers.html?product=' + k;
+    /* Driver Loan and BNPL aren't live yet: Coming Soon. */
+    var href = k === 'fmcg' ? 'cr-companies.html' : k === 'wc' ? 'cr-offers.html?product=wc' : 'soon.html?back=cr-home.html&what=' + encodeURIComponent(p.title);
     var logos = k === 'fmcg' ? '<span class="co-stack">' + Object.keys(CR.COMPANIES).map(function (c) { return CR.coLogo(CR.COMPANIES[c], 26); }).join('') + '</span>' : '';
     return '<a class="prod" href="' + href + '"><span class="ico">' + CR.PICON[p.icon] + '</span><span class="tx"><b>' + p.title + '</b></span>' + logos + CHEV + '</a>';
   }).join('');
@@ -182,7 +183,7 @@
 
   var done = new URLSearchParams(location.search).get('done');
   if (done === 'repay') CM.toast('Repayment received. Your limit is updated.');
-  /* From View Loan: open on the Credit Accounts list, just under the pinned card. */
+  /* From View Loan: open on the Loans Taken list, just under the pinned card. */
   if (new URLSearchParams(location.search).get('show') === 'loans') {
     var sec = document.getElementById('loans').previousElementSibling;
     sec.style.scrollMarginTop = (document.querySelector('.pinned').offsetHeight + 8) + 'px';

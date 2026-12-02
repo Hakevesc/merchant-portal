@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Confirm</title>
-<link rel="stylesheet" href="cm.css">
-<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="cm.css?v=5">
+<link rel="stylesheet" href="cr.css?v=5">
 <style>
   .page{padding-bottom:160px}
 </style>
@@ -22,7 +22,7 @@
     <div class="sum-card" id="summary"></div>
   </div>
 </div>
-<div class="footer"><label class="consent" style="margin:0 0 12px"><input type="checkbox" id="agree"><span id="termsNote"></span></label><button class="btn btn-primary" id="confirmBtn" disabled>Confirm</button></div>
+<div class="footer"><label class="consent"><input type="checkbox" id="agree"><span id="termsNote"></span></label><button class="btn btn-primary" id="confirmBtn" disabled>Confirm</button></div>
 <div class="gesture-bar"></div>
 
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
@@ -38,8 +38,8 @@
   <button class="btn btn-primary" onclick="CM.closeSheet()">Got it</button>
 </div>
 
-<script src="cm.js"></script>
-<script src="cr.js"></script>
+<script src="cm.js?v=5"></script>
+<script src="cr.js?v=5"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };

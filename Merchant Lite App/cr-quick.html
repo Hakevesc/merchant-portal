@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Quick Apply</title>
-<link rel="stylesheet" href="cm.css">
-<link rel="stylesheet" href="cr.css">
+<link rel="stylesheet" href="cm.css?v=5">
+<link rel="stylesheet" href="cr.css?v=5">
 <style>
   .page{padding-bottom:120px;position:relative;z-index:1}
   .phone-scroll{position:relative}
@@ -26,7 +26,7 @@
   .header .icon-btn svg{stroke:#fff}
   /* Product tabs: white segmented control on the red. */
   .seg{display:flex;gap:4px;margin:0 0 14px;padding:4px;border-radius:22px;background:rgba(255,255,255,.18)}
-  .seg button{flex:1;height:34px;border:none;border-radius:18px;background:none;font-family:inherit;font-size:12px;font-weight:700;color:#fff;cursor:pointer;white-space:nowrap}
+  .seg button{flex:1 1 auto;padding:0 8px;height:34px;border:none;border-radius:18px;background:none;font-family:inherit;font-size:12px;font-weight:700;color:#fff;cursor:pointer;white-space:nowrap}
   .seg button.on{background:#fff;color:var(--red-d);box-shadow:0 2px 6px rgba(0,0,0,.12)}
   /* Amount card overlapping the hero. */
   .amt-card{background:#fff;border-radius:22px;padding:18px 18px 14px;box-shadow:0 10px 26px rgba(15,23,42,.12);text-align:center}
@@ -67,7 +67,7 @@
     <div class="amt-card">
       <div class="q">How much do you need?</div>
       <div class="big-amt"><input id="amount" inputmode="decimal" autocomplete="off" aria-label="Amount"><small>ETB</small></div>
-      <input type="range" id="slider" step="100" aria-label="Amount slider">
+      <input type="range" id="slider" step="1" aria-label="Amount slider">
       <div class="range-ends"><span id="minL"></span><span id="maxL"></span></div>
     </div>
     <div class="upto" id="note"></div>
@@ -77,11 +77,11 @@
     <div id="result"></div>
   </div>
 </div>
-<div class="footer" id="foot"><button class="btn btn-red" id="checkBtn">Check My Offer</button></div>
+<div class="footer" id="foot"><button class="btn btn-red" disabled>Continue</button></div>
 <div class="gesture-bar"></div>
 
-<script src="cm.js"></script>
-<script src="cr.js"></script>
+<script src="cm.js?v=5"></script>
+<script src="cr.js?v=5"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
@@ -91,14 +91,18 @@
 
   /* Tabs choose which offers Quick Apply looks at. */
   var CHECK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" stroke="none"/><path d="m7.5 12.5 3 3 6-6.5" fill="none"/></svg>';
-  var TABS = [['all', 'All'], ['fmcg', 'Stock'], ['wc', 'Working Capital']];
-  var tab = 'all', pool, days;
+  /* Stock, Working Capital, Driver, BNPL. Driver and BNPL aren't live yet. */
+  var TABS = [['fmcg', 'Stock'], ['wc', 'Working Capital'], ['drive', 'Driver'], ['bnpl', 'BNPL']];
+  var tab = 'fmcg', pool, days;
   $('tabs').innerHTML = TABS.map(function (t) { return '<button data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
-  document.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { setTab(b.dataset.t); }; });
+  document.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () {
+    if (b.dataset.t === 'drive' || b.dataset.t === 'bnpl') { location.href = 'soon.html?back=cr-quick.html&what=' + encodeURIComponent(CR.PRODUCTS[b.dataset.t].title); return; }
+    setTab(b.dataset.t);
+  }; });
 
   function setTab(t) {
     tab = t;
-    pool = CR.OFFERS.filter(function (o) { return t === 'all' || o.product === t; });
+    pool = CR.OFFERS.filter(function (o) { return o.product === t; });
     var MIN = Math.min.apply(null, pool.map(function (o) { return o.min; }));
     var MAX = Math.min(CR.available(), Math.max.apply(null, pool.map(function (o) { return o.max; })));
     $('slider').min = MIN; $('slider').max = MAX;
@@ -122,7 +126,12 @@
     sl.style.setProperty('--fill', Math.max(0, Math.min(100, f)) + '%');
     $('note').innerHTML = CHECK + '<span>You can get up to <b>' + CM.money(+sl.max).replace('.00', '') + ' ETB</b></span>';
   }
-  function reset() { $('result').innerHTML = ''; $('foot').innerHTML = '<button class="btn btn-red" id="checkBtn">Check My Offer</button>'; $('checkBtn').onclick = check; render(); }
+  /* Any change fetches the offer by itself; Continue unlocks when it's back. */
+  var timer, seq = 0;
+  function reset() {
+    $('result').innerHTML = ''; $('foot').innerHTML = '<button class="btn btn-red" disabled>Continue</button>'; render();
+    clearTimeout(timer); timer = setTimeout(check, 600);
+  }
 
   $('slider').oninput = function () { $('amount').value = CR.fmtNum(this.value); reset(); };
   $('amount').oninput = function () { this.value = this.value.replace(/[^\d.]/g, ''); $('slider').value = amt(); reset(); };
@@ -146,11 +155,12 @@
 
   /* URS FR 07: never shown as approved before the check responds. */
   function check() {
-    var a = amt();
-    if (!(a > 0)) { CM.toast('Enter the amount you need.'); return; }
+    var a = amt(), me = ++seq;
+    if (!(a > 0)) return;
     $('result').innerHTML = '<div class="card" style="text-align:center;margin-top:14px;padding:22px"><div class="spin" style="width:38px;height:38px;border-width:3px"></div><div class="muted" style="font-size:12.5px;margin-top:12px">Checking your score, limit and offers…</div></div>';
     $('foot').innerHTML = '<button class="btn btn-red" disabled>Checking…</button>';
     setTimeout(function () {
+      if (me !== seq) return;
       /* Offers for this period, cheapest total first. */
       var forPeriod = pool.filter(function (o) { return (o.periods || [o.days]).indexOf(days) >= 0; })
         .sort(function (x, y) { return CR.quote(x, a, days).total - CR.quote(y, a, days).total; });
@@ -175,9 +185,9 @@
       }
       $('result').innerHTML = '<div class="notice bad" style="margin-top:14px">' + I.alert + '<span>No offer is available for ' + days + ' days right now. Try a lower amount, another period, or see the standard offers.</span></div>';
       $('foot').innerHTML = '<button class="btn btn-ghost" onclick="location.href=\'cr-home.html\'">See standard offers</button>';
-    }, 1500);
+    }, 900);
   }
-  setTab('all');
+  setTab('fmcg');
 })();
 </script>
 </body>
