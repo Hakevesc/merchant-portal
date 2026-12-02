@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Apply</title>
-<link rel="stylesheet" href="cm.css?v=5">
-<link rel="stylesheet" href="cr.css?v=5">
-<link rel="stylesheet" href="tx.css?v=5">
+<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cr.css?v=6">
+<link rel="stylesheet" href="tx.css?v=6">
 <style>
   .page{padding-bottom:190px}.header-title{font-size:19px}
   .inst{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#f7f9fa;border:1px solid var(--line)}
@@ -47,7 +47,7 @@
 
   </div>
 </div>
-<div class="footer"><label class="consent"><input type="checkbox" id="agree"><span>I agree to the <a href="#" id="termsLink">loan terms</a>. Late repayment adds a 0.5% daily penalty and can lower my credit score.</span></label><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
+<div class="footer"><label class="consent"><input type="checkbox" id="agree"><span>I agree to the <a href="#" id="termsLink">loan terms</a>. Late repayment adds a <b>0.5%</b> daily penalty and can lower my credit score.</span></label><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
 <div class="gesture-bar"></div>
 
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
@@ -71,9 +71,9 @@
   <button class="btn btn-primary" onclick="CM.closeSheet()">Got it</button>
 </div>
 
-<script src="cm.js?v=5"></script>
-<script src="cr.js?v=5"></script>
-<script src="tx.js?v=5"></script>
+<script src="cm.js?v=6"></script>
+<script src="cr.js?v=6"></script>
+<script src="tx.js?v=6"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };

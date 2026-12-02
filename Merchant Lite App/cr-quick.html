@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Quick Apply</title>
-<link rel="stylesheet" href="cm.css?v=5">
-<link rel="stylesheet" href="cr.css?v=5">
+<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cr.css?v=6">
 <style>
   .page{padding-bottom:120px;position:relative;z-index:1}
   .phone-scroll{position:relative}
@@ -43,7 +43,8 @@
   .upto b{color:var(--red-d)}
   .sec-t{font-size:15px;font-weight:800;color:var(--ink);margin:20px 2px 10px}
   /* Period chips: number over "days", equal widths. */
-  .days{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+  /* Same chip width however many periods there are (up to 5 per row). */
+  .days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
   .days button{height:56px;border-radius:16px;border:1px solid #e5e7eb;background:#fff;font-family:inherit;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.05);color:var(--ink)}
   .days button b{display:block;font-size:15px;font-weight:800;line-height:1.1}
   .days button small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
@@ -80,8 +81,8 @@
 <div class="footer" id="foot"><button class="btn btn-red" disabled>Continue</button></div>
 <div class="gesture-bar"></div>
 
-<script src="cm.js?v=5"></script>
-<script src="cr.js?v=5"></script>
+<script src="cm.js?v=6"></script>
+<script src="cr.js?v=6"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };

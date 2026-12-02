@@ -86,14 +86,15 @@
 .picks button.on{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
 
 /* Consent */
-.consent{display:flex;align-items:center;gap:12px;min-height:54px;margin:0 0 12px;padding:10px 13px;border-radius:16px;background:#eef9f2;
-  font-size:12.5px;line-height:1.4;color:#16181d;cursor:pointer}
-/* Lehulum-style box: rounded square that fills green with a white tick. */
-.consent input{-webkit-appearance:none;appearance:none;width:22px;height:22px;flex:0 0 22px;margin:0;border:2px solid #c9c9d1;border-radius:6px;background:#fff center/14px no-repeat;cursor:pointer;transition:background-color .15s,border-color .15s}
+.consent{display:flex;align-items:flex-start;gap:12px;margin:0 0 14px;padding:0 2px;background:none;
+  font-size:13px;line-height:1.5;color:#374151;cursor:pointer}
+/* Plain square checkbox; fills green with a white tick when ticked. */
+.consent input{-webkit-appearance:none;appearance:none;width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;border:1.8px solid #1f2429;border-radius:5px;background:#fff center/14px no-repeat;cursor:pointer;transition:background-color .15s,border-color .15s}
 .consent input:checked{border-color:var(--green);background-color:var(--green);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E")}
 .consent input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.consent a{color:var(--green-d);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.consent a{color:var(--red);font-weight:700;text-decoration:none}
+.consent b{color:var(--ink);font-weight:800}
 
 /* Steps list ("how it works") */
 .steps{counter-reset:s;display:grid;gap:12px}
