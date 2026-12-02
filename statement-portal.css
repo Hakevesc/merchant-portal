@@ -254,7 +254,7 @@
 
 /* Period in the green header after generating (while the search card is out of view). */
 .hdr-period:empty { display: none; }
-.hdr-period { width: 330px; }
+.hdr-period { width: 390px; }
 .portal-topbar.has-period { overflow: visible; }
 .hdr-period .rp-field { height: 40px; background: rgba(255,255,255,0.96); border-color: transparent; box-shadow: 0 4px 14px rgba(0,0,0,0.14); }
 .hdr-period .rp-pop { left: auto; right: 0; }
