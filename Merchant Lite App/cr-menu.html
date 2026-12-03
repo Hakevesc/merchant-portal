@@ -210,7 +210,7 @@
         <div class="qa-icon" id="qaSavIco"></div>
       </button>
       <button class="qa-card" id="qaStock">
-        <h4>Merchant<br>OD</h4>
+        <h4>Mekoya<br>OD</h4>
         <div class="qa-icon" id="qaStockIco"></div>
       </button>
       <button class="qa-card" id="qaActivity">
@@ -259,7 +259,7 @@
   document.getElementById('depositIco').innerHTML = DEPOSIT;
   document.getElementById('qaTermIco').innerHTML = HAND_COIN;
   document.getElementById('qaSavIco').innerHTML = PIG;
-  /* Merchant OD (overdraft): wallet with a plus. */
+  /* Mekoya OD (overdraft): wallet with a plus. */
   document.getElementById('qaStockIco').innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M12 13v4M10 15h4"/></svg>';
   document.getElementById('qaActIco').innerHTML = CHART;
 
@@ -318,8 +318,12 @@
   document.getElementById('repayQuick').onclick = function () {
     location.href = S.credit ? 'cr-quick.html' : 'cr-activate.html';
   };
-  document.getElementById('qaTerm').onclick = function () { location.href = S.credit ? 'cr-offers.html' : 'cr-activate.html'; };
-  document.getElementById('qaStock').onclick = function () { location.href = 'soon.html?back=cr-menu.html&what=Merchant%20OD'; };
+  document.getElementById('qaTerm').onclick = function () { location.href = S.credit ? 'cr-home.html' : 'cr-activate.html'; };
+  document.getElementById('qaStock').onclick = function () {
+    var mekoya = null;
+    try { mekoya = JSON.parse(sessionStorage.getItem('mekoya_state_v1') || 'null'); } catch (e) {}
+    location.href = !mekoya || !mekoya.onboarded ? 'mk-intro.html' : mekoya.active ? 'mk-home.html' : 'mk-activate.html';
+  };
   document.getElementById('qaActivity').onclick = function () { location.href = S.credit ? 'cr-home.html' : 'cr-activate.html'; };
 
   document.getElementById('savAgree').onchange = function () { document.getElementById('savGo').disabled = !this.checked; };

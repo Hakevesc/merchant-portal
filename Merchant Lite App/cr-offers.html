@@ -34,6 +34,17 @@
   .tl-cond{display:none;margin-top:10px}
   .tl-card.open .tl-cond{display:block}
   .tl-cond .kvs{font-size:12px}
+  /* Cost terms stay visible so offers can be compared without opening each one. */
+  .tl-fee{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+  .tl-fee b,.tl-fee span{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:8px;background:#f6f7f9;color:var(--muted)}
+  .tl-fee b{background:var(--red-l);color:var(--red-d);font-weight:800}
+  .tl-eg{margin-top:6px;font-size:10.5px;color:var(--muted);line-height:1.4}
+  .tl-eg b{color:var(--ink);font-weight:700}
+  .avail{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #eceef2;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+  .avail span{display:block;font-size:10.5px;font-weight:600;color:var(--muted)}
+  .avail b{display:block;margin-top:2px;font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-.3px}
+  .avail-score{flex-shrink:0;padding:4px 10px;border-radius:999px;background:var(--green-l);color:var(--green-d);font-size:10.5px;font-weight:800}
+  .avail-score.off{background:#f1f2f4;color:#6b7280}
 </style>
 </head>
 <body>
@@ -44,6 +55,10 @@
     <div class="header-title" id="title">LOAN OFFERS</div>
   </div>
   <div class="page">
+    <div class="avail">
+      <div><span>Available credit</span><b id="availAmt">&mdash;</b></div>
+      <span class="avail-score" id="availScore"></span>
+    </div>
     <div class="filters">
       <div class="dd-wrap"><button type="button" class="dd" id="bankDd" aria-haspopup="listbox" aria-expanded="false"></button><div class="dd-menu" id="bankMenu" role="listbox"></div></div>
       <div class="dd-wrap"><button type="button" class="dd" id="periodDd" aria-haspopup="listbox" aria-expanded="false"></button><div class="dd-menu" id="periodMenu" role="listbox" style="left:auto;right:0"></div></div>

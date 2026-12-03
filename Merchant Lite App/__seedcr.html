@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>seed</title></head>
+<body>
+<script>
+function d(n) { var x = new Date(); x.setDate(x.getDate() + n); return x.toISOString(); }
+function label(n) {
+  var x = new Date(); x.setDate(x.getDate() + n);
+  var M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return x.getDate() + ' ' + M[x.getMonth()] + ' ' + x.getFullYear();
+}
+var loans = [{
+  id: 'LN-48211', offer: 'w30', product: 'wc', lender: 'awash', amount: 6000, fee: 510, access: 240, dailyFee: 270, total: 6510,
+  days: 30, taken: d(-28), due: d(2), paid: 1000, rate: 0.085,
+  instalments: [{ n: 1, amount: 6510, due: d(2) }],
+  history: [
+    { type: 'disburse', amount: 6000, at: label(-28) + ', 10:12 AM', ref: 'CRK7Q2LM9P' },
+    { type: 'repay', amount: 1000, at: label(-6) + ', 4:40 PM', ref: 'CRR4D8XN2C' }
+  ]
+}, {
+  id: 'LN-39017', offer: 'c14', product: 'fmcg', company: 'coke', lender: 'cbe', amount: 4000, fee: 72, access: 72, total: 4072,
+  days: 14, taken: d(-62), due: d(-48), paid: 4112, supplierPaid: 4000, rate: 0.018,
+  instalments: [{ n: 1, amount: 4072, due: d(-48) }],
+  history: [
+    { type: 'disburse', amount: 4000, at: label(-62) + ', 9:05 AM', ref: 'CRP2M7HQ4D' },
+    { type: 'supplier', amount: 4000, at: label(-62) + ', 9:06 AM', ref: 'CRS8N3KV1T', supplier: 'Coca-Cola (EABC)' },
+    { type: 'penalty', amount: 40, at: label(-46) + ', 12:00 AM', ref: 'CRL6W9PB3R', days: 2 },
+    { type: 'repay', amount: 4112, at: label(-46) + ', 11:20 AM', ref: 'CRR1Z5TC8J' }
+  ]
+}];
+var q = new URLSearchParams(location.search);
+sessionStorage.setItem('cr_state_v2', JSON.stringify({
+  credit: true, savings: q.get('sav') === '1', scored: true, wallet: 24605, loans: loans, last: null
+}));
+location.replace(q.get('to') || 'cr-menu.html');
+</script>
+</body></html>

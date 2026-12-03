@@ -6,9 +6,8 @@
 <title>DStv</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=6">
+<link rel="stylesheet" href="tx.css?v=8">
 <style>
-  body,.phone-scroll,.header{background:#f4f5f7}
   .dv-logo{width:40px;height:40px;border-radius:50%;background:#0a8fd8;color:#fff;font-size:10.5px;font-weight:800;font-style:italic;display:flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:-.2px}
   .sub{display:flex;align-items:center;gap:12px}
   .sub b{display:block;font-size:15px} .sub small{font-size:12px;color:var(--muted)}
@@ -66,12 +65,13 @@
   .lines .kv{font-size:12.5px}
 </style>
 </head>
-<body>
+<body class="txf dstv">
 <div class="phone-scroll">
-  <div class="header">
+  <div class="header tx-head">
     <button class="icon-btn" aria-label="Back" id="backBtn"></button>
     <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
-    <div class="header-title">DSTV</div>
+    <div class="header-title">PAY DSTV</div>
+    <div class="tx-sub">Renew, change package or add-ons</div>
   </div>
   <div class="page" id="body"></div>
 </div>
@@ -126,12 +126,12 @@
   function itemCard(title, inner) { return '<div class="tx-card"><div class="sec-h">' + BOX + title + '</div>' + inner + '</div>'; }
 
   function paint() {
-    $('body').scrollTop = 0;
+    var sc = document.querySelector('.phone-scroll'); if (sc) sc.scrollTop = 0;
     /* 1. Smart card number. */
     if (view === 'card') {
       foot(null);
-      $('body').innerHTML = '<div class="field-label" style="margin-top:4px">Smart card number</div><div class="field" id="cardField"><input id="card" inputmode="numeric" autocomplete="off" placeholder="10-digit smart card number" maxlength="10" value="' + v.card + '"></div><div id="cardInfo"></div>' +
-        '<p class="field-note">Demo: 0000000000 is not found.</p>';
+      $('body').innerHTML = '<div class="tx-label">Smart card number</div><div class="tx-field" id="cardField"><input id="card" inputmode="numeric" autocomplete="off" placeholder="10-digit smart card number" maxlength="10" value="' + v.card + '"></div><div id="cardInfo"></div>' +
+        '<p class="tx-hint">Enter any 10-digit smart card number. Demo: 0000000000 is not registered.</p>';
       $('card').oninput = function () {
         this.value = this.value.replace(/\D/g, '').slice(0, 10); v.card = this.value;
         if (v.card.length < 10) { $('cardField').classList.remove('error'); $('cardInfo').innerHTML = ''; return; }
@@ -159,7 +159,7 @@
           return '<button class="svc" data-m="' + s[0] + '"><span class="ic">' + s[1] + '</span><span class="tx"><b>' + s[2] + '</b><small>' + s[3] + '</small></span>' + CHEV + '</button>';
         }).join('') + '</div>';
       $('viewBtn').onclick = function () {
-        $('infoBody').innerHTML = [['Package', curPkg().name + ' · ' + money(curPkg().price) + ' ETB/month']].concat(v.curAddons.map(function (id) { var a = find(ADDONS, id); return ['Add-on', a.name + ' · ' + money(a.price) + ' ETB/month']; }))
+        $('infoBody').innerHTML = [['Package', curPkg().name + ' Â· ' + money(curPkg().price) + ' ETB/month']].concat(v.curAddons.map(function (id) { var a = find(ADDONS, id); return ['Add-on', a.name + ' Â· ' + money(a.price) + ' ETB/month']; }))
           .concat([['Monthly total', money(curTotal()) + ' ETB'], ['Due date', TX.dateLabel(v.due)], ['Status', '<span class="pill ok">Active</span>']])
           .map(function (r) { return '<div class="kv"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('');
         CM.openSheet('infoSheet');
@@ -200,7 +200,7 @@
         '<div class="h2">Choose Period</div><div class="pchips">' + PERIODS.map(function (p) { return '<button data-am="' + p[0] + '" class="' + (p[0] === v.addMonths ? 'on' : '') + '">' + p[1] + (p[0] === v.addMonths ? TICK : '') + '</button>'; }).join('') + '</div>' +
         '<div class="h2">Choose Addons</div>' + (avail.length ? avail.map(function (a) {
           return '<button class="pick' + (v.addons.indexOf(a.id) >= 0 ? ' on' : '') + '" data-ad="' + a.id + '">' + LOGO + '<span class="tx"><b>' + a.name + '</b><small>' + money(a.price) + ' ETB/Month</small></span><span class="act-l">Add</span><span class="tick">' + TICK + '</span></button>';
-        }).join('') : '<div class="empty2">' + BOX.replace('<svg', '<svg') + '<b>No Add-ons</b><p>You don’t have any add-ons for this service yet</p></div>');
+        }).join('') : '<div class="empty2">' + BOX.replace('<svg', '<svg') + '<b>No Add-ons</b><p>You donâ€™t have any add-ons for this service yet</p></div>');
       document.querySelectorAll('[data-am]').forEach(function (b) { b.onclick = function () { v.addMonths = +b.dataset.am; paint(); }; });
       document.querySelectorAll('[data-ad]').forEach(function (b) { b.onclick = function () { var i = v.addons.indexOf(b.dataset.ad); if (i >= 0) v.addons.splice(i, 1); else v.addons.push(b.dataset.ad); paint(); }; });
       foot('Confirm Addon', v.addons.length > 0, function () { summarise(); go('pay'); });
@@ -210,8 +210,8 @@
     if (view === 'pay') {
       if (v.mode === 'change' || v.mode === 'addons') summarise();
       var lines = '';
-      if (v.mode === 'change' || (v.mode === 'addons' && v.pkg)) lines += '<div class="kv"><span>' + find(PACKAGES, v.pkg).name + ' × ' + v.pkgMonths + ' mo</span><b>' + money(find(PACKAGES, v.pkg).price * v.pkgMonths) + ' ETB</b></div>';
-      v.addons.forEach(function (id) { var a = find(ADDONS, id); lines += '<div class="kv"><span>' + a.name + ' × ' + v.addMonths + ' mo</span><b>' + money(a.price * v.addMonths) + ' ETB</b></div>'; });
+      if (v.mode === 'change' || (v.mode === 'addons' && v.pkg)) lines += '<div class="kv"><span>' + find(PACKAGES, v.pkg).name + ' Ã— ' + v.pkgMonths + ' mo</span><b>' + money(find(PACKAGES, v.pkg).price * v.pkgMonths) + ' ETB</b></div>';
+      v.addons.forEach(function (id) { var a = find(ADDONS, id); lines += '<div class="kv"><span>' + a.name + ' Ã— ' + v.addMonths + ' mo</span><b>' + money(a.price * v.addMonths) + ' ETB</b></div>'; });
       var title = v.mode === 'custom' ? 'Enter Amount' : v.mode === 'current' ? 'Amount due' : 'Total to pay';
       $('body').innerHTML = '<div class="tx-card"><div class="sub">' + LOGO + '<span><b>' + v.name + '</b><small>' + v.card + '</small></span></div></div>' +
         '<div class="tx-card" style="margin-top:12px"><div style="font-size:14px;font-weight:600;margin-bottom:10px">' + title + '</div>' +
@@ -249,8 +249,8 @@
     if (v.addons.length) parts.push(v.addons.map(function (id) { return find(ADDONS, id).name; }).join(', ') + ' (' + v.addMonths + ' mo)');
     v.what = parts.join(' + ') || (v.mode === 'current' ? 'Renew ' + curPkg().name : 'Custom amount');
     TX.confirmPage({
-      av: 'DStv', name: 'Pay DStv', button: 'Pay',
-      rows: [['Subscriber', v.name + ' · ' + v.card], ['Payment', v.what], ['Amount', money(v.amount) + ' ETB'], ['Fee', '0.00 ETB'],
+      theme: 'red', av: 'DStv', name: 'Pay DStv', button: 'Pay',
+      rows: [['Subscriber', v.name + ' Â· ' + v.card], ['Payment', v.what], ['Amount', money(v.amount) + ' ETB'], ['Fee', '0.00 ETB'],
         ['Total', '<span style="color:var(--green-d)">' + money(v.amount) + ' ETB</span>'], ['Pay from', v.from === 'main' ? 'Working Account' : 'Mekoya Account']],
       onConfirm: function () {
         CR.askPin({ title: 'Enter Operator PIN', sub: 'Pay ' + money(v.amount) + ' ETB to DStv', onOk: function () {
@@ -259,8 +259,8 @@
           if (v.pkg) v.cur = v.pkg;
           v.curAddons = v.curAddons.concat(v.addons);
           TX.successPage({
-            done: 'Payment successful', ref: t.ref, again: 'Pay another',
-            rows: [['Amount', money(v.amount) + ' ETB'], ['Subscriber', v.name + ' · ' + v.card], ['Payment', v.what], ['Package now', curPkg().name + (v.curAddons.length ? ' + Add-Ons' : '')],
+            theme: 'red', done: 'Payment successful', ref: t.ref, again: 'Pay another',
+            rows: [['Amount', money(v.amount) + ' ETB'], ['Subscriber', v.name + ' Â· ' + v.card], ['Payment', v.what], ['Package now', curPkg().name + (v.curAddons.length ? ' + Add-Ons' : '')],
               ['Transaction ID', t.ref, 'copy'], ['Date and time', t.at]],
             onDone: function () { location.href = 'tr-menu.html'; },
             onAgain: function () { location.reload(); }

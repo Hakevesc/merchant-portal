@@ -6,18 +6,16 @@
 <title>What Each Person Receives</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="pn.css?v=6">
+<link rel="stylesheet" href="pn.css?v=8">
 </head>
-<body>
+<body class="pn-prev">
 <div class="phone-scroll">
-  <div class="header">
+  <div class="header pn-head">
     <button class="icon-btn" onclick="location.href='pn-home.html'" aria-label="Back" id="backBtn"></button>
     <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
     <div class="header-title">SMS PREVIEW</div>
   </div>
-  <div class="page">
-    <div class="pn-card" id="msgs"></div>
-  </div>
+  <div class="page" id="msgs"></div>
 </div>
 <div class="gesture-bar"></div>
 
@@ -26,15 +24,23 @@
 <script src="pn.js?v=6"></script>
 <script>
 (function () {
-  document.getElementById('backBtn').innerHTML = CM.ICON.back;
-  CR.helpButton(document.getElementById('helpBtn'));
+  var I = CM.ICON;
+  document.getElementById('backBtn').innerHTML = I.back;
+  var hb = document.getElementById('helpBtn');
+  hb.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2.1-2.4 3.5"/><circle cx="12" cy="17" r=".6" fill="#fff" stroke="none"/></svg>';
+  hb.onclick = function () { location.href = 'pn-help.html'; };
+  var USERS = '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18.5 14.5c1.6.8 2.5 2.4 2.5 4.5"/></svg>';
   document.getElementById('msgs').innerHTML = [
-    ['You (owner)', 'Full details', '', 'owner'],
-    ['Your employees', 'Limited', ' lim', 'employee'],
-    ['The customer', 'Receipt', '', 'customer']
+    ['You (owner)', 'Full details', 'Owner', '', 'owner', I.star],
+    ['Your employees', 'Limited details', 'Employee', ' lim', 'employee', USERS],
+    ['The customer', 'Payment receipt', 'Customer', ' plain', 'customer', I.mail]
   ].map(function (r) {
-    return '<div class="sms-h">' + r[0] + '<span class="tag2' + r[2] + '">' + r[1] + '</span></div><div class="sms">' + PN.sms(r[3]) + '</div>';
-  }).join('');
+    return '<div class="pn-card pn-sms-card">' +
+      '<div class="pn-sms-head"><span class="ic">' + r[5] + '</span><span class="tx"><b>' + r[0] + '</b><small>' + r[1] + '</small></span><span class="tag2' + r[3] + '">' + r[2] + '</span></div>' +
+      '<div class="sms">' + PN.sms(r[4]) + '</div></div>';
+  }).join('') +
+    '<div class="pn-note"><span class="ic">' + I.lock + '</span><div><b>Customer details stay private</b>' +
+    '<p>Employees see the amount, date and reference only \u2014 never the customer\u2019s name or full number.</p></div></div>';
 })();
 </script>
 </body>

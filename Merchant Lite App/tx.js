@@ -60,15 +60,15 @@ window.TX = (function () {
 
   /* ---------- Transaction types (one config each) ---------- */
   var TYPES = {
-    airtime: { title: 'Sell Airtime', verb: 'Sell', icon: 'phone', min: 5, max: 1000, presets: [10, 25, 50, 100, 200, 500],
+    airtime: { title: 'Sell Airtime', blurb: 'Top up any Safaricom number', verb: 'Sell', icon: 'phone', min: 5, max: 1000, presets: [10, 25, 50, 100, 200, 500],
       fields: ['phone', 'amount'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Airtime sold' },
-    package: { title: 'Sell Package', verb: 'Sell', icon: 'box', fields: ['package', 'phone'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Package sold' },
-    deposit: { title: 'Deposit to Customer', verb: 'Deposit', icon: 'down', min: 10, max: 50000, presets: [100, 500, 1000, 5000],
+    package: { title: 'Sell Package', blurb: 'Data, voice and combo bundles', verb: 'Sell', icon: 'box', fields: ['package', 'phone'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Package sold' },
+    deposit: { title: 'Deposit to Customer', blurb: 'Load cash into a customer wallet', verb: 'Deposit', icon: 'down', min: 10, max: 50000, presets: [100, 500, 1000, 5000],
       fields: ['phone', 'amount'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Deposit successful' },
-    owner: { title: 'Withdraw to Owner', verb: 'Withdraw', icon: 'up', min: 50, max: 100000, fields: ['owner', 'amount'], fee: tierFee, done: 'Withdrawal successful' },
-    agent: { title: 'Withdraw from Agent', verb: 'Withdraw', icon: 'store', min: 50, max: 50000, fields: ['agent', 'amount'], fee: tierFee, done: 'Withdrawal successful' },
-    bank: { title: 'Send to Bank', verb: 'Send', icon: 'bank', min: 100, max: 300000, fields: ['bank', 'account', 'amount'], fee: function (a) { return Math.max(10, Math.round(a * 0.005 * 100) / 100); }, done: 'Sent to bank' },
-    dstv: { title: 'Pay DStv', verb: 'Pay', icon: 'tv', min: 100, max: 10000, fields: ['card', 'amount'], fee: function () { return 0; }, done: 'Payment successful' }
+    owner: { title: 'Withdraw to Owner', blurb: 'Move money to the business owner', verb: 'Withdraw', icon: 'up', min: 50, max: 100000, fields: ['owner', 'amount'], fee: tierFee, done: 'Withdrawal successful' },
+    agent: { title: 'Withdraw from Agent', blurb: 'Cash out at an M-PESA agent', verb: 'Withdraw', icon: 'store', min: 50, max: 50000, fields: ['agent', 'amount'], fee: tierFee, done: 'Withdrawal successful' },
+    bank: { title: 'Send to Bank', blurb: 'Send money to any bank account', verb: 'Send', icon: 'bank', min: 100, max: 300000, fields: ['bank', 'account', 'amount'], fee: function (a) { return Math.max(10, Math.round(a * 0.005 * 100) / 100); }, done: 'Sent to bank' },
+    dstv: { title: 'Pay DStv', blurb: 'Renew or change a DStv package', verb: 'Pay', icon: 'tv', min: 100, max: 10000, fields: ['card', 'amount'], fee: function () { return 0; }, done: 'Payment successful' }
   };
 
   function addTx(t) { state.txs.unshift(t); state.balance = Math.round((state.balance - t.amount - t.fee) * 100) / 100; save(); }
@@ -141,8 +141,9 @@ window.TX = (function () {
   /* opts: title, av (html), name, rows [[k, v]], button, onConfirm */
   function confirmPage(o) {
     var el = layer();
+    el.className = 'tx-page' + (o.theme ? ' ' + o.theme : '');
     el.innerHTML = '<div class="phone-scroll"><div class="header"><button class="icon-btn" aria-label="Back" data-back>' + CM.ICON.back + '</button><span></span><div class="header-title">CONFIRM</div></div>' +
-      '<div class="page"><div class="watermark"></div><div class="sum-card">' + (o.av ? '<div class="sum-av">' + o.av + '</div>' : '') + '<div class="sum-name">' + o.name + '</div>' + items(o.rows) + '</div></div></div>' +
+      '<div class="page"><div class="watermark"></div><div class="sum-card">' + (o.av ? '<div class="sum-av' + (/bank-av/.test(String(o.av)) ? ' bank' : '') + '">' + o.av + '</div>' : '') + '<div class="sum-name">' + o.name + '</div>' + items(o.rows) + '</div></div></div>' +
       '<div class="footer"><button class="btn btn-primary" data-ok>' + (o.button || 'Confirm') + '</button></div>';
     el.classList.add('show');
     el.querySelector('[data-back]').onclick = function () { el.classList.remove('show'); };
@@ -151,12 +152,13 @@ window.TX = (function () {
   /* opts: title, done (heading), rows, ref, onDone, again (label), onAgain, receipt */
   function successPage(o) {
     var el = layer();
+    el.className = 'tx-page' + (o.theme ? ' ' + o.theme : '');
     el.innerHTML = '<div class="phone-scroll"><div class="header"><button class="icon-btn" aria-label="Close" data-close>' + X.replace('<svg', '<svg style="width:22px;height:22px;stroke:#1a1a1a;fill:none;stroke-width:2;stroke-linecap:round"') + '</button><span></span><div class="header-title">' + (o.title || 'SUCCESSFUL') + '</div></div>' +
       '<div class="page"><div class="watermark"></div><div class="sum-card"><div class="result-ico">' + CM.ICON.check + '</div><div class="result-title">' + o.done + '</div>' +
       items(o.rows) + '<div class="qr-fold"><button type="button" class="qr-head" data-qrtoggle aria-expanded="false">Click to view QR code<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' +
       '<div class="qr-body"><button type="button" class="qr-box" data-qr aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div></div></div></div></div>' +
       '<div class="footer"><button class="btn btn-primary" data-done>Done</button>' +
-      '<div class="act-links"><button data-again>' + (o.again || 'Do another') + '</button><button data-rc>Download receipt</button><button data-share>Share</button></div></div>' +
+      '<div class="act-links"><div class="act-links-row"><button data-rc>Download receipt</button><button data-share>Share</button></div><button class="act-links-other" data-again>' + (o.again || 'Do another') + '</button></div></div>' +
       '<div class="tx-qr" data-qrbox><div class="tx-qr-card"><div class="sheet-title">Receipt QR code</div><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"><p>Transaction ID <b>' + o.ref + '</b></p><button class="btn btn-ghost" data-qrclose>Close</button></div></div>';
     el.classList.add('show');
     el.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { CM.copy(b.dataset.copy, 'Transaction ID'); }; });

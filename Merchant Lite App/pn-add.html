@@ -6,24 +6,35 @@
 <title>Add Employee</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="pn.css?v=6">
+<link rel="stylesheet" href="pn.css?v=8">
 </head>
-<body>
+<body class="pn-add">
 <div class="phone-scroll">
-  <div class="header">
+  <div class="header pn-head">
     <button class="icon-btn" onclick="location.href='pn-home.html'" aria-label="Back" id="backBtn"></button>
     <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
-    <div class="header-title">ADD EMPLOYEE</div>
+    <div class="header-title" id="title">ADD EMPLOYEE</div>
   </div>
   <div class="page" id="body">
-    <div class="field-label" style="margin-top:4px">Employee mobile number</div>
-    <div class="field" id="numField"><input id="num" inputmode="numeric" autocomplete="off" placeholder="07XX XXX XXX" maxlength="12" aria-label="Employee mobile number"></div>
-    <div id="numInfo"></div>
+    <label class="pn-label" for="num">Employee Mobile Number</label>
+    <div class="pn-field" id="numField">
+      <svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.2c0-.7.6-1.3 1.3-1.3h2.1c.5 0 1 .4 1.1.9l.7 2.7c.1.4 0 .8-.4 1.1L8 9.5a12.2 12.2 0 0 0 6.5 6.5l.9-1.3c.3-.4.7-.5 1.1-.4l2.7.7c.5.1.9.6.9 1.1v2.1c0 .7-.6 1.3-1.3 1.3A16.9 16.9 0 0 1 4.5 5.2z"/></svg>
+      <input id="num" inputmode="numeric" autocomplete="off" placeholder="07XX XXX XXX" maxlength="12" aria-label="Employee mobile number">
+      <button type="button" class="pn-clear" id="numClear" aria-label="Clear number"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+    </div>
+    <p class="pn-hint" id="numHint">We'll show the name registered on M-PESA.</p>
+    <div id="numInfo" role="status" aria-live="polite"></div>
 
+    <div class="pn-note" id="whyNote">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
+      <div><b>Every payment, sent instantly</b>
+        <p>They get the amount, time and reference by SMS. Customer names and numbers stay private.</p>
+        <p class="pn-note-meta">You can add up to 30 employees.</p></div>
+    </div>
   </div>
 </div>
 <div class="footer">
-  <label class="consent"><input type="checkbox" id="agree"><span>Employee of <b id="biz"></b> and agrees to get payment SMS.</span></label>
+  <label class="consent"><input type="checkbox" id="agree"><span id="consentText">This employee works at <b id="biz"></b> and agrees to get payment SMS.</span></label>
   <button class="btn btn-primary" id="goBtn" disabled>Add Employee</button>
 </div>
 <div class="gesture-bar"></div>
@@ -31,9 +42,9 @@
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
 <div class="sheet" id="confSheet">
   <div class="sheet-title">Employee registration</div>
-  <div class="kvs" id="confBody" style="font-size:12.5px"></div>
-  <p class="field-note" style="text-align:center;margin:12px 0 0">Receive payment notifications?</p>
-  <div style="height:12px"></div>
+  <div id="confBody"></div>
+  <p class="field-note" style="text-align:center;margin:4px 0 0">Receive payment notifications?</p>
+  <div style="height:14px"></div>
   <div class="btn-row"><button class="btn btn-ghost" onclick="CM.closeSheet()">Cancel</button><button class="btn btn-primary" id="confBtn">Confirm</button></div>
 </div>
 
@@ -44,38 +55,55 @@
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
   $('backBtn').innerHTML = I.back;
-  CR.helpButton($('helpBtn'));
-  $('biz').textContent = PN.MERCHANT.name;
+  $('helpBtn').innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2.1-2.4 3.5"/><circle cx="12" cy="17" r=".6" fill="#fff" stroke="none"/></svg>';
+  $('helpBtn').onclick = function () { location.href = 'pn-help.html'; };
   if (PN.counted() >= PN.MAX) { location.replace('pn-home.html'); return; }
 
   var name = null, touched = false;
   function digits() { return $('num').value.replace(/\D/g, ''); }
+  function whoCard(n, line) {
+    return '<div class="who"><span class="av">' + PN.initials(n) + '</span><span class="div"></span>' +
+      '<span class="tx"><b>' + CM.esc(n) + '</b><small>' + I.check + ' ' + line + '</small></span>' +
+      '<span class="ok" aria-hidden="true">' + I.check + '</span></div>';
+  }
   /* Validate the number: format, already added, on M-PESA (PRD FR-007, BR dup). */
   function check() {
     var m = digits(), err = '', info = '';
     name = null;
     if (m.length === 10) {
-      if (!PN.validNumber(m)) err = 'Must start with 07 or 09.';
-      else if (PN.byNumber(m)) err = 'Already added (' + PN.byNumber(m).name + ').';
-      else { name = PN.lookup(m); if (!name) err = 'Not registered on M-PESA.'; }
-    } else if (m.length && touched) err = 'Enter 10 digits.';
-    if (name) info = '<div class="who"><span class="av">' + PN.initials(name) + '</span><span class="tx"><b>' + name + '</b><small>' + I.check.replace('<svg', '<svg style="width:12px;height:12px;stroke:var(--green-d);fill:none;stroke-width:3;vertical-align:-1px"') + ' Registered on M-PESA</small></span></div>';
+      if (!PN.validNumber(m)) err = 'Enter a number starting with 07 or 09.';
+      else if (PN.byNumber(m)) err = 'Already added \u2014 ' + PN.byNumber(m).name + ' gets these alerts.';
+      else { name = PN.lookup(m); if (!name) err = "This number isn't registered on M-PESA."; }
+    } else if (m.length && touched) err = 'Enter all 10 digits.';
+    if (name) info = whoCard(name, 'Registered on M-PESA');
     $('numField').classList.toggle('error', !!err);
-    $('numInfo').innerHTML = err ? '<div class="field-note error">' + err + '</div>' : info;
+    $('numInfo').innerHTML = err ? '<div class="pn-msg">' + I.alert + err + '</div>' : info;
+    $('whyNote').style.display = name ? 'none' : 'flex';
+    $('numHint').style.display = name ? 'none' : 'block';
+    $('consentText').innerHTML = name
+      ? '<b style="color:var(--ink)">' + CM.esc(name) + '</b> works at <b>' + PN.MERCHANT.name + '</b> and agrees to get payment SMS.'
+      : 'This employee works at <b>' + PN.MERCHANT.name + '</b> and agrees to get payment SMS.';
     $('goBtn').disabled = !(name && $('agree').checked);
   }
   $('num').oninput = function () {
     var d = digits().slice(0, 10);
     this.value = d.replace(/^(\d{4})(\d{0,3})(\d{0,3}).*$/, function (_, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
+    $('numClear').classList.toggle('show', d.length > 0);
     check();
   };
   $('num').onblur = function () { touched = true; check(); };
   $('agree').onchange = check;
+  $('numClear').onclick = function () {
+    $('num').value = ''; name = null; touched = false;
+    $('numClear').classList.remove('show');
+    $('num').focus(); check();
+  };
 
   $('goBtn').onclick = function () {
     var m = digits();
-    $('confBody').innerHTML = '<div class="kv"><span>Name</span><b>' + name + '</b></div><div class="kv"><span>Mobile number</span><b>' + PN.fmtMsisdn(m) + '</b></div>' +
-      '';
+    $('confBody').innerHTML = whoCard(name, 'Payments go to this number') +
+      '<div class="kvs"><div class="kv"><span>Mobile number</span><b>' + PN.fmtMsisdn(m) + '</b></div>' +
+      '<div class="kv"><span>Notification type</span><b>SMS</b></div></div>';
     CM.openSheet('confSheet');
   };
   $('confBtn').onclick = function () {
@@ -83,10 +111,16 @@
     CM.closeSheet();
     setTimeout(function () {
       CR.askPin({ title: 'Enter Operator PIN', sub: 'Add ' + name + ' to payment notifications', onOk: function () {
-        var e = PN.add(m, name);
-        $('body').innerHTML = '<div class="watermark"></div><div class="sum-card" style="text-align:center"><div class="result-ico">' + I.check + '</div>' +
-          '<div class="result-title">Employee added</div>' +
-          '<div class="prof" style="margin-top:8px"><span class="av">' + PN.initials(e.name) + '</span><b>' + e.name + '</b><div class="num">' + PN.fmtMsisdn(e.msisdn) + '</div>' + PN.pill('active') + '</div></div>';
+        var e = PN.add(m, name), live = PN.state.enabled;
+        $('title').textContent = 'EMPLOYEE ADDED';
+        $('body').innerHTML = '<div class="pn-done">' +
+          '<div class="pn-done-ico">' + I.check + '</div>' +
+          '<h2>Employee added</h2>' +
+          '<p>' + CM.esc(e.name) + (live ? ' will get an SMS for every payment.' : ' is on your list.') + '</p>' +
+          whoCard(e.name, 'Registered on M-PESA') +
+          (live ? '' : '<div class="pn-done-tip">' + I.alert + '<span>Employee alerts are off for everyone. Turn them on from Payment Notifications to start sending.</span></div>') +
+          '<div class="pn-done-tip">' + I.info + '<span>Alerts go to ' + PN.fmtMsisdn(e.msisdn) + ' only. You can turn them off or remove this employee anytime.</span></div>' +
+          '</div>';
         document.querySelector('.footer').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" onclick="location.href=\'pn-add.html\'">Add Another</button><button class="btn btn-primary" onclick="location.href=\'pn-home.html\'">Done</button></div>';
       } });
     }, 250);

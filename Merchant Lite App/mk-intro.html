@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mekoya by M-PESA</title>
+<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="mk.css?v=3">
+</head>
+<body>
+<div class="phone-scroll mk-page">
+  <div class="mk-simple-header"><button class="mk-back" id="closeBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <h1 class="mk-intro-title">MEKOYA BY M-PESA</h1>
+  <div class="mk-art" id="art"></div>
+  <div class="mk-pager" id="dots"><i class="on"></i><i></i><i></i></div>
+  <p class="mk-intro-copy" id="copy"></p>
+</div>
+<div class="footer mk-intro-footer"><button class="btn btn-primary" id="continueBtn">CONTINUE</button></div>
+<div class="gesture-bar"></div>
+<script src="cm.js?v=6"></script>
+<script src="mk.js?v=1"></script>
+<script>
+(function () {
+  var slides = [
+    {
+      title: 'Never run out of airtime to sell',
+      copy: 'Mekoya covers you when your balance is low, so you can complete every M-PESA airtime sale without delay.',
+      art: '<svg viewBox="0 0 330 270" aria-hidden="true"><ellipse cx="166" cy="238" rx="117" ry="13" fill="#f2f4f3"/><path d="M93 95h140v123H93z" fill="#1f9e63"/><path d="M82 95h162l-18-29H100z" fill="#16bd6e"/><path d="M92 98h142v22H92z" fill="#eaf4ff"/><path d="M92 98h24v22H92zm48 0h24v22h-24zm48 0h24v22h-24z" fill="#168bd2"/><path d="M109 132h47v86h-47z" fill="#d5f6e5"/><path d="M171 135h43v40h-43z" fill="#fff"/><path d="M178 145h29m-29 8h29m-29 8h21" stroke="#18ad65" stroke-width="4" stroke-linecap="round"/><path d="M178 188h28v30h-28z" fill="#f5c33b"/><path d="M178 188h28v9h-28z" fill="#fff"/><path d="M63 193h70l-8 16H72z" fill="#1c3540"/><circle cx="79" cy="212" r="12" fill="#222f36"/><circle cx="79" cy="212" r="5" fill="#b9c3c7"/><circle cx="118" cy="212" r="12" fill="#222f36"/><circle cx="118" cy="212" r="5" fill="#b9c3c7"/><path d="m66 193 10-19h16l16 19m-27-18 14 1" fill="none" stroke="#20b767" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 176h18l-5 10H58z" fill="#ffb122"/><path d="M226 174c18-5 25 2 27 9l-12 6-20-2z" fill="#2ebc6f"/><circle cx="229" cy="193" r="9" fill="#202c32"/><circle cx="250" cy="193" r="9" fill="#202c32"/><path d="M221 173c2-9 9-13 19-11l9 11" fill="none" stroke="#1288d0" stroke-width="6" stroke-linecap="round"/><path d="M58 57c11-14 24 11 36 0m175 18c10-12 20 7 31-1" fill="none" stroke="#ffb52c" stroke-width="5" stroke-linecap="round"/><circle cx="54" cy="115" r="7" fill="#ffbe29"/><circle cx="267" cy="137" r="6" fill="#f3475b"/><path d="M65 73h25M243 53h21" stroke="#18b86b" stroke-width="5" stroke-linecap="round"/></svg>'
+    },
+    {
+      title: 'Simple, transparent pricing',
+      copy: 'Just a 2-day grace period and a 1% commission. No hidden charges.',
+      art: '<svg viewBox="0 0 330 270" aria-hidden="true"><ellipse cx="166" cy="231" rx="120" ry="12" fill="#f2f4f3"/><path d="M67 153h139l19 16v38H66z" fill="#0873d1"/><path d="M80 140h116l11 13H67z" fill="#f9fcff"/><path d="M91 159h82v36H91z" fill="#e8f7ff"/><path d="M104 169h56m-56 10h43" stroke="#26b96b" stroke-width="5" stroke-linecap="round"/><circle cx="190" cy="188" r="5" fill="#ffbf32"/><circle cx="208" cy="188" r="5" fill="#ffbf32"/><circle cx="226" cy="188" r="5" fill="#ffbf32"/><circle cx="190" cy="203" r="5" fill="#ffbf32"/><circle cx="208" cy="203" r="5" fill="#ffbf32"/><rect x="220" y="72" width="62" height="116" rx="11" fill="#2cbf73" transform="rotate(10 220 72)"/><rect x="226" y="83" width="49" height="88" rx="4" fill="#f4fff8" transform="rotate(10 226 83)"/><path d="m240 110 14 8m-17 3 17 9m-20 2 17 9" stroke="#179b58" stroke-width="5" stroke-linecap="round"/><circle cx="256" cy="177" r="3" fill="#e2ffe9"/><path d="M96 77c-5-12 9-19 21-11 7-11 23-3 19 8 13 6 8 23-5 23H108c-11 0-18-12-12-20z" fill="#e4f9ec"/><path d="m115 76 7 6-7 6m17-12-7 6 7 6" fill="none" stroke="#1bb868" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="90" cy="202" rx="22" ry="8" fill="#f0a91d"/><ellipse cx="90" cy="196" rx="22" ry="8" fill="#ffbf32"/><ellipse cx="90" cy="190" rx="22" ry="8" fill="#ffd45a"/><path d="M64 102h34m-17-17v34" stroke="#f15a63" stroke-width="5" stroke-linecap="round"/><circle cx="278" cy="55" r="8" fill="#f6bd2f"/><circle cx="59" cy="142" r="6" fill="#ef4961"/></svg>'
+    },
+    {
+      title: 'Stay in control, always',
+      copy: 'Track your usage, get instant activation, and switch off Mekoya anytime, right from the app.',
+      art: '<svg viewBox="0 0 330 270" aria-hidden="true"><circle cx="166" cy="132" r="104" fill="none" stroke="#eceef0" stroke-width="1.5"/><circle cx="166" cy="132" r="70" fill="none" stroke="#e5e7e9" stroke-width="1.5" stroke-dasharray="2 5"/><circle cx="166" cy="132" r="18" fill="#f2fbf5"/><text x="166" y="138" text-anchor="middle" font-size="18" font-family="Arial" font-weight="700" fill="#1fa856">M</text><circle cx="96" cy="67" r="35" fill="#25bd70"/><path d="m85 67 8 8 15-17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="244" cy="91" r="32" fill="#159aa4"/><rect x="232" y="75" width="23" height="32" rx="4" fill="#fff"/><path d="M238 80h11m-11 5h11m-11 5h7" stroke="#159aa4" stroke-width="2"/><circle cx="101" cy="196" r="31" fill="#287cf1"/><path d="M85 195h29m-23-8 17 16m-17 0 17-16" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="240" cy="190" r="34" fill="#f3375c"/><path d="M240 171v24m-9-8 9 9 9-9m-19 15h20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="166" cy="28" r="7" fill="#d7dadd"/><circle cx="270" cy="132" r="6" fill="#ffb326"/><circle cx="167" cy="237" r="7" fill="#22b968"/><circle cx="62" cy="130" r="6" fill="#ffb326"/><ellipse cx="191" cy="83" rx="12" ry="6" fill="#ffba2d" transform="rotate(-35 191 83)"/><ellipse cx="138" cy="184" rx="12" ry="6" fill="#ffba2d" transform="rotate(28 138 184)"/><path d="m132 43 9-7m62 190 10 3" stroke="#aab0b4" stroke-width="3" stroke-linecap="round"/></svg>'
+    }
+  ];
+  var current = 0, art = document.getElementById('art'), copy = document.getElementById('copy'), dots = document.querySelectorAll('#dots i');
+  function paint() {
+    var slide = slides[current];
+    art.innerHTML = slide.art;
+    copy.innerHTML = '<strong>' + slide.title + '</strong>' + slide.copy;
+    dots.forEach(function (dot, index) { dot.classList.toggle('on', index === current); });
+  }
+  document.getElementById('closeBtn').onclick = function () { location.href = 'cr-menu.html'; };
+  document.getElementById('continueBtn').onclick = function () {
+    if (current < slides.length - 1) { current++; paint(); }
+    else location.href = 'mk-activate.html';
+  };
+  paint();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mekoya Terms &amp; Conditions</title>
+<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="mk.css?v=3">
+</head>
+<body>
+<div class="phone-scroll mk-page mk-terms-scroll">
+  <div class="mk-simple-header"><button class="mk-back" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h12"/></svg></button></div>
+  <h1 class="mk-title">TERM &amp; CONDITIONS</h1>
+  <article class="mk-terms-card">
+    <section class="mk-terms-section">
+      <h2>1. SERVICE OVERVIEW</h2>
+      <p>The Airtime Mekoya Service allows eligible M-PESA merchants to sell airtime and bundles even when their working account balance is insufficient, using an overdraft facility on a “Sell Now, Pay Later” basis.</p>
+    </section>
+    <section class="mk-terms-section">
+      <h2>2. MEKOYA LIMIT</h2>
+      <p class="mk-terms-callout">Maximum Mekoya Limit: 100.00 ETB (or as approved based on eligibility)</p>
+      <ul>
+        <li>Mekoya is available only for airtime and bundle sales transactions</li>
+        <li>Minimum transaction: 1.00 ETB</li>
+        <li>Maximum transaction: Up to available Mekoya limit</li>
+        <li>Mekoya limit is subject to periodic review and may be adjusted</li>
+      </ul>
+    </section>
+    <section class="mk-terms-section">
+      <h2>3. REPAYMENT TERMS</h2>
+      <ul>
+        <li><span class="mk-terms-label">Due Date:</span> 7 calendar days from first disbursement</li>
+        <li><span class="mk-terms-label">Grace Period:</span> 2 days with 0% commission</li>
+        <li>Outstanding balance is automatically deducted from your Working Account</li>
+      </ul>
+    </section>
+    <section class="mk-terms-section">
+      <h2>4. SERVICE FEE</h2>
+      <p>A 1% daily service fee applies to the outstanding balance after the 2-day grace period.</p>
+    </section>
+    <section class="mk-terms-section">
+      <h2>5. DEACTIVATION</h2>
+      <p>You can deactivate the Mekoya service after your outstanding balance has been fully repaid. Re-activation is subject to eligibility criteria and assessment at the time of application.</p>
+    </section>
+  </article>
+  <div class="mk-pattern"></div>
+</div>
+<div class="footer mk-terms-footer"><button class="btn btn-primary" id="understandBtn">I UNDERSTAND</button></div>
+<div class="gesture-bar"></div>
+<script src="cm.js?v=6"></script>
+<script src="mk.js?v=1"></script>
+<script>
+(function () {
+  var query = new URLSearchParams(location.search), from = query.get('from') || 'home';
+  function returnToPrevious() {
+    if (from === 'activate') location.href = 'mk-activate.html?agreed=' + (query.get('agreed') === '1' ? '1' : '0');
+    else if (!MK.state.active) location.href = 'mk-activate.html';
+    else location.href = 'mk-home.html';
+  }
+  document.getElementById('backBtn').onclick = returnToPrevious;
+  document.getElementById('understandBtn').onclick = returnToPrevious;
+})();
+</script>
+</body>
+</html>

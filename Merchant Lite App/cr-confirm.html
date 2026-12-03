@@ -83,7 +83,7 @@
       /* Once only, even if the same request comes back (URS FR 09). */
       if (sup && !(loan.supplierPaid > 0)) CR.paySupplier(loan.id, req.till, sup.name, loan.amount, req.note);
       try { sessionStorage.removeItem('cr_req'); } catch (e) {}
-      location.replace('cr-success.html?id=' + loan.id);
+      location.replace('cr-success.html?v=2&id=' + loan.id);
     } });
   };
 })();

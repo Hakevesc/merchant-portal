@@ -12,10 +12,12 @@
   .qr-ref{text-align:center;font-size:12px;color:var(--muted);margin-bottom:14px}
   .qr-ref b{color:var(--ink)}
   /* Secondary actions in one light bar, split by thin dividers. */
-  .links{display:flex;align-items:center;margin-top:10px;padding:4px;border-radius:14px;background:var(--green-l)}
+  .links{margin-top:10px;padding:4px;border-radius:14px;background:var(--green-l)}
+  .links-row{display:flex;align-items:center}
   .links button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border:none;background:none;cursor:pointer;
     font-family:inherit;font-size:12px;font-weight:700;color:var(--green-d);white-space:nowrap}
-  .links button + button{border-left:1px solid rgba(27,115,65,.2)}
+  .links-row button + button{border-left:1px solid rgba(27,115,65,.2)}
+  .links .view-link{width:100%;border-top:1px solid rgba(27,115,65,.2)}
   .links svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 </style>
 </head>
@@ -33,7 +35,7 @@
 </div>
 <div class="footer">
   <div id="primary"></div>
-  <div class="links"><button id="viewBtn">View loan</button><button id="dlBtn">Download receipt</button><button id="shareBtn">Share</button></div>
+  <div class="links"><div class="links-row"><button id="dlBtn">Download receipt</button><button id="shareBtn">Share</button></div><button class="view-link" id="viewBtn">View loan</button></div>
 </div>
 <div class="gesture-bar"></div>
 

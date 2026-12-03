@@ -6,21 +6,22 @@
 <title>Payment Notifications</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="pn.css?v=7">
+<link rel="stylesheet" href="pn.css?v=10">
 </head>
 <body class="pn-home">
 <div class="phone-scroll">
-  <div class="header">
+  <div class="header pn-head">
     <button class="icon-btn" onclick="location.href='self-service.html'" aria-label="Back" id="backBtn"></button>
-    <button class="icon-btn right" id="moreBtn" aria-label="More options"></button>
+    <button class="icon-btn right" id="helpBtn" onclick="location.href='pn-help.html'" aria-label="Help"></button>
     <div class="header-title">PAYMENT NOTIFICATIONS</div>
   </div>
   <div class="page">
-    <div class="pn-card pn-summary" id="summary"></div>
-
-    <div class="pn-card pn-toggle" style="margin-top:12px">
-      <span class="tx"><b>Employee payment alerts</b><small id="alertNote"></small></span>
-      <label class="switch"><input type="checkbox" id="alertsOn" aria-label="Employee payment alerts"><span></span></label>
+    <div class="pn-card pn-summary">
+      <div id="summary"></div>
+      <div class="pn-alert">
+        <span class="tx"><b>Employee payment alerts</b><small id="alertNote"></small></span>
+        <label class="switch"><input type="checkbox" id="alertsOn" aria-label="Employee payment alerts"><span></span></label>
+      </div>
     </div>
 
     <div class="pn-chips" id="chips" role="group" aria-label="Filter employees"></div>
@@ -29,18 +30,8 @@
     <div class="pn-card pn-list" id="list"></div>
   </div>
 </div>
-<div class="footer"><button class="btn btn-primary" id="addBtn">Add Employee</button></div>
+<div class="footer"><button class="btn btn-primary" id="addBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add Employee</button></div>
 <div class="gesture-bar"></div>
-
-<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
-<div class="sheet" id="moreSheet">
-  <div class="sheet-title">Payment notifications</div>
-  <div class="sheet-list">
-    <button class="opt" onclick="location.href='pn-preview.html'"><span class="opt-ico" id="ico1"></span><span><span class="opt-title" style="display:block;font-size:13.5px">SMS preview</span></span></button>
-    <button class="opt" onclick="location.href='pn-activity.html'"><span class="opt-ico" id="ico2"></span><span><span class="opt-title" style="display:block;font-size:13.5px">Activity log</span></span></button>
-    <button class="opt" id="helpOpt"><span class="opt-ico" id="ico3"></span><span><span class="opt-title" style="display:block;font-size:13.5px">Need help</span></span></button>
-  </div>
-</div>
 
 <script src="cm.js?v=6"></script>
 <script src="cr.js?v=6"></script>
@@ -49,22 +40,17 @@
 (function () {
   var I = CM.ICON, S = PN.state, $ = function (id) { return document.getElementById(id); };
   $('backBtn').innerHTML = I.back;
-  $('moreBtn').innerHTML = CR.PICON.dots;
-  $('moreBtn').querySelector('svg').style.cssText = 'fill:#1a1a1a;stroke:none';
-  $('ico1').innerHTML = I.mail; $('ico2').innerHTML = I.history; $('ico3').innerHTML = I.alert;
-  $('moreBtn').onclick = function () { CM.openSheet('moreSheet'); };
-  $('helpOpt').onclick = function () { CM.closeSheet(); setTimeout(function () { CM.toast('Call 700 (free) or visit your nearest M-PESA shop.'); }, 200); };
+  $('helpBtn').innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2.1-2.4 3.5"/><circle cx="12" cy="17" r=".6" fill="#fff" stroke="none"/></svg>';
 
   var BELL = '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+  var SEARCH = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   var CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
   var filter = 'all';
 
   function paintSummary() {
-    var L = PN.list(), act = L.filter(function (e) { return e.status === 'active'; }).length, off = L.length - act;
-    $('summary').innerHTML = '<div class="pn-sum"><span class="ic">' + BELL + '<i class="pn-live ' + (S.enabled ? 'on' : 'off') + '" role="img" aria-label="Alerts ' + (S.enabled ? 'on' : 'off') + '"></i></span><span class="tx"><b>' + L.length + ' <small>of ' + PN.MAX + ' employees</small></b>' +
-      '<span>Till ' + PN.MERCHANT.short + '</span></span></div>' +
-      '<div class="pn-bar"><i style="width:' + Math.round(L.length / PN.MAX * 100) + '%"></i></div>' +
-      '<div class="pn-counts"><div><b>' + act + '</b><small>Active</small></div><div><b>' + off + '</b><small>Inactive</small></div><div><b>' + (PN.MAX - L.length) + '</b><small>Places left</small></div></div>';
+    var L = PN.list(), act = L.filter(function (e) { return e.status === 'active'; }).length, off = L.length - act, places = Math.max(0, PN.MAX - L.length);
+    $('summary').innerHTML = '<div class="pn-sum"><span class="ic" role="img" aria-label="Payment notifications">' + BELL + '<i class="pn-live ' + (S.enabled ? 'on' : 'off') + '" role="img" aria-label="Alerts ' + (S.enabled ? 'on' : 'off') + '"></i></span><span class="tx"><b>Notifications</b></span></div>' +
+      '<div class="pn-counts"><div><b>' + act + '</b><small>Active</small></div><div><b>' + off + '</b><small>Inactive</small></div><div><b>' + places + '</b><small>Places left</small></div></div>';
     $('alertsOn').checked = S.enabled;
     $('alertNote').textContent = S.enabled ? 'SMS for every payment' : 'Off for all employees';
   }
@@ -80,13 +66,14 @@
     var v = L.filter(function (e) {
       return (filter === 'all' || e.status === filter) && (!q || e.name.toLowerCase().replace(/\s/g, '').indexOf(q) >= 0 || e.msisdn.indexOf(q) >= 0);
     });
+    var empty = L.length
+      ? '<div class="pn-empty"><span class="es-ico">' + SEARCH + '</span><b>No match</b><p>Try another name or number.</p></div>'
+      : '<div class="pn-empty"><span class="es-ico">' + BELL + '</span><b>No employees yet</b><p>Add someone who should get an SMS for every payment.</p></div>';
     $('list').innerHTML = v.length ? v.map(function (e) {
       return '<button class="emp" data-e="' + e.id + '"><span class="av' + (e.status === 'active' ? '' : ' off') + '">' + PN.initials(e.name) + '</span>' +
         '<span class="tx"><b>' + CM.esc(e.name) + '</b><small>' + PN.fmtMsisdn(e.msisdn) + '</small></span>' +
         PN.pill(e.status) + CHEV + '</button>';
-    }).join('') : L.length
-      ? '<div class="empty"><b>No match</b></div>'
-      : '<div class="empty"><b>No employees yet</b></div>';
+    }).join('') : empty;
     document.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { location.href = 'pn-employee.html?id=' + b.dataset.e; }; });
   }
 

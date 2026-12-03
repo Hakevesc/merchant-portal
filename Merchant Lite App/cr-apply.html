@@ -6,7 +6,7 @@
 <title>Apply</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=6">
+<link rel="stylesheet" href="tx.css?v=9">
 <style>
   .page{padding-bottom:190px}.header-title{font-size:19px}
   .inst{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#f7f9fa;border:1px solid var(--line)}
@@ -73,7 +73,7 @@
 
 <script src="cm.js?v=6"></script>
 <script src="cr.js?v=6"></script>
-<script src="tx.js?v=6"></script>
+<script src="tx.js?v=9"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
@@ -150,7 +150,7 @@
     setTimeout(function () {
       CR.askPin({ title: 'Enter M-PESA PIN', sub: 'Apply for ' + CM.money(a) + ' ETB from ' + l.bank, onOk: function () {
         var loan = CR.takeLoan(req);
-        location.replace('cr-success.html?id=' + loan.id);
+        location.replace('cr-success.html?v=2&id=' + loan.id);
       } });
     }, 250);
   };

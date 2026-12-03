@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Deactivate Mekoya</title>
+<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="mk.css?v=3">
+</head>
+<body>
+<div class="phone-scroll mk-page">
+  <div class="mk-simple-header"><button class="mk-back" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h12"/></svg></button></div>
+  <h1 class="mk-title" id="screenTitle">ARE YOU SURE?</h1>
+  <div class="mk-card mk-confirm-card" id="confirmCard">
+    <div class="mk-power"><svg viewBox="0 0 60 60"><path d="M30 7v23M17 13a22 22 0 1 0 26 0"/></svg></div>
+    <p class="mk-confirm-text">Deactivating will remove your access to the Mekoya airtime advance facility.</p>
+    <div class="mk-info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><p>You can only deactivate if your outstanding Mekoya balance is fully repaid.</p><p>Re-activation will require re-qualification based on eligibility criteria.</p></div></div>
+  </div>
+  <div class="mk-card mk-blocked-card" id="blockedCard" hidden>
+    <div class="mk-lock"><svg viewBox="0 0 60 60"><rect x="5" y="24" width="50" height="32" rx="8"/><path d="M15 24V15a10 10 0 0 1 20-4"/><path d="M30 34v11"/></svg></div>
+    <p class="mk-blocked-copy">You have an outstanding Mekoya balance. Please repay your balance before deactivating the service.</p>
+    <div class="mk-blocked-details"><div><span>OUTSTANDING BALANCE</span><b id="blockedAmount"></b></div><div class="mk-detail"><span>DUE DATE</span><b id="blockedDue"></b></div></div>
+  </div>
+  <div class="mk-pattern"></div>
+</div>
+<div class="footer" id="footer">
+  <div class="btn-row" id="confirmButtons"><button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-danger" id="confirmBtn">Deactivate</button></div>
+  <button class="btn btn-primary" id="okayBtn" hidden>Okay</button>
+</div>
+<div class="gesture-bar"></div>
+<script src="cm.js?v=6"></script>
+<script src="mk.js?v=1"></script>
+<script>
+(function () {
+  var s = MK.state, blocked = Number(s.outstanding) > 0;
+  if (!s.active) { location.replace('mk-home.html'); return; }
+  document.getElementById('backBtn').onclick = function () { location.href = 'mk-home.html'; };
+  if (blocked) {
+    document.getElementById('screenTitle').textContent = 'DEACTIVATION BLOCKED';
+    document.getElementById('confirmCard').hidden = true;
+    document.getElementById('blockedCard').hidden = false;
+    document.getElementById('blockedAmount').textContent = MK.money(s.outstanding) + ' ETB';
+    document.getElementById('blockedDue').textContent = MK.formatDate(s.dueDate);
+    document.getElementById('confirmButtons').hidden = true;
+    document.getElementById('okayBtn').hidden = false;
+    document.getElementById('okayBtn').onclick = function () { location.href = 'mk-home.html'; };
+    return;
+  }
+  document.getElementById('cancelBtn').onclick = function () { location.href = 'mk-home.html'; };
+  document.getElementById('confirmBtn').onclick = function () {
+    s.active = false; s.outstanding = 0; s.graceUntil = ''; s.dueDate = ''; MK.save();
+    location.href = 'mk-deactivated.html';
+  };
+})();
+</script>
+</body>
+</html>

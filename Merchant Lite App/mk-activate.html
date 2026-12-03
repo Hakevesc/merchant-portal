@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Activate Mekoya</title>
+<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cr.css?v=6">
+<link rel="stylesheet" href="mk.css?v=3">
+</head>
+<body>
+<div class="phone-scroll mk-page mk-activation-scroll">
+  <div class="mk-simple-header"><button class="mk-back" id="backBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <h1 class="mk-title">ACTIVATE MEKOYA</h1>
+  <div class="mk-card">
+    <div class="mk-ma">MA</div>
+    <div class="mk-detail"><span>MAX MEKOYA LIMIT</span><b>100.00 ETB</b></div>
+    <div class="mk-detail"><span>REPAYMENT DURATION</span><b>7 CALENDAR DAYS</b></div>
+    <div class="mk-detail"><span>GRACE PERIOD</span><b>2 DAYS (0% SERVICE FEE)</b></div>
+    <div class="mk-detail"><span>SERVICE FEE</span><b>1% DAILY AFTER GRACE PERIOD</b></div>
+    <div class="mk-detail"><span>REPAYMENT</span><b>AUTO FROM WORKING ACCOUNT</b></div>
+  </div>
+</div>
+<div class="footer mk-activate-footer">
+  <label class="mk-consent"><input type="checkbox" id="agree"><span>I have read and agree to the <a href="#" id="termsLink">Terms and Conditions</a> of the Airtime Mekoya Service.</span></label>
+  <button class="btn btn-primary" id="activateBtn" disabled>ACTIVATE MEKOYA</button>
+</div>
+<div class="gesture-bar"></div>
+<script src="cm.js?v=6"></script>
+<script src="cr.js?v=6"></script>
+<script src="mk.js?v=1"></script>
+<script>
+(function () {
+  var agree = document.getElementById('agree'), activate = document.getElementById('activateBtn');
+  if (MK.state.active) { location.replace('mk-home.html'); return; }
+  document.getElementById('backBtn').onclick = function () { MK.goBack(MK.state.onboarded ? 'mk-home.html' : 'mk-intro.html'); };
+  if (new URLSearchParams(location.search).get('agreed') === '1') { agree.checked = true; activate.disabled = false; }
+  document.getElementById('termsLink').onclick = function (e) { e.preventDefault(); location.href = 'mk-terms.html?from=activate&agreed=' + (agree.checked ? '1' : '0'); };
+  agree.onchange = function () { activate.disabled = !agree.checked; };
+  activate.onclick = function () {
+    if (!agree.checked) return;
+    CR.askPin({ title: 'Enter PIN', sub: 'Confirm activation by entering your PIN', onOk: function () {
+      MK.activate(); location.href = 'mk-activated.html';
+    } });
+  };
+})();
+</script>
+</body>
+</html>

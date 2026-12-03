@@ -6,17 +6,18 @@
 <title>Activity Log</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="pn.css?v=6">
+<link rel="stylesheet" href="pn.css?v=8">
 </head>
-<body>
+<body class="pn-act">
 <div class="phone-scroll">
-  <div class="header">
+  <div class="header pn-head">
     <button class="icon-btn" onclick="location.href='pn-home.html'" aria-label="Back" id="backBtn"></button>
     <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
     <div class="header-title">ACTIVITY LOG</div>
   </div>
   <div class="page">
-    <div class="pn-card pn-list" id="log"></div>
+    <div class="pn-chips" id="filters" role="group" aria-label="Filter activity"></div>
+    <div id="log"></div>
   </div>
 </div>
 <div class="gesture-bar"></div>
@@ -26,22 +27,75 @@
 <script src="pn.js?v=6"></script>
 <script>
 (function () {
-  var I = CM.ICON;
-  document.getElementById('backBtn').innerHTML = I.back;
-  CR.helpButton(document.getElementById('helpBtn'));
+  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  $('backBtn').innerHTML = I.back;
+  $('helpBtn').innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2.1-2.4 3.5"/><circle cx="12" cy="17" r=".6" fill="#fff" stroke="none"/></svg>';
+  $('helpBtn').onclick = function () { location.href = 'pn-help.html'; };
   var ICO = {
-    Added: ['', '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'],
-    Activated: ['', '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>'],
+    Added: ['ok', '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'],
+    Activated: ['ok', '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>'],
     Deactivated: ['warn', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg>'],
     Removed: ['bad', '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>']
   };
-  var L = PN.state.log;
-  document.getElementById('log').innerHTML = L.length ? L.map(function (x) {
-    var k = ICO[x.what] || ['warn', '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/></svg>'];
+  var BELL = '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+  var filter = 'all';
+
+  function dayKey(d) { var x = new Date(d); return x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate(); }
+  function dayLabel(d) {
+    var n = new Date();
+    if (dayKey(d) === dayKey(n)) return 'Today';
+    if (dayKey(d) === dayKey(new Date(n.getTime() - 864e5))) return 'Yesterday';
+    return PN.dateLabel(d).toUpperCase();
+  }
+  function matches(x) {
+    if (filter === 'all') return true;
+    if (filter === 'added') return x.what === 'Added';
+    if (filter === 'status') return x.what === 'Activated' || x.what === 'Deactivated';
+    if (filter === 'removed') return x.what === 'Removed';
+    return true;
+  }
+  function row(x) {
+    var k = ICO[x.what] || ['warn', BELL];
     var title = x.who ? x.what + ' ' + CM.esc(x.who) : x.what;
-    return '<div class="log-row"><span class="dot ' + k[0] + '">' + k[1] + '</span><span class="tx"><b>' + title + '</b>' +
-      '<small>' + PN.dateLabel(x.at) + ', ' + PN.timeLabel(x.at) + '</small></span></div>';
-  }).join('') : '<div class="empty"><b>No activity yet</b></div>';
+    var sub = PN.timeLabel(x.at) + (x.msisdn ? ' \u00b7 ' + PN.fmtMsisdn(x.msisdn) : '');
+    return '<div class="tl-row"><span class="dot ' + k[0] + '">' + k[1] + '</span><span class="tx"><b>' + title + '</b><small>' + sub + '</small></span></div>';
+  }
+
+  function paint() {
+    var L = PN.state.log;
+    var n = {
+      all: L.length,
+      added: L.filter(function (x) { return x.what === 'Added'; }).length,
+      status: L.filter(function (x) { return x.what === 'Activated' || x.what === 'Deactivated'; }).length,
+      removed: L.filter(function (x) { return x.what === 'Removed'; }).length
+    };
+    $('filters').innerHTML = [['all', 'All'], ['added', 'Added'], ['status', 'Status'], ['removed', 'Removed']].map(function (c) {
+      return '<button type="button" data-f="' + c[0] + '" class="' + (filter === c[0] ? 'on' : '') + '" aria-pressed="' + (filter === c[0]) + '">' + c[1] + '<small>' + n[c[0]] + '</small></button>';
+    }).join('');
+    document.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { filter = b.dataset.f; paint(); }; });
+
+    var v = L.filter(matches);
+    if (!v.length) {
+      var EMPTY = {
+        all: ['No activity yet', 'Changes you make to your employees will be recorded here.'],
+        added: ['No additions yet', 'Employees you add will appear here.'],
+        status: ['No status changes yet', 'Activations and deactivations will appear here.'],
+        removed: ['No removals yet', 'Employees you remove will appear here.']
+      }[filter];
+      $('log').innerHTML = '<div class="pn-card"><div class="pn-empty"><span class="es-ico">' + I.history + '</span><b>' + EMPTY[0] + '</b><p>' + EMPTY[1] + '</p></div></div>';
+      return;
+    }
+    var groups = [];
+    v.forEach(function (x) {
+      var k = dayKey(x.at), g = groups.filter(function (y) { return y.k === k; })[0];
+      if (!g) { g = { k: k, label: dayLabel(x.at), rows: [] }; groups.push(g); }
+      g.rows.push(x);
+    });
+    $('log').innerHTML = groups.map(function (g) {
+      return '<div class="pn-day">' + g.label + '</div><div class="pn-timeline">' + g.rows.map(row).join('') + '</div>';
+    }).join('');
+  }
+  paint();
 })();
 </script>
 </body>

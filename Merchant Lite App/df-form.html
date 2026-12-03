@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Distribute Float</title>
 <link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="tx.css?v=8">
 <style>
   .field-label{margin-top:18px}
   .field input::placeholder{color:var(--faint);font-weight:500}
@@ -19,45 +20,46 @@
   .field.editing{background:#fff;border-color:var(--green)}
   /* The business behind a number, shown once it's recognised. */
   .acct-card{
-    margin-top:12px;padding:14px 16px;border-radius:14px;background:#f3f6fb;
-    box-shadow:0 6px 16px rgba(30,64,120,.12);
+    margin-top:12px;padding:14px 16px;border-radius:14px;background:#f6f7f9;
+    border:1px solid #eef0f3;box-shadow:0 6px 16px rgba(15,23,42,.06);
   }
-  .acct-card b{display:block;font-size:14px;font-weight:700;letter-spacing:.3px;margin-bottom:8px}
+  .acct-card b{display:block;font-size:14px;font-weight:800;letter-spacing:.2px;margin-bottom:8px}
   .acct-card div{display:flex;justify-content:space-between;gap:10px;font-size:10.5px}
-  .acct-card span{font-weight:700;letter-spacing:.3px}
+  .acct-card span{font-weight:800;letter-spacing:.3px;color:var(--tx-red-d)}
   .acct-card em{font-style:normal;color:var(--muted)}
 </style>
 </head>
-<body>
+<body class="txf">
 <div class="phone-scroll">
-  <div class="header">
+  <div class="header tx-head">
     <button class="icon-btn" onclick="location.href='self-service.html'" aria-label="Close" id="closeBtn"></button>
     <div class="header-title">DISTRIBUTE FLOAT</div>
+    <div class="tx-sub">Move float to another store</div>
   </div>
   <div class="page">
-    <div class="field-label" style="margin-top:4px">Sender business number</div>
+    <div class="tx-label" style="margin-top:4px">Sender business number</div>
     <div class="field" id="senderField">
       <input id="sender" inputmode="numeric" autocomplete="off" placeholder="Enter Sender Business Number">
       <button type="button" class="edit-in" id="senderEdit" aria-label="Edit sender business number"></button>
     </div>
     <div id="senderInfo"></div>
 
-    <div class="field-label">Business number</div>
+    <div class="tx-label">Business number</div>
     <div class="field" id="receiverField">
       <input id="receiver" inputmode="numeric" autocomplete="off" placeholder="Enter Float Business Number">
     </div>
     <div id="receiverInfo"></div>
 
-    <div class="field-label">Amount</div>
+    <div class="tx-label">Amount</div>
     <div class="field" id="amountField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Enter Amount"><span class="suffix">ETB</span></div>
     <div id="amountInfo"></div>
 
-    <div class="field-label">Description</div>
+    <div class="tx-label">Description</div>
     <div class="field"><input id="description" autocomplete="off" maxlength="60" placeholder="Enter description"></div>
   </div>
 </div>
 
-<div class="footer" style="box-shadow:none">
+<div class="footer">
   <button class="btn btn-primary" id="confirmBtn" disabled>Confirm</button>
 </div>
 <div class="gesture-bar"></div>

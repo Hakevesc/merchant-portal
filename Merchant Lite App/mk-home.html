@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mekoya</title>
+<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="mk.css?v=3">
+</head>
+<body>
+<div class="phone-scroll mk-page">
+  <div class="mk-header">
+    <div class="mk-top">
+      <button class="top-back" onclick="location.href='self-service.html'" aria-label="Back" id="backBtn"></button>
+    </div>
+    <div class="mk-merchant">
+      <span class="avatar">LC</span>
+      <span><strong>LONDON CAFE-LC</strong><small>344100 - HEAD OFFICE</small></span>
+    </div>
+  </div>
+  <div class="mk-summary">
+    <div class="mk-bal-top">
+      <div class="mk-bal-col">
+        <div class="mk-label">Maximum Limit</div>
+        <div class="mk-amount">
+          <span id="maxLimit">100.00<small>ETB</small></span>
+          <svg class="mk-eye" id="eyeBtn" viewBox="0 0 24 24" role="button" aria-label="Toggle amounts"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.7"/></svg>
+        </div>
+      </div>
+      <div class="mk-bal-col right">
+        <div class="mk-label">Outstanding Balance</div>
+        <div class="mk-amount" id="outstanding">0.00<small>ETB</small></div>
+      </div>
+    </div>
+    <div class="mk-divider"></div>
+    <div class="mk-bal-bottom">
+      <span>Available Limit: <b id="available">100.00 ETB</b></span>
+      <span>Grace Period: <b id="grace">N/A</b></span>
+    </div>
+    <div class="mk-progress"><i id="progress" style="width:0%"></i></div>
+    <div class="mk-due" id="dueRow" hidden><span>Repayment Due Date</span><b id="dueDate"></b></div>
+  </div>
+  <div class="mk-empty" id="emptyState">
+    <svg viewBox="0 0 48 56"><path d="M11 5h26v44l-5-4-5 4-5-4-5 4-6-4z"/><path d="M17 17h14M17 25h14M17 33h10"/></svg>
+    <b>NO ACTIVE MEKOYA</b>
+    <span>Your airtime advance balance will appear here when active.</span>
+  </div>
+  <div class="mk-pattern"></div>
+</div>
+<div class="footer mk-footer">
+  <button class="btn btn-primary" id="termsBtn">Read Terms &amp; Conditions</button>
+  <button class="btn deactivate" id="deactivateBtn">Deactivate</button>
+</div>
+<div class="gesture-bar"></div>
+<script src="cm.js?v=6"></script>
+<script src="mk.js?v=1"></script>
+<script>
+(function () {
+  var s = MK.state;
+  if (!s.onboarded) { location.replace('mk-intro.html'); return; }
+  document.getElementById('backBtn').innerHTML = CM.ICON.back;
+
+  var debt = Number(s.outstanding) || 0;
+  var avail = Math.max(0, 100 - debt);
+  var hidden = false;
+
+  function renderAmounts() {
+    document.getElementById('maxLimit').innerHTML = (hidden ? '••••••' : '100.00') + '<small>ETB</small>';
+    document.getElementById('outstanding').innerHTML = (hidden ? '••••' : MK.money(debt)) + '<small>ETB</small>';
+    document.getElementById('available').textContent = (hidden ? '••••' : MK.money(avail)) + ' ETB';
+    document.getElementById('eyeBtn').innerHTML = hidden
+      ? '<path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.2 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A10 10 0 0 1 12 4c6.2 0 10 7 10 7a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/>'
+      : '<path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.7"/>';
+  }
+  renderAmounts();
+  document.getElementById('eyeBtn').onclick = function () { hidden = !hidden; renderAmounts(); };
+
+  document.getElementById('progress').style.width = Math.min(100, debt) + '%';
+  if (debt > 0) {
+    document.getElementById('emptyState').hidden = true;
+    document.getElementById('grace').textContent = MK.formatDate(s.graceUntil);
+    document.getElementById('dueRow').hidden = false;
+    document.getElementById('dueDate').textContent = MK.formatDate(s.dueDate);
+  }
+  document.getElementById('termsBtn').onclick = function () { location.href = 'mk-terms.html?from=home'; };
+  var deactivate = document.getElementById('deactivateBtn');
+  deactivate.disabled = !s.active;
+  deactivate.onclick = function () { if (s.active) location.href = 'mk-deactivate.html'; };
+})();
+</script>
+</body>
+</html>
