@@ -46,11 +46,24 @@
     dots.forEach(function (dot, index) { dot.classList.toggle('on', index === current); });
   }
   document.getElementById('closeBtn').onclick = function () { location.href = 'cr-menu.html'; };
+  var autoTimer = null;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function scheduleAutoAdvance() {
+    clearTimeout(autoTimer);
+    if (reduceMotion || document.hidden || current >= slides.length - 1) return;
+    autoTimer = setTimeout(function () {
+      current++;
+      paint();
+      scheduleAutoAdvance();
+    }, 5000);
+  }
+  document.addEventListener('visibilitychange', scheduleAutoAdvance);
   document.getElementById('continueBtn').onclick = function () {
-    if (current < slides.length - 1) { current++; paint(); }
-    else location.href = 'mk-activate.html';
+    if (current < slides.length - 1) { current++; paint(); scheduleAutoAdvance(); }
+    else { clearTimeout(autoTimer); location.href = 'mk-activate.html'; }
   };
   paint();
+  scheduleAutoAdvance();
 })();
 </script>
 </body>

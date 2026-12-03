@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Pay supplier</title>
 <link rel="stylesheet" href="cm.css?v=6">
-<link rel="stylesheet" href="cr.css?v=6">
+<link rel="stylesheet" href="cr.css?v=7">
 <style>
-  .page{position:relative;z-index:0;padding-bottom:120px}
+  .page{position:relative;z-index:0;padding-bottom:190px}
   .scan-btn{flex-shrink:0;width:52px;border:none;border-left:1px solid var(--field-line);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .scan-btn svg{width:20px;height:20px;stroke:var(--green-d);fill:none;stroke-width:2;stroke-linejoin:round}
   .verified{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:14px;background:#f3f6fb;box-shadow:0 6px 16px rgba(30,64,120,.12)}
@@ -103,9 +103,17 @@
           ['Supplier|' + s.name, 'Till number|' + s.till, 'Amount|' + CM.money(a) + ' ETB', 'Paid from|' + CR.lender(l.lender).bank + ' stock loan', 'Transaction ID|' + r.ref, 'Date and time|' + r.at].map(function (x) {
             x = x.split('|'); return '<div class="sum-item"><div class="grow"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '</div></div></div>';
           }).join('') + '</div>';
-        $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="rcpt">' + I.download + 'Receipt</button><button class="btn btn-primary" onclick="location.href=\'cr-loan.html?id=' + l.id + '\'">Done</button></div>';
+        var EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.9"/></svg>';
+        $('foot').innerHTML = '<button class="btn btn-primary" onclick="location.href=\'cr-home.html\'">Done</button>' +
+          '<div class="cr-success-links"><div class="cr-success-links-row"><button id="rcpt">' + I.download + 'Receipt</button><button id="share">' + I.share + 'Share</button></div>' +
+          '<button class="cr-success-view" onclick="location.href=\'cr-loan.html?id=' + l.id + '\'">' + EYE + 'View Loan</button></div>';
         var rb = $('rcpt');
         rb.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=supplier', rb); };
+        $('share').onclick = function () {
+          var text = 'M-PESA loan payment to ' + s.name + ': ' + CM.money(a) + ' ETB. Transaction ID ' + r.ref + '.';
+          if (navigator.share) navigator.share({ title: 'Loan payment receipt', text: text }).catch(function () {});
+          else CM.copy(text, 'Payment details');
+        };
       } });
     }, 250);
   };

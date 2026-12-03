@@ -152,13 +152,14 @@ window.TX = (function () {
   /* opts: title, done (heading), rows, ref, onDone, again (label), onAgain, receipt */
   function successPage(o) {
     var el = layer();
+    var I = CM.ICON;
     el.className = 'tx-page' + (o.theme ? ' ' + o.theme : '');
     el.innerHTML = '<div class="phone-scroll"><div class="header"><button class="icon-btn" aria-label="Close" data-close>' + X.replace('<svg', '<svg style="width:22px;height:22px;stroke:#1a1a1a;fill:none;stroke-width:2;stroke-linecap:round"') + '</button><span></span><div class="header-title">' + (o.title || 'SUCCESSFUL') + '</div></div>' +
       '<div class="page"><div class="watermark"></div><div class="sum-card"><div class="result-ico">' + CM.ICON.check + '</div><div class="result-title">' + o.done + '</div>' +
       items(o.rows) + '<div class="qr-fold"><button type="button" class="qr-head" data-qrtoggle aria-expanded="false">Click to view QR code<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' +
       '<div class="qr-body"><button type="button" class="qr-box" data-qr aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div></div></div></div></div>' +
       '<div class="footer"><button class="btn btn-primary" data-done>Done</button>' +
-      '<div class="act-links"><div class="act-links-row"><button data-rc>Download receipt</button><button data-share>Share</button></div><button class="act-links-other" data-again>' + (o.again || 'Do another') + '</button></div></div>' +
+      '<div class="act-links"><div class="act-links-row"><button data-rc>' + I.download + 'Receipt</button><button data-share>' + I.share + 'Share</button></div><button class="act-links-other" data-again>' + (o.again || 'Do another') + '</button></div></div>' +
       '<div class="tx-qr" data-qrbox><div class="tx-qr-card"><div class="sheet-title">Receipt QR code</div><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"><p>Transaction ID <b>' + o.ref + '</b></p><button class="btn btn-ghost" data-qrclose>Close</button></div></div>';
     el.classList.add('show');
     el.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { CM.copy(b.dataset.copy, 'Transaction ID'); }; });

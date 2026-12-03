@@ -72,7 +72,7 @@
     item('Repayment method', 'Wallet, collected on the due date') +
     (sup ? item('Paid to', sup.name + ' · Till ' + req.till) + (req.note ? item('Description', CM.esc(req.note)) : '')
          : item('Disbursement account', 'Working account · ' + CR.MERCHANT.name + ' ' + CR.MERCHANT.short));
-  $('termsNote').innerHTML = 'I agree to ' + l.bank + '’s loan terms. <a href="#" id="termsLink">Full terms</a>';
+  $('termsNote').innerHTML = 'I agree to the loan terms. <a href="#" id="termsLink">Full terms</a>';
   /* Confirm only once the terms are accepted. */
   $('agree').onchange = function () { $('confirmBtn').disabled = !this.checked; };
   $('termsLink').onclick = function (e) { e.preventDefault(); CM.openSheet('termsSheet'); };
