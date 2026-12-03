@@ -151,7 +151,7 @@
         var EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.9"/></svg>';
         $('foot').innerHTML = '<button class="btn btn-primary" onclick="location.href=\'cr-home.html?done=repay\'">Done</button>' +
           '<div class="cr-success-links"><div class="cr-success-links-row"><button id="rcpt">' + I.download + 'Receipt</button><button id="share">' + I.share + 'Share</button></div>' +
-          '<button class="cr-success-view" onclick="location.href=\'cr-loan.html?id=' + l.id + '\'">' + EYE + 'View Loan</button></div>';
+          '<button class="cr-success-view" onclick="location.href=\'cr-loans.html\'">' + EYE + 'View Loan</button></div>';
         var rb = $('rcpt');
         rb.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=repay', rb); };
         $('share').onclick = function () {
