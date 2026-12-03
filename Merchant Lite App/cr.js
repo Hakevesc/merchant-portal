@@ -218,8 +218,8 @@ window.CR = (function () {
       '<div class="ls-foot"><div>Disbursed Date<b>' + dateLabel(l.taken) + '</b></div><div>Final due<b>' + dateLabel(finalDue(l)) + '</b></div></div></div>';
   }
 
-  /* Credit account cards: one per loan, unpaid first. Tap opens details,
-     Repay goes straight to repayment. */
+  /* Credit account cards: one per loan, unpaid first. Repay opens the
+     instalment detail with the amount control beside the schedule. */
   var CAL = '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   function renderAccounts(el) {
     var list = state.loans.slice().sort(function (a, b) { return balanceOf(b) - balanceOf(a) || new Date(a.due) - new Date(b.due); });
@@ -235,7 +235,7 @@ window.CR = (function () {
         '<div class="acct-foot">' + (nx ? CAL + 'Due: ' + dateLabel(nx.due) + '<button class="btn-sm" data-repay="' + l.id + '">Repay</button>' : 'Fully repaid') + '</div></div>';
     }).join('') : '<div class="card"><div class="empty"><b>No loans yet</b>Loans you take show here with their due date and status.</div></div>';
     el.querySelectorAll('[data-loan]').forEach(function (c) { c.onclick = function () { location.href = 'cr-loan.html?id=' + c.dataset.loan; }; });
-    el.querySelectorAll('[data-repay]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); location.href = 'cr-repay.html?id=' + b.dataset.repay; }; });
+    el.querySelectorAll('[data-repay]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); location.href = 'cr-loan.html?id=' + b.dataset.repay; }; });
   }
   /* One transaction in a bottom sheet: what, how much, lender, loan,
      reference and time, with View loan and Receipt. */

@@ -24,6 +24,8 @@
   #confBody .kv.sub{padding-left:12px}
   #confBody .kv.sub span,#confBody .kv.sub b{font-size:12px;font-weight:600;color:var(--muted)}
 </style>
+<script>if(new URLSearchParams(location.search).get('quick')==='1')document.documentElement.classList.add('quick-repay')</script>
+<style>.quick-repay .phone-scroll,.quick-repay #foot{display:none}</style>
 </head>
 <body>
 <div class="phone-scroll">
@@ -67,7 +69,8 @@
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
-  var l = CR.loan(new URLSearchParams(location.search).get('id'));
+  var params = new URLSearchParams(location.search), quick = params.get('quick') === '1';
+  var l = CR.loan(params.get('id'));
   $('backBtn').innerHTML = I.back;
   CR.helpButton($('helpBtn'));
   if (!l || CR.balanceOf(l) <= 0) { location.replace('cr-home.html'); return; }
@@ -87,7 +90,8 @@
     '<span class="d"><small>' + CR.dueIn(due) + '</small><b' + (dn <= 3 ? ' class="hot"' : '') + '>' + CR.dateLabel(due) + '</b></span></div>';
 
   /* Partial amount, prefilled with what's due now; Repay All fills the balance. */
-  $('custom').value = CR.fmtNum(new URLSearchParams(location.search).get('mode') === 'all' ? bal : MIN);
+  var requestedAmount = params.get('amount');
+  $('custom').value = CR.fmtNum(requestedAmount !== null ? requestedAmount : params.get('mode') === 'all' ? bal : MIN);
   $('allBtn').textContent = 'Repay All - ' + CM.money(bal) + ' ETB';
   $('allBtn').onclick = function () { $('custom').value = CR.fmtNum(bal); render(); };
   $('custom').oninput = function () { this.value = this.value.replace(/[^\d.]/g, '').replace(/\.(?=.*\.)/g, '').replace(/(\.\d{2})\d+$/, '$1'); render(); };
@@ -117,6 +121,10 @@
         .concat([['Balance after', CM.money(Math.max(0, bal - a)) + ' ETB'], ['From', 'Wallet · ' + CR.MERCHANT.name]]),
       onConfirm: function () { $('confBtn').onclick(); }
     });
+    if (quick) {
+      var confirmBack = $('txPage').querySelector('[data-back]');
+      if (confirmBack) confirmBack.onclick = function () { location.href = 'cr-loan.html?id=' + encodeURIComponent(l.id); };
+    }
   };
   function splitOf(a) {
     var od = Math.max(0, -CR.daysTo(next ? next.due : l.due));
@@ -163,6 +171,11 @@
     }, 250);
   };
   render();
+  if (quick) {
+    var quickAmount = amount();
+    if (!(quickAmount > 0) || quickAmount > bal + 0.004 || quickAmount > S.wallet) location.replace('cr-loan.html?id=' + encodeURIComponent(l.id));
+    else setTimeout(function () { if (!$('goBtn').disabled) $('goBtn').click(); }, 0);
+  }
 })();
 </script>
 </body>

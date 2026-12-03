@@ -31,6 +31,9 @@
   .ins .a{text-align:right;font-size:12.5px;font-weight:700;white-space:nowrap}
   .ins .a .pill{margin-top:4px}
   .h-row button svg{width:16px;height:16px;stroke:var(--ink-2);fill:none;stroke-width:2}
+  .repay-inline{padding:4px 14px 14px;border-top:1px solid var(--line)}
+  .repay-inline .field-label{margin-top:12px}
+  .repay-inline .field-note{min-height:16px}
 </style>
 </head>
 <body>
@@ -94,8 +97,10 @@
   var ICO = { disburse: I.download, repay: I.check, supplier: I.swap, interest: I.percent, penalty: I.alert };
   $('body').innerHTML = CR.loanSummary(l) +
     '<div class="sec">Instalment Detail</div><div class="tl-card">' + CR.instOf(l).map(instRow).join('') +
-      (bal > 0 ? '<div class="tl-btns"><button class="btn btn-primary" onclick="location.href=\'cr-repay.html?id=' + l.id + '\'">Repay</button>' +
-        '<button class="btn btn-ghost" onclick="location.href=\'cr-repay.html?id=' + l.id + '&mode=all\'">Settle All</button></div>' : '') + '</div>' +
+      (bal > 0 ? '<div class="repay-inline"><div class="field-label">Repayment amount</div>' +
+        '<div class="field" id="repayField"><input id="repayAmount" inputmode="decimal" autocomplete="off" aria-label="Repayment amount"><span class="suffix">ETB</span></div>' +
+        '<div class="field-note" id="repayNote"></div><div class="tl-btns"><button class="btn btn-primary" id="repayBtn">Repay</button>' +
+        '<button class="btn btn-ghost" id="settleBtn">Settle All</button></div></div>' : '') + '</div>' +
     '<div class="sec">History</div><div class="card" style="padding:0">' +
       CR.historyOf(l).reverse().map(function (h) {
         var out = h.type !== 'disburse', ch = h.type === 'interest' || h.type === 'penalty';
@@ -107,6 +112,26 @@
   document.querySelectorAll('[data-rc]').forEach(function (b) {
     b.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=' + b.dataset.rc, null); };
   });
+
+  if (bal > 0) {
+    var repayAmount = $('repayAmount'), repayBtn = $('repayBtn'), settleBtn = $('settleBtn'), repayNote = $('repayNote');
+    repayAmount.value = CR.fmtNum(nx ? nx.left : bal);
+    function validateRepay() {
+      var amount = CR.num(repayAmount.value), message = '', walletLow = false;
+      if (!(amount > 0)) message = 'Enter a repayment amount.';
+      else if (amount > bal + 0.004) message = 'You owe ' + CM.money(bal) + ' ETB. Enter that or less.';
+      else if (amount > CR.state.wallet) { walletLow = true; message = 'Not enough in your wallet (balance ' + CM.money(CR.state.wallet) + ' ETB).'; }
+      $('repayField').classList.toggle('error', !!message && !walletLow);
+      repayNote.className = 'field-note' + (message ? ' error' : '');
+      repayNote.textContent = message || 'Next instalment: ' + CM.money(nx ? nx.left : bal) + ' ETB · Balance: ' + CM.money(bal) + ' ETB';
+      repayBtn.disabled = !!message;
+      settleBtn.disabled = bal > CR.state.wallet;
+    }
+    repayAmount.oninput = function () { this.value = this.value.replace(/[^\d.]/g, '').replace(/\.(?=.*\.)/g, '').replace(/(\.\d{2})\d+$/, '$1'); validateRepay(); };
+    repayBtn.onclick = function () { location.href = 'cr-repay.html?id=' + encodeURIComponent(l.id) + '&quick=1&amount=' + encodeURIComponent(CR.num(repayAmount.value).toFixed(2)); };
+    settleBtn.onclick = function () { location.href = 'cr-repay.html?id=' + encodeURIComponent(l.id) + '&quick=1&amount=' + encodeURIComponent(bal.toFixed(2)); };
+    validateRepay();
+  }
 
   var left = Math.round((l.amount - (l.supplierPaid || 0)) * 100) / 100;
   var payBtn = l.product === 'fmcg' && left > 0 && bal > 0 ? '<button class="btn btn-ghost" onclick="location.href=\'cr-pay.html?id=' + l.id + '\'">Pay supplier</button>' : '';

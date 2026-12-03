@@ -54,7 +54,7 @@
   $('body').innerHTML =
     '<div class="ident">' + CM.bankAv(lend) + '<h2>' + p.title + (l.company ? ' · ' + CR.COMPANIES[l.company].name : '') + '</h2><p>' + lend.bank + ' · ' + l.id + '</p></div>' +
     '<div class="state"><div><div class="k">Loan status</div><div class="v">' + st.label + (bal > 0 ? ' · ' + CM.money(bal) + ' ETB left' : '') + '</div></div>' +
-      (bal > 0 ? '<a href="cr-repay.html?id=' + l.id + '">Repay <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' : '') + '</div>' +
+      (bal > 0 ? '<a href="cr-loan.html?id=' + l.id + '">Repay <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' : '') + '</div>' +
     '<div class="card rows" style="padding:0">' +
       row('Loan account number', acct, '<button id="copyAcct" aria-label="Copy loan account number">' + I.copy + '</button>') +
       row('Borrower', CR.MERCHANT.name + ' · ' + CR.MERCHANT.short) +
