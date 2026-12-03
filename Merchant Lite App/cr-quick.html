@@ -28,19 +28,25 @@
   .seg{display:flex;gap:4px;margin:0 0 14px;padding:4px;border-radius:22px;background:rgba(255,255,255,.18)}
   .seg button{flex:1 1 auto;padding:0 8px;height:34px;border:none;border-radius:18px;background:none;font-family:inherit;font-size:12px;font-weight:700;color:#fff;cursor:pointer;white-space:nowrap}
   .seg button.on{background:#fff;color:var(--red-d);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  .stock-fields{margin:16px 0 14px}
+  .stock-fields .field-label{margin-top:12px}
+  #stockCompany{width:100%;padding:0 12px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink)}
+  .scan-btn{flex-shrink:0;width:48px;border:none;border-left:1px solid var(--field-line);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .scan-btn svg{width:20px;height:20px;stroke:var(--green-d);fill:none;stroke-width:2;stroke-linejoin:round}
+  .verified{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:11.5px;font-weight:700;color:var(--green-d)}
+  .verified svg{width:16px;height:16px;stroke:var(--green-d);fill:none;stroke-width:2.6}
   /* Amount card overlapping the hero. */
   .amt-card{background:#fff;border-radius:22px;padding:18px 18px 14px;box-shadow:0 10px 26px rgba(15,23,42,.12);text-align:center}
   .amt-card .q{font-size:13.5px;font-weight:600;color:var(--ink-2)}
-  .big-amt input{width:100%;border:none;outline:none;background:none;text-align:center;font-family:inherit;font-size:44px;font-weight:800;letter-spacing:-1px;color:var(--ink);padding:0;margin-top:4px}
-  .big-amt small{display:block;font-size:14px;font-weight:700;color:var(--muted);margin-top:-4px}
+  .big-amt{display:flex;align-items:center;width:100%;height:52px;margin:8px auto 0;overflow:hidden;border:1px solid #d9dee5;border-radius:12px;background:#fff}
+  .big-amt:focus-within{border-color:var(--red);box-shadow:0 0 0 2px rgba(232,52,62,.08)}
+  .big-amt input{flex:1;min-width:0;width:auto;height:100%;border:none;outline:none;background:none;text-align:left;font-family:inherit;font-size:23px;font-weight:800;letter-spacing:-.4px;color:var(--ink);padding:0 14px;margin:0}
+  .big-amt small{align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:52px;padding:0 12px;border-left:1px solid #e5e7eb;font-size:13px;font-weight:700;color:var(--muted)}
   input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;margin:18px 0 8px;border-radius:3px;outline:none;cursor:pointer;
     background:linear-gradient(90deg,var(--red) 0,var(--red) var(--fill,0%),#e7e9ec var(--fill,0%),#e7e9ec 100%)}
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--red);border:4px solid #fff;box-shadow:0 2px 8px rgba(196,30,42,.45)}
   input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--red);border:4px solid #fff;box-shadow:0 2px 8px rgba(196,30,42,.45)}
   .range-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2);font-weight:600}
-  .upto{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:11px 14px;border-radius:14px;background:var(--red-l);font-size:12.5px;color:var(--ink-2)}
-  .upto svg{width:18px;height:18px;flex-shrink:0;fill:var(--red);stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-  .upto b{color:var(--red-d)}
   .sec-t{font-size:15px;font-weight:800;color:var(--ink);margin:20px 2px 10px}
   /* Period chips: number over "days", equal widths. */
   /* Same chip width however many periods there are (up to 5 per row). */
@@ -50,6 +56,13 @@
   .days button small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
   .days button.on{background:linear-gradient(135deg,#e8343e 0%,#c41e2a 100%);border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(196,30,42,.3)}
   .days button.on small{color:rgba(255,255,255,.85)}
+  .days .custom-date{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;height:56px;overflow:hidden;border:1px solid #e5e7eb;border-radius:16px;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.05);color:var(--ink);cursor:pointer}
+  .days .custom-date b{font-size:10px;font-weight:800;line-height:1.1;white-space:nowrap}
+  .days .custom-date small{font-size:10px;font-weight:600;color:var(--muted);line-height:1.1;white-space:nowrap}
+  .days .custom-date.on{border-color:transparent;background:linear-gradient(135deg,#e8343e 0%,#c41e2a 100%);color:#fff;box-shadow:0 6px 14px rgba(196,30,42,.3)}
+  .days .custom-date.on small{color:rgba(255,255,255,.85)}
+  .days .custom-date input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .days .custom-date:focus-within{outline:2px solid var(--red);outline-offset:2px}
   /* Red action buttons on this page. */
   .btn-red{background:linear-gradient(135deg,#e8343e 0%,#c41e2a 100%);color:#fff;box-shadow:0 8px 18px rgba(196,30,42,.28)}
   .btn-red:disabled{opacity:.5;box-shadow:none}
@@ -71,8 +84,18 @@
       <input type="range" id="slider" step="1" aria-label="Amount slider">
       <div class="range-ends"><span id="minL"></span><span id="maxL"></span></div>
     </div>
-    <div class="upto" id="note"></div>
-
+    <div class="stock-fields" id="stockFields" style="display:none">
+      <div class="field-label" style="margin-top:0">Supplier</div>
+      <select class="field" id="stockCompany" aria-label="Choose supplier">
+        <option value="">Choose supplier</option>
+        <option value="unilever">Unilever Ethiopia</option>
+        <option value="habesha">Habesha Breweries</option>
+        <option value="coke">Coca-Cola (EABC)</option>
+      </select>
+      <div class="field-label">Supplier till number</div>
+      <div class="field" id="stockTillField"><input id="stockTill" inputmode="numeric" autocomplete="off" placeholder="Enter till number"><button class="scan-btn" id="stockScan" type="button" aria-label="Scan supplier QR code"></button></div>
+      <div id="stockTillInfo" role="status" aria-live="polite"></div>
+    </div>
     <div class="sec-t">Repay in</div>
     <div class="days" id="periods"></div>
     <div id="result"></div>
@@ -91,10 +114,9 @@
   if (!CR.state.credit) { location.replace('cr-activate.html'); return; }
 
   /* Tabs choose which offers Quick Apply looks at. */
-  var CHECK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" stroke="none"/><path d="m7.5 12.5 3 3 6-6.5" fill="none"/></svg>';
   /* Stock, Working Capital, Driver, BNPL. Driver and BNPL aren't live yet. */
   var TABS = [['fmcg', 'Stock'], ['wc', 'Working Capital'], ['drive', 'Driver'], ['bnpl', 'BNPL']];
-  var tab = 'fmcg', pool, days;
+  var tab = 'fmcg', pool, days, customDate = '', stockCompanyKey = '', stockTillTouched = false;
   $('tabs').innerHTML = TABS.map(function (t) { return '<button data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   document.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () {
     if (b.dataset.t === 'drive' || b.dataset.t === 'bnpl') { location.href = 'soon.html?back=cr-quick.html&what=' + encodeURIComponent(CR.PRODUCTS[b.dataset.t].title); return; }
@@ -103,7 +125,12 @@
 
   function setTab(t) {
     tab = t;
-    pool = CR.OFFERS.filter(function (o) { return o.product === t; });
+    if (t !== 'wc') customDate = '';
+    var productOffers = CR.OFFERS.filter(function (o) { return o.product === t; });
+    pool = t === 'fmcg' && stockCompanyKey
+      ? productOffers.filter(function (o) { return o.company === stockCompanyKey; })
+      : productOffers;
+    $('stockFields').style.display = t === 'fmcg' ? '' : 'none';
     var MIN = Math.min.apply(null, pool.map(function (o) { return o.min; }));
     var MAX = Math.min(CR.available(), Math.max.apply(null, pool.map(function (o) { return o.max; })));
     $('slider').min = MIN; $('slider').max = MAX;
@@ -113,19 +140,100 @@
     $('maxL').textContent = CM.money(MAX).replace('.00', '') + ' ETB';
     /* Every period these offers support; keep the chosen one if it's still there. */
     var PERIODS = pool.reduce(function (acc, o) { (o.periods || [o.days]).forEach(function (d) { if (acc.indexOf(d) < 0) acc.push(d); }); return acc; }, []).sort(function (x, y) { return x - y; });
-    if (PERIODS.indexOf(days) < 0) days = PERIODS.indexOf(14) >= 0 ? 14 : PERIODS[0];
-    $('periods').innerHTML = PERIODS.map(function (d) { return '<button data-d="' + d + '"><b>' + d + '</b><small>days</small></button>'; }).join('');
-    document.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { days = +b.dataset.d; reset(); }; });
+    if (customDate && t === 'wc') days = daysFromDate(customDate);
+    else if (PERIODS.indexOf(days) < 0) days = PERIODS.indexOf(14) >= 0 ? 14 : PERIODS[0];
+    $('periods').innerHTML = PERIODS.map(function (d) { return '<button data-d="' + d + '"><b>' + d + '</b><small>days</small></button>'; }).join('') +
+      (t === 'wc' ? '<label class="custom-date" id="customDateOption"><b>Custom</b><small id="customDateLabel">Date</small><input type="date" id="customDateInput" aria-label="Choose a custom repayment date"></label>' : '');
+    document.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { customDate = ''; days = +b.dataset.d; reset(); }; });
+    var dateInput = $('customDateInput');
+    if (dateInput) {
+      dateInput.min = dateAfter(10);
+      dateInput.max = dateAfter(60);
+      dateInput.onchange = function () {
+        if (!this.value) return;
+        var selectedDays = daysFromDate(this.value);
+        if (selectedDays < 10 || selectedDays > 60) {
+          this.value = '';
+          customDate = '';
+          CM.toast('Choose a date 10 to 60 days from today.');
+          reset();
+          return;
+        }
+        customDate = this.value;
+        days = selectedDays;
+        reset();
+      };
+    }
+    if (t === 'fmcg') paintStockTill();
     reset();
   }
+
+  function dateFromInput(value) {
+    var p = value.split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function daysFromDate(value) {
+    var target = dateFromInput(value), base = new Date();
+    target.setHours(0, 0, 0, 0); base.setHours(0, 0, 0, 0);
+    return Math.round((target - base) / 864e5);
+  }
+  function dateAfter(daysAhead) {
+    var d = new Date();
+    d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + daysAhead);
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  }
+
+  function stockCompany() { return stockCompanyKey ? CR.COMPANIES[stockCompanyKey] : null; }
+  function stockTillValue() { return $('stockTill').value.replace(/\D/g, ''); }
+  function stockTillMatches() {
+    var co = stockCompany();
+    return !!co && stockTillValue() === co.till;
+  }
+  function paintStockTill() {
+    if (!$('stockFields')) return;
+    var co = stockCompany(), value = stockTillValue(), info = '';
+    if (co && value === co.till) info = '<div class="verified">' + I.check + CM.esc(co.name) + ' · till verified</div>';
+    else if (!co && value) info = '<div class="field-note error">Choose a supplier before entering its till number.</div>';
+    else if (co && value.length >= 6) info = '<div class="field-note error">This till isn’t ' + CM.esc(co.name) + '. Check it or scan its QR code.</div>';
+    else if (co && value && stockTillTouched) info = '<div class="field-note error">Enter the full till number.</div>';
+    $('stockTillInfo').innerHTML = info;
+    $('stockTillField').classList.toggle('error', !!co && !!value && (value.length >= co.till.length ? value !== co.till : stockTillTouched));
+  }
+  $('stockCompany').onchange = function () {
+    var next = this.value;
+    if (next !== stockCompanyKey) {
+      stockCompanyKey = next;
+      $('stockTill').value = '';
+      stockTillTouched = false;
+      if (tab === 'fmcg') setTab('fmcg');
+    }
+  };
+  $('stockTill').oninput = function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 8);
+    paintStockTill();
+    if (tab === 'fmcg') reset();
+  };
+  $('stockTill').onblur = function () { stockTillTouched = true; paintStockTill(); if (tab === 'fmcg') reset(); };
+  $('stockScan').onclick = function () {
+    var co = stockCompany();
+    if (!co) { CM.toast('Choose a supplier first.'); return; }
+    CR.scanQR({ title: 'Scan ' + co.name + ' QR', sub: 'Point your camera at the supplier QR code and keep it inside the frame.',
+      onScan: function () { $('stockTill').value = co.till; stockTillTouched = true; paintStockTill(); reset(); CM.toast('QR scanned: ' + co.name); },
+      onType: function () { setTimeout(function () { $('stockTill').focus(); }, 250); } });
+  };
 
   function amt() { return CR.num($('amount').value); }
   function render() {
     document.querySelectorAll('[data-t]').forEach(function (b) { b.classList.toggle('on', b.dataset.t === tab); });
     document.querySelectorAll('[data-d]').forEach(function (b) { b.classList.toggle('on', +b.dataset.d === days); });
+    var dateOption = $('customDateOption');
+    if (dateOption) {
+      dateOption.classList.toggle('on', !!customDate);
+      $('customDateLabel').textContent = customDate ? CR.dateLabel(dateFromInput(customDate)).replace(/\s+\d{4}$/, '') : 'Date';
+      $('customDateInput').setAttribute('aria-label', customDate ? 'Custom repayment date: ' + CR.dateLabel(dateFromInput(customDate)) : 'Choose a custom repayment date');
+    }
     var sl = $('slider'), f = (sl.value - sl.min) / ((sl.max - sl.min) || 1) * 100;
     sl.style.setProperty('--fill', Math.max(0, Math.min(100, f)) + '%');
-    $('note').innerHTML = CHECK + '<span>You can get up to <b>' + CM.money(+sl.max).replace('.00', '') + ' ETB</b></span>';
   }
   /* Any change fetches the offer by itself; Continue unlocks when it's back. */
   var timer, seq = 0;
@@ -148,9 +256,10 @@
       '<div class="kv"><span>Due date</span><b>' + CR.dateLabel(qt.due) + '</b></div></div>';
   }
   function go(o, a) {
-    /* Stock loans are paid to the supplier's till, so they continue on the stock page. */
-    if (o.product === 'fmcg') { location.href = 'cr-stock.html?company=' + o.company + '&amount=' + a; return; }
-    try { sessionStorage.setItem('cr_req', JSON.stringify({ reqId: 'R' + Date.now(), offer: o.id, amount: a, days: days, back: 'cr-quick.html' })); } catch (e) {}
+    if (o.product === 'fmcg' && !stockTillMatches()) return;
+    var req = { reqId: 'R' + Date.now(), offer: o.id, amount: a, days: days, back: 'cr-quick.html' };
+    if (o.product === 'fmcg') { req.till = stockTillValue(); req.note = ''; }
+    try { sessionStorage.setItem('cr_req', JSON.stringify(req)); } catch (e) {}
     location.href = 'cr-confirm.html';
   }
 
@@ -158,18 +267,29 @@
   function check() {
     var a = amt(), me = ++seq;
     if (!(a > 0)) return;
+    if (tab === 'fmcg' && !stockCompanyKey) {
+      $('result').innerHTML = '<div class="card quote-empty" style="margin-top:12px">Choose a supplier to see your Stock offer.</div>';
+      $('foot').innerHTML = '<button class="btn btn-red" disabled>Continue</button>';
+      return;
+    }
     $('result').innerHTML = '<div class="card" style="text-align:center;margin-top:14px;padding:22px"><div class="spin" style="width:38px;height:38px;border-width:3px"></div><div class="muted" style="font-size:12.5px;margin-top:12px">Checking your score, limit and offers…</div></div>';
     $('foot').innerHTML = '<button class="btn btn-red" disabled>Checking…</button>';
     setTimeout(function () {
       if (me !== seq) return;
       /* Offers for this period, cheapest total first. */
-      var forPeriod = pool.filter(function (o) { return (o.periods || [o.days]).indexOf(days) >= 0; })
+      var forPeriod = pool.filter(function (o) {
+        if (!customDate) return (o.periods || [o.days]).indexOf(days) >= 0;
+        /* Custom dates use the available Working Capital bands: 10–30 or 31–60 days. */
+        var range = { w10: [10, 10], w30: [10, 30], w60: [31, 60] }[o.id];
+        return !!range && days >= range[0] && days <= range[1];
+      })
         .sort(function (x, y) { return CR.quote(x, a, days).total - CR.quote(y, a, days).total; });
       var fit = forPeriod.filter(function (o) { return a >= o.min && a <= Math.min(o.max, CR.available()); })[0];
       if (fit) {
         $('result').innerHTML = '<div class="sec">Your offer</div>' + offerCard(fit, a);
-        $('foot').innerHTML = '<button class="btn btn-red" id="goBtn">Continue</button>';
-        $('goBtn').onclick = function () { go(fit, a); };
+        var canContinue = tab !== 'fmcg' || stockTillMatches();
+        $('foot').innerHTML = '<button class="btn btn-red" id="goBtn"' + (canContinue ? '' : ' disabled') + '>Continue</button>';
+        if (canContinue) $('goBtn').onclick = function () { go(fit, a); };
         return;
       }
       /* Nearest amount the merchant can get for this period. */
@@ -179,8 +299,9 @@
       }).filter(Boolean).sort(function (x, y) { return Math.abs(x.a - a) - Math.abs(y.a - a); })[0];
       if (alt) {
         $('result').innerHTML = '<div class="notice warn" style="margin-top:14px">' + I.alert + '<span>We can’t offer ' + CM.money(a) + ' ETB over ' + days + ' days. The nearest you qualify for is <b>' + CM.money(alt.a) + ' ETB</b>.</span></div>' + offerCard(alt.o, alt.a);
-        $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="chgBtn">Change request</button><button class="btn btn-red" id="accBtn">Accept</button></div>';
-        $('accBtn').onclick = function () { go(alt.o, alt.a); };
+        var canAccept = tab !== 'fmcg' || stockTillMatches();
+        $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="chgBtn">Change request</button><button class="btn btn-red" id="accBtn"' + (canAccept ? '' : ' disabled') + '>Accept</button></div>';
+        if (canAccept) $('accBtn').onclick = function () { go(alt.o, alt.a); };
         $('chgBtn').onclick = function () { $('amount').value = CR.fmtNum(alt.a); $('slider').value = alt.a; reset(); };
         return;
       }
