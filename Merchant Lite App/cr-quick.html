@@ -30,7 +30,10 @@
   .seg button.on{background:#fff;color:var(--red-d);box-shadow:0 2px 6px rgba(0,0,0,.12)}
   .stock-fields{margin:16px 0 14px}
   .stock-fields .field-label{margin-top:12px}
-  #stockCompany{width:100%;padding:0 12px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink)}
+  .stock-select{position:relative}
+  .stock-select select{appearance:none;-webkit-appearance:none;width:100%;height:100%;padding:0 38px 0 12px;border:0;outline:none;background:transparent;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer}
+  .stock-select:focus-within{border-color:var(--green);box-shadow:0 0 0 2px rgba(31,168,86,.10)}
+  .stock-select-arrow{position:absolute;top:50%;right:12px;width:16px;height:16px;transform:translateY(-50%);pointer-events:none;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .scan-btn{flex-shrink:0;width:48px;border:none;border-left:1px solid var(--field-line);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .scan-btn svg{width:20px;height:20px;stroke:var(--green-d);fill:none;stroke-width:2;stroke-linejoin:round}
   .verified{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:11.5px;font-weight:700;color:var(--green-d)}
@@ -86,12 +89,12 @@
     </div>
     <div class="stock-fields" id="stockFields" style="display:none">
       <div class="field-label" style="margin-top:0">Supplier</div>
-      <select class="field" id="stockCompany" aria-label="Choose supplier">
-        <option value="">Choose supplier</option>
-        <option value="unilever">Unilever Ethiopia</option>
-        <option value="habesha">Habesha Breweries</option>
-        <option value="coke">Coca-Cola (EABC)</option>
-      </select>
+      <div class="field stock-select"><select id="stockCompany" aria-label="Choose supplier">
+          <option value="">Choose supplier</option>
+          <option value="unilever">Unilever Ethiopia</option>
+          <option value="habesha">Habesha Breweries</option>
+          <option value="coke">Coca-Cola (EABC)</option>
+        </select><svg class="stock-select-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
       <div class="field-label">Supplier till number</div>
       <div class="field" id="stockTillField"><input id="stockTill" inputmode="numeric" autocomplete="off" placeholder="Enter till number"><button class="scan-btn" id="stockScan" type="button" aria-label="Scan supplier QR code"></button></div>
       <div id="stockTillInfo" role="status" aria-live="polite"></div>
@@ -111,6 +114,7 @@
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
   $('backBtn').innerHTML = I.back;
   CR.helpButton($('helpBtn'));
+  $('stockScan').innerHTML = CR.PICON.qr;
   if (!CR.state.credit) { location.replace('cr-activate.html'); return; }
 
   /* Tabs choose which offers Quick Apply looks at. */
