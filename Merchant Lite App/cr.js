@@ -204,18 +204,16 @@ window.CR = (function () {
   function shortDate(d) { d = new Date(d); return d.getDate() + ' ' + M[d.getMonth()]; }
   function loanTitle(l) { return l.days + '-Day ' + PRODUCTS[l.product].title; }
   function finalDue(l) { var i = instOf(l); return i[i.length - 1].due; }
-  /* Summary card: ring with % repaid, what's left, disbursed and final due. */
+  /* Compact loan detail header: lender, loan type, progress and balance. */
   function loanSummary(l) {
-    var lend = lender(l.lender), bal = balanceOf(l), next = nextInst(l);
+    var lend = lender(l.lender), bal = balanceOf(l);
     var pc = Math.min(100, Math.round(l.paid / l.total * 100)), R = 40, C = 2 * Math.PI * R;
-    var pill = '<span class="ls-pill">' + (next ? next.n + ' of ' + next.of : 'Paid') + '</span>';
-    return '<div class="loan-sum"><div class="ls-top">' + CM.bankAv(lend, true) + '<div class="tx"><b>' + loanTitle(l) + '</b><small>' + lend.bank + '</small></div>' + pill + '</div>' +
+    return '<div class="loan-sum"><div class="ls-top">' + CM.bankAv(lend, true) + '<div class="tx"><b>' + loanTitle(l) + '</b><small>' + lend.bank + '</small></div></div>' +
       '<div class="ls-mid"><div class="ls-ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="' + R + '" fill="none" stroke="#e8ecef" stroke-width="9"/>' +
       (pc > 0 ? '<circle cx="48" cy="48" r="' + R + '" fill="none" stroke="var(--green)" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (C * pc / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/>' : '') + '</svg>' +
       '<div class="c"><b>' + pc + '%</b><small>Repaid</small></div></div>' +
       '<div class="ls-left"><div class="k">Left to repay</div><div class="v">' + CM.money(bal) + ' <span>ETB</span></div>' +
-      '<div class="p"><b>' + CM.money(l.paid) + '</b> paid of ' + CM.money(l.total) + ' ETB</div></div></div>' +
-      '<div class="ls-foot"><div>Disbursed Date<b>' + dateLabel(l.taken) + '</b></div><div>Final due<b>' + dateLabel(finalDue(l)) + '</b></div></div></div>';
+      '</div></div></div>';
   }
 
   /* Credit account cards: one per loan, unpaid first. Repay opens the

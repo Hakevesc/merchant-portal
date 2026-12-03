@@ -33,7 +33,14 @@
   .h-row button svg{width:16px;height:16px;stroke:var(--ink-2);fill:none;stroke-width:2}
   .repay-inline{padding:4px 14px 14px;border-top:1px solid var(--line)}
   .repay-inline .field-label{margin-top:12px}
-  .repay-inline .field-note{min-height:16px}
+  .history-card{margin:18px 0;background:#fff;border-radius:16px;box-shadow:0 2px 14px rgba(15,23,42,.08);overflow:hidden}
+  .history-card>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:15px 16px;cursor:pointer}
+  .history-card>summary::-webkit-details-marker{display:none}
+  .history-card>summary b{font-size:13px;color:var(--ink)}
+  .history-card>summary small{font-size:11px;color:var(--muted)}
+  .history-card>summary:after{content:"";width:8px;height:8px;margin-left:auto;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);transform:rotate(45deg);transition:transform .18s}
+  .history-card[open]>summary:after{transform:rotate(225deg)}
+  .history-card[open] .history-list{border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -73,8 +80,7 @@
   $('moreBtn').onclick = function () { CM.openSheet('moreSheet'); };
   $('acctOpt').onclick = function () { location.href = 'cr-account.html?id=' + l.id; };
   $('helpOpt').onclick = function () { CM.closeSheet(); setTimeout(CR.openHelp, 250); };
-  var lend = CR.lender(l.lender), p = CR.PRODUCTS[l.product], st = CR.statusOf(l), bal = CR.balanceOf(l);
-  var paidPct = Math.round(l.paid / l.total * 100);
+  var lend = CR.lender(l.lender), bal = CR.balanceOf(l);
 
   /* Instalment timeline like Lehulum: the next unpaid one is red, later
      ones upcoming, paid ones green. */
@@ -95,20 +101,21 @@
   /* URS FR 11: original amount, balance, due date, status and history. */
   var NAMES = { disburse: 'Loan received', repay: 'Repayment', supplier: 'Paid supplier', interest: 'Interest accrued', penalty: 'Late penalty' };
   var ICO = { disburse: I.download, repay: I.check, supplier: I.swap, interest: I.percent, penalty: I.alert };
+  var history = CR.historyOf(l).reverse();
   $('body').innerHTML = CR.loanSummary(l) +
     '<div class="sec">Instalment Detail</div><div class="tl-card">' + CR.instOf(l).map(instRow).join('') +
       (bal > 0 ? '<div class="repay-inline"><div class="field-label">Repayment amount</div>' +
         '<div class="field" id="repayField"><input id="repayAmount" inputmode="decimal" autocomplete="off" aria-label="Repayment amount"><span class="suffix">ETB</span></div>' +
         '<div class="field-note" id="repayNote"></div><div class="tl-btns"><button class="btn btn-primary" id="repayBtn">Repay</button>' +
         '<button class="btn btn-ghost" id="settleBtn">Settle All</button></div></div>' : '') + '</div>' +
-    '<div class="sec">History</div><div class="card" style="padding:0">' +
-      CR.historyOf(l).reverse().map(function (h) {
+    '<details class="history-card"><summary><b>History</b><small>' + history.length + (history.length === 1 ? ' transaction' : ' transactions') + '</small></summary><div class="history-list">' +
+      history.map(function (h) {
         var out = h.type !== 'disburse', ch = h.type === 'interest' || h.type === 'penalty';
         var sub = ch ? (h.type === 'interest' ? 'Accrued over ' + h.days + ' days' : h.days + (h.days === 1 ? ' day' : ' days') + ' late') + ' · ' + h.at.split(',')[0] : h.at + ' · ' + h.ref;
         return '<div class="h-row"><span class="tile-ico' + (ch ? ' warn' : out ? ' idle' : '') + '">' + ICO[h.type] + '</span><span class="tx"><b>' + NAMES[h.type] + (h.supplier ? ' · ' + h.supplier : '') + '</b><small>' + sub + '</small></span>' +
           '<span class="a" style="color:' + (ch ? '#b45309' : out ? 'var(--ink)' : 'var(--green-d)') + '">' + (ch ? '' : out ? '−' : '+') + CM.money(h.amount) + '</span>' +
           (ch ? '<span style="width:24px"></span>' : '<button data-rc="' + h.type + '" aria-label="Download receipt">' + I.download + '</button>') + '</div>';
-      }).join('') + '</div>';
+      }).join('') + '</div></details>';
   document.querySelectorAll('[data-rc]').forEach(function (b) {
     b.onclick = function () { CM.downloadReceipt('crloan=' + l.id + '&crkind=' + b.dataset.rc, null); };
   });
@@ -123,7 +130,7 @@
       else if (amount > CR.state.wallet) { walletLow = true; message = 'Not enough in your wallet (balance ' + CM.money(CR.state.wallet) + ' ETB).'; }
       $('repayField').classList.toggle('error', !!message && !walletLow);
       repayNote.className = 'field-note' + (message ? ' error' : '');
-      repayNote.textContent = message || 'Next instalment: ' + CM.money(nx ? nx.left : bal) + ' ETB · Balance: ' + CM.money(bal) + ' ETB';
+      repayNote.textContent = message;
       repayBtn.disabled = !!message;
       settleBtn.disabled = bal > CR.state.wallet;
     }
