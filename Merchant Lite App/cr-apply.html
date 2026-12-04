@@ -47,7 +47,7 @@
 
   </div>
 </div>
-<div class="footer"><label class="consent"><input type="checkbox" id="agree"><span>I agree to the loan terms. <a href="#" id="termsLink">Full terms</a></span></label><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
+<div class="footer"><label class="consent"><input type="checkbox" id="agree"><span>I agree to the <a href="#" id="termsLink">loan terms</a>. Late repayment adds a <b id="penaltyNote"></b> daily penalty and can lower my credit score.</span></label><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
 <div class="gesture-bar"></div>
 
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
@@ -58,34 +58,28 @@
   <div style="height:14px"></div>
   <div class="btn-row"><button class="btn btn-ghost" onclick="CM.closeSheet()">Cancel</button><button class="btn btn-primary" id="applyBtn">Apply</button></div>
 </div>
-<div class="sheet" id="termsSheet">
-  <div class="sheet-title">Loan terms</div>
-  <div class="kvs" style="font-size:12px">
-    <div class="kv"><span>Access fee</span><b>4% of the amount, once</b></div>
-    <div class="kv"><span>Daily fee</span><b>0.15% of the amount for each day of the loan</b></div>
-    <div class="kv"><span>Repayment</span><b>From your wallet on each instalment date</b></div>
-    <div class="kv"><span>Late payment</span><b>0.5% of the amount per day and a lower score</b></div>
-    <div class="kv"><span>Early repayment</span><b>Allowed any time</b></div>
-  </div>
-  <div style="height:14px"></div>
-  <button class="btn btn-primary" onclick="CM.closeSheet()">Got it</button>
-</div>
-
 <script src="cm.js?v=6"></script>
 <script src="cr.js?v=6"></script>
 <script src="tx.js?v=9"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
+  var consentKey = 'cr_terms_consent_apply';
   var o = CR.offer(new URLSearchParams(location.search).get('offer'));
   $('backBtn').innerHTML = I.back;
   CR.helpButton($('helpBtn'));
   if (!S.credit) { location.replace('cr-activate.html'); return; }
   if (!o) { location.replace('cr-home.html'); return; }
-  $('backBtn').onclick = function () { location.href = 'cr-offers.html?product=' + o.product; };
+  $('termsLink').href = 'cr-terms.html?next=apply&offer=' + encodeURIComponent(o.id);
+  try { $('agree').checked = sessionStorage.getItem(consentKey) === '1'; } catch (e) {}
+  $('backBtn').onclick = function () {
+    try { sessionStorage.removeItem(consentKey); } catch (e) {}
+    location.href = 'cr-offers.html?product=' + o.product;
+  };
 
   var l = CR.lender(o.lender), days = o.days;
   var pct = function (r) { return (r * 100).toFixed(2).replace(/\.?0+$/, '') + '%'; };
+  $('penaltyNote').textContent = pct(CR.PENALTY);
   $('offerCard').innerHTML = '<div class="offer-top">' + CM.bankAv(l, true) + '<b>' + o.name +
     '<small class="muted" style="display:block;font-size:11px;font-weight:600">' + l.bank + ' · ' + CR.PRODUCTS[o.product].name + '</small></b></div>' +
     '<div class="offer-grid"><div>CREDIT LIMIT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
@@ -129,8 +123,10 @@
     if (v !== this.value) this.value = v;
     render();
   };
-  $('agree').onchange = render;
-  $('termsLink').onclick = function (e) { e.preventDefault(); CM.openSheet('termsSheet'); };
+  $('agree').onchange = function () {
+    try { sessionStorage.setItem(consentKey, this.checked ? '1' : '0'); } catch (e) {}
+    render();
+  };
 
   /* Full-page Confirm (same as every other flow), then the PIN. */
   $('goBtn').onclick = function () {
@@ -150,6 +146,7 @@
     setTimeout(function () {
       CR.askPin({ title: 'Enter M-PESA PIN', sub: 'Apply for ' + CM.money(a) + ' ETB from ' + l.bank, onOk: function () {
         var loan = CR.takeLoan(req);
+        try { sessionStorage.removeItem(consentKey); } catch (e) {}
         location.replace('cr-success.html?v=2&id=' + loan.id);
       } });
     }, 250);

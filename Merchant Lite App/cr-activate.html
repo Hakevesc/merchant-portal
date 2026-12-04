@@ -51,43 +51,39 @@
       <div class="b"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9.5 9.5c0-1.2 1.1-2 2.5-2s2.5.8 2.5 2-1.1 1.8-2.5 2.2-2.5 1-2.5 2.3 1.1 2 2.5 2 2.5-.8 2.5-2"/></svg><span>Fees Shown Upfront</span></div>
     </div>
   </div>
-  <label class="consent"><input type="checkbox" id="agree"><span>Accept the <a href="#" id="termsLink">terms and conditions</a> and let M-PESA use your business activity to work out your score.</span></label>
+  <label class="consent"><input type="checkbox" id="agree"><span>Accept the terms to get your loan <a href="#" id="termsLink">Term and Condition</a> and repay according to the agreed schedule.</span></label>
   <button class="btn btn-primary" id="activateBtn" disabled>Activate</button>
-  <button class="btn btn-ghost" onclick="location.href='cr-menu.html'">Not now</button>
+  <button class="btn btn-ghost" id="notNowBtn">Not now</button>
 </div>
 <div class="gesture-bar"></div>
-
-<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
-<div class="sheet" id="termsSheet">
-  <div class="sheet-title">Credit terms</div>
-  <div class="kvs" style="font-size:12px">
-    <div class="kv"><span>Lenders</span><b>Partner banks named on each offer</b></div>
-    <div class="kv"><span>Price</span><b>One-off fee shown before you agree</b></div>
-    <div class="kv"><span>Due date</span><b>Collected from your wallet on the due date</b></div>
-    <div class="kv"><span>Late payment</span><b>0.5% per day and a lower score</b></div>
-    <div class="kv"><span>Opt out</span><b>Any time with nothing owed</b></div>
-  </div>
-  <div style="height:14px"></div>
-  <button class="btn btn-primary" onclick="CM.closeSheet()">Got it</button>
-</div>
 
 <script src="cm.js?v=6"></script>
 <script src="cr.js?v=6"></script>
 <script>
 (function () {
-  var I = CM.ICON;
+  var I = CM.ICON, consentKey = 'cr_terms_consent_activation';
   document.getElementById('backBtn').innerHTML = I.back;
   CR.helpButton(document.getElementById('helpBtn'));
   if (!CR.state.termLoanScopeAccepted) { location.replace('cr-scope.html?next=cr-activate.html'); return; }
   if (CR.state.credit) { location.replace('cr-home.html'); return; }
 
-  document.getElementById('termsLink').onclick = function (e) { e.preventDefault(); CM.openSheet('termsSheet'); };
+  document.getElementById('termsLink').href = 'cr-terms.html?next=activate';
+  try { document.getElementById('agree').checked = sessionStorage.getItem(consentKey) === '1'; } catch (e) {}
   /* Activate stays disabled until consent (URS FR 02). */
-  document.getElementById('agree').onchange = function () { document.getElementById('activateBtn').disabled = !this.checked; };
+  document.getElementById('agree').onchange = function () {
+    try { sessionStorage.setItem(consentKey, this.checked ? '1' : '0'); } catch (e) {}
+    document.getElementById('activateBtn').disabled = !this.checked;
+  };
+  document.getElementById('activateBtn').disabled = !document.getElementById('agree').checked;
+  document.getElementById('notNowBtn').onclick = function () {
+    try { sessionStorage.removeItem(consentKey); } catch (e) {}
+    location.href = 'cr-menu.html';
+  };
   document.getElementById('activateBtn').onclick = function () {
     CR.askPin({ title: 'Confirm activation', sub: 'Enter your PIN to activate credit', onOk: function () {
       /* Activation lands straight on the credit home with the limit ready. */
       CR.state.credit = true; CR.state.scored = true; CR.save();
+      try { sessionStorage.removeItem(consentKey); } catch (e) {}
       location.href = 'cr-home.html';
     } });
   };

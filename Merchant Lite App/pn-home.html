@@ -6,7 +6,7 @@
 <title>Payment Notifications</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="pn.css?v=10">
+<link rel="stylesheet" href="pn.css?v=12">
 </head>
 <body class="pn-home">
 <div class="phone-scroll">
@@ -33,12 +33,22 @@
 <div class="footer"><button class="btn btn-primary" id="addBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add Employee</button></div>
 <div class="gesture-bar"></div>
 
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet pn-employee-sheet" id="employeeSheet" role="dialog" aria-modal="true" aria-label="Employee options">
+  <div id="employeeModalCard"></div>
+  <div class="btn-row pn-employee-actions">
+    <button class="btn btn-danger" id="removeEmployeeBtn">Remove</button>
+    <button class="btn btn-primary" id="employeeStatusBtn">Deactivate</button>
+  </div>
+  <button class="pn-modal-cancel" id="closeEmployeeBtn">Cancel</button>
+</div>
 <script src="cm.js?v=6"></script>
 <script src="cr.js?v=6"></script>
 <script src="pn.js?v=6"></script>
 <script>
 (function () {
   var I = CM.ICON, S = PN.state, $ = function (id) { return document.getElementById(id); };
+  var selectedEmployee = null;
   $('backBtn').innerHTML = I.back;
   $('helpBtn').innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2.1-2.4 3.5"/><circle cx="12" cy="17" r=".6" fill="#fff" stroke="none"/></svg>';
 
@@ -48,9 +58,9 @@
   var filter = 'all';
 
   function paintSummary() {
-    var L = PN.list(), act = L.filter(function (e) { return e.status === 'active'; }).length, off = L.length - act, places = Math.max(0, PN.MAX - L.length);
-    $('summary').innerHTML = '<div class="pn-sum"><span class="ic" role="img" aria-label="Payment notifications">' + BELL + '<i class="pn-live ' + (S.enabled ? 'on' : 'off') + '" role="img" aria-label="Alerts ' + (S.enabled ? 'on' : 'off') + '"></i></span><span class="tx"><b>Notifications</b></span></div>' +
-      '<div class="pn-counts"><div><b>' + act + '</b><small>Active</small></div><div><b>' + off + '</b><small>Inactive</small></div><div><b>' + places + '</b><small>Places left</small></div></div>';
+    var L = PN.list(), act = L.filter(function (e) { return e.status === 'active'; }).length, off = L.length - act;
+    $('summary').innerHTML = '<div class="pn-counts"><div class="pn-count-icon"><span class="ic" role="img" aria-label="Payment notifications">' + BELL + '<i class="pn-live ' + (S.enabled ? 'on' : 'off') + '" role="img" aria-label="Alerts ' + (S.enabled ? 'on' : 'off') + '"></i></span></div>' +
+      '<div><b>' + act + '</b><small>Active</small></div><div><b>' + off + '</b><small>Inactive</small></div></div>';
     $('alertsOn').checked = S.enabled;
     $('alertNote').textContent = S.enabled ? 'SMS for every payment' : 'Off for all employees';
   }
@@ -74,7 +84,39 @@
         '<span class="tx"><b>' + CM.esc(e.name) + '</b><small>' + PN.fmtMsisdn(e.msisdn) + '</small></span>' +
         PN.pill(e.status) + CHEV + '</button>';
     }).join('') : empty;
-    document.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { location.href = 'pn-employee.html?id=' + b.dataset.e; }; });
+    document.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { openEmployee(b.dataset.e); }; });
+  }
+
+  function employeeCard(e) {
+    var on = e.status === 'active';
+    return '<div class="pn-emp-hero pn-modal-person"><div class="pn-emp-top"><span class="av">' + PN.initials(e.name) + '</span>' +
+      '<span class="tx"><b>' + CM.esc(e.name) + '</b><div class="num">' + PN.fmtMsisdn(e.msisdn) + '</div></span>' +
+      '<span class="pn-emp-pill' + (on ? '' : ' off') + '">' + (on ? 'Active' : 'Inactive') + '</span></div></div>';
+  }
+  function openEmployee(id) {
+    selectedEmployee = PN.find(id);
+    if (!selectedEmployee || selectedEmployee.status === 'removed') return;
+    $('employeeModalCard').innerHTML = employeeCard(selectedEmployee);
+    $('employeeStatusBtn').textContent = selectedEmployee.status === 'active' ? 'Deactivate' : 'Activate';
+    $('employeeStatusBtn').className = 'btn ' + (selectedEmployee.status === 'active' ? 'btn-danger' : 'btn-primary');
+    CM.openSheet('employeeSheet');
+  }
+  function closeEmployee() { selectedEmployee = null; CM.closeSheet(); }
+  $('removeEmployeeBtn').onclick = function () { changeEmployeeStatus('remove'); };
+  $('employeeStatusBtn').onclick = function () { changeEmployeeStatus(selectedEmployee && selectedEmployee.status === 'active' ? 'deactivate' : 'activate'); };
+  $('closeEmployeeBtn').onclick = closeEmployee;
+
+  function changeEmployeeStatus(kind) {
+    if (!selectedEmployee) return;
+    var actionEmployee = selectedEmployee;
+    var actionName = kind === 'remove' ? 'Remove' : kind === 'activate' ? 'Activate' : 'Deactivate';
+    CM.closeSheet();
+    CR.askPin({ title: 'Enter Operator PIN', sub: actionName + ' ' + actionEmployee.name, onOk: function () {
+      PN.setStatus(actionEmployee.id, kind === 'remove' ? 'removed' : kind === 'activate' ? 'active' : 'inactive');
+      selectedEmployee = null;
+      paintSummary(); paintList();
+      CM.toast(actionEmployee.name + (kind === 'remove' ? ' removed' : kind === 'activate' ? ' activated' : ' deactivated'));
+    } });
   }
 
   /* Turning alerts off stops every employee SMS at once (PRD FR-012). */
@@ -90,9 +132,10 @@
     if (PN.counted() >= PN.MAX) { CM.toast('Limit of ' + PN.MAX + ' employees reached.'); return; }
     location.href = 'pn-add.html';
   };
-  var done = new URLSearchParams(location.search).get('done');
+  var params = new URLSearchParams(location.search), done = params.get('done'), employee = params.get('employee');
   if (done) { history.replaceState(null, '', 'pn-home.html'); setTimeout(function () { CM.toast(done); }, 300); }
   paintSummary(); paintList();
+  if (employee) { history.replaceState(null, '', 'pn-home.html'); openEmployee(employee); }
 })();
 </script>
 </body>

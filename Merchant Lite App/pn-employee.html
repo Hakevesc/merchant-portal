@@ -4,90 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Employee</title>
-<link rel="stylesheet" href="cm.css?v=6">
-<link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="pn.css?v=9">
 </head>
-<body class="pn-emp">
-<div class="phone-scroll">
-  <div class="header pn-head">
-    <button class="icon-btn" onclick="location.href='pn-home.html'" aria-label="Back" id="backBtn"></button>
-    <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
-    <div class="header-title">EMPLOYEE DETAILS</div>
-  </div>
-  <div class="page" id="body"></div>
-</div>
-<div class="footer" id="foot"></div>
-<div class="gesture-bar"></div>
-
-<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
-<div class="sheet" id="askSheet">
-  <div class="sheet-title" id="askTitle"></div>
-  <p class="field-note" id="askText" style="text-align:center;font-size:12.5px;line-height:1.5;margin:0 0 16px"></p>
-  <div class="btn-row"><button class="btn btn-ghost" onclick="CM.closeSheet()">Cancel</button><button class="btn" id="askBtn"></button></div>
-</div>
-
-<script src="cm.js?v=6"></script>
-<script src="cr.js?v=6"></script>
-<script src="pn.js?v=6"></script>
+<body>
 <script>
-(function () {
-  var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
-  $('backBtn').innerHTML = I.back;
-  $('helpBtn').innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2.1-2.4 3.5"/><circle cx="12" cy="17" r=".6" fill="#fff" stroke="none"/></svg>';
-  $('helpBtn').onclick = function () { location.href = 'pn-help.html'; };
-  var e = PN.find(new URLSearchParams(location.search).get('id'));
-  if (!e || e.status === 'removed') { location.replace('pn-home.html'); return; }
-
-  function paint() {
-    var on = e.status === 'active';
-    $('body').innerHTML =
-      '<div class="pn-emp-hero">' +
-        '<div class="pn-emp-top"><span class="av">' + PN.initials(e.name) + '</span>' +
-          '<span class="tx"><b>' + CM.esc(e.name) + '</b><div class="num">' + PN.fmtMsisdn(e.msisdn) + '</div></span>' +
-          '<span class="pn-emp-pill' + (on ? '' : ' off') + '">' + (on ? 'Active' : 'Inactive') + '</span></div>' +
-        '<div class="pn-emp-stats"><div><b>' + e.notifs.toLocaleString('en-US') + '</b><small>Alerts received</small></div>' +
-          '<div><b>' + PN.ago(e.last) + '</b><small>Last alert</small></div></div>' +
-        '<div class="pn-emp-added">Added ' + PN.dateLabel(e.added) + '</div>' +
-      '</div>' +
-      (!PN.state.enabled && on ? '<div class="notice warn" style="margin-top:12px">' + I.alert + '<span>Employee alerts are off for everyone. Turn them on from Payment Notifications.</span></div>' : '') +
-      '<div class="sec">How alerts work</div>' +
-      '<div class="pn-card pn-about">' +
-        '<div class="pn-about-row"><span class="ic">' + I.mail + '</span><div><b>Payment SMS</b><small>Amount, time and transaction reference for every payment.</small></div></div>' +
-        '<div class="pn-about-row"><span class="ic">' + I.lock + '</span><div><b>Private by design</b><small>Customer name and number are hidden in what they receive.</small></div></div>' +
-      '</div>';
-    $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-danger" id="rmBtn">Remove</button>' +
-      '<button class="btn btn-primary" id="stBtn">' + (on ? 'Deactivate' : 'Activate') + '</button></div>';
-    $('stBtn').onclick = function () { ask(on ? 'deactivate' : 'activate'); };
-    $('rmBtn').onclick = function () { ask('remove'); };
-  }
-
-  /* Each change: confirm, Operator PIN, then the result (USSD 1.2–1.7). */
-  var COPY = {
-    deactivate: ['Deactivate employee?', ' will stop getting payment SMS.', 'Deactivate', 'btn-danger'],
-    activate: ['Activate employee?', ' will get payment SMS again.', 'Activate', 'btn-primary'],
-    remove: ['Remove employee?', ' will be removed from your list.', 'Remove', 'btn-danger']
-  };
-  function ask(kind) {
-    var c = COPY[kind];
-    $('askTitle').textContent = c[0];
-    $('askText').innerHTML = '<b style="color:var(--ink)">' + CM.esc(e.name) + '</b>' + c[1];
-    $('askBtn').className = 'btn ' + c[3]; $('askBtn').textContent = c[2];
-    $('askBtn').onclick = function () {
-      CM.closeSheet();
-      setTimeout(function () {
-        CR.askPin({ title: 'Enter Operator PIN', sub: c[2] + ' ' + e.name, onOk: function () {
-          if (kind === 'remove') { PN.setStatus(e.id, 'removed'); location.href = 'pn-home.html?done=' + encodeURIComponent(e.name + ' removed'); return; }
-          PN.setStatus(e.id, kind === 'activate' ? 'active' : 'inactive');
-          paint();
-          CM.toast(e.name + (kind === 'activate' ? ' activated' : ' deactivated'));
-        } });
-      }, 250);
-    };
-    CM.openSheet('askSheet');
-  }
-  paint();
-})();
+var id = new URLSearchParams(location.search).get('id');
+location.replace('pn-home.html' + (id ? '?employee=' + encodeURIComponent(id) : ''));
 </script>
 </body>
 </html>

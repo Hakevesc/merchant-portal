@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Credit Terms &amp; Conditions</title>
+<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cr.css?v=7">
+</head>
+<body class="cr-terms-page">
+<div class="phone-scroll cr-terms-scroll">
+  <div class="cr-terms-pattern" aria-hidden="true"></div>
+  <header class="cr-terms-head">
+    <button class="icon-btn" id="backBtn" aria-label="Back"></button>
+    <h1 class="cr-terms-title">TERM &amp; CONDITIONS</h1>
+  </header>
+  <article class="cr-terms-card">
+    <section class="cr-term-section">
+      <h2>1. AGREEMENT TO TERMS</h2>
+      <p>By applying for or using a Term Loan through M-PESA, you agree to these Terms and Conditions. If you do not agree with any part of them, please do not use the service.</p>
+    </section>
+    <section class="cr-term-section">
+      <h2>2. SERVICE OVERVIEW</h2>
+      <p>A Term Loan is a loan from one of our partner banks, sent to your M-PESA balance or paid to the supplier shown on your offer. You repay it in one or more instalments over a fixed period, such as 10, 30 or 60 days. The product, lender, repayment schedule and destination are shown before you confirm.</p>
+    </section>
+    <section class="cr-term-section">
+      <h2>3. ELIGIBILITY</h2>
+      <p>You must be a registered M-PESA customer with an active account, a valid national ID and an approved Term Loan limit. Loans are offered by our partner banks, who make the final lending decision. An application does not guarantee that a loan will be approved.</p>
+    </section>
+    <section class="cr-term-section">
+      <h2>4. LOAN OFFERS AND LIMITS</h2>
+      <p class="cr-term-callout">Your available limit and the terms of each offer depend on eligibility and the partner bank’s assessment.</p>
+      <p>Your available limit is set using your M-PESA activity, repayment history and credit score. It may increase or decrease over time. Each offer has its own minimum amount, maximum amount and repayment period. You can borrow only within your available limit and the range shown for the selected offer.</p>
+    </section>
+    <section class="cr-term-section">
+      <h2>5. FEES AND CHARGES</h2>
+      <p>All fees and charges that apply to your selected loan are shown before you confirm and on your receipt. The charges can differ between offers. Review the access fee, daily fee, any other charge and the total repayment amount before entering your M-PESA PIN. There are no hidden charges.</p>
+      <ul>
+        <li><b>Access fee:</b> Shown on the selected offer and charged as stated there.</li>
+        <li><b>Daily fee:</b> Shown on the offer when it applies, including the number of days used to calculate it.</li>
+        <li><b>Late penalty:</b> A daily penalty may be added to an overdue amount as described below.</li>
+      </ul>
+    </section>
+    <section class="cr-term-section">
+      <h2>6. DISBURSEMENT</h2>
+      <p>Once you confirm with your M-PESA PIN, the loan is disbursed to the destination stated in your offer. Cash loans are sent to your M-PESA balance. Stock credit may be paid directly to the supplier’s till shown in your application. You will receive an SMS and an in-app receipt.</p>
+    </section>
+    <section class="cr-term-section">
+      <h2>7. REPAYMENT</h2>
+      <p>Repay each instalment by its due date from your M-PESA balance. Your due dates, instalments, repayment method and total amount due are shown before you confirm. You can repay in full or in part at any time from Loan Details.</p>
+    </section>
+    <section class="cr-term-section">
+      <h2>8. LATE REPAYMENT</h2>
+      <p>If an instalment is not paid by its due date, a late penalty of 0.5% per day is added to what you owe until it is cleared. Late repayment is reported to the partner bank and lowers your credit score, which can reduce your limit.</p>
+    </section>
+    <section class="cr-term-section">
+      <h2>9. CREDIT SCORE AND DATA</h2>
+      <p>To assess and manage your loan, we share your loan and M-PESA activity details with the partner bank, as described in the M-PESA Privacy Policy. If you upload a bank statement, it is used only to work out your score.</p>
+    </section>
+    <section class="cr-term-section">
+      <h2>10. EARLY REPAYMENT AND CLOSURE</h2>
+      <p>You may repay your loan early at no extra cost. Your loan closes once all instalments are paid. We may suspend new loans if these terms are not met.</p>
+    </section>
+    <section class="cr-term-section">
+      <h2>11. CONTACT AND COMPLAINTS</h2>
+      <p>For help, call 0707 or visit any M-PESA agent or partner bank branch. Complaints are handled within 5 working days.</p>
+    </section>
+    <p class="cr-terms-updated">Last updated: 1 November 2026</p>
+  </article>
+</div>
+<div class="footer cr-terms-footer"><button class="btn btn-primary" id="understandBtn">I UNDERSTAND</button></div>
+<div class="gesture-bar"></div>
+<script src="cm.js?v=6"></script>
+<script>
+(function () {
+  var query = new URLSearchParams(location.search), next = query.get('next') || 'activate';
+  var offer = query.get('offer') || '', allowed = ['activate', 'apply', 'confirm'];
+  if (allowed.indexOf(next) < 0) next = 'activate';
+  if (!/^[a-z0-9_-]{1,24}$/i.test(offer)) offer = '';
+  var target = next === 'apply' ? 'cr-apply.html' + (offer ? '?offer=' + encodeURIComponent(offer) : '')
+    : next === 'confirm' ? 'cr-confirm.html' : 'cr-activate.html';
+  function returnToFlow() {
+    var ref = document.referrer;
+    if (ref) {
+      try {
+        var previous = new URL(ref), page = previous.pathname.split('/').pop();
+        if (previous.origin === location.origin && ['cr-activate.html', 'cr-apply.html', 'cr-confirm.html'].indexOf(page) >= 0) {
+          history.back();
+          return;
+        }
+      } catch (e) {}
+    }
+    location.href = target;
+  }
+  document.getElementById('backBtn').innerHTML = CM.ICON.back;
+  document.getElementById('backBtn').onclick = returnToFlow;
+  document.getElementById('understandBtn').onclick = returnToFlow;
+})();
+</script>
+</body>
+</html>

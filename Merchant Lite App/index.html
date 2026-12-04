@@ -167,12 +167,11 @@ body{
   background:#d32b22;
   box-shadow:0 3px 10px rgba(0,0,0,.10);
 }
-.promo-wrap{position:relative;margin-top:16px}
-.promo-carousel{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.promo-carousel::-webkit-scrollbar{display:none}
-.promo-track{display:flex;gap:10px;width:100%;padding:0 14px}
-.promo-track>.winner-banner{flex:0 0 calc(100% - 48px);width:calc(100% - 48px);margin:0;scroll-snap-align:start}
-.promo-indicators{position:absolute;z-index:8;right:74px;bottom:10px;display:flex;align-items:center;gap:6px}
+.promo-wrap{position:relative;margin:16px 14px 0}
+.promo-slideshow{position:relative;overflow:hidden;width:100%}
+.promo-track{display:flex;width:100%;padding:0;transition:transform .45s ease}
+.promo-track>.winner-banner{flex:0 0 100%;width:100%;height:178px;margin:0}
+.promo-indicators{position:absolute;z-index:8;right:16px;bottom:10px;display:flex;align-items:center;gap:6px}
 .promo-indicators button{width:7px;height:7px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.58);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:pointer}
 .promo-indicators button.on{width:18px;background:#fff}
 .promo-indicators button:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -329,6 +328,21 @@ body{
   display:flex;align-items:center;justify-content:center;
 }
 .action-icon svg{width:17.5px;height:17.5px}
+.credit-savings-action{
+  isolation:isolate;overflow:hidden;border-color:transparent;background:transparent;
+  animation:creditSavingsPulse 2.8s ease-in-out infinite;
+}
+.credit-savings-action::before{
+  content:"";position:absolute;z-index:-2;inset:-130%;
+  background:conic-gradient(from 0deg,transparent 0 68%,#ffbf4f 73%,#ef3442 79%,#23bd68 86%,transparent 92% 100%);
+  animation:creditSavingsSpin 3.6s linear infinite;
+}
+.credit-savings-action::after{content:"";position:absolute;z-index:-1;inset:1px;border-radius:9px;background:#fff}
+.credit-savings-action h4,.credit-savings-action .action-icon{z-index:1}
+.credit-savings-action:focus-visible{outline:2px solid #e8343e;outline-offset:2px}
+@keyframes creditSavingsSpin{to{transform:rotate(360deg)}}
+@keyframes creditSavingsPulse{0%,100%{box-shadow:0 1px 3px rgba(0,0,0,.06)}50%{box-shadow:0 5px 15px rgba(232,52,62,.2)}}
+@media(prefers-reduced-motion:reduce){.credit-savings-action,.credit-savings-action::before{animation:none}}
 
 /* ---------- Transactions ---------- */
 .transaction-section{padding:26px 14px 0}
@@ -564,7 +578,7 @@ body.sheet-open .phone-scroll{overflow:hidden}
 
 <!-- ===== Home promotions ===== -->
 <div class="promo-wrap">
-<div class="promo-carousel" aria-label="Home promotions">
+<div class="promo-slideshow" role="region" aria-roledescription="slideshow" aria-label="Home promotions">
 <div class="promo-track">
 <div class="winner-banner">
   <div class="winner-photo"></div>
@@ -629,24 +643,21 @@ body.sheet-open .phone-scroll{overflow:hidden}
   </div>
 
   <div class="action-card" onclick="window.location.href='tx.html?type=airtime&from=home'" role="link" tabindex="0" onkeydown="if(event.key==='Enter')window.location.href='tx.html?type=airtime&from=home'">
-    <h4>Sell<br>Airtime</h4>
+    <h4>Airtime &amp;<br>Packages</h4>
     <div class="action-icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <rect x="4.4" y="3" width="9.8" height="18" rx="2.3"/>
         <path d="M8.1 17.9h2.4"/>
-        <path d="M17.2 7.7a4.5 4.5 0 0 1 0 6.4"/>
-        <path d="M19.8 5.2a8 8 0 0 1 0 11.4"/>
+        <path d="m16 8 3.5 2-3.5 2-3.5-2L16 8zM13 12l3 1.7 3-1.7M13 14.5l3 1.7 3-1.7"/>
       </svg>
     </div>
   </div>
 
-  <div class="action-card" onclick="window.location.href='tx.html?type=package&from=home'" role="link" tabindex="0" onkeydown="if(event.key==='Enter')window.location.href='tx.html?type=package&from=home'">
-    <h4>Sell<br>Package</h4>
+  <div class="action-card credit-savings-action" onclick="window.location.href='cr-menu.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter')window.location.href='cr-menu.html'">
+    <h4>Credit &amp;<br>Savings</h4>
     <div class="action-icon">
-      <svg viewBox="0 0 24 24" fill="#fff">
-        <path d="M12 2.4 2.2 7.3 12 12.2l9.8-4.9L12 2.4z"/>
-        <path d="M4.6 11.1 2.2 12.3 12 17.2l9.8-4.9-2.4-1.2L12 14.8l-7.4-3.7z"/>
-        <path d="M4.6 15.5 2.2 16.7 12 21.6l9.8-4.9-2.4-1.2L12 19.2l-7.4-3.7z"/>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3 9h18M7 14h4"/><circle cx="18" cy="15" r="3.5" fill="#e8343e"/><path d="M18 13.5v3M16.5 15h3"/>
       </svg>
     </div>
   </div>
@@ -751,15 +762,21 @@ body.sheet-open .phone-scroll{overflow:hidden}
 <script src="tx.js?v=6"></script>
 <script>
 (function () {
-  var carousel = document.querySelector('.promo-carousel');
-  var track = carousel && carousel.querySelector('.promo-track');
+  var slideshow = document.querySelector('.promo-slideshow');
+  var track = slideshow && slideshow.querySelector('.promo-track');
   var slides = track ? Array.prototype.slice.call(track.children) : [];
-  var dots = carousel && carousel.parentElement
-    ? Array.prototype.slice.call(carousel.parentElement.querySelectorAll('[data-promo-index]')) : [];
-  if (!carousel || slides.length < 2) return;
+  var dots = slideshow && slideshow.parentElement
+    ? Array.prototype.slice.call(slideshow.parentElement.querySelectorAll('[data-promo-index]')) : [];
+  if (!slideshow || slides.length < 2) return;
 
   var index = 0, timer;
-  function paintDots() {
+  function paint() {
+    track.style.transform = 'translate3d(-' + (index * 100) + '%,0,0)';
+    slides.forEach(function (slide, i) {
+      var visible = i === index;
+      slide.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      slide.inert = !visible;
+    });
     dots.forEach(function (dot, i) {
       var active = i === index;
       dot.classList.toggle('on', active);
@@ -770,37 +787,19 @@ body.sheet-open .phone-scroll{overflow:hidden}
     window.clearTimeout(timer);
     timer = window.setTimeout(advance, 5000);
   }
-  function nearestSlide() {
-    var left = carousel.getBoundingClientRect().left + 14, best = 0, distance = Infinity;
-    slides.forEach(function (slide, i) {
-      var d = Math.abs(slide.getBoundingClientRect().left - left);
-      if (d < distance) { distance = d; best = i; }
-    });
-    index = best;
-    paintDots();
-  }
   function advance() {
     index = (index + 1) % slides.length;
-    paintDots();
-    var left = carousel.scrollLeft + slides[index].getBoundingClientRect().left -
-      carousel.getBoundingClientRect().left - 14;
-    carousel.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    paint();
     schedule();
   }
   dots.forEach(function (dot) {
     dot.onclick = function () {
       index = Math.min(slides.length - 1, +dot.dataset.promoIndex);
-      paintDots();
-      var left = carousel.scrollLeft + slides[index].getBoundingClientRect().left -
-        carousel.getBoundingClientRect().left - 14;
-      carousel.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      paint();
       schedule();
     };
   });
-  carousel.addEventListener('scroll', function () {
-    nearestSlide();
-    schedule();
-  }, { passive: true });
+  paint();
   schedule();
 })();
 </script>

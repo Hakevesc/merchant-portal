@@ -25,28 +25,19 @@
 <div class="footer"><label class="consent"><input type="checkbox" id="agree"><span id="termsNote"></span></label><button class="btn btn-primary" id="confirmBtn" disabled>Confirm</button></div>
 <div class="gesture-bar"></div>
 
-<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
-<div class="sheet" id="termsSheet">
-  <div class="sheet-title">Loan terms</div>
-  <div class="kvs" style="font-size:12px">
-    <div class="kv"><span>Price</span><b>One-off fee, shown before you confirm</b></div>
-    <div class="kv"><span>Repayment</span><b>Collected from your wallet on the due date</b></div>
-    <div class="kv"><span>Late payment</span><b>0.5% of the amount per day and a lower score</b></div>
-    <div class="kv"><span>Early repayment</span><b>Allowed any time, no extra charge</b></div>
-  </div>
-  <div style="height:14px"></div>
-  <button class="btn btn-primary" onclick="CM.closeSheet()">Got it</button>
-</div>
-
 <script src="cm.js?v=6"></script>
 <script src="cr.js?v=6"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
+  var consentKey = 'cr_terms_consent_confirm';
   var req = null;
   try { req = JSON.parse(sessionStorage.getItem('cr_req') || 'null'); } catch (e) {}
   $('backBtn').innerHTML = I.back;
-  $('backBtn').onclick = function () { location.href = req && req.back ? req.back : 'cr-home.html'; };
+  $('backBtn').onclick = function () {
+    try { sessionStorage.removeItem(consentKey); } catch (e) {}
+    location.href = req && req.back ? req.back : 'cr-home.html';
+  };
   CR.helpButton($('helpBtn'));
   var o = req && CR.offer(req.offer);
   if (!o || CR.amountProblem(o, req.amount)) { location.replace('cr-home.html'); return; }
@@ -72,10 +63,15 @@
     item('Repayment method', 'Wallet, collected on the due date') +
     (sup ? item('Paid to', sup.name + ' · Till ' + req.till) + (req.note ? item('Description', CM.esc(req.note)) : '')
          : item('Disbursement account', 'Working account · ' + CR.MERCHANT.name + ' ' + CR.MERCHANT.short));
-  $('termsNote').innerHTML = 'I agree to the loan terms. <a href="#" id="termsLink">Full terms</a>';
+  $('termsNote').innerHTML = 'I agree to the <a href="#" id="termsLink">loan terms</a>. Late repayment adds a <b>' + CR.pct(CR.PENALTY) + '</b> daily penalty and can lower my credit score.';
+  $('termsLink').href = 'cr-terms.html?next=confirm';
+  try { $('agree').checked = sessionStorage.getItem(consentKey) === '1'; } catch (e) {}
   /* Confirm only once the terms are accepted. */
-  $('agree').onchange = function () { $('confirmBtn').disabled = !this.checked; };
-  $('termsLink').onclick = function (e) { e.preventDefault(); CM.openSheet('termsSheet'); };
+  $('agree').onchange = function () {
+    try { sessionStorage.setItem(consentKey, this.checked ? '1' : '0'); } catch (e) {}
+    $('confirmBtn').disabled = !this.checked;
+  };
+  $('confirmBtn').disabled = !$('agree').checked;
 
   $('confirmBtn').onclick = function () {
     CR.askPin({ title: 'Enter M-PESA PIN', sub: sup ? 'Pay ' + CM.money(qt.amount) + ' ETB to ' + sup.name + ' on credit' : 'Confirm your loan of ' + CM.money(qt.amount) + ' ETB', onOk: function () {
@@ -83,6 +79,7 @@
       /* Once only, even if the same request comes back (URS FR 09). */
       if (sup && !(loan.supplierPaid > 0)) CR.paySupplier(loan.id, req.till, sup.name, loan.amount, req.note);
       try { sessionStorage.removeItem('cr_req'); } catch (e) {}
+      try { sessionStorage.removeItem(consentKey); } catch (e) {}
       location.replace('cr-success.html?v=2&id=' + loan.id);
     } });
   };

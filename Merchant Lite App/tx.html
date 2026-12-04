@@ -6,7 +6,7 @@
 <title>Transact</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=10">
+<link rel="stylesheet" href="tx.css?v=12">
 </head>
 <body class="txf">
 <div class="phone-scroll">
@@ -36,28 +36,50 @@
   var type = new URLSearchParams(location.search).get('type') || 'airtime', T = TX.TYPES[type];
   if (!T) { location.replace('tr-menu.html'); return; }
   var from = new URLSearchParams(location.search).get('from');
+  var isAirtimePackage = from === 'home' && (type === 'airtime' || type === 'package');
+  var showOperatorSelector = isAirtimePackage && type === 'airtime';
   var back = from === 'home' ? 'index.html' : from === 'self' ? 'self-service.html' : 'tr-menu.html';
   $('backBtn').innerHTML = I.back; $('backBtn').onclick = function () { location.href = back; };
   CR.helpButton($('helpBtn'));
-  $('title').textContent = T.title.toUpperCase();
-  $('sub').textContent = T.blurb;
-  document.title = T.title;
+  $('title').textContent = isAirtimePackage ? 'AIRTIME & PACKAGES' : T.title.toUpperCase();
+  $('sub').textContent = isAirtimePackage ? 'Sell airtime or choose a data package' : T.blurb;
+  document.title = isAirtimePackage ? 'Airtime & Packages' : T.title;
 
-  var v = { phone: '', name: null, amount: 0, pkg: null, bank: null, account: '', acctName: null, agent: '', agentName: null, card: '', cardName: null, bouquet: null };
+  var AP_SWITCH_KEY = 'tx_airtime_package_switch_v1', apSaved = null;
+  if (isAirtimePackage) { try { apSaved = JSON.parse(sessionStorage.getItem(AP_SWITCH_KEY) || 'null'); } catch (e) {} }
+  var v = { phone: '', name: null, amount: 0, pkg: null, bank: null, account: '', acctName: null, agent: '', agentName: null, card: '', cardName: null, bouquet: null, operator: type === 'package' || !apSaved || apSaved.operator !== 'EthioTele' ? 'Safaricom' : 'EthioTele' };
   var has = function (f) { return T.fields.indexOf(f) >= 0; };
-  var html = '';
+  var html = showOperatorSelector ? '<div class="ap-operators" role="group" aria-label="Choose mobile operator">' +
+    '<button type="button" class="ap-network on" data-operator="Safaricom" aria-pressed="true"><span class="ap-logo safaricom">S</span><span class="ap-network-name">Safaricom</span><span class="ap-radio"></span></button>' +
+    '<button type="button" class="ap-network" data-operator="EthioTele" aria-pressed="false"><span class="ap-logo ethiotele">E</span><span class="ap-network-name">EthioTele</span><span class="ap-radio"></span></button>' +
+    '</div>' : '';
   function limits() {
     return '<span class="tx-limit">Min ' + CM.money(T.min).replace('.00', '') + ' \u00b7 Max ' + CM.money(T.max).replace('.00', '') + ' ETB</span>';
   }
   var CLEAR = '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+  function apTabs() {
+    return '<div class="ap-tabs" role="tablist" aria-label="Airtime or packages">' +
+      '<button type="button" class="ap-tab' + (type === 'airtime' ? ' on' : '') + '" role="tab" aria-selected="' + (type === 'airtime') + '" data-ap-tab="airtime"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10 5.5h4M11 18h2"/></svg>Airtime</button>' +
+      '<button type="button" class="ap-tab' + (type === 'package' ? ' on' : '') + '" role="tab" aria-selected="' + (type === 'package') + '" data-ap-tab="package"><svg viewBox="0 0 24 24"><path d="m12 2.8 9 4.6-9 4.7-9-4.7zM3 12l9 4.7 9-4.7M3 16.5l9 4.7 9-4.7"/></svg>Packages</button>' +
+      '</div>';
+  }
 
   /* ---- Fields, in the order the type lists them ---- */
-  T.fields.forEach(function (f) {
-    if (f === 'phone') html += '<div class="tx-label">' + T.phoneLabel + '</div>' +
-      '<div class="tx-field" id="phoneField"><span class="tx-prefix">+251</span><input id="phone" inputmode="numeric" autocomplete="off" placeholder="9XX XXX XXX" maxlength="11"><button type="button" class="tx-clear" id="phoneClear" aria-label="Clear number">' + CLEAR + '</button></div><div id="phoneInfo"></div>';
-    if (f === 'amount') html += '<div class="tx-label">Amount' + limits() + '</div>' +
-      '<div class="tx-field amt" id="amtField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Amount in ETB"><button type="button" class="tx-clear" id="amountClear" aria-label="Clear amount">' + CLEAR + '</button><span class="tx-cur">ETB</span></div>' +
-      (T.presets ? '<div class="presets" id="presets">' + T.presets.map(function (p) { return '<button type="button" data-p="' + p + '">' + CM.money(p).replace('.00', '') + '</button>'; }).join('') + '</div>' : '') + '<div id="amtNote"></div>';
+  var displayFields = isAirtimePackage && type === 'package' ? ['phone', 'package'] : T.fields;
+  displayFields.forEach(function (f) {
+    if (isAirtimePackage && (f === 'amount' || f === 'package')) html += apTabs();
+    if (f === 'phone') {
+      var phoneControl = '<div class="tx-field" id="phoneField"><span class="tx-prefix">+251</span><input id="phone" inputmode="numeric" autocomplete="off" placeholder="' + (isAirtimePackage ? '712 131 415' : '9XX XXX XXX') + '" maxlength="11"><button type="button" class="tx-clear" id="phoneClear" aria-label="Clear number">' + CLEAR + '</button></div>';
+      html += isAirtimePackage
+        ? '<div class="tx-label ap-phone-title">Mobile number</div><div class="ap-phone-row">' + phoneControl + '<button type="button" class="ap-other" id="otherContact"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 6.5a3 3 0 0 1 0 5.8M17 15a4.5 4.5 0 0 1 3.5 4"/></svg>Other</button></div><div id="phoneInfo"></div>'
+      : '<div class="tx-label">' + T.phoneLabel + '</div>' + phoneControl + '<div id="phoneInfo"></div>';
+    }
+    if (f === 'amount') {
+      var presetList = isAirtimePackage ? [5, 10, 15, 25, 50, 100, 250, 500, 1000] : T.presets;
+      html += '<div class="tx-label">' + (isAirtimePackage ? 'Select amount' : 'Amount') + limits() + '</div>' +
+        (presetList ? '<div class="presets' + (isAirtimePackage ? ' ap-presets' : '') + '" id="presets">' + presetList.map(function (p) { return '<button type="button" data-p="' + p + '">' + (isAirtimePackage ? '<span>' + p + '<small>ETB</small></span>' : CM.money(p).replace('.00', '')) + '</button>'; }).join('') + '</div>' : '') +
+        '<div class="tx-field amt" id="amtField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="' + (isAirtimePackage ? 'Other amount' : '0.00') + '" aria-label="Amount in ETB"><button type="button" class="tx-clear" id="amountClear" aria-label="Clear amount">' + CLEAR + '</button><span class="tx-cur">ETB</span></div><div id="amtNote"></div>';
+    }
     if (f === 'package') html += '<div class="tx-label">Choose package</div><div id="pkgs"></div>';
     if (f === 'owner') html += '<div class="tx-label">Withdraw to</div><div class="tx-owner"><span class="av">' + TX.initials(TX.OWNER.name) + '</span><span class="tx"><b>' + TX.OWNER.name + '</b><small>Business owner \u00b7 ' + TX.fmtMsisdn(TX.OWNER.msisdn) + '</small></span><span class="pill ok">Owner</span></div>';
     if (f === 'agent') html += '<div class="tx-label">Agent number</div><div class="tx-field" id="agentField"><input id="agent" inputmode="numeric" autocomplete="off" placeholder="6-digit agent number" maxlength="6"><button type="button" class="tx-clear" id="agentClear" aria-label="Clear agent number">' + CLEAR + '</button></div><div id="agentInfo"></div>';
@@ -66,6 +88,7 @@
     if (f === 'card') html += '<div class="tx-label">Smart card number</div><div class="tx-field" id="cardField"><input id="card" inputmode="numeric" autocomplete="off" placeholder="10-digit smart card number" maxlength="10"><button type="button" class="tx-clear" id="cardClear" aria-label="Clear smart card number">' + CLEAR + '</button></div><div id="cardInfo"></div><div id="bouquets"></div>';
   });
   $('body').innerHTML = html;
+  $('body').classList.toggle('ap-mode', isAirtimePackage);
 
   function whoBox(name, sub) {
     return '<div class="who"><span class="av">' + TX.initials(name) + '</span><span class="div"></span>' +
@@ -74,8 +97,53 @@
   }
   function err(el, field, msg) { $(field).classList.toggle('error', !!msg); if (msg) $(el).innerHTML = '<div class="field-note error">' + msg + '</div>'; }
   function pkgCard(p, attr, val) {
-    return '<button type="button" class="pkg" ' + attr + '="' + val + '"><span class="tx"><b>' + p.name + '</b><small>' + (p.note || '1 month') + '</small></span>' +
+    return '<button type="button" class="pkg' + (isAirtimePackage ? ' ap-package' : '') + '" ' + attr + '="' + val + '"><span class="tx"><b>' + p.name + '</b><small>' + (p.note || '1 month') + '</small></span>' +
       '<span class="pr">' + CM.money(p.price).replace('.00', '') + '<small>ETB</small></span><span class="tx-radio"></span></button>';
+  }
+
+  if (isAirtimePackage) {
+    function paintOperators() {
+      document.querySelectorAll('[data-operator]').forEach(function (button) {
+        var active = button.dataset.operator === v.operator;
+        button.classList.toggle('on', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if ($('phone')) $('phone').placeholder = v.operator === 'Safaricom' ? '712 131 415' : '912 131 415';
+    }
+    (showOperatorSelector ? document.querySelectorAll('[data-operator]') : []).forEach(function (button) {
+      button.onclick = function () {
+        v.operator = button.dataset.operator;
+        paintOperators();
+        if ($('phone') && $('phone').value) $('phone').dispatchEvent(new Event('input', { bubbles: true }));
+      };
+    });
+    document.querySelectorAll('[data-ap-tab]').forEach(function (button) {
+      button.onclick = function () {
+        var nextOperator = button.dataset.apTab === 'package' ? 'Safaricom' : v.operator;
+        try { sessionStorage.setItem(AP_SWITCH_KEY, JSON.stringify({ phone: v.phone, operator: nextOperator })); } catch (e) {}
+        location.href = 'tx.html?type=' + button.dataset.apTab + '&from=home';
+      };
+    });
+    $('otherContact').onclick = function () {
+      var contacts = [
+        { name: 'Meron Assefa', phone: '0799145783' },
+        { name: 'Yonas Bekele', phone: '0712839940' },
+        { name: 'Tigist Worku', phone: '0913284567' }
+      ];
+      $('pickTitle').textContent = 'Choose a contact';
+      $('pickList').innerHTML = contacts.map(function (contact) {
+        return '<button type="button" class="opt ap-contact" data-ap-phone="' + contact.phone + '"><span class="av">' + TX.initials(contact.name) + '</span><span class="opt-title" style="flex:1">' + CM.esc(contact.name) + '<small>' + TX.fmtMsisdn(contact.phone) + '</small></span></button>';
+      }).join('');
+      document.querySelectorAll('[data-ap-phone]').forEach(function (button) {
+        button.onclick = function () {
+          $('phone').value = button.dataset.apPhone;
+          $('phone').dispatchEvent(new Event('input', { bubbles: true }));
+          CM.closeSheet();
+        };
+      });
+      CM.openSheet('pickSheet');
+    };
+    paintOperators();
   }
 
   /* Phone: 9 digits after +251, name lookup. */
@@ -84,11 +152,16 @@
     this.value = d.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*$/, function (_, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
     v.phone = d; v.name = null; $('phoneInfo').innerHTML = '';
     if (d.length === 9) {
-      if (!/^[79]/.test(d)) err('phoneInfo', 'phoneField', 'Must start with 7 or 9.');
+      var validPrefix = isAirtimePackage ? (type === 'package' || v.operator === 'Safaricom' ? /^7/.test(d) : /^9/.test(d)) : /^[79]/.test(d);
+      if (!validPrefix) err('phoneInfo', 'phoneField', isAirtimePackage ? 'Enter a ' + (v.operator === 'Safaricom' ? '7' : '9') + '-series ' + v.operator + ' number.' : 'Must start with 7 or 9.');
       else { v.name = TX.personName('0' + d); if (!v.name) err('phoneInfo', 'phoneField', 'Not registered on M-PESA.'); else { err('phoneInfo', 'phoneField', ''); $('phoneInfo').innerHTML = whoBox(v.name, 'M-PESA customer'); } }
     } else $('phoneField').classList.remove('error');
     check();
   };
+  if (isAirtimePackage && apSaved && apSaved.phone && $('phone')) {
+    $('phone').value = apSaved.phone;
+    $('phone').dispatchEvent(new Event('input', { bubbles: true }));
+  }
   if (has('amount')) {
     $('amount').oninput = function () { this.value = this.value.replace(/[^\d.]/g, ''); v.amount = CR.num(this.value); check(); };
     document.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { $('amount').value = CR.fmtNum(b.dataset.p); v.amount = +b.dataset.p; check(); }; });
@@ -97,7 +170,9 @@
     var groups = {};
     TX.PACKAGES.forEach(function (p) { (groups[p.group] = groups[p.group] || []).push(p); });
     $('pkgs').innerHTML = Object.keys(groups).map(function (g) {
-      return '<div class="grp">' + g + '</div>' + groups[g].map(function (p) { return pkgCard(p, 'data-k', p.id); }).join('');
+      var cards = groups[g].map(function (p) { return pkgCard(p, 'data-k', p.id); }).join('');
+      return isAirtimePackage ? '<section class="ap-package-group"><div class="grp">' + g + '</div><div class="ap-package-grid">' + cards + '</div></section>'
+        : '<div class="grp">' + g + '</div>' + cards;
     }).join('');
     document.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { v.pkg = TX.PACKAGES.filter(function (p) { return p.id === b.dataset.k; })[0]; v.amount = v.pkg.price; check(); }; });
   }
@@ -182,6 +257,7 @@
   /* ---- Confirm sheet: who, amount, fee, total ---- */
   function rows() {
     var r = [], fee = T.fee(v.amount);
+    if (isAirtimePackage) r.push(['Network', v.operator]);
     if (has('phone')) r.push(['To', v.name + ' \u00b7 ' + TX.fmtMsisdn('0' + v.phone)]);
     if (has('package')) r.push(['Package', v.pkg.name + ' (' + v.pkg.note + ')']);
     if (has('owner')) r.push(['To', TX.OWNER.name + ' \u00b7 ' + TX.fmtMsisdn(TX.OWNER.msisdn)]);
@@ -207,6 +283,7 @@
       onConfirm: function () {
         CR.askPin({ title: 'Enter Operator PIN', sub: T.verb + ' ' + CM.money(v.amount) + ' ETB', onOk: function () {
           var fee = T.fee(v.amount), t = { type: type, amount: v.amount, fee: fee, ref: TX.ref(), at: TX.stamp() };
+          if (isAirtimePackage) { try { sessionStorage.removeItem(AP_SWITCH_KEY); } catch (e) {} }
           var detail = rows().filter(function (x) { return ['Amount', 'Fee', 'Total'].indexOf(x[0]) < 0; });
           TX.addTx(t);
           TX.successPage({

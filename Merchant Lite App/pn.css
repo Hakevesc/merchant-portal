@@ -47,7 +47,7 @@
 
 /* ---------- Page rhythm ---------- */
 .page{padding-bottom:124px}
-.pn-home .page{margin-top:-18px;position:relative;z-index:2}
+.pn-home .page{margin-top:-6px;position:relative;z-index:2}
 .pn-add .page,.pn-emp .page,.pn-act .page,.pn-prev .page{padding-top:18px}
 
 /* ---------- Cards ---------- */
@@ -90,11 +90,15 @@
 .pn-sum .tx span{display:block;margin-top:3px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn-bar{height:7px;border-radius:5px;background:#f3e6e7;margin:13px 0 10px;overflow:hidden}
 .pn-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#e8343e,#ff8a7d);transition:width .3s ease}
-.pn-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.pn-counts{display:grid;grid-template-columns:56px repeat(2,minmax(0,1fr));align-items:center}
 .pn-counts div{min-width:0;text-align:center;padding:2px 4px}
-.pn-counts div + div{border-left:1px solid #f3eaeb}
-.pn-counts b{display:block;font-size:15px;line-height:1.2;color:var(--ink)}
-.pn-counts small{display:block;margin-top:3px;font-size:10px;font-weight:700;letter-spacing:.2px;color:var(--muted)}
+.pn-counts div + div{border-left:0}
+.pn-counts div:nth-child(3){border-left:1px solid #f3eaeb}
+.pn-counts b{display:block;font-size:23px;line-height:1.05;font-weight:800;color:var(--ink)}
+.pn-counts small{display:block;margin-top:5px;font-size:11px;font-weight:700;letter-spacing:.2px;color:var(--muted)}
+.pn-count-icon{display:flex;align-items:center;justify-content:flex-start;padding:0!important}
+.pn-count-icon .ic{position:relative;width:50px;height:50px;flex-shrink:0;border-radius:16px;background:var(--pn-red-l);display:flex;align-items:center;justify-content:center}
+.pn-count-icon .ic svg{width:23px;height:23px;stroke:var(--pn-red-d);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 /* Alerts on/off, inside the summary card. */
 .pn-alert{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:13px;border-top:1px solid #f4e7e8}
@@ -277,12 +281,13 @@
 }
 .pn-emp-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .pn-emp-pill.off{background:#f1f2f4;color:#6b7280}
-.pn-emp-stats{position:relative;z-index:2;display:flex;margin-top:16px;padding-top:14px;border-top:1px solid #eef0f3}
-.pn-emp-stats div{flex:1;min-width:0}
-.pn-emp-stats div + div{padding-left:16px;border-left:1px solid #eef0f3}
-.pn-emp-stats b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pn-emp-stats small{display:block;font-size:10px;font-weight:600;letter-spacing:.2px;color:var(--muted);margin-top:3px}
-.pn-emp-added{position:relative;z-index:2;margin-top:12px;font-size:10.5px;color:var(--muted)}
+.pn-employee-sheet{padding:10px 18px calc(28px + env(safe-area-inset-bottom))}
+.pn-modal-person{margin:0;padding:15px 15px 16px;border-radius:18px}
+.pn-modal-person .pn-emp-top .av{width:48px;height:48px;font-size:15px}
+.pn-modal-person .pn-emp-top b{font-size:16px}
+.pn-employee-actions{margin-top:16px}
+.pn-employee-actions .btn{height:50px}
+.pn-modal-cancel{display:block;margin:12px auto 0;padding:7px 18px;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 
 .pn-about{padding:4px 16px}
 .pn-about-row{display:flex;gap:12px;align-items:flex-start;padding:13px 0}
