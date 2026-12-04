@@ -167,6 +167,9 @@
           if (navigator.share) navigator.share({ title: 'Loan repayment receipt', text: text }).catch(function () {});
           else CM.copy(text, 'Repayment details');
         };
+        /* Quick repayment hid the amount form; reveal the screen now that it
+           contains the completed repayment result. */
+        document.documentElement.classList.remove('quick-repay');
       } });
     }, 250);
   };
