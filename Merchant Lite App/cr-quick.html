@@ -115,6 +115,7 @@
   $('backBtn').innerHTML = I.back;
   CR.helpButton($('helpBtn'));
   $('stockScan').innerHTML = CR.PICON.qr;
+  if (!CR.state.termLoanScopeAccepted) { location.replace('cr-scope.html?next=cr-quick.html'); return; }
   if (!CR.state.credit) { location.replace('cr-activate.html'); return; }
 
   /* Tabs choose which offers Quick Apply looks at. */

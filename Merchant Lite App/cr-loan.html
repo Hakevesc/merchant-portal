@@ -74,7 +74,9 @@
   $('moreBtn').querySelector('svg').style.cssText = 'fill:#1a1a1a;stroke:none';
   $('acctIco').innerHTML = I.info;
   $('helpIco').innerHTML = I.alert;
-  var l = CR.loan(new URLSearchParams(location.search).get('id'));
+  var loanId = new URLSearchParams(location.search).get('id');
+  if (!CR.state.termLoanScopeAccepted) { location.replace('cr-scope.html?next=' + encodeURIComponent('cr-loan.html?id=' + (loanId || ''))); return; }
+  var l = CR.loan(loanId);
   if (!l) { location.replace('cr-home.html'); return; }
   /* ⋮ menu: account details and help. */
   $('moreBtn').onclick = function () { CM.openSheet('moreSheet'); };

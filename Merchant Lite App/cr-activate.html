@@ -78,6 +78,7 @@
   var I = CM.ICON;
   document.getElementById('backBtn').innerHTML = I.back;
   CR.helpButton(document.getElementById('helpBtn'));
+  if (!CR.state.termLoanScopeAccepted) { location.replace('cr-scope.html?next=cr-activate.html'); return; }
   if (CR.state.credit) { location.replace('cr-home.html'); return; }
 
   document.getElementById('termsLink').onclick = function (e) { e.preventDefault(); CM.openSheet('termsSheet'); };

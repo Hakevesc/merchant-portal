@@ -115,6 +115,7 @@
   document.getElementById('quickBtn').innerHTML = CR.PICON.bolt + 'Quick Apply';
   document.getElementById('helpIco').innerHTML = I.info;
   document.getElementById('outIco').innerHTML = I.x;
+  if (!S.termLoanScopeAccepted) { location.replace('cr-scope.html?next=cr-home.html'); return; }
   if (!S.credit) { location.replace('cr-activate.html'); return; }
   if (!S.scored) { location.replace('cr-scoring.html'); return; }
 

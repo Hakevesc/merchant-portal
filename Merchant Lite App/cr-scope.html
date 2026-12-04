@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Term Loan permissions</title>
+<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cr.css?v=6">
+<style>
+  html{background:linear-gradient(145deg,#e8343e 0%,#a81520 100%)}
+  body,.phone-scroll{background:#fff}
+  .scope-head .header-title{grid-column:1/-1;grid-row:1;position:absolute;left:50%;transform:translateX(-50%);margin:0;text-align:center;font-size:15px;font-weight:600;letter-spacing:0;color:var(--ink);white-space:nowrap}
+  .scope-content{padding:10px 20px 130px}
+  .scope-app{margin:0 0 20px}
+  .scope-icon{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--red) 0%,var(--red-d) 100%);color:#fff;box-shadow:0 5px 14px rgba(196,30,42,.23)}
+  .scope-icon svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .scope-app h1{font-size:25px;line-height:1.2;font-weight:800;margin-top:12px;color:#15171b}
+  .scope-copy{font-size:14.5px;line-height:1.5;color:#555d68;margin-top:9px}
+  .scope-label{font-size:13px;font-weight:800;color:#20232a;margin:21px 0 10px}
+  .scope-card{border:1px solid #e7e9ed;border-radius:16px;background:#fff;padding:6px 12px}
+  .scope-row{min-height:50px;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;color:#22252b}
+  .scope-row+.scope-row{border-top:1px solid #f0f1f3}
+  .scope-row .ico{flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:#fff0f1;color:var(--red-d);display:flex;align-items:center;justify-content:center}
+  .scope-row svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .scope-footer{padding:12px 16px;background:#fff;box-shadow:0 -8px 18px -14px rgba(15,23,42,.24)}
+  .scope-footer .btn{height:52px;border-radius:12px;font-size:14px;letter-spacing:0;text-transform:none}
+  .scope-footer .btn-ghost{color:#272a30;border-color:#e4e6ea}
+  .scope-footer .btn-accept{background:linear-gradient(135deg,var(--red) 0%,var(--red-d) 100%);color:#fff;box-shadow:0 6px 14px rgba(196,30,42,.26)}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header scope-head">
+    <button class="icon-btn" id="backBtn" aria-label="Back"></button>
+    <div class="header-title">Term Loan</div>
+  </div>
+  <main class="scope-content">
+    <section class="scope-app" aria-labelledby="scopeTitle">
+      <div class="scope-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></div>
+      <h1 id="scopeTitle">M-PESA Term Loan</h1>
+      <p class="scope-copy">To access the Term Loan service, please allow M-PESA to share the following personal details with participating lenders.</p>
+    </section>
+    <div class="scope-label">Information to be shared</div>
+    <div class="scope-card" role="list" aria-label="Personal details requested">
+      <div class="scope-row" role="listitem"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span>First name</div>
+      <div class="scope-row" role="listitem"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h9M5 17h14"/></svg></span>Middle name</div>
+      <div class="scope-row" role="listitem"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span>Last name</div>
+      <div class="scope-row" role="listitem"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.8" width="10" height="18.4" rx="2"/><path d="M10 5.8h4M11 18h2"/></svg></span>Mobile number</div>
+      <div class="scope-row" role="listitem"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6 15a3.2 3.2 0 0 1 6 0M14 9h4M14 13h4"/></svg></span>User ID &amp; ID Number</div>
+    </div>
+  </main>
+</div>
+<div class="footer scope-footer"><div class="btn-row"><button class="btn btn-ghost" id="rejectBtn">Reject</button><button class="btn btn-accept" id="acceptBtn">Accept</button></div></div>
+<div class="gesture-bar"></div>
+<script src="cm.js?v=6"></script>
+<script src="cr.js?v=6"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var next = params.get('next') || (CR.state.credit ? 'cr-home.html' : 'cr-activate.html');
+  var safeNext = /^(cr-home\.html|cr-activate\.html|cr-quick\.html|cr-loan\.html\?id=[A-Za-z0-9_-]+)$/.test(next)
+    ? next : (CR.state.credit ? 'cr-home.html' : 'cr-activate.html');
+  $('backBtn').innerHTML = CM.ICON.back;
+  function leave() { location.href = 'cr-menu.html'; }
+  if (CR.state.termLoanScopeAccepted) { location.replace(safeNext); return; }
+  $('backBtn').onclick = leave;
+  $('rejectBtn').onclick = leave;
+  $('acceptBtn').onclick = function () {
+    CR.state.termLoanScopeAccepted = true;
+    CR.save();
+    location.href = safeNext;
+  };
+})();
+</script>
+</body>
+</html>
