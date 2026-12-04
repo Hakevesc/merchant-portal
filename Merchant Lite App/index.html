@@ -739,5 +739,39 @@ body.sheet-open .phone-scroll{overflow:hidden}
 <div class="gesture-bar"></div>
 
 <script src="tx.js?v=6"></script>
+<script>
+(function () {
+  var carousel = document.querySelector('.promo-carousel');
+  var track = carousel && carousel.querySelector('.promo-track');
+  var slides = track ? Array.prototype.slice.call(track.children) : [];
+  if (!carousel || slides.length < 2) return;
+
+  var index = 0, timer;
+  function schedule() {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(advance, 5000);
+  }
+  function nearestSlide() {
+    var left = carousel.getBoundingClientRect().left + 14, best = 0, distance = Infinity;
+    slides.forEach(function (slide, i) {
+      var d = Math.abs(slide.getBoundingClientRect().left - left);
+      if (d < distance) { distance = d; best = i; }
+    });
+    index = best;
+  }
+  function advance() {
+    index = (index + 1) % slides.length;
+    var left = carousel.scrollLeft + slides[index].getBoundingClientRect().left -
+      carousel.getBoundingClientRect().left - 14;
+    carousel.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    schedule();
+  }
+  carousel.addEventListener('scroll', function () {
+    nearestSlide();
+    schedule();
+  }, { passive: true });
+  schedule();
+})();
+</script>
 </body>
 </html>
