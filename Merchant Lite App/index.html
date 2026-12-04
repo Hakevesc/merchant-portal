@@ -122,6 +122,7 @@ body{
 }
 .b-grid{display:flex}
 .b-col{flex:1;min-width:0}
+.balance-card .b-grid>.b-col:last-child{flex:0 0 94px;padding-right:10px}
 .b-label{
   font-size:11px;
   color:#9b9b9b;
@@ -166,11 +167,17 @@ body{
   background:#d32b22;
   box-shadow:0 3px 10px rgba(0,0,0,.10);
 }
-.promo-carousel{margin-top:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.promo-wrap{position:relative;margin-top:16px}
+.promo-carousel{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .promo-carousel::-webkit-scrollbar{display:none}
 .promo-track{display:flex;gap:10px;width:100%;padding:0 14px}
 .promo-track>.winner-banner{flex:0 0 calc(100% - 48px);width:calc(100% - 48px);margin:0;scroll-snap-align:start}
+.promo-indicators{position:absolute;z-index:8;right:74px;bottom:10px;display:flex;align-items:center;gap:6px}
+.promo-indicators button{width:7px;height:7px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.58);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:pointer}
+.promo-indicators button.on{width:18px;background:#fff}
+.promo-indicators button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .save-promo{display:block;color:#fff;text-decoration:none;background:linear-gradient(125deg,#08794c 0%,#139b60 55%,#22ad70 100%)}
+.credit-promo{background:linear-gradient(125deg,#762237 0%,#b62236 55%,#db3738 100%)}
 .save-promo:focus-visible{outline:3px solid #f4c643;outline-offset:-5px}
 .save-promo:after{content:'';position:absolute;right:-43px;top:-62px;width:190px;height:190px;border:1px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:0 0 0 16px rgba(255,255,255,.05),0 0 0 34px rgba(255,255,255,.04)}
 .save-content{position:relative;z-index:3;width:76%;padding:21px 18px}
@@ -513,7 +520,7 @@ body.sheet-open .phone-scroll{overflow:hidden}
             </svg>
           </div>
         </div>
-        <div class="b-col" style="flex:0 0 86px">
+        <div class="b-col">
           <div class="b-label">Credit Limit</div>
           <div class="b-value small reward" onclick="window.location.href='cr-home.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter')window.location.href='cr-home.html'">
             <span class="b-amt">50,000<small class="b-unit">ETB</small></span>
@@ -529,9 +536,12 @@ body.sheet-open .phone-scroll{overflow:hidden}
           <div class="b-label">Mekoya Balance</div>
           <div class="b-value small"><span class="b-amt">100.00<small class="b-unit">ETB</small></span></div>
         </div>
-        <div class="b-col" style="flex:0 0 86px">
-          <div class="b-label">Commission</div>
-          <div class="b-value small"><span class="b-amt">0.00<small class="b-unit">ETB</small></span></div>
+        <div class="b-col">
+          <div class="b-label">Loyalty Points</div>
+          <div class="b-value small reward" onclick="window.location.href='8.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter')window.location.href='8.html'">
+            <span class="b-amt">20<small class="b-unit">Point</small></span>
+            <svg class="chev" viewBox="0 0 10 16" fill="none" stroke="#2b2b2b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l6 6-6 6"/></svg>
+          </div>
         </div>
       </div>
     </div>
@@ -542,7 +552,7 @@ body.sheet-open .phone-scroll{overflow:hidden}
           <div class="b-label">Printing Account Balance</div>
           <div class="b-value"><span class="b-amt">2,605.00<small class="b-unit">ETB</small></span></div>
         </div>
-        <div class="b-col" style="flex:0 0 86px">
+        <div class="b-col">
           <div class="b-label">Credit Limit</div>
           <div class="b-value small reward" onclick="window.location.href='cr-home.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter')window.location.href='cr-home.html'">
             <span class="b-amt">50,000<small class="b-unit">ETB</small></span>
@@ -558,12 +568,9 @@ body.sheet-open .phone-scroll{overflow:hidden}
           <div class="b-label">Mekoya Balance</div>
           <div class="b-value small"><span class="b-amt">100.00<small class="b-unit">ETB</small></span></div>
         </div>
-        <div class="b-col" style="flex:0 0 86px">
-          <div class="b-label">Loyalty Points</div>
-          <div class="b-value small reward" onclick="window.location.href='8.html'" role="link" tabindex="0" onkeydown="if(event.key==='Enter')window.location.href='8.html'">
-            <span class="b-amt">20<small class="b-unit">Point</small></span>
-            <svg class="chev" viewBox="0 0 10 16" fill="none" stroke="#2b2b2b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l6 6-6 6"/></svg>
-          </div>
+        <div class="b-col">
+          <div class="b-label">Commission</div>
+          <div class="b-value small"><span class="b-amt">0.00<small class="b-unit">ETB</small></span></div>
         </div>
       </div>
     </div>
@@ -572,6 +579,7 @@ body.sheet-open .phone-scroll{overflow:hidden}
 </div>
 
 <!-- ===== Home promotions ===== -->
+<div class="promo-wrap">
 <div class="promo-carousel" aria-label="Home promotions">
 <div class="promo-track">
 <div class="winner-banner">
@@ -606,6 +614,21 @@ body.sheet-open .phone-scroll{overflow:hidden}
   </svg></div>
   <div class="save-content"><span class="save-badge">M-PESA SAVINGS</span><div class="save-title">CREATE &amp; SAVE</div><div class="save-copy">Set a goal today and grow your business savings, one step at a time.</div><span class="save-cta">START SAVING&nbsp; →</span></div>
 </a>
+<a class="winner-banner save-promo credit-promo" href="cr-menu.html" aria-label="Explore business credit">
+  <div class="save-art" aria-hidden="true"><svg viewBox="0 0 140 140" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="77" cy="69" r="60" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.15)"/>
+    <rect x="33" y="48" width="73" height="52" rx="9" fill="rgba(255,255,255,.16)"/>
+    <path d="M34 62h72M49 78h24M49 88h14"/><circle cx="94" cy="84" r="9" fill="rgba(255,255,255,.18)"/><path d="M94 79v10m-5-5h10"/>
+    <path d="M24 111h92" stroke="rgba(255,255,255,.38)"/>
+  </svg></div>
+  <div class="save-content"><span class="save-badge">BUSINESS CREDIT</span><div class="save-title">CREDIT FOR BUSINESS</div><div class="save-copy">Explore stock and working capital options for your business.</div><span class="save-cta">EXPLORE CREDIT&nbsp; →</span></div>
+</a>
+</div>
+</div>
+<div class="promo-indicators" role="group" aria-label="Choose home promotion">
+  <button type="button" class="on" data-promo-index="0" aria-label="Show promotion 1" aria-current="true"></button>
+  <button type="button" data-promo-index="1" aria-label="Show promotion 2" aria-current="false"></button>
+  <button type="button" data-promo-index="2" aria-label="Show promotion 3" aria-current="false"></button>
 </div>
 </div>
 
@@ -747,9 +770,18 @@ body.sheet-open .phone-scroll{overflow:hidden}
   var carousel = document.querySelector('.promo-carousel');
   var track = carousel && carousel.querySelector('.promo-track');
   var slides = track ? Array.prototype.slice.call(track.children) : [];
+  var dots = carousel && carousel.parentElement
+    ? Array.prototype.slice.call(carousel.parentElement.querySelectorAll('[data-promo-index]')) : [];
   if (!carousel || slides.length < 2) return;
 
   var index = 0, timer;
+  function paintDots() {
+    dots.forEach(function (dot, i) {
+      var active = i === index;
+      dot.classList.toggle('on', active);
+      dot.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+  }
   function schedule() {
     window.clearTimeout(timer);
     timer = window.setTimeout(advance, 5000);
@@ -761,14 +793,26 @@ body.sheet-open .phone-scroll{overflow:hidden}
       if (d < distance) { distance = d; best = i; }
     });
     index = best;
+    paintDots();
   }
   function advance() {
     index = (index + 1) % slides.length;
+    paintDots();
     var left = carousel.scrollLeft + slides[index].getBoundingClientRect().left -
       carousel.getBoundingClientRect().left - 14;
     carousel.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
     schedule();
   }
+  dots.forEach(function (dot) {
+    dot.onclick = function () {
+      index = Math.min(slides.length - 1, +dot.dataset.promoIndex);
+      paintDots();
+      var left = carousel.scrollLeft + slides[index].getBoundingClientRect().left -
+        carousel.getBoundingClientRect().left - 14;
+      carousel.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      schedule();
+    };
+  });
   carousel.addEventListener('scroll', function () {
     nearestSlide();
     schedule();
