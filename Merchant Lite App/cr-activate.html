@@ -64,7 +64,7 @@
   var I = CM.ICON, consentKey = 'cr_terms_consent_activation';
   document.getElementById('backBtn').innerHTML = I.back;
   CR.helpButton(document.getElementById('helpBtn'));
-  if (!CR.state.termLoanScopeAccepted) { location.replace('cr-scope.html?next=cr-activate.html'); return; }
+  /* Scope step skipped for now (cr-scope.html kept). */ // if (!CR.state.termLoanScopeAccepted) { location.replace('cr-scope.html?next=cr-activate.html'); return; }
   if (CR.state.credit) { location.replace('cr-home.html'); return; }
 
   document.getElementById('termsLink').href = 'cr-terms.html?next=activate';

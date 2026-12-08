@@ -142,6 +142,11 @@
         '<div class="kv"><span>Access fee</span><b>' + pct(o.access) + '</b></div><div class="kv"><span>Daily fee</span><b>' + pct(o.daily) + '</b></div>' +
         '<div class="kv"><span>Late penalty / day</span><b>' + pct(CR.PENALTY) + '</b></div><div class="kv"><span>Instalments</span><b>' + (o.inst || 1) + '</b></div></div></div></div>';
   }
+  /* Available credit and score at the top. */
+  var sc = CR.score ? CR.score() : CR.SCORE;
+  $('availAmt').innerHTML = CM.money(CR.available()) + ' <small style="font-size:11px;font-weight:700;color:var(--muted)">ETB</small>';
+  $('availScore').textContent = sc == null ? 'No score yet' : 'Score ' + sc + ' · ' + CR.band(sc)[2];
+  $('availScore').classList.toggle('off', sc == null);
   render();
 })();
 </script>
