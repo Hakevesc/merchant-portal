@@ -82,8 +82,9 @@
   $('penaltyNote').textContent = pct(CR.PENALTY);
   $('offerCard').innerHTML = '<div class="offer-top">' + CM.bankAv(l, true) + '<b>' + o.name +
     '<small class="muted" style="display:block;font-size:11px;font-weight:600">' + l.bank + ' · ' + CR.PRODUCTS[o.product].name + '</small></b></div>' +
-    '<div class="offer-grid"><div>CREDIT LIMIT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
-    '<div>FEES<strong>' + CR.feeLabel(o) + '</strong></div><div>INSTALMENTS<strong>' + (o.inst || 1) + '</strong></div></div>';
+    /* Instalments show in the repayment schedule below, so only limit and fees here. */
+    '<div class="offer-grid" style="grid-template-columns:1fr 1fr"><div>CREDIT LIMIT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
+    '<div>FEES<strong>' + CR.feeLabel(o) + '</strong></div></div>';
 
   /* A period choice only when the offer has more than one. */
   var periods = o.periods || [o.days];
