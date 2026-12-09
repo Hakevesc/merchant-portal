@@ -37,7 +37,11 @@ window.CO = (function () {
     var n = 0; for (var i = 0; i < code.length; i++) n = (n * 7 + +code[i]) % 997;
     var amount = [500, 1000, 1500, 2000, 2500, 3000, 5000][n % 7];
     var phone = '09' + code.slice(0, 8);
-    return { amount: amount, phone: phone, name: TX.personName(phone) || 'Selam Haile', ref: 'V' + code.slice(2), short: code === '33333333' };
+    var how = kind === 'nonreg' ? 'Sent by an M-PESA customer' : (+code[7] % 2 ? 'Location · near your shop' : 'Short code · ' + MERCHANT.biz);
+    var left = 1 + n % 23, exp = new Date(Date.now() + left * 3600000);
+    var expires = 'Today ' + exp.toTimeString().slice(0, 5) + ' (' + left + ' h left)';
+    if (exp.getDate() !== new Date().getDate()) expires = 'Tomorrow ' + exp.toTimeString().slice(0, 5) + ' (' + left + ' h left)';
+    return { amount: amount, phone: phone, name: TX.personName(phone) || 'Selam Haile', ref: 'V' + code.slice(2), short: code === '33333333', how: how, expires: expires };
   }
 
   function initials(n) { return TX.initials(n); }

@@ -345,7 +345,7 @@
   /* Upcoming payments */
   var upEl = document.getElementById('upcomingList');
   if (!active.length) {
-    upEl.innerHTML = '<div class="up-empty">No upcoming payments. Tap <b>Term Loan</b> to explore offers.</div>';
+    upEl.innerHTML = '<div class="up-empty">No upcoming payments. Tap <b>Term Loan</b> to see your credit and offers.</div>';
   } else {
     var MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
     upEl.innerHTML = active.slice(0, 4).map(function (l) {

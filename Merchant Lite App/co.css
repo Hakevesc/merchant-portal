@@ -5,7 +5,7 @@ body,.phone-scroll{background:#fff}
 .page{padding:0 16px 130px}
 
 /* ---- Red top with the merchant ---- */
-.co-hero{position:relative;height:270px;margin-bottom:-96px;padding:14px 16px 0;color:#fff;text-align:center;overflow:hidden;
+.co-hero{position:relative;height:282px;margin-bottom:-72px;padding:14px 16px 0;color:#fff;text-align:center;overflow:hidden;
   background:radial-gradient(120% 130% at 18% 0%,#e42a20 0%,#d01c1a 42%,#b81217 78%,#a5101a 100%)}
 .co-hero::after{content:'';position:absolute;inset:0;pointer-events:none;background:url('assets/mpesa-pattern.png') no-repeat right -30px top -40px;background-size:auto 250px;
   -webkit-mask-image:linear-gradient(100deg,transparent 2%,rgba(0,0,0,.45) 24%,#000 58%);mask-image:linear-gradient(100deg,transparent 2%,rgba(0,0,0,.45) 24%,#000 58%)}
@@ -98,3 +98,5 @@ body,.phone-scroll{background:#fff}
 .co-hist .h .av{width:36px;height:36px;border-radius:50%;background:var(--red-l);color:var(--red-d);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .co-hist .h .tx{flex:1;min-width:0} .co-hist b{display:block;font-size:12.5px} .co-hist small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .co-hist .a{text-align:right;font-size:12.5px;font-weight:800;color:var(--green-d)} .co-hist .a small{font-weight:600}
+
+.co-code input::placeholder{letter-spacing:normal;font-size:15px}

@@ -6,9 +6,9 @@
 <title>Cash In / Cash Out</title>
 <link rel="stylesheet" href="cm.css?v=7">
 <link rel="stylesheet" href="cr.css?v=7">
-<link rel="stylesheet" href="co.css?v=1">
+<link rel="stylesheet" href="co.css?v=3">
 <style>/* Short red top: it ends behind the balance card, not behind the section label. */
-.co-hero{height:252px;margin-bottom:-58px}
+.co-hero{height:252px;margin-bottom:-46px}
 /* Balance card: same design as the home screen balance card. */
 .balance-card{position:relative;z-index:2;background:#fff;border-radius:14px;padding:12px 15px 13px;box-shadow:0 6px 16px rgba(0,0,0,.10)}
 .b-grid{display:flex}.b-col{flex:1;min-width:0}.b-grid>.b-col:last-child{flex:0 0 112px;padding-right:4px}
@@ -35,6 +35,9 @@
 .co-row .tx .how{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .co-row .tx .how span{padding:3px 8px;border-radius:8px;background:#f4f5f7;font-size:10.5px;font-weight:600;color:#4b5563}
 .co-row .chev{align-self:center}
+.btn-red{display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(135deg,#e8343e 0%,#c41e2a 100%);color:#fff;box-shadow:0 8px 18px rgba(196,30,42,.28)}
+.btn-red svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn-red:disabled{opacity:.5;box-shadow:none}
 </style>
 </head>
 <body>
@@ -62,12 +65,13 @@
     <div id="list"></div>
   </div>
 </div>
+<div class="footer" id="foot"></div>
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=7"></script>
 <script src="cr.js?v=7"></script>
 <script src="tx.js?v=7"></script>
-<script src="co.js?v=1"></script>
+<script src="co.js?v=2"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -107,17 +111,17 @@
   }
   var TABS = {
     in: {
+      main: ['co-flow.html?f=ci-qr', 'scan', 'Scan Customer QR'],
       intro: '<b>Cash In (deposit):</b> the customer gives you cash and you send the same amount to their M-PESA wallet from your working account.',
       rows: [
-        ['co-flow.html?f=ci-qr', 'scan', false, 'Scan customer QR', 'The customer opens Cash In on the M-PESA app and shows a QR. Scan it to get their number. If the QR has an amount it fills in; if not, type the amount you agreed.', ['Scan QR', 'Check amount', 'PIN']],
         ['co-flow.html?f=ci-msisdn', 'phone', false, 'Customer mobile number', 'The usual way. Type the customer\u2019s M-PESA number and the amount, check their name, then confirm with your PIN.', ['Number', 'Amount', 'PIN']],
         ['co-flow.html?f=ci-voucher', 'ticket', false, 'Customer voucher', 'The customer made a Cash-In voucher on their app (by short code or nearby agent). Enter the 8-digit code to see their name and amount. Vouchers last 24 hours.', ['Voucher code', 'Check', 'PIN'], true]
       ]
     },
     out: {
+      main: ['co-qr.html', 'qr', 'Show My QR'],
       intro: '<b>Cash Out (withdrawal):</b> the customer sends money from their M-PESA wallet to your working account and you give them the same amount in cash.',
       rows: [
-        ['co-qr.html', 'qr', true, 'Show my QR', 'Show your QR (or the printed EthSwitch QR). The customer scans it with Cash-Out scan, enters the amount and their PIN. You get a notice, check it, then give the cash. Payments to your business number arrive here too.', ['Show QR', 'Notice', 'Give cash']],
         ['co-flow.html?f=co-voucher', 'ticket', true, 'Customer voucher', 'The customer made a withdrawal voucher near your shop. Enter the code to see their name and amount. Their wallet is charged only when you confirm.', ['Voucher code', 'Check cash', 'PIN'], true],
         ['co-flow.html?f=co-nonreg', 'user', true, 'Non-registered customer', 'For someone without M-PESA who was sent money with a withdrawal voucher. Enter the code to see the amount, confirm, then give the cash. Works like *727#.', ['Voucher code', 'Amount', 'PIN'], true]
       ]
@@ -128,6 +132,9 @@
     tab = t;
     document.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
     $('list').innerHTML = TABS[t].rows.map(function (r) { return row.apply(null, r); }).join('');
+    var m = TABS[t].main;
+    $('foot').innerHTML = '<button class="btn btn-red" id="mainBtn"' + (off ? ' disabled' : '') + '>' + IC[m[1]] + m[2] + '</button>';
+    $('mainBtn').onclick = function () { location.href = m[0]; };
     document.querySelectorAll('[data-href]').forEach(function (b) { b.onclick = function () { if (!off) location.href = b.dataset.href; }; });
   }
   document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { show(b.dataset.tab); }; });

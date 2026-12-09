@@ -6,7 +6,7 @@
 <title>Cash In / Cash Out</title>
 <link rel="stylesheet" href="cm.css?v=7">
 <link rel="stylesheet" href="cr.css?v=7">
-<link rel="stylesheet" href="co.css?v=1">
+<link rel="stylesheet" href="co.css?v=3">
 </head>
 <body>
 <div class="phone-scroll"><div id="view"></div></div>
@@ -16,7 +16,7 @@
 <script src="cm.js?v=7"></script>
 <script src="cr.js?v=7"></script>
 <script src="tx.js?v=7"></script>
-<script src="co.js?v=1"></script>
+<script src="co.js?v=2"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -64,7 +64,7 @@
         if (v.code.length === 8) {
           var r = CO.voucher(v.code, f === 'co-nonreg' ? 'nonreg' : 'reg');
           if (r.err) v.vErr = r.err;
-          else { v.amount = r.amount; v.phone = r.phone; v.ref = r.ref; v.name = f === 'co-nonreg' ? 'Non-registered customer' : r.name; v.short = r.short; }
+          else { v.amount = r.amount; v.phone = r.phone; v.ref = r.ref; v.how = r.how; v.expires = r.expires; v.name = f === 'co-nonreg' ? 'Non-registered customer' : r.name; v.short = r.short; }
         }
         check();
       };
@@ -76,9 +76,9 @@
   /* Who / what was found, plus the rule checks (PRD 6, 8, 9). */
   function check() {
     var who = '', err = '';
-    if (v.name && f !== 'co-nonreg') who = '<div class="co-pick"><span class="av">' + TX.initials(v.name) + '</span><span class="tx"><b>' + v.name + '</b><small>' + TX.fmtMsisdn(v.phone) + (v.src === 'qr' ? ' · from QR' : v.code ? '' : ' · M-PESA') + '</small></span>' +
+    if (v.name && f !== 'co-nonreg') who = '<div class="co-pick"><span class="av">' + TX.initials(v.name) + '</span><span class="tx"><b>' + v.name + '</b><small>' + TX.fmtMsisdn(v.phone) + (v.src === 'qr' ? ' · from QR' : v.code ? '<br>' + v.how : ' · M-PESA') + '</small></span>' +
       (v.code && v.amount ? '<b style="font-size:14px">' + CM.money(v.amount) + ' ETB</b>' : '') + '</div>';
-    if (f === 'co-nonreg' && v.amount) who = '<div class="co-pick"><span class="av">NR</span><span class="tx"><b>' + CM.money(v.amount) + ' ETB</b><small>Reference ' + v.ref + '</small></span></div>';
+    if (f === 'co-nonreg' && v.amount) who = '<div class="co-pick"><span class="av">NR</span><span class="tx"><b>' + CM.money(v.amount) + ' ETB</b><small>Reference ' + v.ref + '<br>Valid until ' + v.expires + '</small></span></div>';
     if ($('who')) $('who').innerHTML = who;
     if (v.vErr) err = v.vErr;
     else if (f === 'ci-msisdn' && $('phone') && $('phone').value.replace(/\D/g, '').length === 9 && !v.name) err = 'This number is not registered on M-PESA.';
@@ -96,7 +96,7 @@
     var r = [];
     if (f === 'co-nonreg') r.push(['Customer', 'Non-registered customer'], ['Reference', v.ref]);
     else r.push(['Customer name', v.name.toUpperCase()], ['Phone number', '+251 ' + TX.fmtMsisdn(v.phone).slice(1), f === 'ci-msisdn' ? 'phone' : '']);
-    if (v.code) r.push(['Voucher code', v.code.replace(/^(\d{4})(\d{4})$/, '$1 $2'), 'code']);
+    if (v.code) r.push(['Voucher code', v.code.replace(/^(\d{4})(\d{4})$/, '$1 $2'), 'code'], ['Voucher made by', v.how], ['Valid until', v.expires]);
     if (f === 'ci-qr') r.push(['Source', 'Customer QR' + (v.fixed ? ' (amount set by customer)' : '')]);
     r.push(['Amount', CM.money(v.amount) + ' ETB', (f === 'ci-msisdn' || (f === 'ci-qr' && !v.fixed)) ? 'amount' : '', 'big']);
     r.push([IN ? 'Paid from' : 'Paid to', 'Working account · ' + CO.MERCHANT.biz]);
@@ -125,7 +125,7 @@
     var r = [['Amount', CM.money(v.amount) + ' ETB', '', IN ? 'big' : 'give']];
     if (f !== 'co-nonreg') r.push(['Customer name', v.name.toUpperCase()], ['Phone number', '+251 ' + TX.fmtMsisdn(v.phone).slice(1)]);
     else r.push(['Reference', v.ref]);
-    if (v.code) r.push(['Voucher', 'Redeemed']);
+    if (v.code) r.push(['Voucher', 'Redeemed · ' + v.how]);
     r.push(['Transaction ID', ref], ['Date and time', at], ['Working account balance', CM.money(S.balance) + ' ETB']);
     CO.resultView(view, {
       title: IN ? 'Cash In' : 'Cash Out', name: f === 'co-nonreg' ? null : v.name, rows: r, foot: foot,

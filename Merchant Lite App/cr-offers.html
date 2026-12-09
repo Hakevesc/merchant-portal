@@ -76,6 +76,9 @@
   var q = new URLSearchParams(location.search);
   var product = q.get('product') || 'wc', company = q.get('company');
   if (product === 'drive' || product === 'bnpl') { location.replace('soon.html?back=cr-home.html&what=' + encodeURIComponent(CR.PRODUCTS[product].title)); return; }
+  /* Older cached menus sent the Term Loan tile straight here. It now opens the
+     Credit main page, so those stale entries land there instead of Working Capital. */
+  if (product === 'wc' && /(^|\/)cr-menu\.html(\?|$)/.test(document.referrer || '')) { location.replace('cr-home.html'); return; }
   $('backBtn').innerHTML = I.back;
   $('backBtn').onclick = function () { location.href = product === 'fmcg' ? 'cr-companies.html' : 'cr-home.html'; };
   CR.helpButton($('helpBtn'));
@@ -135,9 +138,14 @@
      repay-in periods, the conditions folded away, and Apply. */
   function termCard(o, l) {
     var pct = function (r) { return (r * 100).toFixed(2).replace(/\.?0+$/, '') + '%'; };
+    var exDays = (o.periods || [o.days])[0];
+    var ex = Math.max(o.min, Math.min(10000, o.max, CR.available() || o.min));
+    var exQ = CR.quote(o, ex, exDays);
     return '<div class="offer tl-card"><div class="offer-top">' + CM.bankAv(l, true) + '<b>' + o.name + '<small>' + l.bank + '</small></b></div>' +
       '<div class="offer-grid"><div>CREDIT LIMIT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
       '<div>REPAY IN<strong>' + (o.periods || [o.days]).join(' / ') + ' days</strong></div><div>INSTALMENTS<strong>' + (o.inst || 1) + '</strong></div></div>' +
+      '<div class="tl-fee"><b>' + pct(o.access) + ' access</b><span>' + pct(o.daily) + '/day</span><span>Late ' + pct(CR.PENALTY) + '/day</span></div>' +
+      '<div class="tl-eg">e.g. <b>' + CM.money(ex).replace('.00', '') + ' ETB</b> over ' + exDays + ' days \u2192 <b>' + CM.money(exQ.total) + ' ETB</b> to repay</div>' +
       '<div class="tl-row"><button type="button" class="tl-toggle">Loan conditions<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' + '<button class="btn btn-primary tl-apply" data-apply="' + o.id + '">Apply</button>' + '</div><div class="tl-cond"><div class="kvs">' +
         '<div class="kv"><span>Access fee</span><b>' + pct(o.access) + '</b></div><div class="kv"><span>Daily fee</span><b>' + pct(o.daily) + '</b></div>' +
         '<div class="kv"><span>Late penalty / day</span><b>' + pct(CR.PENALTY) + '</b></div><div class="kv"><span>Instalments</span><b>' + (o.inst || 1) + '</b></div></div></div></div>';
