@@ -118,7 +118,7 @@
   function fields(f) {
     if (f === 'ci-msisdn') return '<div class="field-label">Phone number</div><div class="field" data-k="phoneF"><span class="prefix">+251</span><input data-k="phone" inputmode="numeric" autocomplete="off" placeholder="711 123 456"><button class="co-contact" type="button" data-k="contacts" aria-label="Contacts">' + PERSON_IC + '</button></div><div data-k="who"></div>' +
       '<div class="field-label">Amount</div><div class="field" data-k="amtF"><input data-k="amount" inputmode="decimal" autocomplete="off" placeholder="Enter Amount"><span class="suffix">ETB</span></div>';
-    return '<div class="field-label">' + (f === 'co-nonreg' ? 'Withdrawal voucher code' : 'Customer voucher code') + '</div><div class="field co-code" data-k="codeF"><input data-k="code" inputmode="numeric" autocomplete="off" placeholder="6-digit code" maxlength="6"><button class="co-contact" type="button" data-k="scan" aria-label="Scan voucher QR">' + SCAN_IC + '</button></div>' +
+    return '<div class="field-label">' + (f === 'co-nonreg' ? 'Withdrawal voucher code' : 'Customer voucher code') + '</div><div class="field co-code" data-k="codeF"><input data-k="code" inputmode="numeric" autocomplete="off" placeholder="6-digit code" maxlength="6">' + (f === 'co-nonreg' ? '' : '<button class="co-contact" type="button" data-k="scan" aria-label="Scan voucher QR">' + SCAN_IC + '</button>') + '</div>' +
       (f === 'co-voucher' ? '<div class="field-label">Customer mobile · last 3 digits</div><div class="field co-last3" data-k="last3F"><span class="prefix">+251 7•• ••• </span><input data-k="last3" inputmode="numeric" autocomplete="off" placeholder="000" maxlength="3"></div>' : '') +
       '<div data-k="who"></div>';
   }
@@ -183,7 +183,7 @@
     }
     if (el('code')) {
       el('code').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); s.code = this.value; check(); };
-      el('scan').onclick = function () {
+      if (el('scan')) el('scan').onclick = function () {
         CR.scanQR({ title: 'Scan voucher QR', sub: 'Point at the voucher QR on the customer’s phone.', typeLabel: 'Type the code instead',
           onType: function () { el('code').focus(); },
           onScan: function () { el('code').value = f === 'co-nonreg' ? '781234' : '152342'; el('code').oninput.call(el('code')); CM.toast('Voucher code scanned.'); if (el('last3')) el('last3').focus(); } });

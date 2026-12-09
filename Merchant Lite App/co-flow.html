@@ -36,7 +36,7 @@
     var html = '<div class="co-card">';
     if (f === 'ci-msisdn') html += '<div class="field-label">Phone number</div><div class="field" id="phoneField"><span class="prefix">+251</span><input id="phone" inputmode="numeric" autocomplete="off" placeholder="711 123 456"><button class="co-contact" type="button" aria-label="Contacts" id="contacts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg></button></div><div id="who"></div>';
     if (f === 'ci-qr') html += '<div class="field-label">Customer</div><div id="who"></div>';
-    if (/voucher|nonreg/.test(f)) html += '<div class="field-label">' + (f === 'co-nonreg' ? 'Withdrawal voucher code' : 'Customer voucher code') + '</div><div class="field co-code" id="codeField"><input id="code" inputmode="numeric" autocomplete="off" placeholder="6-digit code" maxlength="6"><button class="co-contact" type="button" aria-label="Scan voucher QR" id="scanCode"><svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/></svg></button></div>' +
+    if (/voucher|nonreg/.test(f)) html += '<div class="field-label">' + (f === 'co-nonreg' ? 'Withdrawal voucher code' : 'Customer voucher code') + '</div><div class="field co-code" id="codeField"><input id="code" inputmode="numeric" autocomplete="off" placeholder="6-digit code" maxlength="6">' + (f === 'co-nonreg' ? '' : '<button class="co-contact" type="button" aria-label="Scan voucher QR" id="scanCode"><svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/></svg></button>') + '</div>' +
       (f === 'co-voucher' ? '<div class="field-label">Customer mobile · last 3 digits</div><div class="field co-last3" id="last3Field"><span class="prefix">+251 7•• ••• </span><input id="last3" inputmode="numeric" autocomplete="off" placeholder="000" maxlength="3"></div>' : '') +
       '<div id="who"></div>';
     if (f === 'ci-msisdn' || f === 'ci-qr') html += '<div class="field-label">Amount</div><div class="field" id="amtField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Enter Amount"><span class="suffix">ETB</span></div>';
@@ -155,7 +155,9 @@
     var log = IN ? (CO.state.cashins = CO.state.cashins || []) : CO.state.cashouts;
     log.unshift({ phone: v.phone, name: v.name, amount: v.amount, via: v.code ? 'Voucher' : v.src === 'qr' ? 'QR scan' : 'Mobile number', ref: ref, at: at }); CO.save();
     var r = [['Amount', CM.money(v.amount) + ' ETB', '', IN ? 'big' : 'give']];
-    if (f !== 'co-nonreg') r.push(['Customer name', v.name.toUpperCase()], ['Phone number', '+251 ' + TX.fmtMsisdn(v.phone).slice(1)]);
+    /* Voucher receipts hide the customer's number: +251 7** *** 342. */
+    var shownPhone = v.code ? '+251 ' + v.phone.charAt(1) + '** *** ' + v.phone.slice(-3) : '+251 ' + TX.fmtMsisdn(v.phone).slice(1);
+    if (f !== 'co-nonreg') r.push(['Customer name', v.name.toUpperCase()], ['Phone number', shownPhone]);
     else r.push(['Reference', v.ref]);
     if (v.code) r.push(['Voucher', 'Redeemed · ' + v.how]);
     r.push(['Transaction ID', ref], ['Date and time', at], ['Working account balance', CM.money(S.balance) + ' ETB']);
