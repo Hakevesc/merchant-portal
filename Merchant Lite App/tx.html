@@ -6,7 +6,7 @@
 <title>Transact</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=12">
+<link rel="stylesheet" href="tx.css?v=13">
 </head>
 <body class="txf">
 <div class="phone-scroll">
@@ -74,7 +74,10 @@
         ? '<div class="tx-label ap-phone-title">Mobile number</div><div class="ap-phone-row">' + phoneControl + '<button type="button" class="ap-other" id="otherContact"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 6.5a3 3 0 0 1 0 5.8M17 15a4.5 4.5 0 0 1 3.5 4"/></svg>Other</button></div><div id="phoneInfo"></div>'
       : '<div class="tx-label">' + T.phoneLabel + '</div>' + phoneControl + '<div id="phoneInfo"></div>';
     }
-    if (f === 'amount') {
+    if (f === 'amount' && !isAirtimePackage) {
+      html += '<div class="field-label tx-amt-label">Amount</div>' +
+        '<div class="field" id="amtField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Enter Amount" aria-label="Amount in ETB"><span class="suffix">ETB</span></div><div id="amtNote"></div>';
+    } else if (f === 'amount') {
       var presetList = isAirtimePackage ? [5, 10, 15, 25, 50, 100, 250, 500, 1000] : T.presets;
       html += '<div class="tx-label">' + (isAirtimePackage ? 'Select amount' : 'Amount') + limits() + '</div>' +
         (presetList ? '<div class="presets' + (isAirtimePackage ? ' ap-presets' : '') + '" id="presets">' + presetList.map(function (p) { return '<button type="button" data-p="' + p + '">' + (isAirtimePackage ? '<span>' + p + '<small>ETB</small></span>' : CM.money(p).replace('.00', '')) + '</button>'; }).join('') + '</div>' : '') +
@@ -247,7 +250,8 @@
       var feeText = fee ? 'Fee <b>' + CM.money(fee) + ' ETB</b>'
         : charges ? 'Fee from <b>' + CM.money(T.fee(T.min)) + ' ETB</b>' : 'No fee';
       $('amtNote').innerHTML = bad ? '<div class="field-note error">' + p + '</div>'
-        : '<div class="tx-fee"><span>' + feeText + '</span><span>Balance <b>' + CM.money(S.balance) + ' ETB</b></span></div>';
+        : isAirtimePackage ? '<div class="tx-fee"><span>' + feeText + '</span><span>Balance <b>' + CM.money(S.balance) + ' ETB</b></span></div>'
+        : '<div class="field-note">' + feeText + ' \u00b7 Min ' + CM.money(T.min).replace('.00', '') + ', max ' + CM.money(T.max).replace('.00', '') + ' ETB</div>';
     }
     var ready = !p && (!has('phone') || v.name) && (!has('package') || v.pkg) && (!has('agent') || v.agentName) &&
       (!has('bank') || v.bank) && (!has('account') || v.acctName) && (!has('card') || (v.cardName && v.amount > 0));

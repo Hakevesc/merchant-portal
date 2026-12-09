@@ -27,21 +27,21 @@ window.CO = (function () {
     vUsed: 'This voucher has already been used.'
   };
 
-  /* Demo vouchers: 8 digits. 00000000 invalid, 11111111 expired,
-     22222222 used, 33333333 customer short of money (withdrawal). */
+  /* Demo vouchers: 6 digits. 000000 invalid, 111111 expired,
+     222222 used, 333333 customer short of money (withdrawal). */
   function voucher(code, kind) {
-    if (!/^\d{8}$/.test(code)) return { err: MSG.vInvalid };
-    if (code === '00000000') return { err: MSG.vInvalid };
-    if (code === '11111111') return { err: kind === 'nonreg' ? MSG.vExpiredNR : MSG.vExpired };
-    if (code === '22222222') return { err: MSG.vUsed };
+    if (!/^\d{6}$/.test(code)) return { err: MSG.vInvalid };
+    if (code === '000000') return { err: MSG.vInvalid };
+    if (code === '111111') return { err: kind === 'nonreg' ? MSG.vExpiredNR : MSG.vExpired };
+    if (code === '222222') return { err: MSG.vUsed };
     var n = 0; for (var i = 0; i < code.length; i++) n = (n * 7 + +code[i]) % 997;
     var amount = [500, 1000, 1500, 2000, 2500, 3000, 5000][n % 7];
-    var phone = '07' + code.slice(0, 8);   /* Safaricom 07 numbers */
+    var phone = '0711' + code;   /* Safaricom 07 numbers; last 3 digits = last 3 of the code */
     var how = kind === 'nonreg' ? 'Sent by an M-PESA customer' : (+code[7] % 2 ? 'Location · near your shop' : 'Short code · ' + MERCHANT.biz);
     var left = 1 + n % 23, exp = new Date(Date.now() + left * 3600000);
     var expires = 'Today ' + exp.toTimeString().slice(0, 5) + ' (' + left + ' h left)';
     if (exp.getDate() !== new Date().getDate()) expires = 'Tomorrow ' + exp.toTimeString().slice(0, 5) + ' (' + left + ' h left)';
-    return { amount: amount, phone: phone, name: TX.personName(phone) || 'Selam Haile', ref: 'V' + code.slice(2), short: code === '33333333', how: how, expires: expires };
+    return { amount: amount, phone: phone, name: TX.personName(phone) || 'Selam Haile', ref: 'V' + code.slice(2), short: code === '333333', how: how, expires: expires };
   }
 
   function initials(n) { return TX.initials(n); }
@@ -115,7 +115,7 @@ window.CO = (function () {
         return '<a class="tf-link' + (here === f[0] ? ' on' : '') + '" href="' + f[0] + '">' + f[1] + '</a>';
       }).join('');
     }).join('') +
-      '<div class="tf-note"><b>Demo values</b>Vouchers: 8 digits. 00000000 invalid · 11111111 expired · 22222222 used · 33333333 customer short (withdraw).<br>Cash Out voucher: last 3 digits = last 3 of the code.<br>Amount over 50,000: limit · 777: service down · 999: failed.</div>' +
+      '<div class="tf-note"><b>Demo values</b>Vouchers: 6 digits. 000000 invalid · 111111 expired · 222222 used · 333333 customer short (withdraw).<br>Cash Out voucher: last 3 digits = last 3 of the code.<br>Amount over 50,000: limit · 777: service down · 999: failed.</div>' +
       '<button class="tf-reset" type="button">Reset demo data</button>';
     document.documentElement.appendChild(el);
     el.querySelector('.tf-reset').onclick = function () { sessionStorage.removeItem(KEY); sessionStorage.removeItem('tx_state_v1'); location.reload(); };

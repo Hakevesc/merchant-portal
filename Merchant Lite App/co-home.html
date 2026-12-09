@@ -80,7 +80,7 @@
 <script src="cm.js?v=7"></script>
 <script src="cr.js?v=7"></script>
 <script src="tx.js?v=7"></script>
-<script src="co.js?v=4"></script>
+<script src="co.js?v=5"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -118,7 +118,7 @@
   function fields(f) {
     if (f === 'ci-msisdn') return '<div class="field-label">Phone number</div><div class="field" data-k="phoneF"><span class="prefix">+251</span><input data-k="phone" inputmode="numeric" autocomplete="off" placeholder="711 123 456"><button class="co-contact" type="button" data-k="contacts" aria-label="Contacts">' + PERSON_IC + '</button></div><div data-k="who"></div>' +
       '<div class="field-label">Amount</div><div class="field" data-k="amtF"><input data-k="amount" inputmode="decimal" autocomplete="off" placeholder="Enter Amount"><span class="suffix">ETB</span></div>';
-    return '<div class="field-label">' + (f === 'co-nonreg' ? 'Withdrawal voucher code' : 'Customer voucher code') + '</div><div class="field co-code" data-k="codeF"><input data-k="code" inputmode="numeric" autocomplete="off" placeholder="8-digit code" maxlength="8"><button class="co-contact" type="button" data-k="scan" aria-label="Scan voucher QR">' + SCAN_IC + '</button></div>' +
+    return '<div class="field-label">' + (f === 'co-nonreg' ? 'Withdrawal voucher code' : 'Customer voucher code') + '</div><div class="field co-code" data-k="codeF"><input data-k="code" inputmode="numeric" autocomplete="off" placeholder="6-digit code" maxlength="6"><button class="co-contact" type="button" data-k="scan" aria-label="Scan voucher QR">' + SCAN_IC + '</button></div>' +
       (f === 'co-voucher' ? '<div class="field-label">Customer mobile · last 3 digits</div><div class="field co-last3" data-k="last3F"><span class="prefix">+251 7•• ••• </span><input data-k="last3" inputmode="numeric" autocomplete="off" placeholder="000" maxlength="3"></div>' : '') +
       '<div data-k="who"></div>';
   }
@@ -143,7 +143,7 @@
         else if (s.amount > TX.state.balance) err = CO.MSG.lowWorking;
         ok = !err && !!name && s.amount > 0;
         link += '&phone=' + s.phone + '&amount=' + s.amount;
-      } else if (s.code.length === 8) {
+      } else if (s.code.length === 6) {
         var r = CO.voucher(s.code, f === 'co-nonreg' ? 'nonreg' : 'reg');
         if (r.err) err = r.err;
         else if (f === 'co-voucher' && s.last3.length === 3 && s.last3 !== r.phone.slice(-3)) err = 'The mobile number does not match this voucher.';
@@ -174,11 +174,11 @@
       el('amount').oninput = function () { this.value = this.value.replace(/[^\d.]/g, ''); s.amount = CR.num(this.value); check(); };
     }
     if (el('code')) {
-      el('code').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 8); s.code = this.value; check(); };
+      el('code').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); s.code = this.value; check(); };
       el('scan').onclick = function () {
         CR.scanQR({ title: 'Scan voucher QR', sub: 'Point at the voucher QR on the customer’s phone.', typeLabel: 'Type the code instead',
           onType: function () { el('code').focus(); },
-          onScan: function () { el('code').value = f === 'co-nonreg' ? '56781234' : '48152342'; el('code').oninput.call(el('code')); CM.toast('Voucher code scanned.'); if (el('last3')) el('last3').focus(); } });
+          onScan: function () { el('code').value = f === 'co-nonreg' ? '781234' : '152342'; el('code').oninput.call(el('code')); CM.toast('Voucher code scanned.'); if (el('last3')) el('last3').focus(); } });
       };
     }
     if (el('last3')) el('last3').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 3); s.last3 = this.value; check(); };
@@ -196,7 +196,7 @@
       intro: '<b>Cash In (deposit):</b> the customer gives you cash and you send the same amount to their M-PESA wallet from your working account.',
       rows: [
         ['co-flow.html?f=ci-msisdn', 'phone', false, 'Customer mobile number', 'The usual way. Type the customer\u2019s M-PESA number and the amount, check their name, then confirm with your PIN.', ['Number', 'Amount', 'PIN']],
-        ['co-flow.html?f=ci-voucher', 'ticket', false, 'Customer voucher', 'The customer made a Cash-In voucher on their app (by short code or nearby agent). Enter the 8-digit code to see their name and amount. Vouchers last 24 hours.', ['Voucher code', 'Check', 'PIN']]
+        ['co-flow.html?f=ci-voucher', 'ticket', false, 'Customer voucher', 'The customer made a Cash-In voucher on their app (by short code or nearby agent). Enter the 6-digit code to see their name and amount. Vouchers last 24 hours.', ['Voucher code', 'Check', 'PIN']]
       ]
     },
     out: {

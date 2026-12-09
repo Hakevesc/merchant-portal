@@ -301,3 +301,9 @@
 .tx-page.red .act-links-row button + button{border-left-color:rgba(184,18,28,.2)}
 .tx-page.red .act-links .act-links-other{border-top-color:rgba(184,18,28,.2)}
 .sum-av.bank{background:#f5f6f8}
+
+/* Labels and fields match the other form pages (not the home Airtime / Packages screen). */
+.tx-amt-label{margin:20px 0 8px}
+#body:not(.ap-mode) .tx-label{font-size:12.5px;letter-spacing:.3px;text-transform:uppercase;margin:20px 0 8px}
+#body:not(.ap-mode) .tx-label:first-child{margin-top:4px}
+#body:not(.ap-mode) .tx-field{height:46px;border-radius:12px;border:1px solid var(--field-line);background:var(--field)}
