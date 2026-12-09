@@ -92,7 +92,8 @@ window.CO = (function () {
       '<div class="co-title">' + o.title + '</div>' +
       '<div class="co-sum"><div class="ok' + (o.bad ? ' bad' : '') + '"><div class="ring">' + (o.bad ? X : CHECK) + '</div><b>' + o.message + '</b></div>' +
       (o.name ? '<div class="band" style="height:46px"></div><div class="cav" style="margin-top:-34px">' + initials(o.name) + '</div>' : '') +
-      rows(o.rows || []) + '</div>' + (o.note ? '<div class="co-give">' + o.noteIcon + '<span>' + o.note + '</span></div>' : '');
+      (o.note ? '<div class="co-give">' + o.noteIcon + '<span>' + o.note + '</span></div>' : '') +
+      rows(o.rows || []) + '</div>';
     o.foot(o.buttons);
   }
   var CASH_IC = '<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>';

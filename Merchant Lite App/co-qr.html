@@ -11,8 +11,6 @@
 .qr-foot{display:flex;gap:12px;align-items:center}.qr-foot .btn{flex:1}
 .qr-dl{width:52px;height:52px;flex-shrink:0;border:none;border-radius:50%;background:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.2)}
 .qr-dl svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.co-notice{top:46px}
-.co-notice:not(.on){transform:translateY(calc(-100% - 70px))}
 /* Same layout as the Generate QR screen. */
 .gq-hero{position:relative;height:268px;margin-bottom:-120px;padding:14px 16px 0;color:#fff;overflow:hidden;
   background:radial-gradient(120% 130% at 18% 0%,#e42a20 0%,#d01c1a 42%,#b81217 78%,#a5101a 100%)}
@@ -30,6 +28,17 @@
 .gq-biz{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:8px 14px;border-radius:12px;border:1px solid #f6cdd2;background:var(--red-l);color:var(--red-d);font-size:11.5px;font-weight:700;letter-spacing:.1px}
 .gq-biz b{color:var(--ink);font-size:15px;font-weight:800;letter-spacing:.6px}
 .gq-form .field-label{font-size:12px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:var(--ink)}
+/* Incoming payment: compact bottom sheet with the cash action. */
+.pay-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.pay-ic{width:42px;height:42px;flex-shrink:0;border-radius:13px;background:var(--green-l);display:flex;align-items:center;justify-content:center}
+.pay-ic svg{width:21px;height:21px;stroke:var(--green-d);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pay-head b{display:block;font-size:14px;font-weight:800;color:var(--ink)}
+.pay-head small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.pay-amt{font-size:30px;font-weight:800;letter-spacing:-.6px;color:var(--ink);line-height:1.1}
+.pay-amt small{font-size:12px;font-weight:700;color:var(--muted);margin-left:3px;letter-spacing:0}
+.pay-who{font-size:13px;font-weight:700;color:var(--ink);margin-top:6px}
+.pay-ref{font-size:11px;color:var(--muted);margin-top:4px;margin-bottom:18px}
+#giveBtn{height:52px}
 </style>
 </head>
 <body>
@@ -55,7 +64,17 @@
 </div></div>
 <div class="footer" id="foot"><div class="qr-foot"><button class="btn btn-primary" id="save">Save QR</button><button class="qr-dl" id="dl" type="button" aria-label="Download QR"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v8M8.5 12.5 12 16l3.5-3.5"/></svg></button></div></div>
 <div class="gesture-bar"></div>
-<div class="co-notice" id="notice"><span class="ni"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></span><span class="tx"><b id="nT"></b><small id="nS"></small></span><span class="go">Give cash</span></div>
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="paySheet">
+  <div class="pay-head">
+    <span class="pay-ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></span>
+    <div><b>Payment received</b><small id="pWhen"></small></div>
+  </div>
+  <div class="pay-amt" id="pAmt"></div>
+  <div class="pay-who" id="pWho"></div>
+  <div class="pay-ref" id="pRef"></div>
+  <button class="btn btn-primary" id="giveBtn">Give cash</button>
+</div>
 
 <script src="cm.js?v=7"></script>
 <script src="cr.js?v=7"></script>
@@ -83,7 +102,7 @@
   }
   history();
 
-  /* A customer pays by QR (6.2.2) or by business number (6.2.1). The notice
+  /* A customer pays by QR (6.2.2) or by business number (6.2.1). The sheet
      appears only while this screen is open. */
   var n = 0, pending = null;
   var PEOPLE = [['0911223344', 800, 'QR scan'], ['0912456789', 1500, 'Business number'], ['0710987654', 500, 'QR scan']];
@@ -91,14 +110,16 @@
     var p = PEOPLE[n++ % PEOPLE.length];
     pending = { phone: p[0], name: TX.personName(p[0]), amount: qrAmount || p[1], via: p[2], ref: TX.ref(), at: TX.stamp() };
     S.balance = Math.round((S.balance + pending.amount) * 100) / 100; TX.save();
-    $('nT').textContent = 'Received ' + CM.money(pending.amount) + ' ETB';
-    $('nS').textContent = pending.name + ' · ' + pending.via;
-    $('notice').classList.add('on');
+    $('pWhen').textContent = pending.at;
+    $('pAmt').innerHTML = CM.money(pending.amount) + ' <small>ETB</small>';
+    $('pWho').textContent = pending.name + ' · ' + pending.via;
+    $('pRef').textContent = 'Ref ' + pending.ref;
+    CM.openSheet('paySheet');
   }
   /* Demo: a customer scans and pays 4 s after the QR is shown; tap "Waiting…" for another. */
   setTimeout(customerPays, 4000);
   $('qrCard').onclick = customerPays;
-  $('notice').onclick = function () { $('notice').classList.remove('on'); if (pending) show(pending); };
+  $('giveBtn').onclick = function () { CM.closeSheet(); if (pending) show(pending); };
 
   /* Verify and hand over the cash (FR-26, FR-27). */
   function show(c) {
