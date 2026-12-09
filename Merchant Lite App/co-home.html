@@ -31,7 +31,7 @@
 /* Service rows with a full description. */
 .co-row{align-items:center}
 /* Accordion: the service form opens inside its card. */
-.co-acc{scroll-margin-top:14px;border-radius:16px;background:#fff;box-shadow:0 2px 12px rgba(15,23,42,.08);overflow:hidden}
+.co-acc{border-radius:16px;background:#fff;box-shadow:0 2px 12px rgba(15,23,42,.08);overflow:hidden}
 .co-acc + .co-acc{margin-top:10px}
 .co-acc .co-row{box-shadow:none;border-radius:0;background:none}
 .co-acc .chev{transition:transform .25s}
@@ -129,6 +129,14 @@
       '<div class="co-panel"><div><div class="in">' + fields(f) + '<div class="field-note" data-k="err"></div><button class="btn btn-primary" type="button" data-k="go" disabled>Continue</button></div></div></div></div>';
   }
   /* Live checks, the same rules as the form page (PRD 6, 8, 9). */
+  /* Keep the page still; only scroll the little needed so the open card's
+     Continue button clears the footer. */
+  function reveal(acc) {
+    var sc = document.querySelector('.phone-scroll'), foot = $('foot');
+    var limit = foot && foot.offsetHeight ? foot.getBoundingClientRect().top - 12 : sc.getBoundingClientRect().bottom - 12;
+    var over = acc.getBoundingClientRect().bottom - limit;
+    if (over > 0) sc.scrollBy({ top: over, behavior: 'smooth' });
+  }
   function wire(acc) {
     var f = acc.dataset.f, IN = f.indexOf('ci-') === 0;
     var el = function (k) { return acc.querySelector('[data-k="' + k + '"]'); };
@@ -187,7 +195,7 @@
       var open = !acc.classList.contains('open');
       document.querySelectorAll('.co-acc.open').forEach(function (o) { o.classList.remove('open'); o.querySelector('.co-row').setAttribute('aria-expanded', 'false'); });
       acc.classList.toggle('open', open); this.setAttribute('aria-expanded', open);
-      if (open) setTimeout(function () { var i = acc.querySelector('input'); if (i) i.focus({ preventScroll: true }); acc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 280);
+      if (open) setTimeout(function () { var i = acc.querySelector('input'); if (i) i.focus({ preventScroll: true }); reveal(acc); }, 300);
     };
   }
   var TABS = {
