@@ -36,7 +36,7 @@ window.CO = (function () {
     if (code === '22222222') return { err: MSG.vUsed };
     var n = 0; for (var i = 0; i < code.length; i++) n = (n * 7 + +code[i]) % 997;
     var amount = [500, 1000, 1500, 2000, 2500, 3000, 5000][n % 7];
-    var phone = '09' + code.slice(0, 8);
+    var phone = '07' + code.slice(0, 8);   /* Safaricom 07 numbers */
     var how = kind === 'nonreg' ? 'Sent by an M-PESA customer' : (+code[7] % 2 ? 'Location · near your shop' : 'Short code · ' + MERCHANT.biz);
     var left = 1 + n % 23, exp = new Date(Date.now() + left * 3600000);
     var expires = 'Today ' + exp.toTimeString().slice(0, 5) + ' (' + left + ' h left)';
@@ -115,7 +115,7 @@ window.CO = (function () {
         return '<a class="tf-link' + (here === f[0] ? ' on' : '') + '" href="' + f[0] + '">' + f[1] + '</a>';
       }).join('');
     }).join('') +
-      '<div class="tf-note"><b>Demo values</b>Vouchers: 8 digits. 00000000 invalid · 11111111 expired · 22222222 used · 33333333 customer short (withdraw).<br>Amount over 50,000: limit · 777: service down · 999: failed.</div>' +
+      '<div class="tf-note"><b>Demo values</b>Vouchers: 8 digits. 00000000 invalid · 11111111 expired · 22222222 used · 33333333 customer short (withdraw).<br>Cash Out voucher: last 3 digits = last 3 of the code.<br>Amount over 50,000: limit · 777: service down · 999: failed.</div>' +
       '<button class="tf-reset" type="button">Reset demo data</button>';
     document.documentElement.appendChild(el);
     el.querySelector('.tf-reset').onclick = function () { sessionStorage.removeItem(KEY); sessionStorage.removeItem('tx_state_v1'); location.reload(); };

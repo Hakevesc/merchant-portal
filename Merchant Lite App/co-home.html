@@ -50,11 +50,6 @@
           <div class="b-value"><span class="b-amt" id="bal"></span><button class="eye" id="eye" type="button" aria-label="Hide balance"></button></div></div>
         <div class="b-col"><div class="b-label">Commission</div><div class="b-value small"><span class="b-amt">0.00<small class="b-unit">ETB</small></span></div></div>
       </div>
-      <div class="b-divider"></div>
-      <div class="b-grid">
-        <div class="b-col"><div class="b-label">Today’s Cash In</div><div class="b-value small"><span class="b-amt in" id="tIn"></span></div></div>
-        <div class="b-col"><div class="b-label">Today’s Cash Out</div><div class="b-value small"><span class="b-amt out" id="tOut"></span></div></div>
-      </div>
     </div>
     <div id="agentNote"></div>
 
@@ -71,7 +66,7 @@
 <script src="cm.js?v=7"></script>
 <script src="cr.js?v=7"></script>
 <script src="tx.js?v=7"></script>
-<script src="co.js?v=2"></script>
+<script src="co.js?v=4"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -85,8 +80,6 @@
   function balances() {
     $('bal').innerHTML = (hide ? '••••••' : CM.money(TX.state.balance)) + UNIT;
     $('eye').innerHTML = hide ? EYE_OFF : EYE_ON;
-    $('tIn').innerHTML = CM.money(sum(CO.state.cashins)) + UNIT;
-    $('tOut').innerHTML = CM.money(sum(CO.state.cashouts)) + UNIT;
   }
   $('eye').onclick = function () { hide = !hide; sessionStorage.setItem('co_hide', hide ? '1' : '0'); balances(); };
   balances();

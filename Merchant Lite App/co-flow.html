@@ -16,7 +16,7 @@
 <script src="cm.js?v=7"></script>
 <script src="cr.js?v=7"></script>
 <script src="tx.js?v=7"></script>
-<script src="co.js?v=2"></script>
+<script src="co.js?v=4"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -36,7 +36,9 @@
     var html = '<div class="co-card">';
     if (f === 'ci-msisdn') html += '<div class="field-label">Phone number</div><div class="field" id="phoneField"><span class="prefix">+251</span><input id="phone" inputmode="numeric" autocomplete="off" placeholder="711 123 456"><button class="co-contact" type="button" aria-label="Contacts" id="contacts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg></button></div><div id="who"></div>';
     if (f === 'ci-qr') html += '<div class="field-label">Customer</div><div id="who"></div>';
-    if (/voucher|nonreg/.test(f)) html += '<div class="field-label">' + (f === 'co-nonreg' ? 'Withdrawal voucher code' : 'Customer voucher code') + '</div><div class="field co-code" id="codeField"><input id="code" inputmode="numeric" autocomplete="off" placeholder="8-digit code" maxlength="8"></div><div id="who"></div>';
+    if (/voucher|nonreg/.test(f)) html += '<div class="field-label">' + (f === 'co-nonreg' ? 'Withdrawal voucher code' : 'Customer voucher code') + '</div><div class="field co-code" id="codeField"><input id="code" inputmode="numeric" autocomplete="off" placeholder="8-digit code" maxlength="8"><button class="co-contact" type="button" aria-label="Scan voucher QR" id="scanCode"><svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/></svg></button></div>' +
+      (f === 'co-voucher' ? '<div class="field-label">Customer mobile · last 3 digits</div><div class="field co-last3" id="last3Field"><span class="prefix">+251 7•• ••• </span><input id="last3" inputmode="numeric" autocomplete="off" placeholder="000" maxlength="3"></div>' : '') +
+      '<div id="who"></div>';
     if (f === 'ci-msisdn' || f === 'ci-qr') html += '<div class="field-label">Amount</div><div class="field" id="amtField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Enter Amount"><span class="suffix">ETB</span></div>';
     html += '<div class="field-note" id="err"></div></div>';
     card.innerHTML = html;
@@ -60,16 +62,43 @@
     if ($('code')) {
       $('code').value = v.code;
       $('code').oninput = function () {
-        this.value = this.value.replace(/\D/g, '').slice(0, 8); v.code = this.value; v.vErr = ''; v.name = null; v.amount = 0;
+        this.value = this.value.replace(/\D/g, '').slice(0, 8); v.code = this.value; v.vErr = ''; v.found = null;
         if (v.code.length === 8) {
           var r = CO.voucher(v.code, f === 'co-nonreg' ? 'nonreg' : 'reg');
           if (r.err) v.vErr = r.err;
-          else { v.amount = r.amount; v.phone = r.phone; v.ref = r.ref; v.how = r.how; v.expires = r.expires; v.name = f === 'co-nonreg' ? 'Non-registered customer' : r.name; v.short = r.short; }
+          else { v.found = r; }
         }
-        check();
+        match();
       };
     }
-    check();
+    /* Scan the voucher QR on the customer's phone (or SMS) to fill in the code. */
+    if ($('scanCode')) $('scanCode').onclick = function () {
+      CR.scanQR({ title: 'Scan voucher QR', sub: 'Point at the voucher QR on the customer’s phone.', typeLabel: 'Type the code instead',
+        onType: function () { $('code').focus(); },
+        onScan: function () {
+          $('code').value = f === 'co-nonreg' ? '56781234' : '48152342'; $('code').oninput.call($('code'));
+          CM.toast('Voucher code scanned.');
+          if ($('last3')) $('last3').focus();
+        } });
+    };
+    if ($('last3')) {
+      $('last3').value = v.last3 || '';
+      $('last3').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 3); v.last3 = this.value; match(); };
+    }
+    /* Show the voucher only when the code is valid and, for Cash Out vouchers,
+       the last 3 digits match the customer who made it. */
+    function match() {
+      var r = v.found; v.name = null; v.amount = 0; v.mErr = '';
+      if (!r || v.vErr || v.code.length !== 8) return check();
+      if (f === 'co-voucher') {
+        if ((v.last3 || '').length < 3) return check();
+        if (v.last3 !== r.phone.slice(-3)) { v.mErr = 'The mobile number does not match this voucher.'; return check(); }
+      }
+      v.amount = r.amount; v.phone = r.phone; v.ref = r.ref; v.how = r.how; v.expires = r.expires;
+      v.name = f === 'co-nonreg' ? 'Non-registered customer' : r.name; v.short = r.short;
+      check();
+    }
+    if ($('code') && v.code.length === 8) $('code').oninput.call($('code')); else check();
     var el = focus && $(focus); if (el) setTimeout(function () { el.focus(); }, 60);
   }
 
@@ -81,12 +110,14 @@
     if (f === 'co-nonreg' && v.amount) who = '<div class="co-pick"><span class="av">NR</span><span class="tx"><b>' + CM.money(v.amount) + ' ETB</b><small>Reference ' + v.ref + '<br>Valid until ' + v.expires + '</small></span></div>';
     if ($('who')) $('who').innerHTML = who;
     if (v.vErr) err = v.vErr;
+    else if (v.mErr) err = v.mErr;
     else if (f === 'ci-msisdn' && $('phone') && $('phone').value.replace(/\D/g, '').length === 9 && !v.name) err = 'This number is not registered on M-PESA.';
     else if (v.amount > CO.LIMIT) err = CO.MSG.limit;
     else if (IN && v.amount > S.balance) err = CO.MSG.lowWorking;
     else if (f === 'co-voucher' && v.short) err = CO.MSG.lowCustomer;
     $('err').className = 'field-note' + (err ? ' error' : ''); $('err').textContent = err;
     if ($('codeField')) $('codeField').classList.toggle('error', !!v.vErr);
+    if ($('last3Field')) $('last3Field').classList.toggle('error', !!v.mErr);
     if ($('amtField')) $('amtField').classList.toggle('error', !!err && !v.vErr && v.amount > 0);
     $('go').disabled = !!err || !(v.amount > 0) || !v.name;
   }
@@ -96,6 +127,7 @@
     var r = [];
     if (f === 'co-nonreg') r.push(['Customer', 'Non-registered customer'], ['Reference', v.ref]);
     else r.push(['Customer name', v.name.toUpperCase()], ['Phone number', '+251 ' + TX.fmtMsisdn(v.phone).slice(1), f === 'ci-msisdn' ? 'phone' : '']);
+    if (f === 'co-voucher') r.push(['Mobile verified', 'Last 3 digits · ' + v.phone.slice(-3) + ' ✓']);
     if (v.code) r.push(['Voucher code', v.code.replace(/^(\d{4})(\d{4})$/, '$1 $2'), 'code'], ['Voucher made by', v.how], ['Valid until', v.expires]);
     if (f === 'ci-qr') r.push(['Source', 'Customer QR' + (v.fixed ? ' (amount set by customer)' : '')]);
     r.push(['Amount', CM.money(v.amount) + ' ETB', (f === 'ci-msisdn' || (f === 'ci-qr' && !v.fixed)) ? 'amount' : '', 'big']);
