@@ -63,7 +63,7 @@ window.TX = (function () {
     airtime: { title: 'Sell Airtime', blurb: 'Top up any Safaricom number', verb: 'Sell', icon: 'phone', min: 5, max: 1000, presets: [10, 25, 50, 100, 200, 500],
       fields: ['phone', 'amount'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Airtime sold' },
     package: { title: 'Sell Package', blurb: 'Data, voice and combo bundles', verb: 'Sell', icon: 'box', fields: ['package', 'phone'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Package sold' },
-    deposit: { title: 'Deposit to Customer', blurb: 'Load cash into a customer wallet', verb: 'Deposit', icon: 'down', min: 10, max: 50000, presets: [100, 500, 1000, 5000],
+    deposit: { title: 'Pay to mobile number', blurb: 'Load cash into a customer wallet', verb: 'Deposit', icon: 'down', min: 10, max: 50000, presets: [100, 500, 1000, 5000],
       fields: ['phone', 'amount'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Deposit successful' },
     owner: { title: 'Withdraw to Owner', blurb: 'Move money to the business owner', verb: 'Withdraw', icon: 'up', min: 50, max: 100000, fields: ['owner', 'amount'], fee: tierFee, done: 'Withdrawal successful' },
     agent: { title: 'Withdraw from Agent', blurb: 'Cash out at an M-PESA agent', verb: 'Withdraw', icon: 'store', min: 50, max: 50000, fields: ['agent', 'amount'], fee: tierFee, done: 'Withdrawal successful' },
@@ -93,7 +93,7 @@ window.TX = (function () {
   /* ---------- Left-side flow links (desktop only) ---------- */
   var FLOWS = [
     ['Sign in', [['on-welcome.html', 'Welcome'], ['on-info.html', 'Get started'], ['on-info.html?demo=exists', 'Get started: has account'], ['on-info.html?mode=signin', 'Sign in (active / pending)'], ['on-pin.html', 'Multi-operator PIN']]],
-    ['Transact', [['tx.html?type=airtime', 'Sell Airtime'], ['tx.html?type=package', 'Sell Package'], ['tx.html?type=deposit', 'Deposit to Customer'],
+    ['Transact', [['tx.html?type=airtime', 'Sell Airtime'], ['tx.html?type=package', 'Sell Package'], ['tx.html?type=deposit', 'Pay to mobile number'],
       ['tx.html?type=owner', 'Withdraw to Owner'], ['tx.html?type=agent', 'Withdraw from Agent'], ['tx.html?type=bank', 'Send to Bank'],
       ['dstv.html', 'Pay DStv'], ['df-form.html', 'Distribute Float']]],
     ['Account', [['op-list.html', 'Operators'], ['pin.html?mode=change', 'Change PIN'], ['pin.html?mode=forgot', 'Forgot PIN'], ['pin.html?mode=unlock', 'Unlock PIN']]]
