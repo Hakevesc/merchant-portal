@@ -74,11 +74,12 @@ window.CO = (function () {
   function confirmView(host, o) {
     host.innerHTML = '<div class="co-head"><button type="button" data-back aria-label="Back">' + BACK + '</button><span></span><span></span></div>' +
       '<div class="co-title">' + o.title + '</div>' +
-      '<div class="co-sum"><div class="band"></div><div class="cav">' + initials(o.name) + '</div>' + rows(o.rows) + '</div>' +
-      (o.cashCheck ? '<label class="consent co-cash"><input type="checkbox" id="coCash"><span>' + o.cashCheck + '</span></label>' : '');
+      '<div class="co-sum"><div class="band"></div><div class="cav">' + initials(o.name) + '</div>' + rows(o.rows) + '</div>';
     host.querySelector('[data-back]').onclick = o.onBack;
     host.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { o.onEdit(b.dataset.edit); }; });
-    o.foot('<button class="btn btn-primary" id="coGo"' + (o.cashCheck ? ' disabled' : '') + '>Confirm</button>');
+    /* The cash check sits with the Confirm button so the condition is right where it's needed. */
+    o.foot((o.cashCheck ? '<label class="consent" style="margin:0 2px 12px"><input type="checkbox" id="coCash"><span>' + o.cashCheck + '</span></label>' : '') +
+      '<button class="btn btn-primary" id="coGo"' + (o.cashCheck ? ' disabled' : '') + '>Confirm</button>');
     if (o.cashCheck) document.getElementById('coCash').onchange = function () { document.getElementById('coGo').disabled = !this.checked; };
     document.getElementById('coGo').onclick = function () {
       CR.askPin({ title: 'Enter PIN', sub: 'Confirm transaction by entering your PIN', onOk: o.onPin });
