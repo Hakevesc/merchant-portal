@@ -6,7 +6,7 @@
 <title>Cash In / Cash Out</title>
 <link rel="stylesheet" href="cm.css?v=7">
 <link rel="stylesheet" href="cr.css?v=8">
-<link rel="stylesheet" href="co.css?v=3">
+<link rel="stylesheet" href="co.css?v=4">
 </head>
 <body>
 <div class="phone-scroll"><div id="view"></div></div>
@@ -136,7 +136,7 @@
       title: IN ? 'Cash In' : 'Cash Out', name: v.name, rows: r, foot: foot,
       /* Cash In: collect the cash first. Cash Out: make sure the cash is there (FR-42). */
       cashCheck: IN ? 'I have collected <b>' + CM.money(v.amount) + ' ETB</b> cash from the customer.' : 'I have <b>' + CM.money(v.amount) + ' ETB</b> cash ready to give the customer.',
-      onBack: function () { if (f === 'ci-qr' && v.fixed) home(); else form(); },
+      onBack: function () { if (fromMenu) history.back(); else if (f === 'ci-qr' && v.fixed) home(); else form(); },
       onEdit: function (k) { form(k === 'code' ? 'code' : k); },
       onPin: done
     });
@@ -194,7 +194,19 @@
       } });
   }
 
-  if (f === 'ci-qr') scan(); else form(/voucher|nonreg/.test(f) ? 'code' : 'phone');
+  /* From the menu accordion: values come in the link, open on Confirm. */
+  var fromMenu = q.get('step') === 'confirm';
+  if (fromMenu) {
+    if (q.get('phone')) { v.phone = q.get('phone'); v.name = TX.personName(v.phone); v.amount = +q.get('amount') || 0; }
+    if (q.get('code')) {
+      v.code = q.get('code'); v.last3 = q.get('last3') || '';
+      var r = CO.voucher(v.code, f === 'co-nonreg' ? 'nonreg' : 'reg');
+      if (!r.err) { v.amount = r.amount; v.phone = r.phone; v.ref = r.ref; v.how = r.how; v.expires = r.expires; v.short = r.short;
+        v.name = f === 'co-nonreg' ? 'Non-registered customer' : r.name; v.found = r; }
+    }
+  }
+  if (fromMenu && v.name && v.amount > 0) review();
+  else if (f === 'ci-qr') scan(); else form(/voucher|nonreg/.test(f) ? 'code' : 'phone');
 })();
 </script>
 </body>

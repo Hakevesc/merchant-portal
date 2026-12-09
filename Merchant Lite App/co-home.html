@@ -6,7 +6,7 @@
 <title>Cash In / Cash Out</title>
 <link rel="stylesheet" href="cm.css?v=7">
 <link rel="stylesheet" href="cr.css?v=7">
-<link rel="stylesheet" href="co.css?v=3">
+<link rel="stylesheet" href="co.css?v=4">
 <style>/* Short red top: it ends behind the balance card, not behind the section label. */
 .co-hero{height:252px;margin-bottom:-46px}
 /* Balance card: same design as the home screen balance card. */
@@ -30,6 +30,20 @@
 .co-intro b{color:var(--ink)}
 /* Service rows with a full description. */
 .co-row{align-items:center}
+/* Accordion: the service form opens inside its card. */
+.co-acc{scroll-margin-top:14px;border-radius:16px;background:#fff;box-shadow:0 2px 12px rgba(15,23,42,.08);overflow:hidden}
+.co-acc + .co-acc{margin-top:10px}
+.co-acc .co-row{box-shadow:none;border-radius:0;background:none}
+.co-acc .chev{transition:transform .25s}
+.co-acc.open .chev{transform:rotate(90deg)}
+.co-acc.open{box-shadow:0 0 0 1.5px var(--green),0 8px 22px rgba(15,23,42,.1)}
+.co-acc.open.out{box-shadow:0 0 0 1.5px var(--red),0 8px 22px rgba(15,23,42,.1)}
+.co-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.co-acc.open .co-panel{grid-template-rows:1fr}
+.co-panel > div{overflow:hidden}
+.co-panel .in{padding:0 14px 14px;border-top:1px solid var(--line)}
+.co-panel .field-label{font-size:11.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;margin:14px 0 8px}
+.co-panel .btn{margin-top:14px}
 .co-row .tx b{display:flex;align-items:center;gap:8px}
 .co-row .tx p{margin:4px 0 0;font-size:12px;line-height:1.45;color:#4b5563}
 .co-row .tx .how{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
@@ -98,9 +112,83 @@
     qr: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M20.5 14v2"/></svg>',
     user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/><path d="M17 4l3 3M20 4l-3 3"/></svg>'
   };
-  function row(href, ic, out, t, d, steps) {
-    return '<button class="co-row" type="button" data-href="' + href + '"' + (off ? ' disabled' : '') + '><span class="ic' + (out ? ' out' : '') + '">' + IC[ic] + '</span>' +
-      '<span class="tx"><b>' + t + '</b></span>' + CHEV + '</button>';
+  var SCAN_IC = '<svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/></svg>';
+  var PERSON_IC = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>';
+  /* The form that opens under each service (same fields as its own page). */
+  function fields(f) {
+    if (f === 'ci-msisdn') return '<div class="field-label">Phone number</div><div class="field" data-k="phoneF"><span class="prefix">+251</span><input data-k="phone" inputmode="numeric" autocomplete="off" placeholder="711 123 456"><button class="co-contact" type="button" data-k="contacts" aria-label="Contacts">' + PERSON_IC + '</button></div><div data-k="who"></div>' +
+      '<div class="field-label">Amount</div><div class="field" data-k="amtF"><input data-k="amount" inputmode="decimal" autocomplete="off" placeholder="Enter Amount"><span class="suffix">ETB</span></div>';
+    return '<div class="field-label">' + (f === 'co-nonreg' ? 'Withdrawal voucher code' : 'Customer voucher code') + '</div><div class="field co-code" data-k="codeF"><input data-k="code" inputmode="numeric" autocomplete="off" placeholder="8-digit code" maxlength="8"><button class="co-contact" type="button" data-k="scan" aria-label="Scan voucher QR">' + SCAN_IC + '</button></div>' +
+      (f === 'co-voucher' ? '<div class="field-label">Customer mobile · last 3 digits</div><div class="field co-last3" data-k="last3F"><span class="prefix">+251 7•• ••• </span><input data-k="last3" inputmode="numeric" autocomplete="off" placeholder="000" maxlength="3"></div>' : '') +
+      '<div data-k="who"></div>';
+  }
+  function row(href, ic, out, t) {
+    var f = (href.match(/f=([\w-]+)/) || [])[1];
+    return '<div class="co-acc' + (out ? ' out' : '') + '" data-f="' + f + '"><button class="co-row" type="button"' + (off ? ' disabled' : '') + ' aria-expanded="false"><span class="ic' + (out ? ' out' : '') + '">' + IC[ic] + '</span>' +
+      '<span class="tx"><b>' + t + '</b></span>' + CHEV + '</button>' +
+      '<div class="co-panel"><div><div class="in">' + fields(f) + '<div class="field-note" data-k="err"></div><button class="btn btn-primary" type="button" data-k="go" disabled>Continue</button></div></div></div></div>';
+  }
+  /* Live checks, the same rules as the form page (PRD 6, 8, 9). */
+  function wire(acc) {
+    var f = acc.dataset.f, IN = f.indexOf('ci-') === 0;
+    var el = function (k) { return acc.querySelector('[data-k="' + k + '"]'); };
+    var s = { phone: '', amount: 0, code: '', last3: '' };
+    function check() {
+      var who = '', err = '', name = null, ok = false, link = 'co-flow.html?f=' + f + '&step=confirm';
+      if (f === 'ci-msisdn') {
+        name = s.phone ? TX.personName(s.phone) : null;
+        if (name) who = '<div class="co-pick"><span class="av">' + TX.initials(name) + '</span><span class="tx"><b>' + name + '</b></span></div>';
+        if (s.phone && !name) err = 'This number is not registered on M-PESA.';
+        else if (s.amount > CO.LIMIT) err = CO.MSG.limit;
+        else if (s.amount > TX.state.balance) err = CO.MSG.lowWorking;
+        ok = !err && !!name && s.amount > 0;
+        link += '&phone=' + s.phone + '&amount=' + s.amount;
+      } else if (s.code.length === 8) {
+        var r = CO.voucher(s.code, f === 'co-nonreg' ? 'nonreg' : 'reg');
+        if (r.err) err = r.err;
+        else if (f === 'co-voucher' && s.last3.length === 3 && s.last3 !== r.phone.slice(-3)) err = 'The mobile number does not match this voucher.';
+        else if (f !== 'co-voucher' || s.last3.length === 3) {
+          if (r.amount > CO.LIMIT) err = CO.MSG.limit;
+          else if (IN && r.amount > TX.state.balance) err = CO.MSG.lowWorking;
+          else if (f === 'co-voucher' && r.short) err = CO.MSG.lowCustomer;
+          who = f === 'co-nonreg' ? '<div class="co-pick"><span class="av">NR</span><span class="tx"><b>' + CM.money(r.amount) + ' ETB</b></span></div>'
+            : '<div class="co-pick"><span class="av">' + TX.initials(r.name) + '</span><span class="tx"><b>' + r.name + '</b></span><b style="font-size:14px">' + CM.money(r.amount) + ' ETB</b></div>';
+          ok = !err;
+        }
+        link += '&code=' + s.code + (s.last3 ? '&last3=' + s.last3 : '');
+      }
+      el('who').innerHTML = err ? '' : who;
+      el('err').className = 'field-note' + (err ? ' error' : ''); el('err').textContent = err;
+      if (el('codeF')) el('codeF').classList.toggle('error', /voucher/i.test(err));
+      if (el('last3F')) el('last3F').classList.toggle('error', /mobile number/.test(err));
+      if (el('amtF')) el('amtF').classList.toggle('error', /limit|Working/.test(err));
+      el('go').disabled = !ok; el('go').onclick = function () { location.href = link; };
+    }
+    if (el('phone')) {
+      el('phone').oninput = function () {
+        var d = this.value.replace(/\D/g, '').replace(/^0/, '').slice(0, 9);
+        this.value = d.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*$/, function (_, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
+        s.phone = d.length === 9 ? '0' + d : ''; check();
+      };
+      el('contacts').onclick = function () { el('phone').value = '711 223 344'; el('phone').oninput.call(el('phone')); };
+      el('amount').oninput = function () { this.value = this.value.replace(/[^\d.]/g, ''); s.amount = CR.num(this.value); check(); };
+    }
+    if (el('code')) {
+      el('code').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 8); s.code = this.value; check(); };
+      el('scan').onclick = function () {
+        CR.scanQR({ title: 'Scan voucher QR', sub: 'Point at the voucher QR on the customer’s phone.', typeLabel: 'Type the code instead',
+          onType: function () { el('code').focus(); },
+          onScan: function () { el('code').value = f === 'co-nonreg' ? '56781234' : '48152342'; el('code').oninput.call(el('code')); CM.toast('Voucher code scanned.'); if (el('last3')) el('last3').focus(); } });
+      };
+    }
+    if (el('last3')) el('last3').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 3); s.last3 = this.value; check(); };
+    acc.querySelector('.co-row').onclick = function () {
+      if (off) return;
+      var open = !acc.classList.contains('open');
+      document.querySelectorAll('.co-acc.open').forEach(function (o) { o.classList.remove('open'); o.querySelector('.co-row').setAttribute('aria-expanded', 'false'); });
+      acc.classList.toggle('open', open); this.setAttribute('aria-expanded', open);
+      if (open) setTimeout(function () { var i = acc.querySelector('input'); if (i) i.focus({ preventScroll: true }); acc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 280);
+    };
   }
   var TABS = {
     in: {
@@ -128,7 +216,7 @@
     var m = TABS[t].main;
     $('foot').innerHTML = '<button class="btn btn-red" id="mainBtn"' + (off ? ' disabled' : '') + '>' + IC[m[1]] + m[2] + '</button>';
     $('mainBtn').onclick = function () { location.href = m[0]; };
-    document.querySelectorAll('[data-href]').forEach(function (b) { b.onclick = function () { if (!off) location.href = b.dataset.href; }; });
+    document.querySelectorAll('.co-acc').forEach(wire);
   }
   document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { show(b.dataset.tab); }; });
   show(tab);
