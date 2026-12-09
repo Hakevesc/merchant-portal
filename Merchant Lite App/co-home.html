@@ -21,7 +21,7 @@
 .b-divider{height:1px;background:#eee;margin:11px 0 10px}
 .b-amt.in{color:var(--green-d)}.b-amt.out{color:var(--red-d)}
 /* Cash In / Cash Out tabs. */
-.co-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 0 0;padding:4px;border-radius:14px;background:#f1f2f4}
+.co-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 0 14px;padding:4px;border-radius:14px;background:#f1f2f4}
 .co-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;height:42px;border:none;border-radius:11px;background:none;font-family:inherit;font-size:13.5px;font-weight:700;color:#6b7280;cursor:pointer}
 .co-tabs button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .co-tabs button.on{background:#fff;color:var(--green-d);box-shadow:0 2px 8px rgba(15,23,42,.1)}
@@ -29,7 +29,7 @@
 .co-intro{margin:14px 2px 12px;font-size:12.5px;line-height:1.5;color:var(--muted)}
 .co-intro b{color:var(--ink)}
 /* Service rows with a full description. */
-.co-row{align-items:flex-start}
+.co-row{align-items:center}
 .co-row .tx b{display:flex;align-items:center;gap:8px}
 .co-row .tx p{margin:4px 0 0;font-size:12px;line-height:1.45;color:#4b5563}
 .co-row .tx .how{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
@@ -59,7 +59,6 @@
       <button type="button" role="tab" data-tab="in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Cash In</button>
       <button type="button" role="tab" data-tab="out" class="out"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Cash Out</button>
     </div>
-    <p class="co-intro" id="intro"></p>
     <div id="list"></div>
   </div>
 </div>
@@ -104,8 +103,7 @@
   };
   function row(href, ic, out, t, d, steps, m2) {
     return '<button class="co-row" type="button" data-href="' + href + '"' + (off ? ' disabled' : '') + '><span class="ic' + (out ? ' out' : '') + '">' + IC[ic] + '</span>' +
-      '<span class="tx"><b>' + t + '<span class="mvp' + (m2 ? ' m2' : '') + '">MVP ' + (m2 ? 2 : 1) + '</span></b><p>' + d + '</p>' +
-      '<span class="how">' + steps.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span></span>' + CHEV + '</button>';
+      '<span class="tx"><b>' + t + '<span class="mvp' + (m2 ? ' m2' : '') + '">MVP ' + (m2 ? 2 : 1) + '</span></b></span>' + CHEV + '</button>';
   }
   var TABS = {
     in: {
@@ -129,7 +127,6 @@
   function show(t) {
     tab = t;
     document.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
-    $('intro').innerHTML = TABS[t].intro;
     $('list').innerHTML = TABS[t].rows.map(function (r) { return row.apply(null, r); }).join('');
     document.querySelectorAll('[data-href]').forEach(function (b) { b.onclick = function () { if (!off) location.href = b.dataset.href; }; });
   }
