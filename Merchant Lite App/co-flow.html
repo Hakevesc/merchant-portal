@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cash In / Cash Out</title>
+<link rel="stylesheet" href="cm.css?v=7">
+<link rel="stylesheet" href="cr.css?v=7">
+<link rel="stylesheet" href="co.css?v=1">
+</head>
+<body>
+<div class="phone-scroll"><div id="view"></div></div>
+<div class="footer" id="foot" style="background:transparent;box-shadow:none"></div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js?v=7"></script>
+<script src="cr.js?v=7"></script>
+<script src="tx.js?v=7"></script>
+<script src="co.js?v=1"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search), f = q.get('f') || 'ci-msisdn', qrKind = q.get('qr') || 'amount';
+  var IN = f.indexOf('ci-') === 0, view = $('view'), S = TX.state;
+  var TITLES = { 'ci-msisdn': 'Cash In', 'ci-qr': 'Cash In', 'ci-voucher': 'Cash In', 'co-voucher': 'Cash Out', 'co-nonreg': 'Cash Out' };
+  var v = { phone: '', name: null, amount: 0, code: '', ref: '', fixed: false, src: '' };
+  function foot(html) { $('foot').innerHTML = html || ''; $('foot').style.display = html ? '' : 'none'; }
+  function home() { location.href = 'co-home.html'; }
+
+  /* ---------- Form (red top + white card) ---------- */
+  function form(focus) {
+    view.innerHTML = '';
+    view.appendChild(CO.hero(TITLES[f], home));
+    var card = document.createElement('div');
+    card.className = 'page';
+    var html = '<div class="co-card">';
+    if (f === 'ci-msisdn') html += '<div class="field-label">Phone number</div><div class="field" id="phoneField"><span class="prefix">+251</span><input id="phone" inputmode="numeric" autocomplete="off" placeholder="711 123 456"><button class="co-contact" type="button" aria-label="Contacts" id="contacts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg></button></div><div id="who"></div>';
+    if (f === 'ci-qr') html += '<div class="field-label">Customer</div><div id="who"></div>';
+    if (/voucher|nonreg/.test(f)) html += '<div class="field-label">' + (f === 'co-nonreg' ? 'Withdrawal voucher code' : 'Customer voucher code') + '</div><div class="field co-code" id="codeField"><input id="code" inputmode="numeric" autocomplete="off" placeholder="8-digit code" maxlength="8"></div><div id="who"></div>';
+    if (f === 'ci-msisdn' || f === 'ci-qr') html += '<div class="field-label">Amount</div><div class="field" id="amtField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Enter Amount"><span class="suffix">ETB</span></div>';
+    html += '<div class="field-note" id="err"></div></div>';
+    card.innerHTML = html;
+    view.appendChild(card);
+    foot('<button class="btn btn-primary" id="go" disabled>Continue</button>');
+    $('go').onclick = review;
+
+    if ($('phone')) {
+      $('phone').value = v.phone ? v.phone.slice(1).replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3') : '';
+      $('phone').oninput = function () {
+        var d = this.value.replace(/\D/g, '').replace(/^0/, '').slice(0, 9);
+        this.value = d.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*$/, function (_, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
+        v.phone = d.length === 9 ? '0' + d : ''; v.name = v.phone ? TX.personName(v.phone) : null; check();
+      };
+      $('contacts').onclick = function () { $('phone').value = '911 223 344'; $('phone').oninput.call($('phone')); };
+    }
+    if ($('amount')) {
+      $('amount').value = v.amount ? CR.fmtNum(v.amount) : '';
+      $('amount').oninput = function () { this.value = this.value.replace(/[^\d.]/g, ''); v.amount = CR.num(this.value); check(); };
+    }
+    if ($('code')) {
+      $('code').value = v.code;
+      $('code').oninput = function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 8); v.code = this.value; v.vErr = ''; v.name = null; v.amount = 0;
+        if (v.code.length === 8) {
+          var r = CO.voucher(v.code, f === 'co-nonreg' ? 'nonreg' : 'reg');
+          if (r.err) v.vErr = r.err;
+          else { v.amount = r.amount; v.phone = r.phone; v.ref = r.ref; v.name = f === 'co-nonreg' ? 'Non-registered customer' : r.name; v.short = r.short; }
+        }
+        check();
+      };
+    }
+    check();
+    var el = focus && $(focus); if (el) setTimeout(function () { el.focus(); }, 60);
+  }
+
+  /* Who / what was found, plus the rule checks (PRD 6, 8, 9). */
+  function check() {
+    var who = '', err = '';
+    if (v.name && f !== 'co-nonreg') who = '<div class="co-pick"><span class="av">' + TX.initials(v.name) + '</span><span class="tx"><b>' + v.name + '</b><small>' + TX.fmtMsisdn(v.phone) + (v.src === 'qr' ? ' · from QR' : v.code ? '' : ' · M-PESA') + '</small></span>' +
+      (v.code && v.amount ? '<b style="font-size:14px">' + CM.money(v.amount) + ' ETB</b>' : '') + '</div>';
+    if (f === 'co-nonreg' && v.amount) who = '<div class="co-pick"><span class="av">NR</span><span class="tx"><b>' + CM.money(v.amount) + ' ETB</b><small>Reference ' + v.ref + '</small></span></div>';
+    if ($('who')) $('who').innerHTML = who;
+    if (v.vErr) err = v.vErr;
+    else if (f === 'ci-msisdn' && $('phone') && $('phone').value.replace(/\D/g, '').length === 9 && !v.name) err = 'This number is not registered on M-PESA.';
+    else if (v.amount > CO.LIMIT) err = CO.MSG.limit;
+    else if (IN && v.amount > S.balance) err = CO.MSG.lowWorking;
+    else if (f === 'co-voucher' && v.short) err = CO.MSG.lowCustomer;
+    $('err').className = 'field-note' + (err ? ' error' : ''); $('err').textContent = err;
+    if ($('codeField')) $('codeField').classList.toggle('error', !!v.vErr);
+    if ($('amtField')) $('amtField').classList.toggle('error', !!err && !v.vErr && v.amount > 0);
+    $('go').disabled = !!err || !(v.amount > 0) || !v.name;
+  }
+
+  /* ---------- Confirm ---------- */
+  function review() {
+    var r = [];
+    if (f === 'co-nonreg') r.push(['Customer', 'Non-registered customer'], ['Reference', v.ref]);
+    else r.push(['Customer name', v.name.toUpperCase()], ['Phone number', '+251 ' + TX.fmtMsisdn(v.phone).slice(1), f === 'ci-msisdn' ? 'phone' : '']);
+    if (v.code) r.push(['Voucher code', v.code.replace(/^(\d{4})(\d{4})$/, '$1 $2'), 'code']);
+    if (f === 'ci-qr') r.push(['Source', 'Customer QR' + (v.fixed ? ' (amount set by customer)' : '')]);
+    r.push(['Amount', CM.money(v.amount) + ' ETB', (f === 'ci-msisdn' || (f === 'ci-qr' && !v.fixed)) ? 'amount' : '', 'big']);
+    r.push([IN ? 'Paid from' : 'Paid to', 'Working account · ' + CO.MERCHANT.biz]);
+    CO.confirmView(view, {
+      title: IN ? 'Cash In' : 'Cash Out', name: v.name, rows: r, foot: foot,
+      /* Cash In: collect the cash first. Cash Out: make sure the cash is there (FR-42). */
+      cashCheck: IN ? 'I have collected <b>' + CM.money(v.amount) + ' ETB</b> cash from the customer.' : 'I have <b>' + CM.money(v.amount) + ' ETB</b> cash ready to give the customer.',
+      onBack: function () { if (f === 'ci-qr' && v.fixed) home(); else form(); },
+      onEdit: function (k) { form(k === 'code' ? 'code' : k); },
+      onPin: done
+    });
+  }
+
+  /* ---------- Result ---------- */
+  function done() {
+    var fail = v.amount === 777 ? CO.MSG.unavailable : v.amount === 999 ? CO.MSG.failed : '';
+    if (fail) {
+      return CO.resultView(view, { bad: true, title: IN ? 'Cash In' : 'Cash Out', message: fail, foot: foot,
+        buttons: '<div class="btn-row"><button class="btn btn-ghost" onclick="location.href=\'co-home.html\'">Done</button><button class="btn btn-primary" id="retry">Try Again</button></div>' }),
+        ($('retry').onclick = review);
+    }
+    var ref = TX.ref(), at = TX.stamp();
+    S.balance = Math.round((S.balance + (IN ? -v.amount : v.amount)) * 100) / 100; TX.save();
+    var log = IN ? (CO.state.cashins = CO.state.cashins || []) : CO.state.cashouts;
+    log.unshift({ phone: v.phone, name: v.name, amount: v.amount, via: v.code ? 'Voucher' : v.src === 'qr' ? 'QR scan' : 'Mobile number', ref: ref, at: at }); CO.save();
+    var r = [['Amount', CM.money(v.amount) + ' ETB', '', IN ? 'big' : 'give']];
+    if (f !== 'co-nonreg') r.push(['Customer name', v.name.toUpperCase()], ['Phone number', '+251 ' + TX.fmtMsisdn(v.phone).slice(1)]);
+    else r.push(['Reference', v.ref]);
+    if (v.code) r.push(['Voucher', 'Redeemed']);
+    r.push(['Transaction ID', ref], ['Date and time', at], ['Working account balance', CM.money(S.balance) + ' ETB']);
+    CO.resultView(view, {
+      title: IN ? 'Cash In' : 'Cash Out', name: f === 'co-nonreg' ? null : v.name, rows: r, foot: foot,
+      message: IN ? 'Deposit successful. ' + CM.money(v.amount) + ' ETB sent to the customer.' : 'Withdrawal successful.',
+      noteIcon: CO.CASH_IC,
+      note: IN ? 'The customer gets an SMS confirmation. No cash to hand back.' : '<b>Give the customer ' + CM.money(v.amount) + ' ETB cash now.</b> They also get an SMS confirmation.',
+      buttons: '<div class="btn-row"><button class="btn btn-ghost" id="share">Share</button><button class="btn btn-primary" onclick="location.href=\'co-home.html\'">Done</button></div>'
+    });
+    $('share').onclick = function () { CM.toast('Receipt shared.'); };
+  }
+
+  /* ---------- Scan customer QR (Cash In) ---------- */
+  function scan() {
+    view.innerHTML = ''; view.appendChild(CO.hero('Cash In', home));
+    var p = document.createElement('div'); p.className = 'page';
+    p.innerHTML = '<div class="co-card" style="text-align:center;padding:26px 18px"><b style="font-size:14px">Scan the customer’s Cash-In QR</b><p class="field-note" style="margin:6px 0 0">From their M-PESA app.</p></div>';
+    view.appendChild(p);
+    foot('<button class="btn btn-primary" id="scanBtn">Scan QR</button>');
+    $('scanBtn').onclick = openScanner;
+    openScanner();
+  }
+  function openScanner() {
+    CR.scanQR({ title: 'Scan customer QR', sub: 'Point at the Cash-In QR on the customer’s M-PESA app.', typeLabel: 'Use mobile number instead',
+      onType: function () { location.href = 'co-flow.html?f=ci-msisdn'; },
+      onScan: function () {
+        /* PRD 6.1.2: QR with the amount set, or without; FR-08 invalid / used. */
+        if (qrKind === 'invalid' || qrKind === 'used') {
+          return CO.resultView(view, { bad: true, title: 'Cash In', message: qrKind === 'invalid' ? CO.MSG.invalidQr : CO.MSG.usedQr, foot: foot,
+            buttons: '<div class="btn-row"><button class="btn btn-ghost" onclick="location.href=\'co-home.html\'">Cancel</button><button class="btn btn-primary" onclick="location.reload()">Scan Again</button></div>' });
+        }
+        v.phone = '0911223344'; v.name = TX.personName(v.phone); v.src = 'qr';
+        if (qrKind === 'open') { v.fixed = false; form('amount'); }
+        else { v.fixed = true; v.amount = 1200; v.amount > S.balance ? (form(), check()) : review(); }
+      } });
+  }
+
+  if (f === 'ci-qr') scan(); else form(/voucher|nonreg/.test(f) ? 'code' : 'phone');
+})();
+</script>
+</body>
+</html>

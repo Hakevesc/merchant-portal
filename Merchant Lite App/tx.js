@@ -99,7 +99,7 @@ window.TX = (function () {
     ['Account', [['op-list.html', 'Operators'], ['pin.html?mode=change', 'Change PIN'], ['pin.html?mode=forgot', 'Forgot PIN'], ['pin.html?mode=unlock', 'Unlock PIN']]]
   ];
   function flowPanel() {
-    if (document.getElementById('txFlows') || /\/cr-[^/]*$/.test(location.pathname)) return;
+    if (document.getElementById('txFlows') || /\/(cr|co)-[^/]*$/.test(location.pathname)) return;   /* credit and CICO pages have their own panels */
     var here = location.pathname.split('/').pop() + location.search;
     var el = document.createElement('aside');
     el.id = 'txFlows';

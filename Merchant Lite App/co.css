@@ -1,0 +1,100 @@
+/* Cash In / Cash Out (CICO) for merchants and agents. Follows the existing
+   Request to Pay screens: red patterned top with the merchant, a white form
+   card over it, a confirm card with edit buttons, PIN, and a success card. */
+body,.phone-scroll{background:#fff}
+.page{padding:0 16px 130px}
+
+/* ---- Red top with the merchant ---- */
+.co-hero{position:relative;height:270px;margin-bottom:-96px;padding:14px 16px 0;color:#fff;text-align:center;overflow:hidden;
+  background:radial-gradient(120% 130% at 18% 0%,#e42a20 0%,#d01c1a 42%,#b81217 78%,#a5101a 100%)}
+.co-hero::after{content:'';position:absolute;inset:0;pointer-events:none;background:url('assets/mpesa-pattern.png') no-repeat right -30px top -40px;background-size:auto 250px;
+  -webkit-mask-image:linear-gradient(100deg,transparent 2%,rgba(0,0,0,.45) 24%,#000 58%);mask-image:linear-gradient(100deg,transparent 2%,rgba(0,0,0,.45) 24%,#000 58%)}
+.co-hero > *{position:relative;z-index:1}
+.co-bar{display:flex;align-items:center;gap:12px;height:40px}
+.co-x{width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.co-x svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.co-bar span{flex:1;font-size:15px;font-weight:600;text-align:center;margin-right:46px}
+.co-av{width:56px;height:56px;margin:12px auto 8px;border-radius:50%;background:#e8f1fd;color:#1d6fe0;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.65)}
+.co-name{font-size:13.5px;font-weight:800;letter-spacing:.3px}
+.co-op{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:10px;background:rgba(255,255,255,.22);font-size:9.5px;font-weight:700;letter-spacing:.4px}
+
+/* ---- White form card over the red ---- */
+.co-card{position:relative;z-index:2;background:#fff;border-radius:22px;padding:18px 16px 16px;box-shadow:0 10px 30px rgba(15,23,42,.12)}
+.co-card .field-label:first-child{margin-top:0}
+.co-pick{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:#f3fbf6;border:1.5px solid #bfe7cf}
+.co-pick .av{width:38px;height:38px;border-radius:50%;background:var(--green-l);color:var(--green-d);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.co-pick .tx{flex:1;min-width:0} .co-pick b{display:block;font-size:13.5px} .co-pick small{font-size:11px;color:var(--green-d);font-weight:700}
+.co-contact{flex-shrink:0;width:46px;border:none;background:var(--red);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.co-contact svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prefix{display:flex;align-items:center;padding:0 0 0 14px;font-size:15px;font-weight:700;color:var(--muted)}
+.co-code input{letter-spacing:4px;font-size:18px !important}
+
+/* ---- Hub (Cash In / Cash Out menu) ---- */
+.co-sec{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;margin:20px 2px 10px}
+.co-sec i{width:8px;height:8px;border-radius:50%;background:var(--green)} .co-sec i.out{background:var(--red)}
+.co-row{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border:none;border-radius:16px;background:#fff;box-shadow:0 2px 12px rgba(15,23,42,.08);font-family:inherit;text-align:left;cursor:pointer;text-decoration:none;color:inherit}
+.co-row + .co-row{margin-top:10px}
+.co-row .ic{width:42px;height:42px;border-radius:12px;background:var(--green-l);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.co-row .ic svg{width:21px;height:21px;stroke:var(--green-d);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.co-row .ic.out{background:var(--red-l)} .co-row .ic.out svg{stroke:var(--red-d)}
+.co-row .tx{flex:1;min-width:0} .co-row b{display:block;font-size:14px;color:var(--ink)} .co-row small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.co-row .chev{width:16px;height:16px;stroke:#9aa0a6;fill:none;stroke-width:2;flex-shrink:0}
+.mvp{flex-shrink:0;padding:2px 7px;border-radius:8px;font-size:9.5px;font-weight:800;letter-spacing:.3px;background:#eef2ff;color:#3b5bdb}
+.mvp.m2{background:#fff4e0;color:#b45309}
+.co-row[disabled]{opacity:.5;cursor:not-allowed}
+.co-bal{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:16px;background:#fff;box-shadow:0 2px 12px rgba(15,23,42,.08)}
+.co-bal small{display:block;font-size:11px;color:var(--muted)} .co-bal b{font-size:19px;font-weight:800}
+.co-bal b span{font-size:11px;color:var(--muted);margin-left:3px}
+
+/* ---- Confirm / Success (white header + big title + card) ---- */
+.co-head{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;padding:10px 12px 0}
+.co-head button{width:40px;height:40px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.co-head button svg{width:22px;height:22px;stroke:#1a1a1a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.co-title{text-align:center;font-size:21px;font-weight:600;letter-spacing:.2px;text-transform:uppercase;line-height:1.25;margin:14px 20px 20px}
+.co-sum{position:relative;margin:0 16px;padding:0 0 6px;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.12);overflow:hidden}
+.co-sum .band{height:64px;background:linear-gradient(180deg,#f6f7f8,#fff)}
+.co-sum .cav{width:50px;height:50px;margin:-48px auto 8px;border-radius:50%;background:var(--green-l);color:var(--green-d);font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;position:relative}
+.co-sum .ok{text-align:center;padding:20px 18px 4px}
+.co-sum .ok .ring{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;border:2.5px solid var(--green);display:flex;align-items:center;justify-content:center}
+.co-sum .ok .ring svg{width:28px;height:28px;stroke:var(--green);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.co-sum .ok b{display:block;font-size:13.5px;font-weight:600;color:var(--green-d);line-height:1.45}
+.co-sum .ok.bad .ring{border-color:var(--red)} .co-sum .ok.bad .ring svg{stroke:var(--red)} .co-sum .ok.bad b{color:var(--red-d)}
+.co-li{display:flex;align-items:center;gap:10px;margin:0 18px;padding:12px 0}
+.co-li + .co-li{border-top:1px solid var(--line)}
+.co-li .k{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.co-li .v{font-size:14px;font-weight:600;color:var(--ink);margin-top:3px}
+.co-li .grow{flex:1;min-width:0}
+.co-li .v.big{font-size:20px;font-weight:800;color:var(--green-d)}
+.co-li .v.give{font-size:20px;font-weight:800;color:var(--red-d)}
+.co-edit{width:34px;height:34px;border-radius:50%;border:none;background:#f1f2f4;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.co-edit svg{width:15px;height:15px;stroke:#374151;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.co-cash{margin:14px 16px 0}
+.co-give{display:flex;gap:12px;align-items:center;margin:14px 16px 0;padding:12px 14px;border-radius:14px;background:#fff4e0;color:#8a4b06;font-size:12.5px;line-height:1.45}
+.co-give svg{width:22px;height:22px;stroke:#b45309;fill:none;stroke-width:2;flex-shrink:0}
+
+/* ---- Show my QR ---- */
+.qr-card{position:relative;z-index:2;margin:0 auto;width:250px;padding:18px 18px 14px;border-radius:22px;background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.14);text-align:center}
+.ethqr{display:flex;align-items:center;justify-content:center;gap:2px;font-size:30px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
+.ethqr .e{background:linear-gradient(90deg,#2ea836,#e8b23a 55%,#d01c1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ethqr .q{color:#1f2937}
+.qr-card img{display:block;width:200px;height:200px;margin:0 auto}
+.qr-biz{margin-top:10px;font-size:12px;color:var(--muted)} .qr-biz b{color:var(--ink);font-size:14px;letter-spacing:.5px}
+.qr-steps{margin:18px 0 0;padding:14px;border-radius:16px;background:#f7f8fa;font-size:12px;color:var(--ink-2);line-height:1.5}
+.qr-steps b{display:block;font-size:12.5px;color:var(--ink);margin-bottom:6px}
+.qr-steps ol{margin:0;padding-left:18px}
+.qr-wait{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:11.5px;color:var(--muted)}
+.qr-wait i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:coPulse 1.4s ease-in-out infinite}
+@keyframes coPulse{50%{opacity:.25;transform:scale(.7)}}
+/* Incoming withdrawal notice (only on this screen). */
+.co-notice{position:fixed;left:12px;right:12px;top:12px;z-index:250;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:#16181d;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.3);
+  transform:translateY(-140%);transition:transform .35s cubic-bezier(.2,1.2,.4,1);cursor:pointer}
+.co-notice.on{transform:none}
+.co-notice .ni{width:40px;height:40px;border-radius:12px;background:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.co-notice .ni svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.co-notice .tx{flex:1;min-width:0} .co-notice b{display:block;font-size:13px} .co-notice small{display:block;font-size:11.5px;opacity:.8;margin-top:2px}
+.co-notice .go{flex-shrink:0;padding:7px 12px;border-radius:12px;background:#fff;color:#16181d;font-size:11.5px;font-weight:800}
+.co-hist .h{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.co-hist .h + .h{border-top:1px solid var(--line)}
+.co-hist .h .av{width:36px;height:36px;border-radius:50%;background:var(--red-l);color:var(--red-d);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.co-hist .h .tx{flex:1;min-width:0} .co-hist b{display:block;font-size:12.5px} .co-hist small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.co-hist .a{text-align:right;font-size:12.5px;font-weight:800;color:var(--green-d)} .co-hist .a small{font-weight:600}

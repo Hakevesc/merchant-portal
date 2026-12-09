@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cash Out · My QR</title>
+<link rel="stylesheet" href="cm.css?v=7">
+<link rel="stylesheet" href="cr.css?v=7">
+<link rel="stylesheet" href="co.css?v=1">
+</head>
+<body>
+<div class="phone-scroll"><div id="view">
+  <div id="top"></div>
+  <div class="page">
+    <div class="qr-card">
+      <div class="ethqr"><span class="e">ETH</span><span class="q">QR</span></div>
+      <img src="assets/receipt/qr-standard.svg" alt="Merchant QR code">
+      <div class="qr-biz">Business number <b id="biz"></b></div>
+    </div>
+    <div class="qr-wait"><i></i>Waiting for the customer to scan</div>
+    <div class="qr-steps"><b>How the customer withdraws</b><ol>
+      <li>Opens the M-PESA app and taps <b style="display:inline">Cash Out → Scan</b>.</li>
+      <li>Scans this QR (or your printed EthSwitch QR), enters the amount and their PIN.</li>
+      <li>You get a notice here and an SMS. Check it, then give the cash.</li></ol></div>
+    <div id="hist"></div>
+  </div>
+</div></div>
+<div class="footer" id="foot"><div class="btn-row"><button class="btn btn-ghost" id="dl">Save QR</button><button class="btn btn-primary" id="sim">Simulate customer scan</button></div></div>
+<div class="gesture-bar"></div>
+<div class="co-notice" id="notice"><span class="ni"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></span><span class="tx"><b id="nT"></b><small id="nS"></small></span><span class="go">Give cash</span></div>
+
+<script src="cm.js?v=7"></script>
+<script src="cr.js?v=7"></script>
+<script src="tx.js?v=7"></script>
+<script src="co.js?v=1"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var S = TX.state, view = $('view');
+  $('top').appendChild(CO.hero('Cash Out · My QR', function () { location.href = 'co-home.html'; }));
+  $('biz').textContent = CO.MERCHANT.biz;
+  $('dl').onclick = function () { CM.toast('QR saved to your gallery.'); };
+
+  function history() {
+    var list = CO.state.cashouts;
+    $('hist').innerHTML = list.length ? '<div class="co-sec" style="margin-top:18px"><i class="out"></i>Today’s withdrawals</div><div class="co-card co-hist" style="padding:4px 0">' +
+      list.slice(0, 5).map(function (c) {
+        return '<div class="h"><span class="av">' + TX.initials(c.name) + '</span><span class="tx"><b>' + c.name + '</b><small>' + c.via + ' · ' + c.at.split(', ').pop() + '</small></span><span class="a">+' + CM.money(c.amount) + '<small> ETB</small></span></div>';
+      }).join('') + '</div>' : '';
+  }
+  history();
+
+  /* A customer pays by QR (6.2.2) or by business number (6.2.1). The notice
+     appears only while this screen is open. */
+  var n = 0, pending = null;
+  var PEOPLE = [['0911223344', 800, 'QR scan'], ['0912456789', 1500, 'Business number'], ['0710987654', 500, 'QR scan']];
+  $('sim').onclick = function () {
+    var p = PEOPLE[n++ % PEOPLE.length];
+    pending = { phone: p[0], name: TX.personName(p[0]), amount: p[1], via: p[2], ref: TX.ref(), at: TX.stamp() };
+    S.balance = Math.round((S.balance + pending.amount) * 100) / 100; TX.save();
+    $('nT').textContent = 'Received ' + CM.money(pending.amount) + ' ETB';
+    $('nS').textContent = pending.name + ' · ' + pending.via;
+    $('notice').classList.add('on');
+  };
+  $('notice').onclick = function () { $('notice').classList.remove('on'); if (pending) show(pending); };
+
+  /* Verify and hand over the cash (FR-26, FR-27). */
+  function show(c) {
+    var foot = function (h) { $('foot').innerHTML = h; };
+    CO.resultView(view, {
+      title: 'Cash Out', name: c.name, foot: foot,
+      message: 'Withdrawal received. ' + CM.money(c.amount) + ' ETB added to your working account.',
+      rows: [['Give cash', CM.money(c.amount) + ' ETB', '', 'give'], ['Customer name', c.name.toUpperCase()], ['Phone number', '+251 ' + TX.fmtMsisdn(c.phone).slice(1)],
+        ['Paid by', c.via], ['Transaction ID', c.ref], ['Date and time', c.at], ['Working account balance', CM.money(S.balance) + ' ETB']],
+      noteIcon: CO.CASH_IC, note: '<b>Check the transaction ID with the customer’s SMS, then give ' + CM.money(c.amount) + ' ETB cash.</b>',
+      buttons: '<button class="btn btn-primary" id="gave">Cash Given</button>'
+    });
+    $('gave').onclick = function () {
+      CO.state.cashouts.unshift(c); CO.save(); CM.toast('Withdrawal completed.');
+      setTimeout(function () { location.reload(); }, 600);
+    };
+  }
+})();
+</script>
+</body>
+</html>

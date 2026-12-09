@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merchant Term Loan — Figma Export</title>
+<style>
+  /* Export page: every credit / term-loan screen, rendered one by one into
+     the phone frame and bundled into one Figma JSON (figma-export.js). */
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Switzer,Inter,Arial,sans-serif;background:#f4f5f7;color:#16181d;min-height:100vh;display:flex;gap:28px;padding:28px}
+  aside{width:300px;flex-shrink:0}
+  h1{font-size:20px;font-weight:800}
+  p.lead{font-size:13px;color:#6b7280;margin:6px 0 16px;line-height:1.5}
+  ol{list-style:none;background:#fff;border-radius:16px;border:1px solid #eceef2;max-height:calc(100vh - 210px);overflow:auto}
+  li button{display:flex;gap:10px;width:100%;padding:10px 14px;border:none;background:none;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+  li + li button{border-top:1px solid #f0f1f3}
+  li button:hover{background:#f7f8fa}
+  li button.on{background:#e8f7ee;color:#1b7341;font-weight:700}
+  li small{color:#9aa0a6;font-size:11px;margin-left:auto}
+  .steps{margin-top:14px;font-size:12px;color:#4b5563;line-height:1.6}
+  .steps b{color:#16181d}
+  .phone{width:390px;height:844px;border:none;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.18);background:#fff;flex-shrink:0}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Merchant Term Loan</h1>
+  <p class="lead">All credit screens for Figma. Use <b>Export to Figma → All screens</b> (top right) to download one JSON, then import it with the plugin in <code>Merchant Lite App/figma-plugin</code>.</p>
+  <ol id="list"></ol>
+  <div class="steps">
+    <b>In Figma:</b> Plugins → Development → Import plugin from manifest → pick <code>figma-plugin/manifest.json</code>. Run “M-PESA HTML Import” and drop the JSON.
+  </div>
+</aside>
+<iframe class="phone" id="pageIframe" title="Screen preview"></iframe>
+
+<script src="cm.js?v=7"></script>
+<script src="cr.js?v=7"></script>
+<script>
+(function () {
+  /* label, file, demo state, optional loan request for Confirm, optional wait (ms). */
+  var WC_REQ = { reqId: 'FIG-WC', offer: 'w30', amount: 5000, days: 30, back: 'cr-apply.html?offer=w30' };
+  var STOCK_REQ = { reqId: 'FIG-ST', offer: 'u14d', amount: 3000, till: '600100', note: '', back: 'cr-stock.html?company=unilever&bank=dashen' };
+  var SCREENS = [
+    ['Saving & Credit — new user', 'cr-menu.html', 'first'],
+    ['Activate credit', 'cr-activate.html', 'first'],
+    ['Saving & Credit', 'cr-menu.html', 'active'],
+    ['Credit home', 'cr-home.html', 'active'],
+    ['Credit score', 'cr-score.html', 'active'],
+    ['Update credit score', 'cr-score-update.html', 'active'],
+    ['Quick Apply', 'cr-quick.html', 'active', null, 2200],
+    ['Stock — companies', 'cr-companies.html', 'active'],
+    ['Stock — order', 'cr-stock.html?company=unilever', 'active'],
+    ['Working Capital — offers', 'cr-offers.html?product=wc', 'active'],
+    ['Working Capital — apply', 'cr-apply.html?offer=w30', 'active'],
+    ['Loan terms', 'cr-terms.html?next=apply&offer=w30', 'active'],
+    ['Confirm — Working Capital', 'cr-confirm.html', 'active', WC_REQ],
+    ['Confirm — Stock', 'cr-confirm.html', 'active', STOCK_REQ],
+    ['Loan approved', 'cr-success.html?id=LN-48211', 'active'],
+    ['My loans', 'cr-loans.html', 'active'],
+    ['Loan details', 'cr-loan.html?id=LN-48211', 'active'],
+    ['Loan account', 'cr-account.html?id=LN-48211', 'active'],
+    ['Repay', 'cr-repay.html?id=LN-48211', 'active'],
+    ['Coming soon', 'soon.html?back=cr-home.html&what=Driver%20Loan', 'active']
+  ];
+  window.__galleryPhoneIsBody = true;
+  window.__galleryReceipts = SCREENS.map(function (s, i) {
+    return { label: s[0], file: s[1] + (s[1].indexOf('?') < 0 ? '?' : '&') + 'fig=' + i, state: s[2], req: s[3], wait: s[4] };
+  });
+
+  /* Put the demo data in the state each screen needs before it loads. */
+  window.__galleryBefore = function (item) {
+    var st = CR.SCENARIOS[item.state]();
+    st.termLoanScopeAccepted = true;
+    sessionStorage.setItem(CR.STATE_KEY, JSON.stringify(st));
+    if (item.req) sessionStorage.setItem('cr_req', JSON.stringify(item.req)); else sessionStorage.removeItem('cr_req');
+    window.__galleryWait = item.wait || 700;
+  };
+
+  var frame = document.getElementById('pageIframe'), list = document.getElementById('list');
+  list.innerHTML = window.__galleryReceipts.map(function (s, i) {
+    return '<li><button data-i="' + i + '">' + (i + 1) + '. ' + s.label + '<small>' + s.state + '</small></button></li>';
+  }).join('');
+  function show(i) {
+    var item = window.__galleryReceipts[i];
+    window.__galleryBefore(item);
+    frame.src = item.file;
+    list.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); });
+  }
+  list.querySelectorAll('button').forEach(function (b) { b.onclick = function () { show(+b.dataset.i); }; });
+  show(2);
+})();
+</script>
+<script src="figma-export.js?v=4"></script>
+</body>
+</html>

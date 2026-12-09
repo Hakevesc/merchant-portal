@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cash In / Cash Out</title>
+<link rel="stylesheet" href="cm.css?v=7">
+<link rel="stylesheet" href="cr.css?v=7">
+<link rel="stylesheet" href="co.css?v=1">
+<style>/* Short red top: it ends behind the balance card, not behind the section label. */
+.co-hero{height:252px;margin-bottom:-58px}
+/* Balance card: same design as the home screen balance card. */
+.balance-card{position:relative;z-index:2;background:#fff;border-radius:14px;padding:12px 15px 13px;box-shadow:0 6px 16px rgba(0,0,0,.10)}
+.b-grid{display:flex}.b-col{flex:1;min-width:0}.b-grid>.b-col:last-child{flex:0 0 112px;padding-right:4px}
+.b-label{font-size:11px;color:#9b9b9b;letter-spacing:.1px;margin-bottom:3px;white-space:nowrap}
+.b-value{font-size:23.5px;font-weight:700;color:#1b1b1b;letter-spacing:-.5px;line-height:1.15;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.b-value.small{font-size:17.5px;letter-spacing:-.2px}
+.b-value .eye{width:18px;height:18px;flex-shrink:0;cursor:pointer;background:none;border:none;padding:0;display:flex}
+.b-value .eye svg{width:18px;height:18px}
+.b-amt{white-space:nowrap}.b-unit{font-size:.56em;font-weight:700;color:#6b6b6b;margin-left:3px}
+.b-divider{height:1px;background:#eee;margin:11px 0 10px}
+.b-amt.in{color:var(--green-d)}.b-amt.out{color:var(--red-d)}
+/* Cash In / Cash Out tabs. */
+.co-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 0 0;padding:4px;border-radius:14px;background:#f1f2f4}
+.co-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;height:42px;border:none;border-radius:11px;background:none;font-family:inherit;font-size:13.5px;font-weight:700;color:#6b7280;cursor:pointer}
+.co-tabs button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.co-tabs button.on{background:#fff;color:var(--green-d);box-shadow:0 2px 8px rgba(15,23,42,.1)}
+.co-tabs button.on.out{color:var(--red-d)}
+.co-intro{margin:14px 2px 12px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.co-intro b{color:var(--ink)}
+/* Service rows with a full description. */
+.co-row{align-items:flex-start}
+.co-row .tx b{display:flex;align-items:center;gap:8px}
+.co-row .tx p{margin:4px 0 0;font-size:12px;line-height:1.45;color:#4b5563}
+.co-row .tx .how{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.co-row .tx .how span{padding:3px 8px;border-radius:8px;background:#f4f5f7;font-size:10.5px;font-weight:600;color:#4b5563}
+.co-row .chev{align-self:center}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div id="top"></div>
+  <div class="page">
+    <div class="balance-card">
+      <div class="b-grid">
+        <div class="b-col"><div class="b-label">Working Account Balance</div>
+          <div class="b-value"><span class="b-amt" id="bal"></span><button class="eye" id="eye" type="button" aria-label="Hide balance"></button></div></div>
+        <div class="b-col"><div class="b-label">Commission</div><div class="b-value small"><span class="b-amt">0.00<small class="b-unit">ETB</small></span></div></div>
+      </div>
+      <div class="b-divider"></div>
+      <div class="b-grid">
+        <div class="b-col"><div class="b-label">Today’s Cash In</div><div class="b-value small"><span class="b-amt in" id="tIn"></span></div></div>
+        <div class="b-col"><div class="b-label">Today’s Cash Out</div><div class="b-value small"><span class="b-amt out" id="tOut"></span></div></div>
+      </div>
+    </div>
+    <div id="agentNote"></div>
+
+    <div class="co-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Cash In</button>
+      <button type="button" role="tab" data-tab="out" class="out"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Cash Out</button>
+    </div>
+    <p class="co-intro" id="intro"></p>
+    <div id="list"></div>
+  </div>
+</div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js?v=7"></script>
+<script src="cr.js?v=7"></script>
+<script src="tx.js?v=7"></script>
+<script src="co.js?v=1"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var back = new URLSearchParams(location.search).get('from') === 'transact' ? 'tr-menu.html' : 'index.html';
+  $('top').appendChild(CO.hero('Cash In / Cash Out', function () { location.href = back; }));
+  var hide = sessionStorage.getItem('co_hide') === '1';
+  var EYE_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#8d8d8d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.9"/></svg>';
+  var EYE_OFF = EYE_ON.replace('</svg>', '<path d="M3.5 20.5 20.5 3.5"/></svg>');
+  var UNIT = '<small class="b-unit">ETB</small>';
+  function sum(list) { return (list || []).reduce(function (t, c) { return t + c.amount; }, 0); }
+  function balances() {
+    $('bal').innerHTML = (hide ? '••••••' : CM.money(TX.state.balance)) + UNIT;
+    $('eye').innerHTML = hide ? EYE_OFF : EYE_ON;
+    $('tIn').innerHTML = CM.money(sum(CO.state.cashins)) + UNIT;
+    $('tOut').innerHTML = CM.money(sum(CO.state.cashouts)) + UNIT;
+  }
+  $('eye').onclick = function () { hide = !hide; sessionStorage.setItem('co_hide', hide ? '1' : '0'); balances(); };
+  balances();
+
+  /* PRD 8.1: only active, authorized agents can use Cash In / Cash Out. */
+  var off = new URLSearchParams(location.search).get('agent') === 'off';
+  if (off) {
+    $('agentNote').innerHTML = '<div class="notice bad" style="margin-top:12px">' + CM.ICON.alert + '<span>' + CO.MSG.agentOff + '</span></div>';
+  }
+
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+  var IC = {
+    scan: '<svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/></svg>',
+    phone: '<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>',
+    ticket: '<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 6v12" stroke-dasharray="2 2.5"/></svg>',
+    qr: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M20.5 14v2"/></svg>',
+    user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/><path d="M17 4l3 3M20 4l-3 3"/></svg>'
+  };
+  function row(href, ic, out, t, d, steps, m2) {
+    return '<button class="co-row" type="button" data-href="' + href + '"' + (off ? ' disabled' : '') + '><span class="ic' + (out ? ' out' : '') + '">' + IC[ic] + '</span>' +
+      '<span class="tx"><b>' + t + '<span class="mvp' + (m2 ? ' m2' : '') + '">MVP ' + (m2 ? 2 : 1) + '</span></b><p>' + d + '</p>' +
+      '<span class="how">' + steps.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span></span>' + CHEV + '</button>';
+  }
+  var TABS = {
+    in: {
+      intro: '<b>Cash In (deposit):</b> the customer gives you cash and you send the same amount to their M-PESA wallet from your working account.',
+      rows: [
+        ['co-flow.html?f=ci-qr', 'scan', false, 'Scan customer QR', 'The customer opens Cash In on the M-PESA app and shows a QR. Scan it to get their number. If the QR has an amount it fills in; if not, type the amount you agreed.', ['Scan QR', 'Check amount', 'PIN']],
+        ['co-flow.html?f=ci-msisdn', 'phone', false, 'Customer mobile number', 'The usual way. Type the customer\u2019s M-PESA number and the amount, check their name, then confirm with your PIN.', ['Number', 'Amount', 'PIN']],
+        ['co-flow.html?f=ci-voucher', 'ticket', false, 'Customer voucher', 'The customer made a Cash-In voucher on their app (by short code or nearby agent). Enter the 8-digit code to see their name and amount. Vouchers last 24 hours.', ['Voucher code', 'Check', 'PIN'], true]
+      ]
+    },
+    out: {
+      intro: '<b>Cash Out (withdrawal):</b> the customer sends money from their M-PESA wallet to your working account and you give them the same amount in cash.',
+      rows: [
+        ['co-qr.html', 'qr', true, 'Show my QR', 'Show your QR (or the printed EthSwitch QR). The customer scans it with Cash-Out scan, enters the amount and their PIN. You get a notice, check it, then give the cash. Payments to your business number arrive here too.', ['Show QR', 'Notice', 'Give cash']],
+        ['co-flow.html?f=co-voucher', 'ticket', true, 'Customer voucher', 'The customer made a withdrawal voucher near your shop. Enter the code to see their name and amount. Their wallet is charged only when you confirm.', ['Voucher code', 'Check cash', 'PIN'], true],
+        ['co-flow.html?f=co-nonreg', 'user', true, 'Non-registered customer', 'For someone without M-PESA who was sent money with a withdrawal voucher. Enter the code to see the amount, confirm, then give the cash. Works like *727#.', ['Voucher code', 'Amount', 'PIN'], true]
+      ]
+    }
+  };
+  var tab = new URLSearchParams(location.search).get('tab') === 'out' ? 'out' : 'in';
+  function show(t) {
+    tab = t;
+    document.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
+    $('intro').innerHTML = TABS[t].intro;
+    $('list').innerHTML = TABS[t].rows.map(function (r) { return row.apply(null, r); }).join('');
+    document.querySelectorAll('[data-href]').forEach(function (b) { b.onclick = function () { if (!off) location.href = b.dataset.href; }; });
+  }
+  document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { show(b.dataset.tab); }; });
+  show(tab);
+})();
+</script>
+</body>
+</html>

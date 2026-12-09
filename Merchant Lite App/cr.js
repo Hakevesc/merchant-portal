@@ -463,7 +463,7 @@ window.CR = (function () {
     el.innerHTML = '<div class="qs-sheet"><button class="qs-close" type="button" aria-label="Close scanner"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
       '<div class="qs-mid"><div class="qs-frame"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span class="qs-line"></span></div>' +
       '<b>' + (opt.title || 'Scan QR code') + '</b><p>' + (opt.sub || 'Align the QR code within the frame.') + '</p></div>' +
-      '<button class="qs-type" type="button">Enter till number instead</button></div>';
+      '<button class="qs-type" type="button">' + (opt.typeLabel || 'Enter till number instead') + '</button></div>';
     document.body.appendChild(el);
     requestAnimationFrame(function () { el.classList.add('show'); });
     var t = setTimeout(function () { close(); if (opt.onScan) opt.onScan(); }, 2600);
@@ -539,7 +539,7 @@ window.CR = (function () {
 
   return {
     state: state, save: save, LENDERS: LENDERS, PRODUCTS: PRODUCTS, COMPANIES: COMPANIES, OFFERS: OFFERS, PENALTY: PENALTY,
-    LIMIT: LIMIT, SCORE: SCORE, MERCHANT: MERCHANT,
+    LIMIT: LIMIT, SCORE: SCORE, MERCHANT: MERCHANT, SCENARIOS: SCENARIOS, STATE_KEY: KEY,
     offer: offer, offersFor: offersFor, lender: lender, loan: loan, balanceOf: balanceOf, activeLoans: activeLoans,
     outstanding: outstanding, available: available, quote: quote, feeLabel: feeLabel, feeRows: feeRows, pct: pct, instOf: instOf, nextInst: nextInst, amountProblem: amountProblem, statusOf: statusOf,
     takeLoan: takeLoan, repay: repay, paySupplier: paySupplier, supplierByTill: supplierByTill,

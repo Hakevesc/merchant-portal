@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="352" viewBox="0 0 560 352" role="img" aria-label="Collect Balance features">
+  <!-- Collect Balance: four feature pills, M-PESA red. Transparent background. -->
+  <defs>
+    <filter id="sh" x="-5%" y="-20%" width="110%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#7a0f16" flood-opacity="0.18"/>
+    </filter>
+    <style>
+      .t{font-family:Switzer,Inter,"Segoe UI",Arial,sans-serif;font-size:22px;font-weight:700;fill:#1a1a1a;letter-spacing:-0.2px}
+      .ic{fill:none;stroke:#c41e2a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+
+  <!-- 1. One tap from all stores (white pill) -->
+  <g filter="url(#sh)">
+    <rect x="4" y="4" width="552" height="70" rx="22" fill="#ffffff" stroke="#f3c4c8" stroke-width="2"/>
+  </g>
+  <rect x="20" y="13" width="52" height="52" rx="14" fill="#fdecee"/>
+  <g class="ic" transform="translate(30 23)">
+    <!-- three stores flowing into one -->
+    <path d="M2 10 4 5h8l2 5M2 10h12M3 10v7h10v-7"/>
+    <path d="M18 10l2-5h8l2 5M18 10h12M19 10v7h10v-7"/>
+    <path d="M8 21v3h16v-3M16 24v6M13 27l3 3 3-3"/>
+  </g>
+  <line x1="88" y1="20" x2="88" y2="58" stroke="#e8c5c8" stroke-width="2"/>
+  <text class="t" x="104" y="46">One tap from all stores</text>
+
+  <!-- 2. Pick the stores you want (tinted pill) -->
+  <g filter="url(#sh)">
+    <rect x="4" y="96" width="552" height="70" rx="22" fill="#fdecee" stroke="#e8343e" stroke-width="2"/>
+  </g>
+  <rect x="20" y="105" width="52" height="52" rx="14" fill="#f9d3d7"/>
+  <g class="ic" transform="translate(30 115)">
+    <!-- checklist -->
+    <rect x="2" y="2" width="9" height="9" rx="2"/><path d="m4.5 6.5 2 2 3.5-4"/>
+    <rect x="2" y="20" width="9" height="9" rx="2"/>
+    <path d="M16 6.5h14M16 24.5h14"/>
+  </g>
+  <line x1="88" y1="112" x2="88" y2="150" stroke="#e8a3a9" stroke-width="2"/>
+  <text class="t" x="104" y="138">Pick the stores you want</text>
+
+  <!-- 3. Instant and free (white pill) -->
+  <g filter="url(#sh)">
+    <rect x="4" y="188" width="552" height="70" rx="22" fill="#ffffff" stroke="#f3c4c8" stroke-width="2"/>
+  </g>
+  <rect x="20" y="197" width="52" height="52" rx="14" fill="#fdecee"/>
+  <g class="ic" transform="translate(30 207)">
+    <!-- lightning bolt -->
+    <path d="M18 2 6 18h9l-2 12 12-16h-9z"/>
+  </g>
+  <line x1="88" y1="204" x2="88" y2="242" stroke="#e8c5c8" stroke-width="2"/>
+  <text class="t" x="104" y="230">Instant and free</text>
+
+  <!-- 4. Full history (tinted pill) -->
+  <g filter="url(#sh)">
+    <rect x="4" y="280" width="552" height="70" rx="22" fill="#fdecee" stroke="#e8343e" stroke-width="2"/>
+  </g>
+  <rect x="20" y="289" width="52" height="52" rx="14" fill="#f9d3d7"/>
+  <g class="ic" transform="translate(30 299)">
+    <!-- calendar with clock -->
+    <rect x="2" y="4" width="22" height="20" rx="3"/><path d="M2 10h22M8 1.5v5M18 1.5v5"/>
+    <circle cx="24" cy="24" r="7" fill="#f9d3d7"/><path d="M24 20.5V24l2.5 1.6"/>
+  </g>
+  <line x1="88" y1="296" x2="88" y2="334" stroke="#e8a3a9" stroke-width="2"/>
+  <text class="t" x="104" y="322">Full history</text>
+</svg>
