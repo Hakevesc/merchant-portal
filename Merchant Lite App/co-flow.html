@@ -105,9 +105,9 @@
   /* Who / what was found, plus the rule checks (PRD 6, 8, 9). */
   function check() {
     var who = '', err = '';
-    if (v.name && f !== 'co-nonreg') who = '<div class="co-pick"><span class="av">' + TX.initials(v.name) + '</span><span class="tx"><b>' + v.name + '</b><small>' + TX.fmtMsisdn(v.phone) + (v.src === 'qr' ? ' · from QR' : v.code ? '<br>' + v.how : ' · M-PESA') + '</small></span>' +
+    if (v.name && f !== 'co-nonreg') who = '<div class="co-pick"><span class="av">' + TX.initials(v.name) + '</span><span class="tx"><b>' + v.name + '</b>' + (f === 'ci-msisdn' || v.code ? '' : '<small>' + TX.fmtMsisdn(v.phone) + (v.src === 'qr' ? ' · from QR' : '') + '</small>') + '</span>' +
       (v.code && v.amount ? '<b style="font-size:14px">' + CM.money(v.amount) + ' ETB</b>' : '') + '</div>';
-    if (f === 'co-nonreg' && v.amount) who = '<div class="co-pick"><span class="av">NR</span><span class="tx"><b>' + CM.money(v.amount) + ' ETB</b><small>Reference ' + v.ref + '<br>Valid until ' + v.expires + '</small></span></div>';
+    if (f === 'co-nonreg' && v.amount) who = '<div class="co-pick"><span class="av">NR</span><span class="tx"><b>' + CM.money(v.amount) + ' ETB</b></span></div>';
     if ($('who')) $('who').innerHTML = who;
     if (v.vErr) err = v.vErr;
     else if (v.mErr) err = v.mErr;
