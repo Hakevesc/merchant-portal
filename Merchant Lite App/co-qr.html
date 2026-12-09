@@ -27,7 +27,8 @@
 .gq-logo{display:block;width:190px;height:48px;margin:0 auto 14px}
 .gq-card img{display:block;width:272px;height:272px;margin:0 auto}
 .gq-amt{margin-top:8px;font-size:13px;font-weight:800;color:var(--green-d)}
-.gq-biz{margin-top:14px;text-align:center;font-size:12.5px;color:var(--muted)}.gq-biz b{color:var(--ink);font-size:15px;letter-spacing:.6px;margin-left:4px}
+.gq-biz{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:8px 14px;border-radius:12px;border:1px solid #f6cdd2;background:var(--red-l);color:var(--red-d);font-size:11.5px;font-weight:700;letter-spacing:.1px}
+.gq-biz b{color:var(--ink);font-size:15px;font-weight:800;letter-spacing:.6px}
 .gq-form .field-label{font-size:12px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:var(--ink)}
 </style>
 </head>
@@ -47,8 +48,8 @@
         <g fill="#26303b"><path d="M80 6h22v22h-6v6h-10v-6h-6zm6 6v10h10V12z"/><path d="M106 6h20c6 0 10 4 10 10 0 4-2 7-5 9l6 9h-8l-5-8h-11v8h-7zm7 6v8h12c2 0 4-2 4-4s-2-4-4-4z"/></g>
       </svg>
       <img src="assets/receipt/qr-standard.svg" alt="Cash Out QR code">
+      <div class="gq-biz"><span>Business number</span><b id="biz"></b></div>
     </div>
-    <div class="gq-biz">Business number <b id="biz"></b></div>
     <div id="hist"></div>
   </div>
 </div></div>

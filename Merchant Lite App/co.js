@@ -101,8 +101,8 @@ window.CO = (function () {
   var FLOWS = [
     ['Start', [['co-home.html', 'Cash In / Cash Out menu'], ['co-home.html?agent=off', 'Agent not authorized']]],
     ['Cash In', [['co-flow.html?f=ci-qr', 'Scan QR · amount in QR'], ['co-flow.html?f=ci-qr&qr=open', 'Scan QR · agent enters amount'], ['co-flow.html?f=ci-qr&qr=invalid', 'Scan QR · invalid QR'],
-      ['co-flow.html?f=ci-msisdn', 'Mobile number'], ['co-flow.html?f=ci-voucher', 'Customer voucher (MVP 2)']]],
-    ['Cash Out', [['co-qr.html', 'Show my QR (customer scans)'], ['co-flow.html?f=co-voucher', 'Customer voucher (MVP 2)'], ['co-flow.html?f=co-nonreg', 'Non-registered voucher (MVP 2)']]]
+      ['co-flow.html?f=ci-msisdn', 'Mobile number'], ['co-flow.html?f=ci-voucher', 'Customer voucher']]],
+    ['Cash Out', [['co-qr.html', 'Show my QR (customer scans)'], ['co-flow.html?f=co-voucher', 'Customer voucher'], ['co-flow.html?f=co-nonreg', 'Non-registered voucher']]]
   ];
   function flowPanel() {
     if (document.getElementById('coFlows') || window.frameElement) return;

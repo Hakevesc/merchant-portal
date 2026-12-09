@@ -39,8 +39,6 @@ body,.phone-scroll{background:#fff}
 .co-row .ic.out{background:var(--red-l)} .co-row .ic.out svg{stroke:var(--red-d)}
 .co-row .tx{flex:1;min-width:0} .co-row b{display:block;font-size:14px;color:var(--ink)} .co-row small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .co-row .chev{width:16px;height:16px;stroke:#9aa0a6;fill:none;stroke-width:2;flex-shrink:0}
-.mvp{flex-shrink:0;padding:2px 7px;border-radius:8px;font-size:9.5px;font-weight:800;letter-spacing:.3px;background:#eef2ff;color:#3b5bdb}
-.mvp.m2{background:#fff4e0;color:#b45309}
 .co-row[disabled]{opacity:.5;cursor:not-allowed}
 .co-bal{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:16px;background:#fff;box-shadow:0 2px 12px rgba(15,23,42,.08)}
 .co-bal small{display:block;font-size:11px;color:var(--muted)} .co-bal b{font-size:19px;font-weight:800}

@@ -105,9 +105,9 @@
     qr: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M20.5 14v2"/></svg>',
     user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/><path d="M17 4l3 3M20 4l-3 3"/></svg>'
   };
-  function row(href, ic, out, t, d, steps, m2) {
+  function row(href, ic, out, t, d, steps) {
     return '<button class="co-row" type="button" data-href="' + href + '"' + (off ? ' disabled' : '') + '><span class="ic' + (out ? ' out' : '') + '">' + IC[ic] + '</span>' +
-      '<span class="tx"><b>' + t + '<span class="mvp' + (m2 ? ' m2' : '') + '">MVP ' + (m2 ? 2 : 1) + '</span></b></span>' + CHEV + '</button>';
+      '<span class="tx"><b>' + t + '</b></span>' + CHEV + '</button>';
   }
   var TABS = {
     in: {
@@ -115,15 +115,15 @@
       intro: '<b>Cash In (deposit):</b> the customer gives you cash and you send the same amount to their M-PESA wallet from your working account.',
       rows: [
         ['co-flow.html?f=ci-msisdn', 'phone', false, 'Customer mobile number', 'The usual way. Type the customer\u2019s M-PESA number and the amount, check their name, then confirm with your PIN.', ['Number', 'Amount', 'PIN']],
-        ['co-flow.html?f=ci-voucher', 'ticket', false, 'Customer voucher', 'The customer made a Cash-In voucher on their app (by short code or nearby agent). Enter the 8-digit code to see their name and amount. Vouchers last 24 hours.', ['Voucher code', 'Check', 'PIN'], true]
+        ['co-flow.html?f=ci-voucher', 'ticket', false, 'Customer voucher', 'The customer made a Cash-In voucher on their app (by short code or nearby agent). Enter the 8-digit code to see their name and amount. Vouchers last 24 hours.', ['Voucher code', 'Check', 'PIN']]
       ]
     },
     out: {
       main: ['co-qr.html', 'qr', 'Show My QR'],
       intro: '<b>Cash Out (withdrawal):</b> the customer sends money from their M-PESA wallet to your working account and you give them the same amount in cash.',
       rows: [
-        ['co-flow.html?f=co-voucher', 'ticket', true, 'Customer voucher', 'The customer made a withdrawal voucher near your shop. Enter the code to see their name and amount. Their wallet is charged only when you confirm.', ['Voucher code', 'Check cash', 'PIN'], true],
-        ['co-flow.html?f=co-nonreg', 'user', true, 'Non-registered customer', 'For someone without M-PESA who was sent money with a withdrawal voucher. Enter the code to see the amount, confirm, then give the cash. Works like *727#.', ['Voucher code', 'Amount', 'PIN'], true]
+        ['co-flow.html?f=co-voucher', 'ticket', true, 'Customer voucher', 'The customer made a withdrawal voucher near your shop. Enter the code to see their name and amount. Their wallet is charged only when you confirm.', ['Voucher code', 'Check cash', 'PIN']],
+        ['co-flow.html?f=co-nonreg', 'user', true, 'Non-registered customer', 'For someone without M-PESA who was sent money with a withdrawal voucher. Enter the code to see the amount, confirm, then give the cash. Works like *727#.', ['Voucher code', 'Amount', 'PIN']]
       ]
     }
   };
