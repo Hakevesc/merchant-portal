@@ -9,14 +9,8 @@
 <style>
   .promo-page{padding:0 16px 128px}
   .promo-heading{margin:0 2px 6px;font-size:23px;line-height:1.16;font-weight:800;letter-spacing:-.45px;color:var(--ink)}
-  .promo-hero{position:relative;isolation:isolate;min-height:190px;margin:8px 0 18px;overflow:hidden;border-radius:22px;background:#a81520;box-shadow:0 10px 25px rgba(168,21,32,.22);color:#fff}
-  .promo-hero::before{content:"";position:absolute;z-index:-2;inset:0;background:url('assets/winner.jpg') center 36%/cover no-repeat;opacity:.86}
-  .promo-hero::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(157,17,30,.97) 0%,rgba(190,27,42,.83) 52%,rgba(154,21,32,.15) 100%)}
-  .promo-hero-copy{max-width:245px;padding:19px 17px 17px}
-  .promo-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);font-size:9px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
-  .promo-badge svg{width:13px;height:13px;fill:#fff}
-  .promo-hero h2{margin-top:12px;font-size:24px;line-height:1.02;font-weight:900;letter-spacing:-.6px}
-  .promo-hero p{max-width:185px;margin-top:8px;font-size:12px;line-height:1.45;color:rgba(255,255,255,.92)}
+  .promo-hero{width:100%;margin:8px 0 18px;overflow:hidden;border-radius:24px;background:#ed171e;box-shadow:0 10px 25px rgba(168,21,32,.18)}
+  .promo-hero img{display:block;width:100%;height:auto}
   .promo-guide{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:0 0 15px;padding:13px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 3px 12px rgba(15,23,42,.045);text-align:left;cursor:pointer}
   .promo-guide-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex:0 0 40px;border-radius:13px;background:var(--red-l);color:var(--red-d)}
   .promo-guide-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -24,11 +18,9 @@
   .promo-guide-text b{display:block;font-size:13px;color:var(--ink)}
   .promo-guide-text small{display:block;margin-top:3px;font-size:11px;line-height:1.4;color:var(--muted)}
   .promo-guide .chev{width:17px;height:17px;stroke:#9aa0a6;fill:none;stroke-width:2}
-  .promo-consent{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink-2);font-size:11.5px;line-height:1.45}
+  .promo-consent{display:flex;align-items:flex-start;gap:10px;margin:0 0 8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink-2);font-size:11.5px;line-height:1.45}
   .promo-consent input{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:var(--green);cursor:pointer}
   .promo-consent a{color:var(--red-d);font-weight:700;text-decoration:none}
-  .promo-privacy{display:flex;align-items:flex-start;gap:8px;margin:11px 2px 0;color:var(--muted);font-size:10.5px;line-height:1.45}
-  .promo-privacy svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:var(--green-d);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .promo-field-wrap{margin-top:21px}
   .promo-field-wrap .field{height:56px;border-radius:16px;background:#f5f6f8;border:1.5px solid transparent}
   .promo-field-wrap .field:focus-within{border-color:#f19aa1;background:#fff;box-shadow:0 0 0 4px rgba(232,52,62,.08)}
@@ -39,14 +31,6 @@
   .promo-field-wrap .field select:invalid{color:#a8adb5}
   .promo-select-field{position:relative}
   .promo-select-field::after{content:"";position:absolute;right:17px;top:21px;width:8px;height:8px;border-right:1.7px solid #5f6670;border-bottom:1.7px solid #5f6670;transform:rotate(45deg);pointer-events:none}
-  .promo-review{margin-top:18px;padding:4px 15px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 5px 18px rgba(15,23,42,.06)}
-  .promo-review-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
-  .promo-review-row + .promo-review-row{border-top:1px solid var(--line)}
-  .promo-review-label{color:var(--muted);font-size:11.5px}
-  .promo-review-value{max-width:62%;color:var(--ink);font-size:12px;font-weight:700;text-align:right;overflow-wrap:anywhere}
-  .promo-review-edit{flex:0 0 auto;min-width:48px;padding:7px 11px;border:1px solid #cfeedd;border-radius:999px;background:#f5fbf7;color:var(--green-d);font-family:inherit;font-size:10.5px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer}
-  .promo-review-edit:active{background:#e7f7ed}
-  .promo-review-edit:focus-visible{outline:2px solid var(--green);outline-offset:2px}
   .promo-status{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:99px;background:#fff4e5;color:#9a5b0a;font-size:9.5px;font-weight:800;letter-spacing:.25px;text-transform:uppercase}
   .promo-status::before{content:"";width:6px;height:6px;border-radius:50%;background:#e8912a}
   .promo-result-card{margin-top:6px;padding:24px 18px 18px;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.1)}
@@ -61,14 +45,21 @@
   .promo-result-row .promo-status{display:inline-flex}
   .promo-result-codes{display:flex;flex-wrap:wrap;gap:6px}
   .promo-result-codes b{padding:6px 8px;border-radius:8px;background:#f0faf4;color:var(--green-d);font-size:11px;letter-spacing:.3px}
+  .promo-confirm-card{margin-top:6px;padding:18px 18px 20px;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.1)}
+  .promo-confirm-mark{width:56px;height:56px;display:flex;align-items:center;justify-content:center;margin:0 auto 23px;border-radius:50%;background:var(--green-l);color:var(--green);font-size:17px;font-weight:700}
+  .promo-confirm-row{position:relative;min-height:43px;margin-top:17px;padding:0 50px 0 0}
+  .promo-confirm-row:first-child{margin-top:0}
+  .promo-confirm-row small{display:block;margin-bottom:4px;color:#a2a2a2;font-size:10px;font-weight:700;letter-spacing:.35px;text-transform:uppercase}
+  .promo-confirm-row b{display:block;color:#16181d;font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+  .promo-edit-icon{position:absolute;right:0;top:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:#f2f3f5;color:#7d8085;cursor:pointer}
+  .promo-edit-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .promo-edit-icon:focus-visible{outline:2px solid var(--green);outline-offset:2px}
   .promo-footer{padding:14px 16px 14px}
   .promo-footer .btn{height:54px}
+  .promo-footer-info{margin-bottom:12px}
   .promo-footer .btn-secondary{margin-top:8px;height:42px;border:0;background:transparent;color:var(--muted);box-shadow:none;font-size:11px}
-  .promo-footer .promo-consent{margin-bottom:8px}
-  .promo-footer .promo-privacy{margin-top:0}
   .promo-step[hidden]{display:none!important}
-  .promo-footer .btn[hidden],.promo-footer-info[hidden]{display:none!important}
-  .promo-footer-info{margin-bottom:13px}
+  .promo-footer .btn[hidden]{display:none!important}
   .promo-result-actions{display:flex;gap:9px}
   .promo-result-actions[hidden]{display:none!important}
   .promo-result-actions .btn{flex:1;height:50px;font-size:11.5px;letter-spacing:.3px}
@@ -89,10 +80,7 @@
   <main class="page promo-page">
     <section class="promo-step" id="introStep">
       <div class="promo-hero">
-        <div class="promo-hero-copy">
-          <span class="promo-badge"><svg viewBox="0 0 24 24"><path d="M12 2 14.8 8h6.2l-5 4.2 1.8 7L12 15.4 6.2 19.2l1.8-7L3 8h6.2z"/></svg>SAFARICOM SERVICE</span>
-          <h2>Be a<br>Millionaire</h2>
-        </div>
+        <img src="assets/consumer-promo-banner.png" alt="Pay & Win: Be a Millionaire. Make a bank payment and stand a chance to win a lucky draw.">
       </div>
 
       <button type="button" class="promo-guide" id="guideBtn">
@@ -122,13 +110,12 @@
       </div>
     </section>
 
-    <section class="promo-step" id="reviewStep" hidden>
-      <h1 class="promo-heading">Review your details</h1>
-      <div class="promo-review">
-        <div class="promo-review-row"><span class="promo-review-label">Bank</span><span class="promo-review-value" id="reviewBank"></span><button class="promo-review-edit" data-edit="1">Edit</button></div>
-        <div class="promo-review-row"><span class="promo-review-label">Account</span><span class="promo-review-value" id="reviewAccount"></span><button class="promo-review-edit" data-edit="2">Edit</button></div>
-        <div class="promo-review-row"><span class="promo-review-label">Last payment</span><span class="promo-review-value" id="reviewAmount"></span><button class="promo-review-edit" data-edit="3">Edit</button></div>
-        <div class="promo-review-row"><span class="promo-review-label">Verification</span><span class="promo-status">Pending</span></div>
+    <section class="promo-step" id="confirmStep" hidden>
+      <div class="promo-confirm-card">
+        <div class="promo-confirm-mark">MP</div>
+        <div class="promo-confirm-row"><small>BANK NAME</small><b id="confirmBank"></b><button type="button" class="promo-edit-icon" data-edit="bank" aria-label="Edit bank"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.4-.9L19 8.5a2.1 2.1 0 0 0-3-3L5.4 16.1 4 20z"/></svg></button></div>
+        <div class="promo-confirm-row"><small>BANK ACCOUNT</small><b id="confirmAccount"></b><button type="button" class="promo-edit-icon" data-edit="account" aria-label="Edit account"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.4-.9L19 8.5a2.1 2.1 0 0 0-3-3L5.4 16.1 4 20z"/></svg></button></div>
+        <div class="promo-confirm-row"><small>PAYMENT AMOUNT</small><b id="confirmAmount"></b><button type="button" class="promo-edit-icon" data-edit="amount" aria-label="Edit payment amount"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.4-.9L19 8.5a2.1 2.1 0 0 0-3-3L5.4 16.1 4 20z"/></svg></button></div>
       </div>
     </section>
 
@@ -154,7 +141,6 @@
 <div class="footer promo-footer" id="promoFooter">
   <div class="promo-footer-info" id="introFooterInfo">
     <label class="promo-consent"><input type="checkbox" id="termsAgree"><span>I have read and agree to the promotion <a href="#" id="termsLink">Terms &amp; Conditions</a>.</span></label>
-    <div class="promo-privacy"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg><span>We only ask for your bank, the last four digits of your account and your recent payment amount. Never enter your PIN.</span></div>
   </div>
   <button type="button" class="btn btn-primary" id="primaryBtn" disabled>Continue</button>
   <div class="promo-result-actions" id="resultActions" hidden>
@@ -176,7 +162,7 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var steps = ['introStep', 'bankStep', 'reviewStep', 'successStep'];
+  var steps = ['introStep', 'bankStep', 'confirmStep', 'successStep'];
   var bank = '', last4 = '', amount = '', step = 0;
   var I = CM.ICON;
   $('backBtn').innerHTML = I.back;
@@ -198,12 +184,11 @@
     CM.openSheet('infoSheet');
   }
   $('termsLink').onclick = function (event) { event.preventDefault(); showTerms(); };
-
   function setStep(next) {
     step = next;
     steps.forEach(function (id, i) { $(id).hidden = i !== step; });
-    $('headerTitle').textContent = step === 0 ? 'CONSUMER PROMO' : step === 3 ? 'PROMO CONFIRMATION' : 'PAYMENT DETAILS';
-    $('primaryBtn').textContent = step === 2 ? 'Confirm & submit' : 'Continue';
+    $('headerTitle').textContent = step === 0 ? 'CONSUMER PROMO' : step === 3 ? 'PROMO CONFIRMATION' : step === 2 ? 'CONSUMER PROMO' : 'PAYMENT DETAILS';
+    $('primaryBtn').textContent = step === 2 ? 'Confirm' : 'Continue';
     $('primaryBtn').hidden = step === 3;
     $('resultActions').hidden = step !== 3;
     $('introFooterInfo').hidden = step !== 0;
@@ -213,16 +198,18 @@
     updateButton();
   }
   function updateButton() {
-    var enabled = step === 0 ? $('termsAgree').checked : step === 1 ? !!bank && $('accountLast4').value.length === 4 && validAmount($('paymentAmount').value) : step === 2 || step === 3;
+    var enabled = step === 0 ? $('termsAgree').checked : step === 1 ? !!bank && $('accountLast4').value.length === 4 && validAmount($('paymentAmount').value) : true;
     $('primaryBtn').disabled = !enabled;
   }
   function validAmount(raw) { var value = Number(String(raw).replace(/,/g, '')); return isFinite(value) && value > 0; }
   function money(raw) { return Number(String(raw).replace(/,/g, '')).toLocaleString('en-ET', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ETB'; }
   function currentAmount() { return String($('paymentAmount').value).replace(/,/g, ''); }
-  function renderReview() {
-    $('reviewBank').textContent = bank;
-    $('reviewAccount').textContent = '•••• ' + last4;
-    $('reviewAmount').textContent = money(amount);
+  function renderConfirmDetails() {
+    $('confirmBank').textContent = bank;
+    $('confirmAccount').textContent = '•••• ' + last4;
+    $('confirmAmount').textContent = money(amount);
+  }
+  function renderConfirmation() {
     $('successBank').textContent = bank;
     $('successAccount').textContent = '•••• ' + last4;
     $('successAmount').textContent = money(amount);
@@ -253,7 +240,11 @@
     updateButton();
   };
   document.querySelectorAll('[data-edit]').forEach(function (button) {
-    button.onclick = function () { setStep(1); };
+    button.onclick = function () {
+      setStep(1);
+      var field = button.dataset.edit === 'bank' ? $('bankSelect') : button.dataset.edit === 'account' ? $('accountLast4') : $('paymentAmount');
+      field.focus({ preventScroll: true });
+    };
   });
   $('backBtn').onclick = function () {
     if (step === 0 || step === 3) location.href = 'index.html';
@@ -261,9 +252,8 @@
   };
   $('primaryBtn').onclick = function () {
     if (step === 0) setStep(1);
-    else if (step === 1) { last4 = $('accountLast4').value; amount = currentAmount(); renderReview(); setStep(2); }
-    else if (step === 2) setStep(3);
-    else if (step === 3) location.href = 'index.html';
+    else if (step === 1) { last4 = $('accountLast4').value; amount = currentAmount(); renderConfirmDetails(); setStep(2); }
+    else if (step === 2) { renderConfirmation(); setStep(3); }
   };
   $('downloadBtn').onclick = function () {
     var url = URL.createObjectURL(new Blob([confirmationText()], { type: 'text/plain;charset=utf-8' }));
