@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#fff">
+<title>Be a Millionaire</title>
+<link rel="stylesheet" href="cm.css?v=6">
+<style>
+  .promo-page{padding:0 16px 128px}
+  .promo-heading{margin:0 2px 6px;font-size:23px;line-height:1.16;font-weight:800;letter-spacing:-.45px;color:var(--ink)}
+  .promo-hero{position:relative;isolation:isolate;min-height:190px;margin:8px 0 18px;overflow:hidden;border-radius:22px;background:#a81520;box-shadow:0 10px 25px rgba(168,21,32,.22);color:#fff}
+  .promo-hero::before{content:"";position:absolute;z-index:-2;inset:0;background:url('assets/winner.jpg') center 36%/cover no-repeat;opacity:.86}
+  .promo-hero::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(157,17,30,.97) 0%,rgba(190,27,42,.83) 52%,rgba(154,21,32,.15) 100%)}
+  .promo-hero-copy{max-width:245px;padding:19px 17px 17px}
+  .promo-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);font-size:9px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+  .promo-badge svg{width:13px;height:13px;fill:#fff}
+  .promo-hero h2{margin-top:12px;font-size:24px;line-height:1.02;font-weight:900;letter-spacing:-.6px}
+  .promo-hero p{max-width:185px;margin-top:8px;font-size:12px;line-height:1.45;color:rgba(255,255,255,.92)}
+  .promo-guide{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:0 0 15px;padding:13px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 3px 12px rgba(15,23,42,.045);text-align:left;cursor:pointer}
+  .promo-guide-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex:0 0 40px;border-radius:13px;background:var(--red-l);color:var(--red-d)}
+  .promo-guide-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .promo-guide-text{flex:1;min-width:0}
+  .promo-guide-text b{display:block;font-size:13px;color:var(--ink)}
+  .promo-guide-text small{display:block;margin-top:3px;font-size:11px;line-height:1.4;color:var(--muted)}
+  .promo-guide .chev{width:17px;height:17px;stroke:#9aa0a6;fill:none;stroke-width:2}
+  .promo-consent{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink-2);font-size:11.5px;line-height:1.45}
+  .promo-consent input{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:var(--green);cursor:pointer}
+  .promo-consent a{color:var(--red-d);font-weight:700;text-decoration:none}
+  .promo-privacy{display:flex;align-items:flex-start;gap:8px;margin:11px 2px 0;color:var(--muted);font-size:10.5px;line-height:1.45}
+  .promo-privacy svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:var(--green-d);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .promo-field-wrap{margin-top:21px}
+  .promo-field-wrap .field{height:56px;border-radius:16px;background:#f5f6f8;border:1.5px solid transparent}
+  .promo-field-wrap .field:focus-within{border-color:#f19aa1;background:#fff;box-shadow:0 0 0 4px rgba(232,52,62,.08)}
+  .promo-field-wrap .field input{font-size:16px;font-weight:700}
+  .promo-field-wrap .field input::placeholder{font-size:14px;font-weight:500;color:#a8adb5}
+  .promo-field-wrap .field .suffix{min-width:55px}
+  .promo-field-wrap .field select{flex:1;min-width:0;width:100%;height:100%;box-sizing:border-box;padding:0 42px 0 14px;border:0;outline:0;background:transparent;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;appearance:none;cursor:pointer}
+  .promo-field-wrap .field select:invalid{color:#a8adb5}
+  .promo-select-field{position:relative}
+  .promo-select-field::after{content:"";position:absolute;right:17px;top:21px;width:8px;height:8px;border-right:1.7px solid #5f6670;border-bottom:1.7px solid #5f6670;transform:rotate(45deg);pointer-events:none}
+  .promo-review{margin-top:18px;padding:4px 15px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 5px 18px rgba(15,23,42,.06)}
+  .promo-review-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+  .promo-review-row + .promo-review-row{border-top:1px solid var(--line)}
+  .promo-review-label{color:var(--muted);font-size:11.5px}
+  .promo-review-value{max-width:62%;color:var(--ink);font-size:12px;font-weight:700;text-align:right;overflow-wrap:anywhere}
+  .promo-review-edit{flex:0 0 auto;min-width:48px;padding:7px 11px;border:1px solid #cfeedd;border-radius:999px;background:#f5fbf7;color:var(--green-d);font-family:inherit;font-size:10.5px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer}
+  .promo-review-edit:active{background:#e7f7ed}
+  .promo-review-edit:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .promo-status{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:99px;background:#fff4e5;color:#9a5b0a;font-size:9.5px;font-weight:800;letter-spacing:.25px;text-transform:uppercase}
+  .promo-status::before{content:"";width:6px;height:6px;border-radius:50%;background:#e8912a}
+  .promo-result-card{margin-top:6px;padding:24px 18px 18px;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.1)}
+  .promo-success{text-align:center}
+  .promo-success-icon{width:56px;height:56px;display:flex;align-items:center;justify-content:center;margin:0 auto 11px;border-radius:50%;background:transparent;color:var(--green)}
+  .promo-success-icon svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .promo-success-message{margin:0;color:var(--green);font-size:14px;line-height:1.4}
+  .promo-merchant-mark{width:56px;height:56px;display:flex;align-items:center;justify-content:center;margin:18px auto 20px;border-radius:50%;background:var(--green-l);color:var(--green);font-size:17px;font-weight:700}
+  .promo-result-details{display:grid;gap:14px}
+  .promo-result-row small{display:block;margin-bottom:4px;color:#a2a2a2;font-size:10px;font-weight:700;letter-spacing:.35px;text-transform:uppercase}
+  .promo-result-row b{display:block;color:#16181d;font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+  .promo-result-row .promo-status{display:inline-flex}
+  .promo-result-codes{display:flex;flex-wrap:wrap;gap:6px}
+  .promo-result-codes b{padding:6px 8px;border-radius:8px;background:#f0faf4;color:var(--green-d);font-size:11px;letter-spacing:.3px}
+  .promo-footer{padding:14px 16px 14px}
+  .promo-footer .btn{height:54px}
+  .promo-footer .btn-secondary{margin-top:8px;height:42px;border:0;background:transparent;color:var(--muted);box-shadow:none;font-size:11px}
+  .promo-footer .promo-consent{margin-bottom:8px}
+  .promo-footer .promo-privacy{margin-top:0}
+  .promo-step[hidden]{display:none!important}
+  .promo-footer .btn[hidden],.promo-footer-info[hidden]{display:none!important}
+  .promo-footer-info{margin-bottom:13px}
+  .promo-result-actions{display:flex;gap:9px}
+  .promo-result-actions[hidden]{display:none!important}
+  .promo-result-actions .btn{flex:1;height:50px;font-size:11.5px;letter-spacing:.3px}
+  .promo-sheet-copy{font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+  .promo-sheet-copy ol{margin:12px 0 0;padding-left:20px}
+  .promo-sheet-copy li{margin-top:8px;padding-left:3px}
+  .promo-sheet-copy a{color:var(--red-d);font-weight:700}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <header class="header">
+    <button class="icon-btn" id="backBtn" aria-label="Back"></button>
+    <button class="icon-btn right" id="helpBtn" aria-label="How it works"></button>
+    <div class="header-title" id="headerTitle">CONSUMER PROMO</div>
+  </header>
+
+  <main class="page promo-page">
+    <section class="promo-step" id="introStep">
+      <div class="promo-hero">
+        <div class="promo-hero-copy">
+          <span class="promo-badge"><svg viewBox="0 0 24 24"><path d="M12 2 14.8 8h6.2l-5 4.2 1.8 7L12 15.4 6.2 19.2l1.8-7L3 8h6.2z"/></svg>SAFARICOM SERVICE</span>
+          <h2>Be a<br>Millionaire</h2>
+        </div>
+      </div>
+
+      <button type="button" class="promo-guide" id="guideBtn">
+        <span class="promo-guide-icon"><svg viewBox="0 0 24 24"><path d="m9 6 9 6-9 6z"/><circle cx="12" cy="12" r="10"/></svg></span>
+        <span class="promo-guide-text"><b>How to get your lucky codes</b></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+    </section>
+
+    <section class="promo-step" id="bankStep" hidden>
+      <h1 class="promo-heading">Enter your payment details</h1>
+      <div class="promo-field-wrap">
+        <label class="field-label" for="bankSelect">BANK</label>
+        <div class="field promo-select-field"><select id="bankSelect" required aria-label="Select your bank">
+          <option value="" selected disabled>Select your bank</option>
+          <option>Awash Bank</option><option>CBE</option><option>Dashen Bank</option><option>Bank of Abyssinia</option><option>Enat Bank</option><option>Hibret Bank</option><option>ZamZam Bank</option>
+        </select></div>
+      </div>
+      <div class="promo-field-wrap">
+        <label class="field-label" for="accountLast4">LAST 4 DIGITS OF ACCOUNT</label>
+        <div class="field" id="accountField"><input id="accountLast4" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" aria-label="Last four digits of bank account"></div>
+      </div>
+      <div class="promo-field-wrap">
+        <label class="field-label" for="paymentAmount">LAST PAYMENT AMOUNT</label>
+        <div class="field" id="paymentField"><input id="paymentAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Last payment amount"><span class="suffix">ETB</span></div>
+      </div>
+    </section>
+
+    <section class="promo-step" id="reviewStep" hidden>
+      <h1 class="promo-heading">Review your details</h1>
+      <div class="promo-review">
+        <div class="promo-review-row"><span class="promo-review-label">Bank</span><span class="promo-review-value" id="reviewBank"></span><button class="promo-review-edit" data-edit="1">Edit</button></div>
+        <div class="promo-review-row"><span class="promo-review-label">Account</span><span class="promo-review-value" id="reviewAccount"></span><button class="promo-review-edit" data-edit="2">Edit</button></div>
+        <div class="promo-review-row"><span class="promo-review-label">Last payment</span><span class="promo-review-value" id="reviewAmount"></span><button class="promo-review-edit" data-edit="3">Edit</button></div>
+        <div class="promo-review-row"><span class="promo-review-label">Verification</span><span class="promo-status">Pending</span></div>
+      </div>
+    </section>
+
+    <section class="promo-step" id="successStep" hidden>
+      <div class="promo-result-card">
+        <div class="promo-success">
+          <div class="promo-success-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-7"/></svg></div>
+          <p class="promo-success-message">Promo entry submitted successfully</p>
+        </div>
+        <div class="promo-merchant-mark">MP</div>
+        <div class="promo-result-details">
+          <div class="promo-result-row"><small>BANK NAME</small><b id="successBank"></b></div>
+          <div class="promo-result-row"><small>BANK ACCOUNT</small><b id="successAccount"></b></div>
+          <div class="promo-result-row"><small>PAYMENT AMOUNT</small><b id="successAmount"></b></div>
+          <div class="promo-result-row"><small>DRAW CODES</small><div class="promo-result-codes"><b>SJ4RALT3</b><b>SY4RALT3</b><b>SJ6RKLT3</b></div></div>
+          <div class="promo-result-row"><small>VERIFICATION</small><span class="promo-status">Pending</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="footer promo-footer" id="promoFooter">
+  <div class="promo-footer-info" id="introFooterInfo">
+    <label class="promo-consent"><input type="checkbox" id="termsAgree"><span>I have read and agree to the promotion <a href="#" id="termsLink">Terms &amp; Conditions</a>.</span></label>
+    <div class="promo-privacy"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg><span>We only ask for your bank, the last four digits of your account and your recent payment amount. Never enter your PIN.</span></div>
+  </div>
+  <button type="button" class="btn btn-primary" id="primaryBtn" disabled>Continue</button>
+  <div class="promo-result-actions" id="resultActions" hidden>
+    <button type="button" class="btn btn-primary" id="downloadBtn"></button>
+    <button type="button" class="btn btn-ghost" id="shareBtn"></button>
+  </div>
+</div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="infoSheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+  <div class="sheet-title" id="infoTitle">How it works</div>
+  <div class="promo-sheet-copy" id="infoBody"></div>
+  <div style="height:16px"></div>
+  <button type="button" class="btn btn-primary" id="infoDone">Got it</button>
+</div>
+
+<script src="cm.js?v=6"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var steps = ['introStep', 'bankStep', 'reviewStep', 'successStep'];
+  var bank = '', last4 = '', amount = '', step = 0;
+  var I = CM.ICON;
+  $('backBtn').innerHTML = I.back;
+  $('helpBtn').innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2.1-2.4 3.5"/><circle cx="12" cy="17" r=".6" fill="#1a1a1a" stroke="none"/></svg>';
+  $('downloadBtn').innerHTML = I.download + 'Download';
+  $('shareBtn').innerHTML = I.share + 'Share';
+  $('helpBtn').onclick = showGuide;
+  $('guideBtn').onclick = showGuide;
+  $('infoDone').onclick = CM.closeSheet;
+
+  function showGuide() {
+    $('infoTitle').textContent = 'How to get lucky codes';
+    $('infoBody').innerHTML = '<ol><li>Select the bank account used for your recent payment.</li><li>Enter the account’s last four digits and the payment amount.</li><li>Review your details and submit them for verification.</li></ol>';
+    CM.openSheet('infoSheet');
+  }
+  function showTerms() {
+    $('infoTitle').textContent = 'Promotion terms';
+    $('infoBody').innerHTML = '<p>Read the Safaricom promotion terms before submitting your payment details. You can review the full terms on the Safaricom website.</p><p style="margin-top:10px"><a href="https://www.safaricom.et/en" target="_blank" rel="noopener">Open Safaricom website</a></p>';
+    CM.openSheet('infoSheet');
+  }
+  $('termsLink').onclick = function (event) { event.preventDefault(); showTerms(); };
+
+  function setStep(next) {
+    step = next;
+    steps.forEach(function (id, i) { $(id).hidden = i !== step; });
+    $('headerTitle').textContent = step === 0 ? 'CONSUMER PROMO' : step === 3 ? 'PROMO CONFIRMATION' : 'PAYMENT DETAILS';
+    $('primaryBtn').textContent = step === 2 ? 'Confirm & submit' : 'Continue';
+    $('primaryBtn').hidden = step === 3;
+    $('resultActions').hidden = step !== 3;
+    $('introFooterInfo').hidden = step !== 0;
+    $('backBtn').setAttribute('aria-label', step === 0 || step === 3 ? 'Back to home' : 'Previous step');
+    var scroller = document.querySelector('.phone-scroll');
+    scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    updateButton();
+  }
+  function updateButton() {
+    var enabled = step === 0 ? $('termsAgree').checked : step === 1 ? !!bank && $('accountLast4').value.length === 4 && validAmount($('paymentAmount').value) : step === 2 || step === 3;
+    $('primaryBtn').disabled = !enabled;
+  }
+  function validAmount(raw) { var value = Number(String(raw).replace(/,/g, '')); return isFinite(value) && value > 0; }
+  function money(raw) { return Number(String(raw).replace(/,/g, '')).toLocaleString('en-ET', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ETB'; }
+  function currentAmount() { return String($('paymentAmount').value).replace(/,/g, ''); }
+  function renderReview() {
+    $('reviewBank').textContent = bank;
+    $('reviewAccount').textContent = '•••• ' + last4;
+    $('reviewAmount').textContent = money(amount);
+    $('successBank').textContent = bank;
+    $('successAccount').textContent = '•••• ' + last4;
+    $('successAmount').textContent = money(amount);
+  }
+  function confirmationText() {
+    return [
+      'Consumer Promo confirmation',
+      'Bank: ' + bank,
+      'Bank account: •••• ' + last4,
+      'Payment amount: ' + money(amount),
+      'Draw codes: SJ4RALT3, SY4RALT3, SJ6RKLT3',
+      'Verification: Pending'
+    ].join('\n');
+  }
+  $('bankSelect').onchange = function () { bank = this.value; updateButton(); };
+  $('termsAgree').onchange = updateButton;
+  $('accountLast4').oninput = function () {
+    last4 = this.value.replace(/\D/g, '').slice(0, 4);
+    this.value = last4;
+    updateButton();
+  };
+  $('paymentAmount').oninput = function () {
+    var value = this.value.replace(/[^\d.]/g, '').replace(/\.(?=.*\.)/g, '');
+    var pieces = value.split('.');
+    if (pieces[1]) value = pieces[0] + '.' + pieces[1].slice(0, 2);
+    if (value !== this.value) this.value = value;
+    amount = value;
+    updateButton();
+  };
+  document.querySelectorAll('[data-edit]').forEach(function (button) {
+    button.onclick = function () { setStep(1); };
+  });
+  $('backBtn').onclick = function () {
+    if (step === 0 || step === 3) location.href = 'index.html';
+    else setStep(step - 1);
+  };
+  $('primaryBtn').onclick = function () {
+    if (step === 0) setStep(1);
+    else if (step === 1) { last4 = $('accountLast4').value; amount = currentAmount(); renderReview(); setStep(2); }
+    else if (step === 2) setStep(3);
+    else if (step === 3) location.href = 'index.html';
+  };
+  $('downloadBtn').onclick = function () {
+    var url = URL.createObjectURL(new Blob([confirmationText()], { type: 'text/plain;charset=utf-8' }));
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'consumer-promo-confirmation.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+  $('shareBtn').onclick = function () {
+    var text = confirmationText();
+    if (navigator.share) navigator.share({ title: 'Consumer Promo confirmation', text: text }).catch(function () {});
+    else CM.copy(text, 'Promo confirmation');
+  };
+  setStep(0);
+})();
+</script>
+</body>
+</html>
