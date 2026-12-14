@@ -63,6 +63,13 @@
   var PIN_ACTIVATE = ['tick:agree', 'click:activateBtn', 'wait:500'];
   var REPAY_SHEET = ['click:allBtn', 'click:goBtn', 'wait:500'];
   var PIN_REPAY = REPAY_SHEET.concat(['click:confBtn', 'wait:700']);
+  var REPAY_DONE = PIN_REPAY.concat(['pin:1234', 'wait:900']);
+  /* Bank statement upload: pick bank, attach a PDF, consent, submit. */
+  var PICK_BANK = ['click:picker', 'wait:500'];
+  var BANK_PICKED = PICK_BANK.concat(['sel:#bankList [data-bank]', 'wait:400']);
+  var UPLOADING = BANK_PICKED.concat(['file:fileIn:Bank-statement-Jun-Nov-2026.pdf', 'wait:350']);
+  var UPLOADED = BANK_PICKED.concat(['file:fileIn:Bank-statement-Jun-Nov-2026.pdf', 'wait:2200', 'tick:agree']);
+  var SUBMITTED = UPLOADED.concat(['click:submit', 'wait:700']);
   /* 0000 is the demo's wrong PIN: once = 2 attempts left, three times = locked. */
   var PIN_WRONG = PIN_CONFIRM.concat(['pin:0000', 'wait:400']);
   var PIN_LOCKED = PIN_CONFIRM.concat(['pin:0000', 'pin:0000', 'pin:0000', 'wait:400']);
@@ -104,6 +111,15 @@
         ['Enter PIN', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_CONFIRM],
         ['Incorrect PIN — 2 attempts left', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_WRONG],
         ['PIN locked', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_LOCKED] ] },
+      { title: 'Bank Statement Upload', steps: [
+        ['Credit score', 'cr-score.html', 'active'],
+        ['Update credit score', 'cr-score-update.html', 'active'],
+        ['Select your bank', 'cr-score-update.html', 'active', null, 0, PICK_BANK],
+        ['Bank selected', 'cr-score-update.html', 'active', null, 0, BANK_PICKED],
+        ['Uploading statement', 'cr-score-update.html', 'active', null, 0, UPLOADING],
+        ['Statement uploaded', 'cr-score-update.html', 'active', null, 0, UPLOADED],
+        ['Processing request', 'cr-score-update.html', 'active', null, 0, SUBMITTED],
+        ['Credit score — updating', 'cr-score.html', 'active+pending'] ] },
       { title: 'Credit Score', steps: [
         ['Saving & Credit', 'cr-menu.html', 'active'],
         ['Credit score', 'cr-score.html', 'active'],
@@ -114,16 +130,31 @@
         ['Loan account', 'cr-account.html?id=LN-48211', 'active'],
         ['Repay', 'cr-repay.html?id=LN-48211', 'active'],
         ['Confirm repayment', 'cr-repay.html?id=LN-48211', 'active', null, 0, REPAY_SHEET],
-        ['Enter PIN', 'cr-repay.html?id=LN-48211', 'active', null, 0, PIN_REPAY] ] },
+        ['Enter PIN', 'cr-repay.html?id=LN-48211', 'active', null, 0, PIN_REPAY],
+        ['Repayment received', 'cr-repay.html?id=LN-48211', 'active', null, 0, REPAY_DONE],
+        ['Credit home', 'cr-home.html?done=repay', 'active'] ] },
       { title: 'Coming Soon', steps: [
         ['Credit home', 'cr-home.html', 'active'],
         ['Driver Loan — coming soon', 'soon.html?back=cr-home.html&what=Driver%20Loan', 'active'] ] }
     ]
   };
 
+  /* Every flow starts on the merchant app home (Credit & Savings quick action),
+     unless it already does. */
+  Object.keys(PRODUCTS).forEach(function (p) {
+    PRODUCTS[p].forEach(function (f) {
+      var st0 = f.steps[0][2].split('+')[0];
+      if (f.steps[0][1] === 'index.html') return;
+      if (f.steps[0][1] !== 'cr-menu.html') f.steps.unshift(['Saving & Credit', 'cr-menu.html', st0]);
+      f.steps.unshift(['Home', 'index.html', st0]);
+    });
+  });
+
   /* Demo data each step needs, set before the page loads. */
   function prepare(step) {
-    var st = CR.SCENARIOS[step[2]]();
+    var st = CR.SCENARIOS[step[2].split('+')[0]]();
+    /* '+pending': the score is being recalculated after a statement upload. */
+    if (/\+pending/.test(step[2])) st.scorePending = { gain: 30, until: Date.now() + 600000 };
     st.termLoanScopeAccepted = true;
     sessionStorage.setItem(CR.STATE_KEY, JSON.stringify(st));
     if (step[3]) sessionStorage.setItem('cr_req', JSON.stringify(step[3])); else sessionStorage.removeItem('cr_req');
@@ -148,7 +179,13 @@
     return new Promise(function (res) {
       prepare(step);
       frame.onload = function () {
-        setTimeout(function () { act(step[5] || []).then(res); }, step[4] || 900);
+        setTimeout(function () {
+          act(step[5] || []).then(function () {
+            /* Snap sheets and transitions to their end state before capturing. */
+            try { frame.contentDocument.getAnimations().forEach(function (an) { if (an.effect && an.effect.getTiming().iterations !== Infinity) an.finish(); }); } catch (e) {}
+            setTimeout(res, 60);
+          });
+        }, step[4] || 900);
       };
       frame.src = step[1] + (step[1].indexOf('?') < 0 ? '?' : '&') + 'export=' + Date.now();
     });
@@ -162,6 +199,12 @@
         if (k === 'wait') return new Promise(function (r) { setTimeout(r, +v); });
         if (k === 'tick' && el) { el.checked = true; el.dispatchEvent(new Event('change')); if (el.onchange) el.onchange(); }
         if (k === 'click' && el) { el.disabled = false; el.click(); }
+        if (k === 'sel') { var s2 = doc.querySelector(v); if (s2) s2.click(); }
+        if (k === 'file') {
+          var fi = doc.getElementById(v.split(':')[0]), dt = new frame.contentWindow.DataTransfer();
+          dt.items.add(new frame.contentWindow.File([new Uint8Array(1887436)], v.split(':')[1], { type: 'application/pdf' }));
+          fi.files = dt.files; fi.dispatchEvent(new Event('change'));
+        }
         if (k === 'pin') v.split('').forEach(function (d) { var b = doc.querySelector('[data-pk="' + d + '"]'); if (b) b.click(); });
         return new Promise(function (r) { setTimeout(r, 120); });
       });
