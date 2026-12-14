@@ -64,10 +64,12 @@
 </div>
 <div class="gesture-bar"></div>
 
-<script src="cm.js?v=6"></script>
+<script src="cm.js?v=10"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CM.state, c = S.config;
+  /* Not on the Cash Sweep whitelist: show the not-eligible screen instead. */
+  if (S.notEligible) { location.replace('cm-not-eligible.html'); return; }
   var on = !!(c && c.enabled);
   document.getElementById('backBtn').innerHTML = I.back;
 

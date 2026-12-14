@@ -1,0 +1,13 @@
+{
+  "name": "M-PESA Flow Import",
+  "id": "mpesa-flow-import",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["https://cdnjs.cloudflare.com"],
+    "reasoning": "Loads JSZip to read the exported .zip of screens."
+  }
+}

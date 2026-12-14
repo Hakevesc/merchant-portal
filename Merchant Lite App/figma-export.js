@@ -1043,6 +1043,7 @@
       '<div class="figma-export-menu">',
       '  <button class="figma-export-option" id="figma-export-current"><i class="ti ti-artboard" aria-hidden="true"></i> Current screen</button>',
       '  <button class="figma-export-option" id="figma-export-all"><i class="ti ti-layers-intersect" aria-hidden="true"></i> All screens</button>',
+      '  <a class="figma-export-option" href="flow-export.html" target="_blank"><i class="ti ti-arrows-right" aria-hidden="true"></i> Export flows (PNG)</a>',
       '</div>'
     ].join('\n');
     document.body.appendChild(wrap);

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow Export</title>
+<style>
+  /* Flow export: pick a flow, preview its steps, export every step as a PNG
+     (bundled in one .zip with flow.json). Import the zip in Figma with the
+     "M-PESA Flow Import" plugin (figma-flow-plugin/): one row per flow. */
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Switzer,Inter,Arial,sans-serif;background:#f4f5f7;color:#16181d;min-height:100vh;display:flex;gap:28px;padding:28px}
+  aside{width:340px;flex-shrink:0;display:flex;flex-direction:column;gap:14px}
+  h1{font-size:20px;font-weight:800}
+  .lead{font-size:13px;color:#6b7280;line-height:1.5}
+  label.k{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#4b5563}
+  select{width:100%;height:46px;margin-top:6px;padding:0 12px;border:1px solid #e3e5e9;border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:600}
+  ol{list-style:none;background:#fff;border-radius:16px;border:1px solid #eceef2;max-height:calc(100vh - 430px);overflow:auto}
+  li button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:none;background:none;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+  li + li button{border-top:1px solid #f0f1f3}
+  li button:hover{background:#f7f8fa}
+  li button.on{background:#e8f7ee;color:#1b7341;font-weight:700}
+  li .n{width:22px;height:22px;border-radius:50%;background:#f1f2f4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  li button.on .n{background:#1b7341;color:#fff}
+  li .ok{margin-left:auto;color:#1b7341;font-weight:800}
+  .btns{display:flex;gap:10px}
+  .btn{flex:1;height:46px;border:none;border-radius:23px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+  .btn.main{background:linear-gradient(135deg,#1c9b52,#2ec56d);color:#fff}
+  .btn.ghost{background:#fff;border:1.5px solid #d7dbe0;color:#16181d}
+  .btn:disabled{opacity:.5;cursor:default}
+  .status{font-size:12.5px;color:#4b5563;min-height:18px}
+  .bar{height:6px;border-radius:3px;background:#e5e7eb;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#1c9b52;transition:width .2s}
+  .steps{font-size:12px;color:#4b5563;line-height:1.6;background:#fff;border:1px solid #eceef2;border-radius:14px;padding:12px 14px}
+  .steps b{color:#16181d}
+  .phone{width:390px;height:844px;border:none;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.18);background:#fff;flex-shrink:0}
+</style>
+</head>
+<body>
+<aside>
+  <div><h1>Flow Export</h1><p class="lead">Pick a flow, check its screens, then export. You get one <b>.zip</b> of PNG screens to import into Figma.</p></div>
+  <div><label class="k" for="product">Product</label><select id="product"></select></div>
+  <div><label class="k" for="flow">Flow</label><select id="flow"></select></div>
+  <ol id="list"></ol>
+  <div class="btns"><button class="btn ghost" id="expAll">Export all flows</button><button class="btn main" id="exp">Export this flow</button></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="status" id="status"></div>
+  <div class="steps"><b>In Figma:</b> Plugins → Development → Import plugin from manifest → <code>figma-flow-plugin/manifest.json</code>. Run <b>M-PESA Flow Import</b> and drop the .zip. Each flow becomes a row: title card, then the steps.</div>
+</aside>
+<iframe class="phone" id="frame" title="Screen preview"></iframe>
+
+<script src="cm.js?v=10"></script>
+<script src="cr.js?v=7"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var LIB = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+
+  /* ---------- Flows ----------
+     A step: [label, page, demo state, loan request (Confirm pages), wait ms]. */
+  var WC_REQ = { reqId: 'FIG-WC', offer: 'w30', amount: 5000, days: 30, back: 'cr-apply.html?offer=w30' };
+  var STOCK_REQ = { reqId: 'FIG-ST', offer: 'u14d', amount: 3000, till: '600100', note: '', back: 'cr-stock.html?company=unilever&bank=dashen' };
+  var PRODUCTS = {
+    'Merchant Term Loan': [
+      { title: 'Activate Credit', steps: [
+        ['Saving & Credit — new user', 'cr-menu.html', 'first'],
+        ['Activate credit', 'cr-activate.html', 'first'],
+        ['Saving & Credit', 'cr-menu.html', 'active'],
+        ['Credit home', 'cr-home.html', 'active'] ] },
+      { title: 'Quick Apply', steps: [
+        ['Saving & Credit', 'cr-menu.html', 'active'],
+        ['Quick Apply', 'cr-quick.html', 'active', null, 2200],
+        ['Loan terms', 'cr-terms.html?next=apply&offer=w30', 'active'],
+        ['Confirm', 'cr-confirm.html', 'active', WC_REQ],
+        ['Loan approved', 'cr-success.html?id=LN-48211', 'active'],
+        ['Loan details', 'cr-loan.html?id=LN-48211', 'active'] ] },
+      { title: 'Working Capital Loan', steps: [
+        ['Credit home', 'cr-home.html', 'active'],
+        ['Working Capital offers', 'cr-offers.html?product=wc', 'active'],
+        ['Apply', 'cr-apply.html?offer=w30', 'active'],
+        ['Loan terms', 'cr-terms.html?next=apply&offer=w30', 'active'],
+        ['Confirm', 'cr-confirm.html', 'active', WC_REQ],
+        ['Loan approved', 'cr-success.html?id=LN-48211', 'active'] ] },
+      { title: 'Stock on Credit', steps: [
+        ['Credit home', 'cr-home.html', 'active'],
+        ['Choose company', 'cr-companies.html', 'active'],
+        ['Stock order', 'cr-stock.html?company=unilever', 'active'],
+        ['Confirm', 'cr-confirm.html', 'active', STOCK_REQ],
+        ['Loan approved', 'cr-success.html?id=LN-48211', 'active'] ] },
+      { title: 'Credit Score', steps: [
+        ['Saving & Credit', 'cr-menu.html', 'active'],
+        ['Credit score', 'cr-score.html', 'active'],
+        ['Update credit score', 'cr-score-update.html', 'active'] ] },
+      { title: 'Repay Loan', steps: [
+        ['Loans taken', 'cr-loans.html', 'active'],
+        ['Loan details', 'cr-loan.html?id=LN-48211', 'active'],
+        ['Loan account', 'cr-account.html?id=LN-48211', 'active'],
+        ['Repay', 'cr-repay.html?id=LN-48211', 'active'] ] },
+      { title: 'Coming Soon', steps: [
+        ['Credit home', 'cr-home.html', 'active'],
+        ['Driver Loan — coming soon', 'soon.html?back=cr-home.html&what=Driver%20Loan', 'active'] ] }
+    ]
+  };
+
+  /* Demo data each step needs, set before the page loads. */
+  function prepare(step) {
+    var st = CR.SCENARIOS[step[2]]();
+    st.termLoanScopeAccepted = true;
+    sessionStorage.setItem(CR.STATE_KEY, JSON.stringify(st));
+    if (step[3]) sessionStorage.setItem('cr_req', JSON.stringify(step[3])); else sessionStorage.removeItem('cr_req');
+  }
+
+  var frame = $('frame'), product = Object.keys(PRODUCTS)[0], flowIdx = 0, busy = false;
+  $('product').innerHTML = Object.keys(PRODUCTS).map(function (p) { return '<option>' + p + '</option>'; }).join('');
+  function flows() { return PRODUCTS[product]; }
+  function renderFlows() {
+    $('flow').innerHTML = flows().map(function (f, i) { return '<option value="' + i + '">' + (i + 1) + '. ' + f.title + ' (' + f.steps.length + ' screens)</option>'; }).join('');
+    $('flow').value = flowIdx; renderSteps();
+  }
+  function renderSteps(done) {
+    var f = flows()[flowIdx];
+    $('list').innerHTML = f.steps.map(function (s, i) {
+      return '<li><button data-i="' + i + '"><span class="n">' + (i + 1) + '</span>' + s[0] + (done && done > i ? '<span class="ok">✓</span>' : '') + '</button></li>';
+    }).join('');
+    $('list').querySelectorAll('button').forEach(function (b) { b.onclick = function () { if (!busy) preview(+b.dataset.i); }; });
+  }
+  function mark(i) { $('list').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); }); }
+  function load(step) {
+    return new Promise(function (res) {
+      prepare(step);
+      frame.onload = function () { setTimeout(res, step[4] || 900); };
+      frame.src = step[1] + (step[1].indexOf('?') < 0 ? '?' : '&') + 'export=' + Date.now();
+    });
+  }
+  function preview(i) { mark(i); load(flows()[flowIdx].steps[i]); }
+  $('product').onchange = function () { product = this.value; flowIdx = 0; renderFlows(); preview(0); };
+  $('flow').onchange = function () { flowIdx = +this.value; renderSteps(); preview(0); };
+
+  /* ---------- Capture ---------- */
+  function ensureLib(win) {
+    if (win.htmlToImage) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = win.document.createElement('script'); s.src = LIB; s.onload = res; s.onerror = function () { rej(new Error('Could not load html-to-image')); };
+      win.document.head.appendChild(s);
+    });
+  }
+  function capture() {
+    var win = frame.contentWindow, doc = win.document;
+    return ensureLib(win).then(function () {
+      if (doc.fonts && doc.fonts.ready) return doc.fonts.ready;
+    }).then(function () {
+      var body = doc.body;
+      return win.htmlToImage.toBlob(body, { width: 390, height: 844, pixelRatio: 2, cacheBust: true,
+        style: { margin: '0', boxShadow: 'none', transform: 'none', borderRadius: '0' } });
+    });
+  }
+  function slug(t) { return t.replace(/[^\w]+/g, '-').replace(/^-|-$/g, ''); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function exportFlows(list) {
+    if (busy) return; busy = true;
+    $('exp').disabled = $('expAll').disabled = true;
+    var zip = new JSZip(), manifest = { product: product, exported: new Date().toISOString(), flows: [] };
+    var total = list.reduce(function (t, f) { return t + f.steps.length; }, 0), n = 0;
+    var chain = Promise.resolve();
+    list.forEach(function (f, fi) {
+      var folder = pad(fi + 1) + '-' + slug(f.title), entry = { title: f.title, folder: folder, steps: [] };
+      manifest.flows.push(entry);
+      chain = chain.then(function () { flowIdx = flows().indexOf(f); $('flow').value = flowIdx; renderSteps(); });
+      f.steps.forEach(function (s, si) {
+        chain = chain.then(function () {
+          mark(si); $('status').textContent = f.title + ' · ' + (si + 1) + '/' + f.steps.length + ' · ' + s[0];
+          return load(s);
+        }).then(capture).then(function (blob) {
+          var file = folder + '/' + pad(si + 1) + '-' + slug(s[0]) + '.png';
+          zip.file(file, blob); entry.steps.push({ label: s[0], file: file });
+          n++; $('bar').style.width = Math.round(n / total * 100) + '%'; renderSteps(si + 1); mark(si);
+        });
+      });
+    });
+    chain.then(function () {
+      zip.file('flow.json', JSON.stringify(manifest, null, 2));
+      $('status').textContent = 'Building zip…';
+      return zip.generateAsync({ type: 'blob' });
+    }).then(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = slug(product) + (list.length === 1 ? '-' + slug(list[0].title) : '-all-flows') + '.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      $('status').textContent = 'Done: ' + n + ' screens in ' + list.length + ' flow' + (list.length > 1 ? 's' : '') + '.';
+    }).catch(function (e) {
+      $('status').textContent = 'Export failed: ' + (e && e.message || e);
+    }).then(function () { busy = false; $('exp').disabled = $('expAll').disabled = false; });
+  }
+  $('exp').onclick = function () { exportFlows([flows()[flowIdx]]); };
+  $('expAll').onclick = function () { exportFlows(flows().slice()); };
+
+  /* Opened from a screen's "Export flow" button: start on the flow that has it. */
+  var from = new URLSearchParams(location.search).get('from'), startStep = 0;
+  if (from) Object.keys(PRODUCTS).some(function (p) {
+    return PRODUCTS[p].some(function (f, fi) {
+      var si = f.steps.findIndex(function (s) { return s[1].split('?')[0] === from; });
+      if (si < 0) return false;
+      product = p; flowIdx = fi; startStep = si; $('product').value = p; return true;
+    });
+  });
+  window.__flowExport = { capture: capture, load: load, flows: flows };   /* for checking in the console */
+  renderFlows(); preview(startStep);
+})();
+</script>
+</body>
+</html>

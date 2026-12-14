@@ -440,25 +440,27 @@ var CM = (function () {
   var SCENARIOS = {
     nobank: function () { return { banks: [], config: null, history: [] }; },
     first: function () { return { banks: clone(SEED_BANKS), config: null, history: [] }; },
-    active: function () { return { banks: clone(SEED_BANKS), config: clone(SEED_CONFIG), history: clone(SEED_HISTORY) }; }
+    active: function () { return { banks: clone(SEED_BANKS), config: clone(SEED_CONFIG), history: clone(SEED_HISTORY) }; },
+    noteligible: function () { return { banks: [], config: null, history: [], notEligible: true }; }
   };
   function scenario(name) {
     try { sessionStorage.setItem(KEY, JSON.stringify(SCENARIOS[name]())); } catch (e) {}
     clearDraft();
-    location.href = name === 'nobank' ? 'cm-banks.html' : 'cm-home.html';
+    location.href = name === 'nobank' ? 'cm-banks.html' : name === 'noteligible' ? 'cm-not-eligible.html' : 'cm-home.html';
   }
   function demoPanel() {
     if (document.getElementById('demoPanel')) return;
     /* Pages outside the phone frame (the PDF receipt) opt out. */
     if (document.documentElement.hasAttribute('data-no-demo')) return;
-    var cur = !activeBanks().length ? 'nobank' : state.config ? 'active' : 'first';
+    var cur = state.notEligible ? 'noteligible' : !activeBanks().length ? 'nobank' : state.config ? 'active' : 'first';
     var el = document.createElement('aside');
     el.id = 'demoPanel';
     el.className = 'demo-panel';
     el.innerHTML = '<div class="dp-title">Prototype flows</div>' +
       [['nobank', '1', 'No bank linked', 'No bank account linked yet'],
        ['first', '2', 'First time', 'No cash sweep set up yet'],
-       ['active', '3', 'Active sweep', 'Sweep running, with history']].map(function (f) {
+       ['active', '3', 'Active sweep', 'Sweep running, with history'],
+       ['noteligible', '4', 'Not eligible', 'Merchant or agent not whitelisted']].map(function (f) {
         return '<button class="dp-flow' + (cur === f[0] ? ' on' : '') + '" data-flow="' + f[0] + '">' +
           '<span class="dp-num">' + f[1] + '</span><span><b>' + f[2] + '</b><small>' + f[3] + '</small></span></button>';
       }).join('') +
@@ -471,6 +473,25 @@ var CM = (function () {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demoPanel);
   else demoPanel();
+
+  /* Local only: an "Export flow" button that opens the Flow Export page on the
+     flow containing this screen. Not shown on the live site or inside iframes. */
+  function flowExportButton() {
+    if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || window.frameElement) return;
+    if (/(^|\/)(flow-export|figma-[\w-]+)\.html$/.test(location.pathname) || document.getElementById('flowExportBtn')) return;
+    var a = document.createElement('a');
+    a.id = 'flowExportBtn';
+    a.href = 'flow-export.html?from=' + encodeURIComponent(location.pathname.split('/').pop());
+    a.target = '_blank';
+    a.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a259ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="15" y="4" width="6" height="16" rx="1.5"/><path d="M9 12h6"/><path d="M13 10l2 2-2 2"/></svg><span>Export flow</span>';
+    a.style.cssText = 'position:fixed;top:20px;right:20px;z-index:80;display:flex;align-items:center;gap:6px;background:#fff;border:0.5px solid #e2e8e4;border-radius:10px;padding:8px 12px;font:600 12px Switzer,Inter,sans-serif;color:#2a3530;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.07)';
+    a.onmouseenter = function () { a.style.borderColor = '#a259ff'; a.style.color = '#a259ff'; };
+    a.onmouseleave = function () { a.style.borderColor = '#e2e8e4'; a.style.color = '#2a3530'; };
+    /* On <html>: body is the phone frame and clips its children. */
+    document.documentElement.appendChild(a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', flowExportButton);
+  else flowExportButton();
 
   return {
     scenario: scenario,
