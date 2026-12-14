@@ -48,7 +48,7 @@
 </aside>
 <iframe class="phone" id="frame" title="Screen preview"></iframe>
 
-<script src="cm.js?v=10"></script>
+<script src="cm.js?v=13"></script>
 <script src="cr.js?v=7"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
@@ -57,7 +57,15 @@
   var LIB = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
 
   /* ---------- Flows ----------
-     A step: [label, page, demo state, loan request (Confirm pages), wait ms]. */
+     A step: [label, page, demo state, loan request (Confirm pages), wait ms, actions].
+     Actions run in the page before the capture: 'tick:id', 'click:id', 'wait:ms'. */
+  var PIN_CONFIRM = ['tick:agree', 'click:confirmBtn', 'wait:500'];
+  var PIN_ACTIVATE = ['tick:agree', 'click:activateBtn', 'wait:500'];
+  var REPAY_SHEET = ['click:allBtn', 'click:goBtn', 'wait:500'];
+  var PIN_REPAY = REPAY_SHEET.concat(['click:confBtn', 'wait:700']);
+  /* 0000 is the demo's wrong PIN: once = 2 attempts left, three times = locked. */
+  var PIN_WRONG = PIN_CONFIRM.concat(['pin:0000', 'wait:400']);
+  var PIN_LOCKED = PIN_CONFIRM.concat(['pin:0000', 'pin:0000', 'pin:0000', 'wait:400']);
   var WC_REQ = { reqId: 'FIG-WC', offer: 'w30', amount: 5000, days: 30, back: 'cr-apply.html?offer=w30' };
   var STOCK_REQ = { reqId: 'FIG-ST', offer: 'u14d', amount: 3000, till: '600100', note: '', back: 'cr-stock.html?company=unilever&bank=dashen' };
   var PRODUCTS = {
@@ -65,6 +73,7 @@
       { title: 'Activate Credit', steps: [
         ['Saving & Credit — new user', 'cr-menu.html', 'first'],
         ['Activate credit', 'cr-activate.html', 'first'],
+        ['Enter PIN', 'cr-activate.html', 'first', null, 0, PIN_ACTIVATE],
         ['Saving & Credit', 'cr-menu.html', 'active'],
         ['Credit home', 'cr-home.html', 'active'] ] },
       { title: 'Quick Apply', steps: [
@@ -72,6 +81,7 @@
         ['Quick Apply', 'cr-quick.html', 'active', null, 2200],
         ['Loan terms', 'cr-terms.html?next=apply&offer=w30', 'active'],
         ['Confirm', 'cr-confirm.html', 'active', WC_REQ],
+        ['Enter PIN', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_CONFIRM],
         ['Loan approved', 'cr-success.html?id=LN-48211', 'active'],
         ['Loan details', 'cr-loan.html?id=LN-48211', 'active'] ] },
       { title: 'Working Capital Loan', steps: [
@@ -80,13 +90,20 @@
         ['Apply', 'cr-apply.html?offer=w30', 'active'],
         ['Loan terms', 'cr-terms.html?next=apply&offer=w30', 'active'],
         ['Confirm', 'cr-confirm.html', 'active', WC_REQ],
+        ['Enter PIN', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_CONFIRM],
         ['Loan approved', 'cr-success.html?id=LN-48211', 'active'] ] },
       { title: 'Stock on Credit', steps: [
         ['Credit home', 'cr-home.html', 'active'],
         ['Choose company', 'cr-companies.html', 'active'],
         ['Stock order', 'cr-stock.html?company=unilever', 'active'],
         ['Confirm', 'cr-confirm.html', 'active', STOCK_REQ],
+        ['Enter PIN', 'cr-confirm.html', 'active', STOCK_REQ, 0, PIN_CONFIRM],
         ['Loan approved', 'cr-success.html?id=LN-48211', 'active'] ] },
+      { title: 'Invalid PIN', steps: [
+        ['Confirm', 'cr-confirm.html', 'active', WC_REQ],
+        ['Enter PIN', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_CONFIRM],
+        ['Incorrect PIN — 2 attempts left', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_WRONG],
+        ['PIN locked', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_LOCKED] ] },
       { title: 'Credit Score', steps: [
         ['Saving & Credit', 'cr-menu.html', 'active'],
         ['Credit score', 'cr-score.html', 'active'],
@@ -95,7 +112,9 @@
         ['Loans taken', 'cr-loans.html', 'active'],
         ['Loan details', 'cr-loan.html?id=LN-48211', 'active'],
         ['Loan account', 'cr-account.html?id=LN-48211', 'active'],
-        ['Repay', 'cr-repay.html?id=LN-48211', 'active'] ] },
+        ['Repay', 'cr-repay.html?id=LN-48211', 'active'],
+        ['Confirm repayment', 'cr-repay.html?id=LN-48211', 'active', null, 0, REPAY_SHEET],
+        ['Enter PIN', 'cr-repay.html?id=LN-48211', 'active', null, 0, PIN_REPAY] ] },
       { title: 'Coming Soon', steps: [
         ['Credit home', 'cr-home.html', 'active'],
         ['Driver Loan — coming soon', 'soon.html?back=cr-home.html&what=Driver%20Loan', 'active'] ] }
@@ -128,9 +147,25 @@
   function load(step) {
     return new Promise(function (res) {
       prepare(step);
-      frame.onload = function () { setTimeout(res, step[4] || 900); };
+      frame.onload = function () {
+        setTimeout(function () { act(step[5] || []).then(res); }, step[4] || 900);
+      };
       frame.src = step[1] + (step[1].indexOf('?') < 0 ? '?' : '&') + 'export=' + Date.now();
     });
+  }
+  /* Steps like the PIN sheet: tick consent, tap the button, wait for the sheet. */
+  function act(list) {
+    var doc = frame.contentDocument;
+    return list.reduce(function (p, a) {
+      return p.then(function () {
+        var k = a.split(':')[0], v = a.slice(k.length + 1), el = doc.getElementById(v);
+        if (k === 'wait') return new Promise(function (r) { setTimeout(r, +v); });
+        if (k === 'tick' && el) { el.checked = true; el.dispatchEvent(new Event('change')); if (el.onchange) el.onchange(); }
+        if (k === 'click' && el) { el.disabled = false; el.click(); }
+        if (k === 'pin') v.split('').forEach(function (d) { var b = doc.querySelector('[data-pk="' + d + '"]'); if (b) b.click(); });
+        return new Promise(function (r) { setTimeout(r, 120); });
+      });
+    }, Promise.resolve());
   }
   function preview(i) { mark(i); load(flows()[flowIdx].steps[i]); }
   $('product').onchange = function () { product = this.value; flowIdx = 0; renderFlows(); preview(0); };
@@ -204,6 +239,14 @@
       product = p; flowIdx = fi; startStep = si; $('product').value = p; return true;
     });
   });
+  /* Opened from disk (file://): the browser blocks reading the screen frame,
+     so exporting can't work. Say how to open it through a local server. */
+  if (location.protocol === 'file:') {
+    $('exp').disabled = $('expAll').disabled = true;
+    $('status').innerHTML = '<b style="color:#c41e2a">Export needs a local server.</b> In PowerShell, in the <code>M-PESA Por</code> folder, run ' +
+      '<code>python -m http.server 5500</code>, then open ' +
+      '<a href="http://localhost:5500/Merchant%20Lite%20App/flow-export.html">localhost:5500/Merchant Lite App/flow-export.html</a>';
+  }
   window.__flowExport = { capture: capture, load: load, flows: flows };   /* for checking in the console */
   renderFlows(); preview(startStep);
 })();

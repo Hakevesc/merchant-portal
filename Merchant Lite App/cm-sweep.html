@@ -36,7 +36,7 @@
 <div class="footer"><div class="btn-row" id="actions"></div></div>
 <div class="gesture-bar"></div>
 
-<script src="cm.js?v=10"></script>
+<script src="cm.js?v=13"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CM.state, c = S.config;
@@ -85,7 +85,9 @@
 
   document.getElementById('actions').innerHTML = upcoming
     ? '<a class="btn btn-ghost" href="cm-schedule.html?edit=1">' + I.sliders + 'Edit setup</a><a class="btn btn-primary" href="cm-home.html">Done</a>'
-    : '<button class="btn btn-primary" id="dl">' + I.download + 'Download</button><button class="btn btn-ghost" id="sh">' + I.share + 'Share</button>';
+    : '';
+  /* Past sweeps: no Download / Share, so no footer. */
+  if (!upcoming) document.querySelector('.footer').remove();
   var dl = document.getElementById('dl'), sh = document.getElementById('sh');
   if (dl) dl.onclick = function () { CM.downloadReceipt('ref=' + encodeURIComponent(b.ref), dl); };
   if (sh) sh.onclick = function () {

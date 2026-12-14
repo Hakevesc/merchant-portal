@@ -26,6 +26,10 @@ function titleCard(product, title, status) {
   f.counterAxisAlignItems = 'CENTER';
   f.itemSpacing = 14;
   f.paddingLeft = f.paddingRight = 32;
+  // Keep the full 390×844: auto-layout would otherwise hug the text.
+  f.primaryAxisSizingMode = 'FIXED';
+  f.counterAxisSizingMode = 'FIXED';
+  f.resize(W, H);
 
   if (status) {
     var pill = figma.createFrame();

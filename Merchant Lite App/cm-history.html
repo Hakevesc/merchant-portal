@@ -42,17 +42,13 @@
       <a class="range-pill" id="rangePill" href="cm-history-dates.html" onclick="location.replace(this.href);return false"></a></div>
   </div>
   <div class="page-simple" style="padding-bottom:40px">
-    <label class="search">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-      <input id="q" type="search" placeholder="Search date, amount or reference" autocomplete="off">
-    </label>
     <div class="filters" id="filters"></div>
     <div id="list"></div>
   </div>
 </div>
 <div class="gesture-bar"></div>
 
-<script src="cm.js?v=10"></script>
+<script src="cm.js?v=13"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CM.state;
@@ -82,7 +78,7 @@
 
   function render() {
     document.querySelectorAll('[data-f]').forEach(function (b) { b.classList.toggle('on', b.dataset.f === active); });
-    var q = document.getElementById('q').value.trim().toLowerCase().replace(/,/g, '');
+    var q = '';
     var rows = S.history.filter(function (b) {
       if (active !== 'all' && b.status !== active) return false;
       if (range && (iso(b.date) < range.from || iso(b.date) > range.to)) return false;
@@ -101,7 +97,6 @@
           : range ? CM.emptySweeps('No sweeps in this period', 'Try a different date range.')
           : CM.emptySweeps('No sweeps here', 'There are no sweeps with this status.')) + '</div>');
   }
-  document.getElementById('q').addEventListener('input', render);
   render();
 })();
 </script>

@@ -997,6 +997,8 @@
     // into the iframe to find the phone (see getActivePhone above). Showing
     // both would put a second, redundant button inside the phone's iframe box.
     if (window.frameElement) return;
+    // Local only (localhost, LAN IP, or opened from disk): never on the deployed site.
+    if (!(location.protocol === 'file:' || /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[\w-]+\.local)$/.test(location.hostname))) return;
 
     // The button's icons are Tabler glyphs — load the webfont on pages that
     // don't already include it (e.g. the Lehulum screens, which use Lucide).
