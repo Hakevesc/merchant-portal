@@ -21,7 +21,7 @@
 </style>
 
 <h1>M-PESA Flow Import</h1>
-<p>Drop the <b>.zip</b> from Flow Export (or PNG screens). Each flow becomes a row: title card, then its screens in order.</p>
+<p>Drop the <b>.zip</b> from Flow Export (or PNG screens). Each flow becomes a row: title card, then its screens in order. <b>Design</b> zips import as editable layers, with every icon and image included.</p>
 <div class="drop" id="drop"><b>Drop .zip or PNGs here</b>or click to choose<input type="file" id="file" accept=".zip,.png,image/png" multiple hidden></div>
 <div class="row">
   <div><label class="k" for="product">Product</label><input type="text" id="product" value="Merchant Term Loan"></div>
@@ -36,13 +36,14 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
-  var flows = [];   // { title, steps: [{ label, bytes }] }
+  var flows = [];   // { title, steps: [{ label, bytes }] } or design: [{ label, tree, w, h }]
+  var mode = 'png', assets = {};   // design zips carry their icons and images in assets/
 
   function say(t, err) { $('msg').textContent = t; $('msg').className = 'status' + (err ? ' err' : ''); }
   function nice(name) { return name.replace(/\.png$/i, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim(); }
   function render() {
     $('flows').innerHTML = flows.length ? flows.map(function (f, i) {
-      return '<label><input type="checkbox" data-i="' + i + '" checked> ' + f.title + '<small>' + f.steps.length + ' screens</small></label>';
+      return '<label><input type="checkbox" data-i="' + i + '" checked> ' + f.title + '<small>' + f.steps.length + (mode === 'design' ? ' editable' : '') + ' screens</small></label>';
     }).join('') : '<div class="empty">No screens yet.</div>';
     $('go').disabled = !flows.length;
   }
@@ -53,11 +54,26 @@
     if (mf) {
       var m = JSON.parse(await mf.async('string'));
       if (m.product) $('product').value = m.product;
+      if (m.mode === 'design') {
+        if (flows.length && mode !== 'design') throw new Error('Mixing PNG and design zips: import them one at a time.');
+        mode = 'design';
+        var files = z.file(/^assets\//);
+        for (var q = 0; q < files.length; q++) {
+          var id = files[q].name.replace(/^assets\//, '').replace(/\.\w+$/, '');
+          assets[id] = /\.svg$/.test(files[q].name) ? { kind: 'svg', text: await files[q].async('string') } : { kind: 'png', bytes: await files[q].async('uint8array') };
+        }
+      } else if (mode === 'design' && flows.length) throw new Error('Mixing PNG and design zips: import them one at a time.');
       for (var i = 0; i < m.flows.length; i++) {
         var f = m.flows[i], steps = [];
         for (var s = 0; s < f.steps.length; s++) {
-          var entry = z.file(f.steps[s].file);
-          if (entry) steps.push({ label: f.steps[s].label, bytes: await entry.async('uint8array') });
+          var st0 = f.steps[s];
+          if (st0.design) {
+            var dj = z.file(st0.design);
+            if (dj) steps.push({ label: st0.label, tree: JSON.parse(await dj.async('string')), w: st0.w, h: st0.h });
+            continue;
+          }
+          var entry = z.file(st0.file);
+          if (entry) steps.push({ label: st0.label, bytes: await entry.async('uint8array') });
         }
         flows.push({ title: f.title, steps: steps });
       }
@@ -98,11 +114,12 @@
     var pick = Array.prototype.slice.call(document.querySelectorAll('#flows input:checked')).map(function (c) { return flows[+c.dataset.i]; });
     if (!pick.length) return say('Tick at least one flow.', true);
     $('go').disabled = true; say('Placing screens…');
-    parent.postMessage({ pluginMessage: { type: 'import', product: $('product').value.trim() || 'Flows', status: $('status').value.trim(), section: $('section').checked, flows: pick } }, '*');
+    parent.postMessage({ pluginMessage: { type: 'import', mode: mode, assets: mode === 'design' ? assets : null, product: $('product').value.trim() || 'Flows', status: $('status').value.trim(), section: $('section').checked, flows: pick } }, '*');
   };
   onmessage = function (e) {
     var m = e.data.pluginMessage; if (!m) return;
     $('go').disabled = false;
+    if (m.type === 'progress') { $('go').disabled = true; return say(m.text); }
     if (m.type === 'done') say('Done: ' + m.flows + ' flow(s), ' + m.screens + ' screens.');
     if (m.type === 'error') say('Import failed: ' + m.message, true);
   };

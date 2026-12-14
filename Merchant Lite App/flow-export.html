@@ -32,21 +32,31 @@
   .bar{height:6px;border-radius:3px;background:#e5e7eb;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#1c9b52;transition:width .2s}
   .steps{font-size:12px;color:#4b5563;line-height:1.6;background:#fff;border:1px solid #eceef2;border-radius:14px;padding:12px 14px}
   .steps b{color:#16181d}
+  .seg{display:flex;gap:4px;margin-top:6px;background:#e9ebee;border-radius:12px;padding:4px}
+  .seg button{flex:1;height:36px;border:none;border-radius:9px;background:none;font:inherit;font-size:13px;font-weight:700;color:#4b5563;cursor:pointer}
+  .seg button.on{background:#fff;color:#16181d;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .check{position:relative;overflow:hidden;outline:2px solid #a259ff}
+  .check-tag{position:absolute;z-index:5;top:-1px;right:16px;background:#a259ff;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:0 0 8px 8px}
+  #checkHost{position:absolute;inset:0}
   .phone{width:390px;height:844px;border:none;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.18);background:#fff;flex-shrink:0}
 </style>
 </head>
 <body>
 <aside>
-  <div><h1>Flow Export</h1><p class="lead">Pick a flow, check its screens, then export. You get one <b>.zip</b> of PNG screens to import into Figma.</p></div>
+  <div><h1>Flow Export</h1><p class="lead">Pick a flow, check its screens, then export. You get one <b>.zip</b> to import into Figma: PNG screens, or editable design layers with every icon and image included.</p></div>
   <div><label class="k" for="product">Product</label><select id="product"></select></div>
   <div><label class="k" for="flow">Flow</label><select id="flow"></select></div>
+  <div><label class="k">Format</label>
+    <div class="seg" id="fmt"><button type="button" class="on" data-v="png">Images (PNG)</button><button type="button" data-v="design">Design (editable)</button></div></div>
   <ol id="list"></ol>
+  <button class="btn ghost" id="checkBtn" style="flex:none;height:40px">Check design of this screen</button>
   <div class="btns"><button class="btn ghost" id="expAll">Export all flows</button><button class="btn main" id="exp">Export this flow</button></div>
   <div class="bar"><i id="bar"></i></div>
   <div class="status" id="status"></div>
   <div class="steps"><b>In Figma:</b> Plugins → Development → Import plugin from manifest → <code>figma-flow-plugin/manifest.json</code>. Run <b>M-PESA Flow Import</b> and drop the .zip. Each flow becomes a row: title card, then the steps.</div>
 </aside>
 <iframe class="phone" id="frame" title="Screen preview"></iframe>
+<div class="phone check" id="check" hidden><div class="check-tag">Design preview</div><div id="checkHost"></div></div>
 
 <script src="cm.js?v=13"></script>
 <script src="cr.js?v=7"></script>
@@ -62,6 +72,16 @@
   var PIN_CONFIRM = ['tick:agree', 'click:confirmBtn', 'wait:500'];
   var PIN_ACTIVATE = ['tick:agree', 'click:activateBtn', 'wait:500'];
   var REPAY_SHEET = ['click:allBtn', 'click:goBtn', 'wait:500'];
+  /* Export only: Quick Apply with a supplier and till filled, so the offer shows. */
+  var QUICK_SUPPLIER = ['val:stockCompany:unilever', 'wait:400'];
+  var QUICK_FILLED = QUICK_SUPPLIER.concat(['val:stockTill:600100', 'wait:2600']);
+  var WC_AMOUNT = ['val:amount:5,000', 'wait:900'];
+  var WC_FILLED = WC_AMOUNT.concat(['tick:agree', 'wait:400']);
+  /* Stock order, step by step: choose bank, then till, then amount → quote. */
+  var STOCK_SHEET = ['click:terms', 'wait:500'];
+  var STOCK_BANK = STOCK_SHEET.concat(['sel:#bankList [data-bank="u14d"]', 'wait:500']);
+  var STOCK_TILL = STOCK_BANK.concat(['val:till:600100', 'wait:400']);
+  var STOCK_FILLED = STOCK_TILL.concat(['val:amount:3,000', 'wait:900']);
   var PIN_REPAY = REPAY_SHEET.concat(['click:confBtn', 'wait:700']);
   var REPAY_DONE = PIN_REPAY.concat(['pin:1234', 'wait:900']);
   /* Bank statement upload: pick bank, attach a PDF, consent, submit. */
@@ -86,7 +106,8 @@
       { title: 'Quick Apply', steps: [
         ['Saving & Credit', 'cr-menu.html', 'active'],
         ['Quick Apply', 'cr-quick.html', 'active', null, 2200],
-        ['Loan terms', 'cr-terms.html?next=apply&offer=w30', 'active'],
+        ['Supplier chosen', 'cr-quick.html', 'active', null, 2200, QUICK_SUPPLIER],
+        ['Till entered — offers', 'cr-quick.html', 'active', null, 2200, QUICK_FILLED],
         ['Confirm', 'cr-confirm.html', 'active', WC_REQ],
         ['Enter PIN', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_CONFIRM],
         ['Loan approved', 'cr-success.html?id=LN-48211', 'active'],
@@ -95,19 +116,31 @@
         ['Credit home', 'cr-home.html', 'active'],
         ['Working Capital offers', 'cr-offers.html?product=wc', 'active'],
         ['Apply', 'cr-apply.html?offer=w30', 'active'],
-        ['Loan terms', 'cr-terms.html?next=apply&offer=w30', 'active'],
+        ['Amount entered', 'cr-apply.html?offer=w30', 'active', null, 0, WC_FILLED],
         ['Confirm', 'cr-confirm.html', 'active', WC_REQ],
         ['Enter PIN', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_CONFIRM],
         ['Loan approved', 'cr-success.html?id=LN-48211', 'active'] ] },
       { title: 'Stock on Credit', steps: [
         ['Credit home', 'cr-home.html', 'active'],
         ['Choose company', 'cr-companies.html', 'active'],
-        ['Stock order', 'cr-stock.html?company=unilever', 'active'],
+        ['Unilever Ethiopia', 'cr-stock.html?company=unilever', 'active'],
+        ['Choose bank', 'cr-stock.html?company=unilever', 'active', null, 0, STOCK_SHEET],
+        ['Bank selected', 'cr-stock.html?company=unilever', 'active', null, 0, STOCK_BANK],
+        ['Till number entered', 'cr-stock.html?company=unilever', 'active', null, 0, STOCK_TILL],
+        ['Amount entered — quote', 'cr-stock.html?company=unilever', 'active', null, 0, STOCK_FILLED],
         ['Confirm', 'cr-confirm.html', 'active', STOCK_REQ],
         ['Enter PIN', 'cr-confirm.html', 'active', STOCK_REQ, 0, PIN_CONFIRM],
         ['Loan approved', 'cr-success.html?id=LN-48211', 'active'] ] },
-      { title: 'Invalid PIN', steps: [
+      /* The terms pages open only from the consent link, so they get their own flows. */
+      { title: 'Terms — Activate Credit', steps: [
+        ['Saving & Credit — new user', 'cr-menu.html', 'first'],
+        ['Activate credit', 'cr-activate.html', 'first'],
+        ['Term and Condition', 'cr-terms.html?next=activate', 'first'] ] },
+      { title: 'Terms — Loan Confirm', steps: [
         ['Confirm', 'cr-confirm.html', 'active', WC_REQ],
+        ['Loan terms', 'cr-terms.html?next=confirm', 'active', WC_REQ] ] },
+      /* PIN validation screens only: no Home / menu / Confirm lead-in. */
+      { title: 'Invalid PIN', only: true, steps: [
         ['Enter PIN', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_CONFIRM],
         ['Incorrect PIN — 2 attempts left', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_WRONG],
         ['PIN locked', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_LOCKED] ] },
@@ -144,7 +177,7 @@
   Object.keys(PRODUCTS).forEach(function (p) {
     PRODUCTS[p].forEach(function (f) {
       var st0 = f.steps[0][2].split('+')[0];
-      if (f.steps[0][1] === 'index.html') return;
+      if (f.steps[0][1] === 'index.html' || f.only) return;
       if (f.steps[0][1] !== 'cr-menu.html') f.steps.unshift(['Saving & Credit', 'cr-menu.html', st0]);
       f.steps.unshift(['Home', 'index.html', st0]);
     });
@@ -199,6 +232,11 @@
         if (k === 'wait') return new Promise(function (r) { setTimeout(r, +v); });
         if (k === 'tick' && el) { el.checked = true; el.dispatchEvent(new Event('change')); if (el.onchange) el.onchange(); }
         if (k === 'click' && el) { el.disabled = false; el.click(); }
+        if (k === 'val' && doc.getElementById(v.split(':')[0])) {
+          var ve = doc.getElementById(v.split(':')[0]); ve.value = v.split(':')[1];
+          ['input', 'change'].forEach(function (t) { ve.dispatchEvent(new Event(t, { bubbles: true })); });
+          if (ve.oninput) ve.oninput(); if (ve.onchange) ve.onchange();
+        }
         if (k === 'sel') { var s2 = doc.querySelector(v); if (s2) s2.click(); }
         if (k === 'file') {
           var fi = doc.getElementById(v.split(':')[0]), dt = new frame.contentWindow.DataTransfer();
@@ -210,7 +248,7 @@
       });
     }, Promise.resolve());
   }
-  function preview(i) { mark(i); load(flows()[flowIdx].steps[i]); }
+  function preview(i) { $('check').hidden = true; mark(i); load(flows()[flowIdx].steps[i]); }
   $('product').onchange = function () { product = this.value; flowIdx = 0; renderFlows(); preview(0); };
   $('flow').onchange = function () { flowIdx = +this.value; renderSteps(); preview(0); };
 
@@ -224,21 +262,54 @@
   }
   function capture() {
     var win = frame.contentWindow, doc = win.document;
+    var undo = [];
     return ensureLib(win).then(function () {
       if (doc.fonts && doc.fonts.ready) return doc.fonts.ready;
     }).then(function () {
+      /* html-to-image can't draw the app's slider thumb (it falls back to the
+         browser's blue one): swap each slider for a drawn copy while capturing. */
+      [].slice.call(doc.querySelectorAll('input[type=range]')).forEach(function (el) {
+        var st = win.getComputedStyle(el), ts = win.getComputedStyle(el, '::-webkit-slider-thumb');
+        var tw = parseFloat(ts.width) || 18, th = parseFloat(ts.height) || tw;
+        var mn = +el.min || 0, mx = el.max === '' ? 100 : +el.max, ratio = mx > mn ? (+el.value - mn) / (mx - mn) : 0;
+        var d = doc.createElement('div');
+        d.style.cssText = 'position:relative;box-sizing:border-box;width:' + el.offsetWidth + 'px;height:' + el.offsetHeight + 'px;margin:' + st.margin +
+          ';background:' + st.background + ';border-radius:' + st.borderRadius;
+        var t = doc.createElement('div');
+        t.style.cssText = 'position:absolute;box-sizing:border-box;left:' + ratio * (el.offsetWidth - tw) + 'px;top:' + (el.offsetHeight - th) / 2 + 'px;width:' + tw + 'px;height:' + th +
+          'px;border-radius:50%;background:' + ts.background + ';border:' + ts.border + ';box-shadow:' + ts.boxShadow;
+        d.appendChild(t);
+        el.style.display = 'none'; el.parentNode.insertBefore(d, el);
+        undo.push(function () { d.remove(); el.style.display = ''; });
+      });
       var body = doc.body;
       return win.htmlToImage.toBlob(body, { width: 390, height: 844, pixelRatio: 2, cacheBust: true,
         style: { margin: '0', boxShadow: 'none', transform: 'none', borderRadius: '0' } });
+    }).then(function (b) { undo.forEach(function (f) { f(); }); return b; }, function (e) { undo.forEach(function (f) { f(); }); throw e; });
+  }
+  /* Design format: the layer tree of the screen plus its icons and images. */
+  function ensureCapture(win) {
+    if (win.FigmaCapture) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = win.document.createElement('script'); s.src = 'figma-capture.js?v=7'; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
+      win.document.head.appendChild(s);
     });
   }
+  function captureDesign() {
+    var win = frame.contentWindow;
+    return ensureCapture(win).then(function () { return win.FigmaCapture.capture(win.document.body); });
+  }
+  var format = 'png';
+  $('fmt').querySelectorAll('button').forEach(function (b) {
+    b.onclick = function () { if (busy) return; format = b.dataset.v; $('fmt').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+  });
   function slug(t) { return t.replace(/[^\w]+/g, '-').replace(/^-|-$/g, ''); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
   function exportFlows(list) {
     if (busy) return; busy = true;
     $('exp').disabled = $('expAll').disabled = true;
-    var zip = new JSZip(), manifest = { product: product, exported: new Date().toISOString(), flows: [] };
+    var mode = format, zip = new JSZip(), manifest = { product: product, mode: mode, exported: new Date().toISOString(), flows: [] }, saved = {};
     var total = list.reduce(function (t, f) { return t + f.steps.length; }, 0), n = 0;
     var chain = Promise.resolve();
     list.forEach(function (f, fi) {
@@ -249,9 +320,21 @@
         chain = chain.then(function () {
           mark(si); $('status').textContent = f.title + ' · ' + (si + 1) + '/' + f.steps.length + ' · ' + s[0];
           return load(s);
-        }).then(capture).then(function (blob) {
-          var file = folder + '/' + pad(si + 1) + '-' + slug(s[0]) + '.png';
-          zip.file(file, blob); entry.steps.push({ label: s[0], file: file });
+        }).then(mode === 'design' ? captureDesign : capture).then(function (out) {
+          var base = folder + '/' + pad(si + 1) + '-' + slug(s[0]);
+          if (mode === 'design') {
+            /* assets are shared across screens: write each once */
+            Object.keys(out.assets).forEach(function (id) {
+              if (saved[id]) return; saved[id] = 1;
+              var a = out.assets[id];
+              /* bytes were made inside the frame: copy them into this page's Uint8Array */
+              zip.file('assets/' + id + (a.kind === 'svg' ? '.svg' : '.png'), a.kind === 'svg' ? String(a.text) : new Uint8Array(a.bytes));
+            });
+            zip.file(base + '.json', JSON.stringify(out.tree));
+            entry.steps.push({ label: s[0], design: base + '.json', assets: Object.keys(out.assets), w: out.w, h: out.h });
+          } else {
+            zip.file(base + '.png', out); entry.steps.push({ label: s[0], file: base + '.png' });
+          }
           n++; $('bar').style.width = Math.round(n / total * 100) + '%'; renderSteps(si + 1); mark(si);
         });
       });
@@ -263,7 +346,7 @@
     }).then(function (blob) {
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = slug(product) + (list.length === 1 ? '-' + slug(list[0].title) : '-all-flows') + '.zip';
+      a.download = slug(product) + (list.length === 1 ? '-' + slug(list[0].title) : '-all-flows') + (mode === 'design' ? '-design' : '') + '.zip';
       document.body.appendChild(a); a.click(); a.remove();
       $('status').textContent = 'Done: ' + n + ' screens in ' + list.length + ' flow' + (list.length > 1 ? 's' : '') + '.';
     }).catch(function (e) {
@@ -290,7 +373,17 @@
       '<code>python -m http.server 5500</code>, then open ' +
       '<a href="http://localhost:5500/Merchant%20Lite%20App/flow-export.html">localhost:5500/Merchant Lite App/flow-export.html</a>';
   }
-  window.__flowExport = { capture: capture, load: load, flows: flows };   /* for checking in the console */
+  /* Check design: capture the screen on show and draw the layers beside it. */
+  $('checkBtn').onclick = function () {
+    if (busy) return;
+    var b = this; b.disabled = true; b.textContent = 'Capturing…';
+    captureDesign().then(function (out) {
+      frame.contentWindow.FigmaCapture.render(out, $('checkHost'));
+      $('check').hidden = false;
+      b.textContent = 'Check design of this screen';
+    }).catch(function (e) { b.textContent = 'Check failed: ' + e.message; }).then(function () { b.disabled = false; });
+  };
+  window.__flowExport = { captureDesign: captureDesign, capture: capture, load: load, flows: flows };   /* for checking in the console */
   renderFlows(); preview(startStep);
 })();
 </script>
