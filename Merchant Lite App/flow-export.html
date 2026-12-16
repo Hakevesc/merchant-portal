@@ -169,6 +169,12 @@
       { title: 'Coming Soon', steps: [
         ['Credit home', 'cr-home.html', 'active'],
         ['Driver Loan — coming soon', 'soon.html?back=cr-home.html&what=Driver%20Loan', 'active'] ] }
+    ],
+    'Merchant Services': [
+      { title: 'Mekoya & Cash Sweep — Not eligible', steps: [
+        ['Home', 'index.html', 'first'],
+        ['Mekoya — Not eligible', 'mk-not-eligible.html', 'first', null, 0, null, 'mekoyaNotEligible'],
+        ['Cash Sweep — Not eligible', 'cm-not-eligible.html', 'first', null, 0, null, 'cashSweepNotEligible'] ] }
     ]
   };
 
@@ -191,6 +197,12 @@
     st.termLoanScopeAccepted = true;
     sessionStorage.setItem(CR.STATE_KEY, JSON.stringify(st));
     if (step[3]) sessionStorage.setItem('cr_req', JSON.stringify(step[3])); else sessionStorage.removeItem('cr_req');
+    if (step[6] === 'mekoyaNotEligible') {
+      sessionStorage.setItem('mekoya_state_v1', JSON.stringify({ eligible: false, onboarded: false, active: false, outstanding: 0, graceUntil: '', dueDate: '' }));
+    } else if (step[6] === 'cashSweepNotEligible') {
+      sessionStorage.setItem('cm_state_v3', JSON.stringify({ banks: [], config: null, history: [], notEligible: true }));
+      sessionStorage.removeItem('cm_draft_v3');
+    }
   }
 
   var frame = $('frame'), product = Object.keys(PRODUCTS)[0], flowIdx = 0, busy = false;
