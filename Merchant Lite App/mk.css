@@ -93,6 +93,6 @@
 .mk-intro-copy strong{display:block;margin-bottom:4px;color:#17191d;font-size:12.5px;font-weight:800}
 .mk-intro-footer .btn{height:54px}
 .mk-status-time{font-size:10px;color:#707070;margin:1px 0 0 2px}
-.mk-demo{left:auto;right:24px;top:50%;width:220px}
+.mk-demo{left:24px;right:auto;top:50%;width:220px}
 @media(max-width:900px){.mk-demo{display:none}}
 @media(max-height:730px){.mk-intro-title{margin-top:0}.mk-art{height:270px}.mk-intro-copy{min-height:58px}.mk-title{margin:18px 14px}}

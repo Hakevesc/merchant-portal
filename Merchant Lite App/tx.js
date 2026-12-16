@@ -96,6 +96,7 @@ window.TX = (function () {
     ['Transact', [['tx.html?type=airtime', 'Sell Airtime'], ['tx.html?type=package', 'Sell Package'], ['tx.html?type=deposit', 'Pay to mobile number'],
       ['tx.html?type=owner', 'Withdraw to Owner'], ['tx.html?type=agent', 'Withdraw from Agent'], ['tx.html?type=bank', 'Send to Bank'],
       ['dstv.html', 'Pay DStv'], ['df-form.html', 'Distribute Float']]],
+    ['Mekoya', [['mk-not-eligible.html', 'Not eligible']]],
     ['Account', [['op-list.html', 'Operators'], ['pin.html?mode=change', 'Change PIN'], ['pin.html?mode=forgot', 'Forgot PIN'], ['pin.html?mode=unlock', 'Unlock PIN']]]
   ];
   function flowPanel() {
@@ -110,6 +111,13 @@ window.TX = (function () {
     }).join('') + '<button class="tf-reset" type="button">Reset demo data</button>';
     document.documentElement.appendChild(el);
     el.querySelector('.tf-reset').onclick = function () { sessionStorage.removeItem(KEY); location.reload(); };
+    var mekoyaDenied = el.querySelector('a[href="mk-not-eligible.html"]');
+    if (mekoyaDenied) mekoyaDenied.onclick = function () {
+      var mekoya = {};
+      try { mekoya = JSON.parse(sessionStorage.getItem('mekoya_state_v1') || '{}') || {}; } catch (e) {}
+      mekoya.eligible = false;
+      try { sessionStorage.setItem('mekoya_state_v1', JSON.stringify(mekoya)); } catch (e) {}
+    };
     var css = document.createElement('style');
     css.textContent = '#txFlows{position:fixed;left:28px;top:50%;transform:translateY(-50%);z-index:1000;width:220px;max-height:92vh;overflow:auto;padding:14px;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 18px 40px rgba(0,0,0,.25);font-family:Switzer,Inter,sans-serif}' +
       '#txFlows .tf-title{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#6b7280}' +

@@ -2,7 +2,7 @@
 window.MK = (function () {
   'use strict';
   var KEY = 'mekoya_state_v1';
-  function fresh() { return { onboarded: false, active: false, outstanding: 0, graceUntil: '', dueDate: '' }; }
+  function fresh() { return { eligible: true, onboarded: false, active: false, outstanding: 0, graceUntil: '', dueDate: '' }; }
   function load() {
     try {
       var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
@@ -38,7 +38,7 @@ window.MK = (function () {
     var panel = document.createElement('aside');
     panel.id = 'mkDemo'; panel.className = 'demo-panel mk-demo';
     panel.innerHTML = '<div class="dp-title">Mekoya screens</div>' +
-      [['first', '1', 'First activation', 'Start the introduction'], ['empty', '2', 'Activated', 'No advance in use'], ['balance', '3', 'Outstanding balance', '75 ETB to repay'], ['inactive', '4', 'Deactivated', 'Reactivate Mekoya']].map(function (x) {
+      [['first', '1', 'First activation', 'Start the introduction'], ['empty', '2', 'Activated', 'No advance in use'], ['balance', '3', 'Outstanding balance', '75 ETB to repay'], ['inactive', '4', 'Deactivated', 'Reactivate Mekoya'], ['noteligible', '5', 'Not eligible', 'Merchant is not eligible for Mekoya']].map(function (x) {
         return '<button class="dp-flow" data-mk-scenario="' + x[0] + '"><span class="dp-num">' + x[1] + '</span><span><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>';
       }).join('') + '<div class="dp-note">Switch between the screens shown in the design.</div>';
     document.documentElement.appendChild(panel);
@@ -46,6 +46,8 @@ window.MK = (function () {
       button.onclick = function () {
         var scenario = button.dataset.mkScenario;
         if (scenario === 'first') { state = fresh(); save(); location.href = 'mk-intro.html'; return; }
+        if (scenario === 'noteligible') { state = fresh(); state.eligible = false; save(); location.href = 'mk-not-eligible.html'; return; }
+        state.eligible = true;
         state.onboarded = true;
         if (scenario === 'empty') { state.active = true; state.outstanding = 0; state.graceUntil = ''; state.dueDate = ''; }
         if (scenario === 'balance') { state.active = true; state.outstanding = 75; setDates(); }

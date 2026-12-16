@@ -327,7 +327,7 @@
   document.getElementById('qaStock').onclick = function () {
     var mekoya = null;
     try { mekoya = JSON.parse(sessionStorage.getItem('mekoya_state_v1') || 'null'); } catch (e) {}
-    location.href = !mekoya || !mekoya.onboarded ? 'mk-intro.html' : mekoya.active ? 'mk-home.html' : 'mk-activate.html';
+    location.href = mekoya && mekoya.eligible === false ? 'mk-not-eligible.html' : !mekoya || !mekoya.onboarded ? 'mk-intro.html' : mekoya.active ? 'mk-home.html' : 'mk-activate.html';
   };
   document.getElementById('qaActivity').onclick = function () { enterCredit(S.credit ? 'cr-home.html' : 'cr-activate.html'); };
 
