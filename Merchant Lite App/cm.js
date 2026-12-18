@@ -482,7 +482,7 @@ var CM = (function () {
     var local = location.protocol === 'file:' || /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[\w-]+\.local)$/.test(location.hostname);
     /* self !== top also catches frames on file://, where frameElement reads as null. */
     if (!local || window.self !== window.top) return;
-    if (/(^|\/)(flow-export|figma-[\w-]+)\.html$/.test(location.pathname) || document.getElementById('flowExportBtn')) return;
+    if (/(^|\/)(flow-export|icons|figma-[\w-]+)\.html$/.test(location.pathname) || document.getElementById('flowExportBtn')) return;
     var a = document.createElement('a');
     a.id = 'flowExportBtn';
     a.href = 'flow-export.html?from=' + encodeURIComponent(location.pathname.split('/').pop());

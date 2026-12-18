@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Icon Library</title>
+<style>
+  /* Icon library: opens every screen of the app in a hidden frame, collects
+     each icon (named sets in the scripts, SVGs in the pages, SVG files),
+     bakes the app's CSS colours into it and lists it by service. Click an
+     icon to download it as .svg; export the list as a .zip. */
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Switzer,Inter,Arial,sans-serif;background:#f4f5f7;color:#16181d;min-height:100vh}
+  header{position:sticky;top:0;z-index:5;background:#f4f5f7;padding:24px 28px 14px;border-bottom:1px solid #e6e8ec}
+  .top{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+  h1{font-size:20px;font-weight:800}
+  .lead{font-size:13px;color:#6b7280;line-height:1.5;margin-top:4px;max-width:560px}
+  .grow{flex:1;min-width:320px}
+  .search{position:relative;width:340px}
+  .search svg{position:absolute;left:14px;top:50%;width:18px;height:18px;margin-top:-9px;fill:none;stroke:#6b7280;stroke-width:2;stroke-linecap:round}
+  .search input{width:100%;height:46px;padding:0 14px 0 42px;border:1px solid #e3e5e9;border-radius:12px;background:#fff;font:inherit;font-size:14px}
+  .search input:focus{outline:2px solid #1c9b52;outline-offset:-1px}
+  .btn{height:46px;padding:0 20px;border:none;border-radius:23px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .btn.main{background:linear-gradient(135deg,#1c9b52,#2ec56d);color:#fff}
+  .btn.ghost{background:#fff;border:1.5px solid #d7dbe0;color:#16181d}
+  .btn:disabled{opacity:.5;cursor:default}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .chip{height:32px;padding:0 13px;border:1px solid #dfe2e6;border-radius:16px;background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:#374151;cursor:pointer}
+  .chip span{color:#9ca3af;font-weight:600;margin-left:4px}
+  .chip.on{background:#16181d;border-color:#16181d;color:#fff}
+  .chip.on span{color:#c7cbd1}
+  .status{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:12.5px;color:#4b5563;min-height:18px}
+  .bar{width:180px;height:6px;border-radius:3px;background:#e5e7eb;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#1c9b52;transition:width .2s}
+  main{padding:22px 28px 60px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+  .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px 12px;background:#fff;border:1px solid #eceef2;border-radius:14px;cursor:pointer;text-align:center;font:inherit}
+  .tile:hover{border-color:#1c9b52;box-shadow:0 4px 14px rgba(28,155,82,.12)}
+  .tile:focus-visible{outline:2px solid #1c9b52;outline-offset:2px}
+  .art{width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:10px}
+  .art.dark{background:#d92c25}
+  .art img{max-width:44px;max-height:44px}
+  .nm{font-size:12px;font-weight:700;color:#16181d;word-break:break-word;line-height:1.3}
+  .sv{font-size:10.5px;color:#6b7280;line-height:1.3}
+  .empty{padding:60px 0;text-align:center;color:#6b7280;font-size:14px}
+  /* detail panel */
+  .panel{position:fixed;right:0;top:0;bottom:0;z-index:10;width:360px;background:#fff;box-shadow:-10px 0 40px rgba(0,0,0,.12);padding:24px;display:none;flex-direction:column;gap:16px;overflow:auto}
+  .panel.open{display:flex}
+  .panel .big{height:180px;border-radius:14px;background:#f4f5f7;display:flex;align-items:center;justify-content:center}
+  .panel .big.dark{background:#d92c25}
+  .panel .big img{width:96px;height:96px}
+  .panel h2{font-size:17px;font-weight:800;word-break:break-word}
+  .panel .x{position:absolute;right:16px;top:16px;width:34px;height:34px;border:none;border-radius:50%;background:#f1f2f4;font-size:18px;cursor:pointer}
+  .kv{font-size:12.5px;color:#4b5563;line-height:1.6}.kv b{color:#16181d}
+  .panel input.name{height:40px;padding:0 12px;border:1px solid #e3e5e9;border-radius:10px;font:inherit;font-size:13px}
+  .panel textarea{height:130px;padding:10px;border:1px solid #e3e5e9;border-radius:10px;font:12px/1.4 Consolas,monospace;resize:vertical}
+  .row{display:flex;gap:8px}.row .btn{flex:1;height:42px}
+  .toast{position:fixed;left:50%;bottom:24px;z-index:20;transform:translateX(-50%);background:#16181d;color:#fff;font-size:13px;font-weight:600;padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  #scan{position:fixed;left:-3000px;top:0;width:390px;height:844px;border:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="grow"><h1>Icon Library</h1><p class="lead">Every icon used in the Merchant Lite app. Search by icon name or service, click an icon to download it as <b>SVG</b>, or export the list as a <b>.zip</b>.</p></div>
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search icons or services…" autocomplete="off" aria-label="Search icons or services"></label>
+    <button class="btn ghost" id="rescan" type="button">Rescan app</button>
+    <button class="btn main" id="zipBtn" type="button" disabled>Download SVGs (.zip)</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="status"><div class="bar"><i id="bar"></i></div><span id="status">Starting…</span></div>
+</header>
+<main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>No icons match your search.</div></main>
+
+<aside class="panel" id="panel" aria-label="Icon details">
+  <button class="x" id="closePanel" type="button" aria-label="Close">×</button>
+  <div class="big" id="pBig"></div>
+  <h2 id="pName"></h2>
+  <div class="kv" id="pInfo"></div>
+  <label class="kv" for="pRename"><b>File name</b></label>
+  <input class="name" id="pRename" autocomplete="off">
+  <div class="row"><button class="btn main" id="pDl" type="button">Download SVG</button><button class="btn ghost" id="pCopy" type="button">Copy SVG</button></div>
+  <textarea id="pCode" readonly aria-label="SVG code"></textarea>
+</aside>
+<div class="toast" id="toast"></div>
+<iframe id="scan" title="Icon scan" aria-hidden="true" tabindex="-1"></iframe>
+
+<script src="cm.js?v=14"></script>
+<script src="cr.js?v=7"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CACHE = 'icon_library_v4', NAMES = 'icon_library_names_v1';
+
+  /* ---------- What to scan ---------- */
+  /* [page, demo state]: credit pages need a credit state or they redirect. */
+  var PAGES = [
+    ['index.html'], ['self-service.html'], ['ac-menu.html'], ['tr-menu.html'], ['tx.html'], ['pin.html'], ['soon.html'], ['dstv.html'],
+    ['cr-menu.html', 'first'], ['cr-activate.html', 'first'], ['cr-terms.html', 'first'],
+    ['cr-menu.html', 'active'], ['cr-home.html', 'active'], ['cr-quick.html', 'active'], ['cr-score.html', 'active'], ['cr-score-update.html', 'active'],
+    ['cr-scoring.html', 'active'], ['cr-scope.html', 'active'], ['cr-offers.html?product=wc', 'active'], ['cr-apply.html?offer=w30', 'active'],
+    ['cr-amount.html?offer=w30', 'active'], ['cr-companies.html', 'active'], ['cr-stock.html?company=unilever', 'active'], ['cr-confirm.html', 'active'],
+    ['cr-success.html?id=LN-48211', 'active'], ['cr-loans.html', 'active'], ['cr-loan.html?id=LN-48211', 'active'], ['cr-account.html?id=LN-48211', 'active'],
+    ['cr-repay.html?id=LN-48211', 'active'], ['cr-pay.html?id=LN-48211', 'active'],
+    ['cm-home.html'], ['cm-setup.html'], ['cm-banks.html'], ['cm-allocation.html'], ['cm-schedule.html'], ['cm-review.html'], ['cm-activated.html'],
+    ['cm-sweep.html'], ['cm-history.html'], ['cm-history-dates.html'], ['cm-receipt.html'], ['cm-not-eligible.html'],
+    ['mk-intro.html'], ['mk-activate.html'], ['mk-activated.html'], ['mk-home.html'], ['mk-deactivate.html'], ['mk-deactivated.html'], ['mk-not-eligible.html'], ['mk-terms.html'],
+    ['co-home.html'], ['co-flow.html'], ['co-qr.html'],
+    ['df-form.html'], ['df-confirm.html'], ['df-success.html'],
+    ['on-welcome.html'], ['on-info.html'], ['on-initial.html'], ['on-otp.html'], ['on-pin.html'], ['on-bio.html'],
+    ['op-list.html'], ['op-add.html'],
+    ['pn-home.html'], ['pn-add.html'], ['pn-employee.html'], ['pn-activity.html'], ['pn-help.html'], ['pn-preview.html'],
+    ['consumer-promo.html'], ['2.html'], ['3.html'], ['4.html'], ['5.html'], ['6.html'], ['7.html'], ['8.html'], ['9.html'],
+    ['14.html'], ['15.html'], ['16.html'], ['16_1.html'], ['17.html'], ['18.html'], ['19.html'], ['20.html'], ['21.html']
+  ];
+  var FILES = ['assets/mpesa-logo.svg', 'assets/gift-box.svg', 'assets/collect-balance-features.svg', 'assets/companies/coca-cola.svg', 'assets/companies/unilever.svg',
+    'assets/receipt/M-PESA-red-logo.svg', 'assets/receipt/M-PESA-white-logo.svg', 'assets/receipt/qr-placeholder.svg', 'assets/receipt/qr-standard.svg'];
+  /* Named icon sets in the scripts: global → service. */
+  var SETS = { CM: 'Shared', CR: 'Saving & Credit', CO: 'Cash In / Out', DF: 'Distribute Float', MK: 'Mekoya', PN: 'Payment Notifications', TX: 'Transact' };
+
+  function serviceOf(page) {
+    var f = page.split('?')[0].split('/').pop();
+    if (f === 'index.html') return 'Home';
+    var p = f.split('-')[0];
+    return { cr: 'Saving & Credit', cm: 'Cash Sweep', mk: 'Mekoya', co: 'Cash In / Out', df: 'Distribute Float', on: 'Onboarding', op: 'Operators',
+      pn: 'Payment Notifications', 'tx.html': 'Transact', tr: 'Transact', ac: 'Account', 'self': 'Self Service', 'dstv.html': 'Bill Payment',
+      'pin.html': 'PIN', 'soon.html': 'Coming Soon', consumer: 'Loyalty & Promotions' }[p] || (/^\d/.test(f) ? 'Loyalty & Promotions' : 'Other');
+  }
+  function slug(t) { return String(t || '').toLowerCase().replace(/&[a-z]+;/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
+
+  /* ---------- SVG: bake the app's CSS onto every shape ---------- */
+  var PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-miterlimit',
+    'opacity', 'fill-opacity', 'stroke-opacity', 'fill-rule', 'clip-rule', 'stop-color', 'stop-opacity', 'font-size', 'font-weight', 'font-family', 'text-anchor'];
+  var INIT = { fill: 'rgb(0, 0, 0)', stroke: 'none', 'stroke-width': '1px', 'stroke-linecap': 'butt', 'stroke-linejoin': 'miter', 'stroke-dasharray': 'none',
+    'stroke-dashoffset': '0px', 'stroke-miterlimit': '4', opacity: '1', 'fill-opacity': '1', 'stroke-opacity': '1', 'fill-rule': 'nonzero', 'clip-rule': 'nonzero',
+    'stop-color': 'rgb(0, 0, 0)', 'stop-opacity': '1' };
+  var GEO = /^(d|points|x|y|x1|x2|y1|y2|cx|cy|r|rx|ry|width|height|transform|viewBox|offset|href|xlink:href|gradientTransform|gradientUnits|id|fill|stroke|clip-path|mask)$/;
+  function clean(v, p) { return /^(stroke-width|stroke-dash|font-size)/.test(p) ? v.replace(/px/g, '').replace(/,\s*/g, ' ') : v; }
+  function bake(svg) {
+    var win = svg.ownerDocument.defaultView, clone = svg.cloneNode(true);
+    var src = [svg].concat([].slice.call(svg.querySelectorAll('*'))), dst = [clone].concat([].slice.call(clone.querySelectorAll('*')));
+    var parentVals = [];
+    for (var i = 0; i < src.length; i++) {
+      var cs = win.getComputedStyle(src[i]), d = dst[i], pi = src.indexOf(src[i].parentNode), pv = pi >= 0 ? parentVals[pi] : null, vals = {};
+      [].slice.call(d.attributes).forEach(function (a) { if (!GEO.test(a.name) && a.name !== 'xmlns') d.removeAttribute(a.name); });
+      if (cs.display === 'none') { d.setAttribute('display', 'none'); parentVals.push(pv || {}); continue; }
+      PROPS.forEach(function (p) {
+        var v = cs.getPropertyValue(p); if (!v || v === 'normal' || v === 'auto') return;
+        vals[p] = v;
+        /* the root gets everything that differs from SVG's defaults; children only what differs from their parent */
+        if (pv ? pv[p] !== v : INIT[p] !== v && !/^font/.test(p)) d.setAttribute(p, clean(v, p));
+        else if (!pv && /^font/.test(p) && src[i].querySelector && src[i].querySelector('text')) d.setAttribute(p, clean(v, p));
+      });
+      parentVals.push(vals);
+    }
+    var vb = clone.getAttribute('viewBox');
+    if (!vb) {
+      var w = parseFloat(svg.getAttribute('width')), h = parseFloat(svg.getAttribute('height'));
+      if (!(w && h)) { var r = svg.getBoundingClientRect(); w = r.width; h = r.height; }
+      if (!(w && h)) return null;
+      vb = '0 0 ' + w + ' ' + h; clone.setAttribute('viewBox', vb);
+    }
+    /* a CSS rotate on the svg goes inside it */
+    var m = /^matrix\(([^)]+)\)/.exec(win.getComputedStyle(svg).transform || '');
+    if (m) {
+      var mv = m[1].split(',').map(Number), deg = Math.atan2(mv[1], mv[0]) * 180 / Math.PI;
+      if (Math.abs(deg) > 0.1) {
+        var b = vb.split(/[\s,]+/).map(Number), g = clone.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', 'rotate(' + deg.toFixed(2) + ' ' + (b[0] + b[2] / 2) + ' ' + (b[1] + b[3] / 2) + ')');
+        while (clone.firstChild) g.appendChild(clone.firstChild);
+        clone.appendChild(g);
+      }
+    }
+    var dims = vb.split(/[\s,]+/).map(Number);
+    clone.setAttribute('width', dims[2]); clone.setAttribute('height', dims[3]);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    return tidy(new XMLSerializer().serializeToString(clone));
+  }
+  function tidy(s) { return s.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/> </g, '><').trim(); }
+  /* Same drawing, any colour: geometry only. */
+  function shapeKey(svgText) {
+    var doc = new DOMParser().parseFromString(svgText, 'image/svg+xml'), out = [];
+    (function w(n) {
+      if (n.nodeType !== 1) return;
+      if (n.getAttribute('display') === 'none') return;
+      var a = [n.localName];
+      ['viewBox', 'd', 'points', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height', 'transform'].forEach(function (k) {
+        if (n.localName === 'svg' && (k === 'width' || k === 'height')) return;
+        var v = n.getAttribute(k); if (v != null) a.push(k + '=' + v.replace(/\s+/g, ' ').trim());
+      });
+      if (n.localName === 'text') a.push('t=' + n.textContent.trim());
+      out.push(a.join(' '));
+      [].slice.call(n.childNodes).forEach(w);
+    })(doc.documentElement);
+    return out.join('|');
+  }
+  function drawable(svgText) { return /<(path|circle|rect|ellipse|line|polyline|polygon|text|use|image)\b/.test(svgText); }
+  /* Only light paint: show it on red, like in the app. */
+  function isLight(svgText) {
+    var cols = svgText.match(/(fill|stroke|stop-color)="(rgba?\([^"]+\)|#[0-9a-f]{3,8})"/gi) || [], any = false, light = true;
+    cols.forEach(function (c) {
+      var v = c.split('"')[1], n = v.match(/[\d.]+/g);
+      if (/^#/.test(v)) { var h = v.length < 6 ? v.replace(/^#(.)(.)(.).*/, '$1$1$2$2$3$3') : v.slice(1, 7); n = [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), 1]; }
+      if (!n || n.length >= 4 && +n[3] === 0) return;
+      any = true; if (0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2] < 200) light = false;
+    });
+    return any && light;
+  }
+
+  /* ---------- Library ---------- */
+  var lib = {}, order = [];   /* key → { name, svg, services[], pages[], set } */
+  function add(svgText, info) {
+    if (!svgText || !drawable(svgText)) return;
+    var key = shapeKey(svgText), it = lib[key];
+    if (!it) { it = lib[key] = { key: key, name: '', svg: svgText, services: [], pages: [], set: '', hints: [], drawn: !info.set }; order.push(key); }
+    /* A set icon's own copy has no screen CSS: the copy drawn on a screen wins. */
+    else if (!it.drawn && !info.set && !info.file) { it.svg = svgText; it.drawn = true; }
+    if (info.set && !it.set) { it.set = info.set; it.name = info.name; }
+    if (info.hint && it.hints.length < 6 && it.hints.indexOf(info.hint) < 0) it.hints.push(info.hint);
+    if (info.service && it.services.indexOf(info.service) < 0) it.services.push(info.service);
+    if (info.page && it.pages.indexOf(info.page) < 0) it.pages.push(info.page);
+    if (info.file && !it.name) it.name = info.name;
+  }
+  /* A readable name from where the icon sits. */
+  /* Order: the icon's own label or class, the label of the button it is in,
+     the class of its holder, then the short text of that button or row. */
+  var GENERIC = /^(ico|icon|icons|svg|on|active|open|show|right|left|ic|i|btn|button|wrap|inner|row|item|grow|c|v|k|b|t|x)$/;
+  function firstClass(el) {
+    return ((el && el.getAttribute('class')) || '').split(/\s+/).filter(function (c) { return c && !GENERIC.test(c) && !/^(is|has)-/.test(c); })[0] || '';
+  }
+  /* The words next to the icon: its button, link or row. */
+  function labelText(svg) {
+    for (var el = svg.closest('button, a, li, label') || svg.parentElement, i = 0; el && i < 3; el = el.parentElement, i++) {
+      var t = (el.innerText || '').replace(/\s+/g, ' ').trim();
+      if (t) { t = t.split(' ').slice(0, 3).join(' '); return t.length < 30 && !/\d{3}/.test(t) ? t : ''; }
+    }
+    return '';
+  }
+  /* A class shared by a whole list (action, nav-item) says nothing: use the label. */
+  function listClass(doc, c) { try { return doc.querySelectorAll('.' + CSS.escape(c)).length > 2; } catch (e) { return false; } }
+  function hintFor(svg) {
+    if (svg.getAttribute('aria-label')) return svg.getAttribute('aria-label');
+    var doc = svg.ownerDocument, own = firstClass(svg), text = labelText(svg);
+    if (own && !(listClass(doc, own) && text)) return own;
+    var hold = svg.parentElement, i, el;
+    for (el = hold, i = 0; el && i < 3; el = el.parentElement, i++) {
+      var l = el.getAttribute('aria-label') || el.getAttribute('title');
+      if (l && l.length < 40) return l;
+      if (/^(BUTTON|A|LABEL)$/.test(el.tagName)) break;
+    }
+    for (el = hold, i = 0; el && i < 2; el = el.parentElement, i++) {
+      if (el.id && !/^(app|root|body|page)$/.test(el.id)) return el.id.replace(/(-|_)?(ico|icon)$/i, '') || el.id;
+      var c = firstClass(el);
+      if (c && listClass(doc, c) && text) return text;
+      if (c) return c.replace(/(-|_)?(ico|icon)$/i, '') || c;
+    }
+    return text || own || 'icon';
+  }
+
+  function prepare(state) {
+    try {
+      if (state && window.CR) {
+        var st = CR.SCENARIOS[state](); st.termLoanScopeAccepted = true;
+        sessionStorage.setItem(CR.STATE_KEY, JSON.stringify(st));
+        sessionStorage.setItem('cr_req', JSON.stringify({ reqId: 'ICONS', offer: 'w30', amount: 5000, days: 30, back: 'cr-apply.html?offer=w30' }));
+      }
+    } catch (e) {}
+  }
+  function scanPage(entry) {
+    var frame = $('scan');
+    return new Promise(function (res) {
+      var done = false;
+      function finish() {
+        if (done) return; done = true;
+        try {
+          var win = frame.contentWindow, doc = win.document, page = win.location.pathname.split('/').pop() + (win.location.search ? '' : ''), service = serviceOf(page);
+          /* named sets on the page's globals */
+          Object.keys(SETS).forEach(function (g) {
+            var o = win[g]; if (!o) return;
+            Object.keys(o).forEach(function (k) {
+              var set = o[k]; if (!set || typeof set !== 'object' || Array.isArray(set)) return;
+              var names = Object.keys(set).filter(function (n) { return typeof set[n] === 'string' && /^\s*<svg/.test(set[n]); });
+              if (names.length < 2) return;
+              names.forEach(function (n) {
+                var host = doc.createElement('div'); host.style.cssText = 'position:absolute;left:-999px;top:0;color:#16181d';
+                host.innerHTML = set[n]; doc.body.appendChild(host);
+                var s = host.querySelector('svg');
+                /* the app draws these as 2px round line icons (the screen's CSS does it) */
+                if (s && !s.getAttribute('fill') && !s.getAttribute('stroke')) s.style.cssText = 'fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round';
+                if (s) add(bake(s),{ set: g + '.' + k, name: n, service: SETS[g] });
+                host.remove();
+              });
+            });
+          });
+          /* every svg drawn on the page, sheets included */
+          [].slice.call(doc.querySelectorAll('svg')).forEach(function (s) {
+            if (s.parentElement && s.parentElement.closest('svg')) return;
+            add(bake(s), { service: service, page: page, hint: hintFor(s) });
+          });
+          /* <img> with an svg file */
+          [].slice.call(doc.querySelectorAll('img')).forEach(function (im) {
+            if (/\.svg(\?|$)/i.test(im.getAttribute('src') || '')) fileQueue.push([im.getAttribute('src'), service, page]);
+          });
+        } catch (e) {}
+        res();
+      }
+      prepare(entry[1]);
+      frame.onload = function () { setTimeout(finish, 900); };
+      setTimeout(finish, 6000);
+      frame.src = entry[0] + (entry[0].indexOf('?') < 0 ? '?' : '&') + 'icons=' + Date.now();
+    });
+  }
+  var fileQueue = [];
+  function addFile(path, service, page) {
+    return fetch(path.replace(/\?.*$/, '')).then(function (r) { return r.ok ? r.text() : null; }).then(function (txt) {
+      if (!txt || txt.indexOf('<svg') < 0) return;
+      var svg = txt.slice(txt.indexOf('<svg'));
+      var doc = new DOMParser().parseFromString(svg, 'image/svg+xml'), el = doc.documentElement;
+      if (!el.getAttribute('viewBox') && parseFloat(el.getAttribute('width')) && parseFloat(el.getAttribute('height'))) el.setAttribute('viewBox', '0 0 ' + parseFloat(el.getAttribute('width')) + ' ' + parseFloat(el.getAttribute('height')));
+      add(tidy(new XMLSerializer().serializeToString(el)), { file: path, name: slug(path.split('/').pop().replace(/\.svg.*$/i, '')), service: service || 'Brand & Assets', page: page });
+    }).catch(function () {});
+  }
+
+  function nameAll() {
+    var used = {}, custom = {};
+    try { custom = JSON.parse(localStorage.getItem(NAMES) || '{}'); } catch (e) {}
+    order.forEach(function (k) {
+      var it = lib[k];
+      var base = custom[k] || slug(it.name) || slug(it.hints[0]) || 'icon';
+      var n = base, i = 2;
+      while (used[n]) n = base + '-' + i++;
+      used[n] = 1; it.file = n;
+    });
+  }
+
+  function scanAll() {
+    lib = {}; order = []; fileQueue = [];
+    $('rescan').disabled = $('zipBtn').disabled = true;
+    var total = PAGES.length + 1, n = 0;
+    var chain = Promise.resolve();
+    PAGES.forEach(function (p) {
+      chain = chain.then(function () { $('status').textContent = 'Scanning ' + p[0].split('?')[0] + '… (' + (n + 1) + '/' + PAGES.length + ')'; return scanPage(p); })
+        .then(function () { n++; $('bar').style.width = Math.round(n / total * 100) + '%'; });
+    });
+    return chain.then(function () {
+      $('status').textContent = 'Reading SVG files…';
+      var files = FILES.map(function (f) { return [f, null, null]; }).concat(fileQueue);
+      return Promise.all(files.map(function (f) { return addFile(f[0], f[1], f[2]); }));
+    }).then(function () {
+      $('scan').src = 'about:blank';
+      nameAll();
+      var data = order.map(function (k) { var it = lib[k]; return { key: k, name: it.name, svg: it.svg, services: it.services, pages: it.pages, set: it.set, hints: it.hints }; });
+      try { localStorage.setItem(CACHE, JSON.stringify({ at: Date.now(), icons: data })); } catch (e) {}
+      $('bar').style.width = '100%';
+      ready();
+    });
+  }
+  function loadCache() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (!c || !c.icons || !c.icons.length) return false;
+      lib = {}; order = [];
+      c.icons.forEach(function (it) { lib[it.key] = it; order.push(it.key); });
+      nameAll(); $('bar').style.width = '100%';
+      ready(new Date(c.at));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- UI ---------- */
+  var service = 'All', query = '';
+  function items() { return order.map(function (k) { return lib[k]; }); }
+  function services() {
+    var count = {};
+    items().forEach(function (it) { it.services.forEach(function (s) { count[s] = (count[s] || 0) + 1; }); });
+    return Object.keys(count).sort(function (a, b) { return a === 'Shared' ? -1 : b === 'Shared' ? 1 : a.localeCompare(b); }).map(function (s) { return [s, count[s]]; });
+  }
+  function matches(it) {
+    if (service !== 'All' && it.services.indexOf(service) < 0) return false;
+    if (!query) return true;
+    var hay = [it.file, it.name, it.set, it.services.join(' '), it.pages.join(' '), it.hints.join(' ')].join(' ').toLowerCase();
+    return query.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+  }
+  function shown() { return items().filter(matches); }
+  function dataUrl(svg) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
+  function renderChips() {
+    var all = items().length;
+    $('chips').innerHTML = [['All', all]].concat(services()).map(function (s) {
+      return '<button type="button" class="chip' + (s[0] === service ? ' on' : '') + '" data-s="' + s[0] + '">' + s[0] + '<span>' + s[1] + '</span></button>';
+    }).join('');
+    $('chips').querySelectorAll('.chip').forEach(function (c) { c.onclick = function () { service = c.dataset.s; renderChips(); renderGrid(); }; });
+  }
+  function renderGrid() {
+    var list = shown();
+    $('grid').innerHTML = list.map(function (it) {
+      return '<button type="button" class="tile" data-k="' + order.indexOf(it.key) + '" title="' + it.file + '"><span class="art' + (isLight(it.svg) ? ' dark' : '') + '"><img alt="" src="' + dataUrl(it.svg) + '"></span>' +
+        '<span class="nm">' + it.file + '</span><span class="sv">' + it.services.slice(0, 2).join(', ') + (it.services.length > 2 ? ' +' + (it.services.length - 2) : '') + '</span></button>';
+    }).join('');
+    $('empty').hidden = list.length > 0;
+    $('grid').querySelectorAll('.tile').forEach(function (t) { t.onclick = function () { openPanel(lib[order[+t.dataset.k]]); }; });
+    $('zipBtn').textContent = 'Download ' + list.length + ' SVG' + (list.length === 1 ? '' : 's') + ' (.zip)';
+    $('zipBtn').disabled = !list.length;
+  }
+  function download(name, text) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: typeof text === 'string' ? 'image/svg+xml' : 'application/zip' }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 1800); }
+  var current = null;
+  function openPanel(it) {
+    current = it;
+    $('pBig').className = 'big' + (isLight(it.svg) ? ' dark' : '');
+    $('pBig').innerHTML = '<img alt="" src="' + dataUrl(it.svg) + '">';
+    $('pName').textContent = it.file + '.svg';
+    $('pInfo').innerHTML = '<b>Services:</b> ' + (it.services.join(', ') || '—') +
+      (it.set ? '<br><b>Icon set:</b> ' + it.set + ' · ' + it.name : '') +
+      (it.pages.length ? '<br><b>Used on:</b> ' + it.pages.slice(0, 8).join(', ') + (it.pages.length > 8 ? ' +' + (it.pages.length - 8) + ' more' : '') : '');
+    $('pRename').value = it.file;
+    $('pCode').value = it.svg;
+    $('panel').classList.add('open');
+  }
+  $('closePanel').onclick = function () { $('panel').classList.remove('open'); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('panel').classList.remove('open'); });
+  $('pDl').onclick = function () { if (current) download(current.file + '.svg', current.svg); };
+  $('pCopy').onclick = function () {
+    if (!current) return;
+    (navigator.clipboard ? navigator.clipboard.writeText(current.svg) : Promise.reject()).then(function () { toast('SVG copied'); }, function () { $('pCode').select(); document.execCommand('copy'); toast('SVG copied'); });
+  };
+  /* Rename: kept in this browser, used for downloads and the zip. */
+  $('pRename').onchange = function () {
+    if (!current) return;
+    var v = slug(this.value); if (!v) { this.value = current.file; return; }
+    var custom = {}; try { custom = JSON.parse(localStorage.getItem(NAMES) || '{}'); } catch (e) {}
+    custom[current.key] = v; try { localStorage.setItem(NAMES, JSON.stringify(custom)); } catch (e) {}
+    nameAll(); this.value = current.file; $('pName').textContent = current.file + '.svg'; renderGrid(); toast('Renamed');
+  };
+  $('q').oninput = function () { query = this.value.trim().toLowerCase(); renderGrid(); };
+  $('rescan').onclick = function () { $('panel').classList.remove('open'); scanAll(); };
+  /* Zip: one folder per service (an icon used in two services is in both). */
+  $('zipBtn').onclick = function () {
+    var list = shown(), zip = new JSZip(), index = [];
+    list.forEach(function (it) {
+      var svcs = service === 'All' ? (it.services.length ? it.services : ['Other']) : [service];
+      svcs.forEach(function (s) { zip.file(s.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ') + '/' + it.file + '.svg', it.svg); });
+      index.push({ file: it.file + '.svg', services: it.services, set: it.set || undefined, usedOn: it.pages });
+    });
+    zip.file('icons.json', JSON.stringify(index, null, 2));
+    $('zipBtn').disabled = true;
+    zip.generateAsync({ type: 'blob' }).then(function (blob) {
+      download('merchant-lite-icons' + (service !== 'All' ? '-' + slug(service) : '') + (query ? '-' + slug(query) : '') + '.zip', blob);
+      $('zipBtn').disabled = false;
+    });
+  };
+  function ready(at) {
+    $('rescan').disabled = false;
+    $('status').textContent = order.length + ' icons in ' + services().length + ' services' + (at ? ' · scanned ' + at.toLocaleString() + ' · press Rescan app after changing screens' : '');
+    renderChips(); renderGrid();
+  }
+
+  if (location.protocol === 'file:') {
+    $('status').innerHTML = '<b style="color:#c41e2a">Needs a local server.</b> In the <code>M-PESA Por</code> folder run <code>python -m http.server 5500</code>, then open localhost:5500/Merchant%20Lite%20App/icons.html';
+    $('rescan').disabled = true;
+  } else if (!loadCache()) scanAll();
+})();
+</script>
+</body>
+</html>
