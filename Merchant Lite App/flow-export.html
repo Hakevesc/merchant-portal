@@ -71,7 +71,6 @@
      Actions run in the page before the capture: 'tick:id', 'click:id', 'wait:ms'. */
   var PIN_CONFIRM = ['tick:agree', 'click:confirmBtn', 'wait:500'];
   var PIN_ACTIVATE = ['tick:agree', 'click:activateBtn', 'wait:500'];
-  var REPAY_SHEET = ['click:allBtn', 'click:goBtn', 'wait:500'];
   /* Export only: Quick Apply with a supplier and till filled, so the offer shows. */
   var QUICK_SUPPLIER = ['val:stockCompany:unilever', 'wait:400'];
   var QUICK_FILLED = QUICK_SUPPLIER.concat(['val:stockTill:600100', 'wait:2600']);
@@ -82,8 +81,9 @@
   var STOCK_BANK = STOCK_SHEET.concat(['sel:#bankList [data-bank="u14d"]', 'wait:500']);
   var STOCK_TILL = STOCK_BANK.concat(['val:till:600100', 'wait:400']);
   var STOCK_FILLED = STOCK_TILL.concat(['val:amount:3,000', 'wait:900']);
-  var PIN_REPAY = REPAY_SHEET.concat(['click:confBtn', 'wait:700']);
-  var REPAY_DONE = PIN_REPAY.concat(['pin:1234', 'wait:900']);
+  /* Repay on Loan details opens the repayment confirm page straight away. */
+  var QUICK_REPAY = 'cr-repay.html?id=LN-48211&quick=1&amount=5510.00';
+  var QUICK_PIN = ['click:confBtn', 'wait:700'];
   /* Bank statement upload: pick bank, attach a PDF, consent, submit. */
   var PICK_BANK = ['click:picker', 'wait:500'];
   var BANK_PICKED = PICK_BANK.concat(['sel:#bankList [data-bank]', 'wait:400']);
@@ -101,8 +101,13 @@
         ['Saving & Credit — new user', 'cr-menu.html', 'first'],
         ['Activate credit', 'cr-activate.html', 'first'],
         ['Enter PIN', 'cr-activate.html', 'first', null, 0, PIN_ACTIVATE],
-        ['Saving & Credit', 'cr-menu.html', 'active'],
         ['Credit home', 'cr-home.html', 'active'] ] },
+      /* The terms page opens only from the consent link on Activate credit. */
+      { title: 'Term and condition link clicked', steps: [
+        ['Saving & Credit — new user', 'cr-menu.html', 'first'],
+        ['Activate credit', 'cr-activate.html', 'first'],
+        ['Term and Condition', 'cr-terms.html?next=activate', 'first'],
+        ['Activate credit — terms accepted', 'cr-activate.html', 'first', null, 0, ['tick:agree', 'wait:300']] ] },
       { title: 'Quick Apply', steps: [
         ['Saving & Credit', 'cr-menu.html', 'active'],
         ['Quick Apply', 'cr-quick.html', 'active', null, 2200],
@@ -111,15 +116,18 @@
         ['Confirm', 'cr-confirm.html', 'active', WC_REQ],
         ['Enter PIN', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_CONFIRM],
         ['Loan approved', 'cr-success.html?id=LN-48211', 'active'],
-        ['Loan details', 'cr-loan.html?id=LN-48211', 'active'] ] },
+        ['Loans taken', 'cr-home.html?show=loans', 'active'] ] },
       { title: 'Working Capital Loan', steps: [
         ['Credit home', 'cr-home.html', 'active'],
         ['Working Capital offers', 'cr-offers.html?product=wc', 'active'],
+        ['Choose bank', 'cr-offers.html?product=wc', 'active', null, 0, ['click:bankDd', 'wait:400']],
+        ['Choose period', 'cr-offers.html?product=wc', 'active', null, 0, ['click:periodDd', 'wait:400']],
         ['Apply', 'cr-apply.html?offer=w30', 'active'],
         ['Amount entered', 'cr-apply.html?offer=w30', 'active', null, 0, WC_FILLED],
         ['Confirm', 'cr-confirm.html', 'active', WC_REQ],
         ['Enter PIN', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_CONFIRM],
-        ['Loan approved', 'cr-success.html?id=LN-48211', 'active'] ] },
+        ['Loan approved', 'cr-success.html?id=LN-48211', 'active'],
+        ['Loans taken', 'cr-home.html?show=loans', 'active'] ] },
       { title: 'Stock on Credit', steps: [
         ['Credit home', 'cr-home.html', 'active'],
         ['Choose company', 'cr-companies.html', 'active'],
@@ -130,15 +138,8 @@
         ['Amount entered — quote', 'cr-stock.html?company=unilever', 'active', null, 0, STOCK_FILLED],
         ['Confirm', 'cr-confirm.html', 'active', STOCK_REQ],
         ['Enter PIN', 'cr-confirm.html', 'active', STOCK_REQ, 0, PIN_CONFIRM],
-        ['Loan approved', 'cr-success.html?id=LN-48211', 'active'] ] },
-      /* The terms pages open only from the consent link, so they get their own flows. */
-      { title: 'Terms — Activate Credit', steps: [
-        ['Saving & Credit — new user', 'cr-menu.html', 'first'],
-        ['Activate credit', 'cr-activate.html', 'first'],
-        ['Term and Condition', 'cr-terms.html?next=activate', 'first'] ] },
-      { title: 'Terms — Loan Confirm', steps: [
-        ['Confirm', 'cr-confirm.html', 'active', WC_REQ],
-        ['Loan terms', 'cr-terms.html?next=confirm', 'active', WC_REQ] ] },
+        ['Loan approved', 'cr-success.html?id=LN-48211', 'active'],
+        ['Loans taken', 'cr-home.html?show=loans', 'active'] ] },
       /* PIN validation screens only: no Home / menu / Confirm lead-in. */
       { title: 'Invalid PIN', only: true, steps: [
         ['Enter PIN', 'cr-confirm.html', 'active', WC_REQ, 0, PIN_CONFIRM],
@@ -155,16 +156,14 @@
         ['Credit score — updating', 'cr-score.html', 'active+pending'] ] },
       { title: 'Credit Score', steps: [
         ['Saving & Credit', 'cr-menu.html', 'active'],
-        ['Credit score', 'cr-score.html', 'active'],
-        ['Update credit score', 'cr-score-update.html', 'active'] ] },
+        ['Credit score', 'cr-score.html', 'active'] ] },
       { title: 'Repay Loan', steps: [
-        ['Loans taken', 'cr-loans.html', 'active'],
+        ['Credit home', 'cr-home.html', 'active'],
+        ['Loans taken', 'cr-home.html?show=loans', 'active'],
         ['Loan details', 'cr-loan.html?id=LN-48211', 'active'],
-        ['Loan account', 'cr-account.html?id=LN-48211', 'active'],
-        ['Repay', 'cr-repay.html?id=LN-48211', 'active'],
-        ['Confirm repayment', 'cr-repay.html?id=LN-48211', 'active', null, 0, REPAY_SHEET],
-        ['Enter PIN', 'cr-repay.html?id=LN-48211', 'active', null, 0, PIN_REPAY],
-        ['Repayment received', 'cr-repay.html?id=LN-48211', 'active', null, 0, REPAY_DONE],
+        ['Confirm repayment', QUICK_REPAY, 'active', null, 1200],
+        ['Enter PIN', QUICK_REPAY, 'active', null, 1200, QUICK_PIN],
+        ['Repayment received', QUICK_REPAY, 'active', null, 1200, QUICK_PIN.concat(['pin:1234', 'wait:900'])],
         ['Credit home', 'cr-home.html?done=repay', 'active'] ] },
       { title: 'Coming Soon', steps: [
         ['Credit home', 'cr-home.html', 'active'],
@@ -303,7 +302,7 @@
   function ensureCapture(win) {
     if (win.FigmaCapture) return Promise.resolve();
     return new Promise(function (res, rej) {
-      var s = win.document.createElement('script'); s.src = 'figma-capture.js?v=7'; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
+      var s = win.document.createElement('script'); s.src = 'figma-capture.js?v=11'; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
       win.document.head.appendChild(s);
     });
   }

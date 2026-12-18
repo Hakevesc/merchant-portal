@@ -31,7 +31,9 @@
   .ins .a{text-align:right;font-size:12.5px;font-weight:700;white-space:nowrap}
   .ins .a .pill{margin-top:4px}
   .h-row button svg{width:16px;height:16px;stroke:var(--ink-2);fill:none;stroke-width:2}
-  .repay-inline{padding:4px 14px 14px;border-top:1px solid var(--line)}
+  .repay-inline{margin-top:14px;padding:4px 0 0;border-top:1px solid var(--line)}
+  /* The timeline connector joins instalments only, not the repay form after the last one. */
+  .tl-item:not(:has(+ .tl-item))::before{display:none}
   .repay-inline .field-label{margin-top:12px}
   .history-card{margin:18px 0;background:#fff;border-radius:16px;box-shadow:0 2px 14px rgba(15,23,42,.08);overflow:hidden}
   .history-card>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:15px 16px;cursor:pointer}

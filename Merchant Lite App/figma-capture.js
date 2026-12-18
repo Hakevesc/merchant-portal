@@ -205,13 +205,42 @@
       if (cs.display === 'none' || cs.visibility === 'hidden') { d.setAttribute('display', 'none'); continue; }
       SVG_PROPS.forEach(function (p) {
         var v = cs.getPropertyValue(p);
-        if (v && v !== 'normal' && v !== 'auto') d.setAttribute(p, v);
+        /* SVG attributes take plain numbers: "37.7px, 251.3px" → "37.7 251.3" */
+        if (v && v !== 'normal' && v !== 'auto') d.setAttribute(p, /^(stroke-width|stroke-dash|stroke-miterlimit|font-size)/.test(p) ? v.replace(/px/g, '').replace(/,\s*/g, ' ') : v);
       });
       d.removeAttribute('class'); d.removeAttribute('style');
+      /* A dashed circle is a progress arc: Figma repeats dashes round an
+         ellipse, so draw the arc itself as a path. */
+      if (d.tagName.toLowerCase() === 'circle' && d.getAttribute('stroke-dasharray') && d.getAttribute('stroke-dasharray') !== 'none') {
+        var cx = +src[i].getAttribute('cx') || 0, cy = +src[i].getAttribute('cy') || 0, rr = +src[i].getAttribute('r') || 0;
+        var dash = d.getAttribute('stroke-dasharray').split(/\s+/).map(Number), off = px(d.getAttribute('stroke-dashoffset')), circ = 2 * Math.PI * rr;
+        if (rr > 0 && dash.length === 2 && dash[1] >= circ - 1 && !off) {
+          var ang = Math.min(dash[0], circ) / rr, d2 = null;
+          d.removeAttribute('stroke-dasharray'); d.removeAttribute('stroke-dashoffset');
+          if (ang > 0 && ang < 2 * Math.PI - 0.001) {
+            var ex = cx + rr * Math.cos(ang), ey = cy + rr * Math.sin(ang);
+            d2 = d.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'path');
+            d2.setAttribute('d', 'M' + (cx + rr) + ' ' + cy + ' A' + rr + ' ' + rr + ' 0 ' + (ang > Math.PI ? 1 : 0) + ' 1 ' + ex.toFixed(2) + ' ' + ey.toFixed(2));
+            [].slice.call(d.attributes).forEach(function (a) { if (!/^(cx|cy|r)$/.test(a.name)) d2.setAttribute(a.name, a.value); });
+            d.parentNode.replaceChild(d2, d); dst[i] = d2;
+          } else if (ang <= 0) d.setAttribute('display', 'none');
+        }
+      }
     }
     if (!clone.getAttribute('viewBox')) {
       var bw = px(svg.getAttribute('width')) || w, bh = px(svg.getAttribute('height')) || h;
       clone.setAttribute('viewBox', '0 0 ' + bw + ' ' + bh);
+    }
+    /* A CSS rotate on the svg (rings start at 12 o'clock) goes inside it. */
+    var tm = /^matrix\(([^)]+)\)/.exec(getComputedStyle(svg).transform || '');
+    if (tm) {
+      var mv = tm[1].split(',').map(Number), deg = Math.atan2(mv[1], mv[0]) * 180 / Math.PI;
+      if (Math.abs(deg) > 0.1) {
+        var vb = clone.getAttribute('viewBox').split(/[\s,]+/).map(Number), g = clone.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', 'rotate(' + deg.toFixed(3) + ' ' + (vb[0] + vb[2] / 2) + ' ' + (vb[1] + vb[3] / 2) + ')');
+        while (clone.firstChild) g.appendChild(clone.firstChild);
+        clone.appendChild(g);
+      }
     }
     clone.setAttribute('width', w); clone.setAttribute('height', h);
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
@@ -393,7 +422,7 @@
        fallback, hyphens), so put a newline where each rendered line starts. */
     var baked = false;
     if (multi && !/\u2026$/.test(chars) && !/^pre/.test(st.whiteSpace)) {
-      var crg = document.createRange(), prevTop = null, breaks = [];
+      var crg = document.createRange(), prevTop = null, prevBottom = null, breaks = [];
       segs.forEach(function (sg, sgi) {
         if (!sg.map) { if (/\n/.test(sg.text)) prevTop = null; return; }
         for (var k = 0; k < sg.text.length; k++) {
@@ -401,8 +430,10 @@
           crg.setStart(sg.map[k][0], sg.map[k][1]); crg.setEnd(sg.map[k][0], sg.map[k][1] + 1);
           var q = crg.getBoundingClientRect();
           if (!q.height) continue;
-          if (prevTop != null && q.top > prevTop + Math.max(4, Math.min(lh, q.height) * 0.5)) breaks.push([sgi, k]);
-          prevTop = q.top;
+          /* a new line sits lower at both edges; a smaller word on the same line
+             (e.g. "ETB" after a big amount) has a lower top but not a lower bottom */
+          if (prevTop != null && q.top > prevTop + 2 && q.bottom > prevBottom + Math.max(3, Math.min(q.height, prevBottom - prevTop) * 0.5)) breaks.push([sgi, k]);
+          prevTop = q.top; prevBottom = q.bottom;
         }
       });
       for (var bi = breaks.length - 1; bi >= 0; bi--) {
@@ -414,6 +445,11 @@
       }
       baked = true;
       chars = segs.map(function (sg) { return sg.text; }).join('');
+      /* mixed sizes on one line ("5,510.00 ETB") looked like two lines: it is one */
+      if (!/\n/.test(chars)) {
+        multi = false; baked = false; lh = r.height;
+        x = r.left - rootRect.left; w = r.width;
+      }
     }
     var runs = [], pos = 0;
     segs.forEach(function (s) { runs.push({ start: pos, end: pos + s.text.length, style: s.style }); pos += s.text.length; });
@@ -599,18 +635,28 @@
         var tn = textNode(el, st, r);
         p = Promise.resolve(tn ? [tn] : []);
       } else {
-        var list = [].slice.call(el.childNodes);
-        p = list.reduce(function (acc, ch) {
+        /* Group loose text with the inline elements next to it ("15% of <b>6,510</b>")
+           so each run of words becomes one text layer and keeps its spaces. */
+        var groups = [], cur = null;
+        [].slice.call(el.childNodes).forEach(function (ch) {
+          var inl = ch.nodeType === 3 || ch.nodeType === 1 && (function () {
+            var cs = getComputedStyle(ch);
+            return cs.display !== 'none' && INLINE.test(cs.display) && !/^(svg|img|input|textarea|select|button|canvas)$/i.test(ch.tagName) && !hasBox(cs) && inlineOnly(ch);
+          })();
+          if (inl) { if (!cur) groups.push(cur = []); cur.push(ch); } else { cur = null; if (ch.nodeType === 1) groups.push(ch); }
+        });
+        p = groups.reduce(function (acc, g) {
           return acc.then(function (arr) {
-            if (ch.nodeType === 3) {
-              if (!ch.nodeValue.trim()) return arr;
-              /* a loose text run between blocks: wrap it to measure */
-              var sp = document.createElement('span'); ch.parentNode.insertBefore(sp, ch); sp.appendChild(ch);
-              var t = textNode(sp, getComputedStyle(sp), sp.getBoundingClientRect());
-              sp.parentNode.insertBefore(ch, sp); sp.remove();
-              return t ? arr.concat([t]) : arr;
+            if (!Array.isArray(g)) return walk(g).then(function (k) { return arr.concat(k); });
+            if (!g.some(function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) {
+              return g.filter(function (n) { return n.nodeType === 1; }).reduce(function (a2, n) { return a2.then(function (x) { return walk(n).then(function (k) { return x.concat(k); }); }); }, Promise.resolve(arr));
             }
-            return walk(ch).then(function (k) { return arr.concat(k); });
+            /* wrap the run to measure it; a custom tag so no page CSS (".sec span") matches it */
+            var sp = document.createElement('fc-t'); sp.style.display = 'inline';
+            g[0].parentNode.insertBefore(sp, g[0]); g.forEach(function (n) { sp.appendChild(n); });
+            var t = textNode(sp, getComputedStyle(sp), sp.getBoundingClientRect());
+            g.forEach(function (n) { sp.parentNode.insertBefore(n, sp); }); sp.remove();
+            return t ? arr.concat([t]) : arr;
           });
         }, Promise.resolve([]));
       }
@@ -629,6 +675,12 @@
         var context = st.zIndex !== 'auto' || parseFloat(st.opacity) < 1 || st.transform !== 'none' || st.filter !== 'none';
         var lifted = context ? [] : children.filter(function (k) { return (k.z || 0) >= 1; });
         node.c = lifted.length ? children.filter(function (k) { return lifted.indexOf(k) < 0; }) : children;
+        /* overflow:hidden still clips what was lifted (rounded banner corners):
+           give it a matching empty clip frame of its own */
+        if (lifted.length && node.clip) {
+          var zs = lifted.map(function (k) { return k.z || 0; });
+          lifted = [{ t: 'F', n: node.n + ' clip', x: node.x, y: node.y, w: node.w, h: node.h, fills: [], c: lifted.map(function (k) { delete k.z; return k; }), clip: true, r: node.r, z: Math.min.apply(null, zs) }];
+        }
         return tagZ([node]).concat(lifted);
       });
     });
