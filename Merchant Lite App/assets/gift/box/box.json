@@ -1,0 +1,26 @@
+{
+  "w": 360,
+  "h": 450,
+  "fps": 15,
+  "idle": {
+    "src": "box-idle.webp",
+    "ms": 1608,
+    "frames": 24
+  },
+  "open": {
+    "src": "box-open.webp",
+    "ms": 2278,
+    "frames": 34
+  },
+  "glow": {
+    "src": "box-glow.webp",
+    "ms": 1608,
+    "frames": 24
+  },
+  "mouth": {
+    "cx": 0.5022,
+    "cy": 0.588,
+    "rx": 0.4278,
+    "ry": 0.1581
+  }
+}

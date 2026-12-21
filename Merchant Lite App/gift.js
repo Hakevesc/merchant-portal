@@ -158,6 +158,39 @@ var GIFT = (function () {
   var SPARK = 'M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z';
   var IMG = 'assets/gift/', uid = 0;
 
+  /* ---------- the realistic gift box ----------
+     One video of the box, cut by tools/box_video.py into three animated
+     WebP files in assets/gift/box: idle (loops), open (plays once) and glow
+     (loops). The prize is not in the video: the game raises any prize
+     picture out of the opening described in box.json. Swap the video and
+     the game keeps working. ?box=3d shows the drawn 3D box instead. */
+  var BOXDIR = IMG + 'box/', BOXP = null, blobs = {};
+  var REAL = new URLSearchParams(location.search).get('box') !== '3d';
+  function boxLoad() {
+    if (BOXP) return BOXP;
+    BOXP = fetch(BOXDIR + 'box.json').then(function (r) { if (!r.ok) throw new Error('box.json'); return r.json(); }).then(function (m) {
+      return Promise.all(['idle', 'open', 'glow'].map(function (k) {
+        return fetch(BOXDIR + m[k].src).then(function (r) { return r.blob(); }).then(function (b) { blobs[k] = b; });
+      })).then(function () { return m; });
+    });
+    BOXP.catch(function () { BOXP = null; });
+    return BOXP;
+  }
+  /* a fresh blob URL each time, so the animation always starts at its first
+     frame; the new picture is decoded before it replaces the old one */
+  function boxPlay(img, part) {
+    var n = new Image(); n.className = img.className; n.alt = ''; n.draggable = false;
+    n.src = URL.createObjectURL(blobs[part]);
+    return (n.decode ? n.decode() : Promise.resolve()).catch(function () {}).then(function () {
+      var old = img.src; if (img.parentNode) img.parentNode.replaceChild(n, img);
+      if (old.indexOf('blob:') === 0) setTimeout(function () { URL.revokeObjectURL(old); }, 1000);
+      return n;
+    });
+  }
+  function realBox() {
+    return '<span class="rb-in"><img class="rb-img" src="' + BOXDIR + 'box-poster.webp" alt="" draggable="false"><span class="rb-pz"><span class="rb-pzi"></span></span></span>';
+  }
+
   /* ---------- the festive banner ----------
      Shown on success pages instead of the plain card while a campaign runs.
      Change the words here for the next holiday; ?campaign=off hides it. */
@@ -170,7 +203,7 @@ var GIFT = (function () {
       bulbs += '<g class="gb-bulb" style="animation-delay:' + (i % 3) * .45 + 's"><circle cx="' + x + '" cy="' + (y + 6) + '" r="7" fill="' + cols[i % 3] + '" opacity=".35"/><circle cx="' + x + '" cy="' + (y + 6) + '" r="3.6" fill="' + cols[i % 3] + '"/></g>';
     }
     var wire = '<span class="gb-wire"><svg viewBox="0 0 380 34" preserveAspectRatio="none"><path d="M0 8Q15 22 30 10T60 12T90 10T120 12T150 10T180 12T210 10T240 12T270 10T300 12T330 10T360 12T390 10" fill="none" stroke="#5a0d0a" stroke-width="1.5" opacity=".6"/>' + bulbs + '</svg></span>';
-    var art = game === 'wheel' ? '<img src="' + IMG + 'wheel-sm.webp" alt="">' : box3d('common');
+    var art = game === 'wheel' ? '<img src="' + IMG + 'wheel-sm.webp" alt="">' : REAL ? '<img class="gb-box" src="' + BOXDIR + 'box-idle.webp" alt="">' : box3d('common');
     return '<button type="button" class="gift-ban" data-gift-ref="' + ref + '" data-gift-open aria-label="' + (game === 'wheel' ? CAMPAIGN.wheel : CAMPAIGN.box) + '">' + wire + '<span class="gb-glint"></span>' +
       '<span class="gb-txt"><span class="gb-am">' + CAMPAIGN.am + '</span><span class="gb-big">' + (game === 'wheel' ? CAMPAIGN.wheel : CAMPAIGN.box) + '</span><span class="gb-pill">' + CAMPAIGN.pill + '</span></span>' +
       '<span class="gb-art">' + art + HAT + '</span></button>';
@@ -340,6 +373,24 @@ var GIFT = (function () {
       '.gb-pill{display:inline-block;margin-top:10px;padding:5px 11px;border:1.5px solid rgba(255,233,160,.8);border-radius:14px;background:rgba(120,10,5,.25);font-size:11px;font-weight:800;color:#fff4d6}' +
       '.gb-art{position:absolute;right:10px;bottom:8px;width:128px;height:118px}' +
       '.gb-art>img,.gb-art>.tb{position:absolute;left:0;bottom:0;width:120px;height:auto}' +
+      '.gift-big.rb{width:300px;animation:none}' +
+      '.rb-in{position:relative;display:block}' +
+      '.gift-ov:not(.picked) .rb-img{animation:rbBreath 2.4s ease-in-out infinite;transform-origin:50% 92%}' +
+      '@keyframes rbBreath{0%,100%{transform:none}50%{transform:scale(1.012,.985)}}' +
+      '.rb-img{position:relative;z-index:1;display:block;width:100%;height:auto}' +
+      '.rb-in:before{content:"";position:absolute;left:10%;right:10%;bottom:-1%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,25,0,.38),rgba(70,25,0,0))}' +
+      '.rb-in:after{content:"";position:absolute;left:-6%;right:-6%;top:28%;bottom:-4%;border-radius:50%;opacity:0;transition:opacity .45s}' +
+      '.gift-ov[data-tier=rare] .rb-in:after{opacity:1;background:radial-gradient(closest-side,rgba(40,200,110,.55),rgba(40,200,110,0))}' +
+      '.gift-ov[data-tier=epic] .rb-in:after{opacity:1;background:radial-gradient(closest-side,rgba(255,196,40,.7),rgba(255,196,40,0))}' +
+      '.rb-in.hit{animation:tbHit .42s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 92%}' +
+      '.rb-in.ready{animation:tbReady .9s ease-in-out infinite;transform-origin:50% 92%}' +
+      '.rb-pz{position:absolute;inset:0;z-index:2;pointer-events:none}' +
+      '.rb-pzi{position:absolute;opacity:0;filter:drop-shadow(0 0 18px rgba(255,214,120,.9))}' +
+      '.rb-pzi svg{width:100%;height:100%;overflow:visible}' +
+      '.rb-pzi.go{animation:rbRise 1.1s cubic-bezier(.25,1.25,.45,1) forwards}' +
+      '@keyframes rbRise{0%{opacity:1;transform:translateY(var(--from)) scale(.75)}70%{opacity:1;transform:translateY(var(--to)) scale(1.08)}100%{opacity:1;transform:translateY(var(--to)) scale(1)}}' +
+      '.gift-ov.reveal .rb-pzi{opacity:0!important;transition:opacity .3s}' +
+      '.gb-art>img.gb-box{border-radius:0;animation:none;width:128px;height:118px;object-fit:cover;object-position:50% 100%;filter:drop-shadow(0 6px 8px rgba(80,0,0,.4))}' +
       '.gb-art>img{border-radius:50%;filter:drop-shadow(0 8px 10px rgba(80,0,0,.4));animation:gbSpinIdle 9s linear infinite}' +
       '@keyframes gbSpinIdle{to{transform:rotate(360deg)}}' +
       '.gb-hat{position:absolute;width:58px;right:0;top:-2px;transform:rotate(18deg);filter:drop-shadow(0 4px 4px rgba(80,0,0,.35))}' +
@@ -366,7 +417,6 @@ var GIFT = (function () {
       '.gift-ov.is-wheel .gift-stage{margin-top:34px}' +
       '.gift-ov.is-wheel.reveal .gift-stage{transform:translateY(-10px) scale(.84)}' +
       '.gift-ov.is-wheel .gift-rays{top:50%}' +
-      '.gift-ov.is-wheel .gift-res{margin-top:-46px}' +
       /* success page card */
       '.gift-card{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:20px 14px 14px;border:1px solid #eee;border-radius:18px;background:#fff;text-align:left;font:inherit;color:var(--ink,#16181d);cursor:pointer;overflow:hidden;box-shadow:0 6px 20px rgba(22,24,29,.08)}' +
       '.gift-card:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:' + TIBEB + ' repeat-x;background-size:6.5px 10px}' +
@@ -408,19 +458,11 @@ var GIFT = (function () {
       '.gift-ov.lit.lose .gift-rays{opacity:.3}' +
       '@keyframes gfSpin{to{rotate:360deg}}' +
       /* the reward card */
-      '.gift-res{position:relative;z-index:3;margin:-30px 22px 0;padding:20px 20px 18px;border-radius:22px;background:#fff;text-align:center;box-shadow:0 14px 40px rgba(120,60,10,.18);opacity:0;transform:translateY(40px) scale(.92);transition:opacity .45s,transform .6s cubic-bezier(.3,1.4,.5,1);pointer-events:none}' +
-      '.gift-ov.reveal .gift-res{opacity:1;transform:none;pointer-events:auto}' +
-      '.gift-res .gr-k{font-size:11px;font-weight:800;letter-spacing:1px;color:#1b7341}' +
-      '.gift-res.lose .gr-k{color:#c41e2a}' +
-      '.gift-res .gr-t{margin-top:6px;font-size:22px;font-weight:800;color:#16181d}' +
-      '.gift-res .gr-s{margin-top:6px;font-size:13px;line-height:1.45;color:#6b7280}' +
-      '.gift-res .gr-code{display:inline-block;margin-top:10px;padding:6px 14px;border:1.5px dashed #1c9b52;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:1px;color:#1b7341}' +
-      '.gift-res .gr-btn{display:block;width:100%;height:48px;margin-top:16px;border:none;border-radius:24px;background:linear-gradient(135deg,#1c9b52,#2ec56d);color:#fff;font:inherit;font-size:14px;font-weight:800;letter-spacing:.4px;cursor:pointer}' +
       '.gift-foot{margin-top:auto;padding:0 24px 30px;text-align:center;font-size:11.5px;color:#9a7444;line-height:1.5}' +
       /* confetti */
       '.gift-conf{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;z-index:4;pointer-events:none;animation:gfFall linear forwards}' +
       '@keyframes gfFall{to{transform:translate(var(--dx),900px) rotate(var(--r));opacity:.9}}' +
-      '@media (prefers-reduced-motion:reduce){.wh-hub,.tb-box,.tb-lid,.gp-art,.gb-bulb,.gb-glint,.gift-big,.gift-card .gc-art,.gift-tap,.gift-rays{animation:none!important}}';
+      '@media (prefers-reduced-motion:reduce){.wh-hub,.tb-box,.tb-lid,.gp-art,.gb-bulb,.gb-glint,.gift-big,.gift-card .gc-art,.gift-tap,.gift-rays,.rb-img{animation:none!important}}';
     document.head.appendChild(s);
   }
 
@@ -435,7 +477,7 @@ var GIFT = (function () {
     return s.games[ref];
   }
   var COPY = {
-    basket: { art: function () { return box3d('common'); }, title: 'You\u2019ve earned a gift box', sub: 'Tap it open to win airtime, cashback or a draw ticket.', go: 'Open', left: 'Gift boxes', noun: 'gift boxes' },
+    basket: { art: function () { return REAL ? '<img src="' + BOXDIR + 'box-idle.webp" alt="" style="width:100%;display:block">' : box3d('common'); }, title: 'You\u2019ve earned a gift box', sub: 'Tap it open to win airtime, cashback or a draw ticket.', go: 'Open', left: 'Gift boxes', noun: 'gift boxes' },
     wheel: { art: function () { return '<img src="' + IMG + 'wheel-sm.webp" alt="" style="width:100%;display:block">'; }, title: 'You\u2019ve earned a free spin', sub: 'Spin the wheel to win airtime, cashback or a draw ticket.', go: 'Spin', left: 'Spins', noun: 'spins' }
   };
 
@@ -477,7 +519,7 @@ var GIFT = (function () {
             '<span class="gift-tap"><i></i>Tap SPIN</span></div>'
         : '<div class="gift-head"><span class="gift-kick">THANK YOU FOR USING M-PESA</span><h2>Your gift box</h2><p>Tap it a few times to open.<br>Every tap can upgrade your gift.</p></div>' +
           '<div class="gift-stage"><div class="gift-rays"></div><div class="gift-tier-row"><span class="tb-tier">COMMON</span></div>' +
-            '<button type="button" class="gift-big" aria-label="Tap the gift box">' + box3d('common').replace('class="tb"', 'class="tb idle"') + '<span class="tb-flash"></span></button>' +
+            '<button type="button" class="gift-big' + (REAL ? ' rb' : '') + '" aria-label="Tap the gift box">' + (REAL ? realBox() : box3d('common').replace('class="tb"', 'class="tb idle"')) + '<span class="tb-flash"></span></button>' +
             '<div class="tb-dots"><i></i><i></i><i></i></div><div class="tb-say">Tap! Tap!</div></div>') +
       '<div class="gift-foot">' + COPY[game].left + ' left today: <b class="gift-left">' + Math.max(0, DAILY - s.plays) + ' of ' + DAILY + '</b><br>Prizes are chosen at random. Not every ' + (isWheel ? 'spin wins' : 'box holds a prize') + '.</div>';
     document.body.scrollTop = 0;
@@ -490,7 +532,8 @@ var GIFT = (function () {
       setTimeout(function () { ov.remove(); if (o.onClose) o.onClose(); }, 250);
     }
     ov.querySelector('.gift-x').onclick = close;
-    var big = ov.querySelector('.gift-big'), picked = false, tapBox = null;
+    var big = ov.querySelector('.gift-big'), picked = false, tapBox = null, rimg = big.querySelector('.rb-img');
+    if (REAL && !isWheel) boxLoad().then(function () { if (!picked) boxPlay(rimg, 'idle').then(function (n) { rimg = n; }); }).catch(function () {});
     big.onclick = function () {
       if (picked) { if (tapBox) tapBox(); return; }
       picked = true;
@@ -510,7 +553,7 @@ var GIFT = (function () {
         return;
       }
       /* the 3D gift box: tap it 3 times (it may upgrade), then tap to open */
-      var tb = big.querySelector('.tb'), path = { common: ['common', 'common', 'common'], rare: ['common', 'rare', 'rare'], epic: ['common', 'rare', 'epic'] }[tierOf(pz)];
+      var tb = big.querySelector(REAL ? '.rb-in' : '.tb'), path = { common: ['common', 'common', 'common'], rare: ['common', 'rare', 'rare'], epic: ['common', 'rare', 'epic'] }[tierOf(pz)];
       var taps = 0, cur = 'common', say = ov.querySelector('.tb-say'), dots = ov.querySelectorAll('.tb-dots i'), pill = ov.querySelector('.tb-tier');
       ov.querySelector('.gift-head h2').textContent = 'Tap the gift box!';
       ov.querySelector('.gift-head p').innerHTML = 'Every tap can upgrade your gift.';
@@ -528,7 +571,7 @@ var GIFT = (function () {
         if (navigator.vibrate) navigator.vibrate(18);
       }
       function upgrade(t) {
-        cur = t; tb.setAttribute('style', TIERS[t].v); ov.setAttribute('data-tier', t);
+        cur = t; if (!REAL) tb.setAttribute('style', TIERS[t].v); ov.setAttribute('data-tier', t);
         pill.textContent = TIERS[t].label + '!'; pill.classList.remove('pop'); void pill.offsetWidth; pill.classList.add('pop');
         var f = ov.querySelector('.tb-flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
         sparks(18);
@@ -545,10 +588,40 @@ var GIFT = (function () {
         }
         /* open */
         tapBox = null; say.classList.remove('pulse'); say.textContent = ''; tb.classList.remove('ready');
+        if (REAL) { openReal(pz, entry); return; }
         tb.classList.add('open'); sparks(22);
         ov.classList.add('lit');
         setTimeout(function () { reveal(pz, entry); }, 750);
       };
+      /* realistic box: play the opening, then the glow loop, and raise the
+         prize out of the box before the reward pop-up */
+      function openReal(pz, entry) {
+        var go = function () { ov.classList.add('lit'); setTimeout(function () { reveal(pz, entry); }, 400); };
+        var p = boxLoad();
+        if (!p) return go();
+        p.then(function (m) {
+          return boxPlay(rimg, 'open').then(function (n) {
+            rimg = n;
+            setTimeout(function () { ov.classList.add('lit'); sparks(22); }, m.open.ms * .5);
+            setTimeout(function () {
+              boxPlay(rimg, 'glow').then(function (n2) {
+                rimg = n2; rise(m, pz);
+                setTimeout(function () { reveal(pz, entry); }, 1500);
+              });
+            }, m.open.ms - 40);
+          });
+        }).catch(go);
+      }
+      function rise(m, pz) {
+        var w = rimg.clientWidth, h = rimg.clientHeight, M = m.mouth, wrap = big.querySelector('.rb-pz'), el = big.querySelector('.rb-pzi');
+        var cx = M.cx * w, cy = M.cy * h, rx = M.rx * w, ry = M.ry * h, sz = Math.min(rx * 1.05, 130);
+        /* visible: everything above the opening's centre line, plus the
+           opening itself; the front wall of the box hides the rest */
+        wrap.style.clipPath = wrap.style.webkitClipPath = "path('M" + (-w) + ' ' + (-h) + 'H' + 2 * w + 'V' + cy + 'H' + (cx + rx) + 'A' + rx + ' ' + ry + ' 0 0 1 ' + (cx - rx) + ' ' + cy + 'H' + (-w) + "Z')";
+        el.innerHTML = art3d(pz.kind);
+        el.style.cssText = 'left:' + (cx - sz / 2) + 'px;top:' + (cy - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;--from:' + sz * .9 + 'px;--to:' + -(sz * .8 + ry) + 'px';
+        el.classList.add('go');
+      }
       tapBox();
     };
     /* the reward pop-up: the prize pops out, bursts into sparkles and the
