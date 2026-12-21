@@ -96,7 +96,7 @@ window.TX = (function () {
     ['Transact', [['tx.html?type=airtime', 'Sell Airtime'], ['tx.html?type=package', 'Sell Package'], ['tx.html?type=deposit', 'Pay to mobile number'],
       ['tx.html?type=owner', 'Withdraw to Owner'], ['tx.html?type=agent', 'Withdraw from Agent'], ['tx.html?type=bank', 'Send to Bank'],
       ['dstv.html', 'Pay DStv'], ['df-form.html', 'Distribute Float']]],
-    ['Rewards', [['tx.html?type=airtime&play=basket', 'Gift box game'], ['tx.html?type=airtime&play=wheel', 'Spin the wheel'], ['tx.html?type=airtime&play=banners', 'Genna banners']]],
+    ['Rewards', [['tx.html?type=airtime&play=basket', 'Gift box game'], ['tx.html?type=airtime&play=wheel', 'Spin the wheel'], ['tx.html?type=airtime&play=banners', 'Genna banners'], ['gift-open-3d.html', '3D gift box opening'], ['tibeb-strip.html', 'Tibeb strip pattern']]],
     ['Mekoya', [['mk-not-eligible.html', 'Not eligible']]],
     ['Account', [['op-list.html', 'Operators'], ['pin.html?mode=change', 'Change PIN'], ['pin.html?mode=forgot', 'Forgot PIN'], ['pin.html?mode=unlock', 'Unlock PIN']]]
   ];

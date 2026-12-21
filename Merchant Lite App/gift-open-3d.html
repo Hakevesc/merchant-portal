@@ -17,11 +17,11 @@
   .kick{margin-top:58px;background:#c41e2a;color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;padding:6px 14px;border-radius:999px}
   h1{margin:12px 0 4px;font-size:26px;font-weight:800;color:var(--ink);text-align:center}
   .sub{font-size:14px;color:var(--muted);text-align:center;line-height:1.45;min-height:40px}
-  .tier{margin-top:12px;font-size:12px;font-weight:800;letter-spacing:2px;padding:7px 16px;border-radius:999px;background:#fff;color:#c41e2a;box-shadow:0 4px 14px rgba(90,40,0,.12);transition:transform .3s,background .4s,color .4s}
+  .tier{margin-top:12px;font-size:12px;font-weight:800;letter-spacing:2px;padding:7px 16px;border-radius:999px;background:#fff;color:#c41e2a;border:1.5px solid currentColor;box-shadow:0 4px 14px rgba(0,0,0,.08);transition:transform .3s,background .4s,color .4s}
   .tier.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
   @keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
   .dots{position:absolute;top:610px;display:flex;gap:10px}
-  .dots i{width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);transition:background .3s,transform .3s}
+  .dots i{width:11px;height:11px;border-radius:50%;background:#e6e6e6;box-shadow:inset 0 1px 2px rgba(0,0,0,.12);transition:background .3s,transform .3s}
   .dots i.on{background:var(--dot,#c41e2a);transform:scale(1.15)}
   .say{position:absolute;top:640px;font-size:20px;font-weight:800;color:var(--ink)}
   .card{position:absolute;left:24px;right:24px;top:430px;padding:22px 20px 20px;border-radius:24px;background:#fff;text-align:center;box-shadow:0 20px 50px rgba(90,40,0,.25);opacity:0;transform:translateY(40px) scale(.9);transition:opacity .5s,transform .7s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
@@ -32,8 +32,8 @@
   .card .amt small{font-size:18px;margin-left:4px}
   .card .l{font-size:14px;font-weight:700;color:#16181d}
   .card button{margin-top:16px;width:100%;height:50px;border:0;border-radius:999px;background:linear-gradient(90deg,#1b9a4c,#27b25c);color:#fff;font:800 15px Switzer,system-ui;letter-spacing:.5px;cursor:pointer}
-  .tools{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:8px;pointer-events:auto}
-  .tools button,.tools select{flex:1;height:38px;border:0;border-radius:12px;background:rgba(255,255,255,.85);color:var(--ink);font:700 12px Switzer,system-ui;cursor:pointer;box-shadow:0 2px 8px rgba(90,40,0,.12)}
+  .tools{display:none!important;position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:8px;pointer-events:auto}
+  .tools button,.tools select{flex:1;height:38px;border:1px solid #e6e6e6;border-radius:12px;background:#fff;color:var(--ink);font:700 12px Switzer,system-ui;cursor:pointer;box-shadow:0 2px 8px rgba(90,40,0,.12)}
   .tools button.rec{background:#c41e2a;color:#fff}
   .tools button.rec.on{animation:blink 1s infinite}
   @keyframes blink{50%{opacity:.6}}
@@ -69,17 +69,11 @@
       <option value="cash">100 ETB cashback (gold)</option>
     </select>
     <button type="button" id="auto">Auto play</button>
-    <button type="button" class="rec" id="rec">● Record video</button>
+    <button type="button" class="rec" id="rec">● Record</button>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
 /* A real-time 3D Ethiopian gift box (hat-box shape, woven body, tibeb band,
    satin bow, gold clasp). Tap 3 times: each tap can upgrade its colour
@@ -97,7 +91,7 @@
   renderer.setSize(W, H);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.95;
+  renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   phone.insertBefore(renderer.domElement, phone.firstChild);
@@ -119,21 +113,18 @@
 
   scene.add(new THREE.HemisphereLight(0xfff4e0, 0x6b3a14, 0.55));
   var key = new THREE.DirectionalLight(0xfff1d6, 1.6);
-  key.position.set(3.5, 6, 4.5); key.castShadow = true;
+  key.position.set(1.5, 7, 3.5); key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -0.0008;
   ['left', 'right', 'top', 'bottom'].forEach(function (k, i) { key.shadow.camera[k] = [-3, 3, 3, -3][i]; });
   scene.add(key);
   var rim = new THREE.DirectionalLight(0xffd59a, 0.9); rim.position.set(-4, 3, -3); scene.add(rim);
   var inner = new THREE.PointLight(0xffc24a, 0, 6, 2); inner.position.set(0, 0.95, 0); scene.add(inner);
 
-  var floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.22 }));
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.14 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
   /* bloom for the glow, sparkles and gold */
-  var composer = new THREE.EffectComposer(renderer);
-  composer.addPass(new THREE.RenderPass(scene, camera));
-  var bloom = new THREE.UnrealBloomPass(new THREE.Vector2(W, H), 0.25, 0.5, 0.97);
-  composer.addPass(bloom);
+  /* (no bloom pass: it washed the white background out; glow comes from additive beams and sparkles) */
 
   /* ---------- colour tiers ---------- */
   var TIERS = {
@@ -230,13 +221,14 @@
     gem: new THREE.MeshPhysicalMaterial({ color: 0x18a34f, roughness: 0.05, clearcoat: 1, emissive: 0x0a4020, emissiveIntensity: 0.4 }),
     glow: new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
   };
+  ['body','rim','top','ribbon','inside'].forEach(function (k) { mats[k].envMapIntensity = 0.35; });
   var current = null;
   function paint(T) {
     [['body', bodyCanvas(T)], ['rim', rimCanvas(T)], ['top', topCanvas(T)]].forEach(function (p) {
       var old = mats[p[0]].map; mats[p[0]].map = tex(p[1], true); mats[p[0]].bumpMap = mats[p[0]].map; mats[p[0]].bumpScale = 0.012; mats[p[0]].needsUpdate = true;
       if (old) old.dispose();
     });
-    mats.ribbon.color.set(T.ribbon);
+    mats.ribbon.color.set(T.ribbon).convertSRGBToLinear();
     var tl = $('tier'); tl.textContent = T.name; tl.style.color = T.ui;
     document.documentElement.style.setProperty('--dot', T.dot);
     current = T;
@@ -319,18 +311,60 @@
     var cm = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.12), new THREE.MeshStandardMaterial({ color: CONF[c % 5], side: THREE.DoubleSide, roughness: 0.4, metalness: c % 5 === 2 ? 0.8 : 0 }));
     cm.visible = false; scene.add(cm); confetti.push({ m: cm, v: new THREE.Vector3(), s: new THREE.Vector3() });
   }
+  /* minted coin face: raised rim, beaded ring, bevelled field, embossed value */
   var coinFace = function (txt, unit) {
-    var cc = cv(512, 512), x = cc.getContext('2d'), g = x.createRadialGradient(200, 180, 20, 256, 256, 260);
-    g.addColorStop(0, '#fff3b0'); g.addColorStop(0.5, '#f3c24a'); g.addColorStop(1, '#b07a0a');
-    x.fillStyle = g; x.fillRect(0, 0, 512, 512);
-    x.strokeStyle = '#9a6406'; x.lineWidth = 18; x.beginPath(); x.arc(256, 256, 220, 0, 7); x.stroke();
-    x.fillStyle = '#7a4a02'; x.textAlign = 'center'; x.font = '800 170px Switzer, sans-serif'; x.fillText(txt, 256, 290);
-    x.font = '800 64px Switzer, sans-serif'; x.fillText(unit, 256, 370); return tex(cc);
+    var S = 1024, cc = cv(S, S), x = cc.getContext('2d'), c = S / 2;
+    var g = x.createLinearGradient(0, 0, S, S);
+    g.addColorStop(0, '#fff1b8'); g.addColorStop(0.35, '#f4c84e'); g.addColorStop(0.65, '#d99a1c'); g.addColorStop(1, '#a8680a');
+    x.fillStyle = g; x.fillRect(0, 0, S, S);
+    /* raised rim */
+    x.lineWidth = 54; var rg = x.createLinearGradient(0, 0, S, S); rg.addColorStop(0, '#fff6cc'); rg.addColorStop(0.5, '#e0a52a'); rg.addColorStop(1, '#8a5404');
+    x.strokeStyle = rg; x.beginPath(); x.arc(c, c, 480, 0, 7); x.stroke();
+    /* recessed field with an inner bevel */
+    var fg = x.createRadialGradient(c - 120, c - 140, 40, c, c, 430);
+    fg.addColorStop(0, '#ffe58a'); fg.addColorStop(0.6, '#e9ac2c'); fg.addColorStop(1, '#b97a10');
+    x.fillStyle = fg; x.beginPath(); x.arc(c, c, 440, 0, 7); x.fill();
+    x.lineWidth = 8; x.strokeStyle = 'rgba(120,70,0,.55)'; x.beginPath(); x.arc(c, c + 4, 438, 0, 7); x.stroke();
+    x.strokeStyle = 'rgba(255,250,220,.7)'; x.beginPath(); x.arc(c, c - 4, 438, Math.PI * 1.05, Math.PI * 1.75); x.stroke();
+    /* beaded ring */
+    for (var k = 0; k < 72; k++) {
+      var a = k / 72 * Math.PI * 2, bx = c + Math.cos(a) * 400, by = c + Math.sin(a) * 400;
+      x.fillStyle = 'rgba(120,70,0,.5)'; x.beginPath(); x.arc(bx + 2, by + 3, 9, 0, 7); x.fill();
+      x.fillStyle = '#ffe9a0'; x.beginPath(); x.arc(bx, by, 8, 0, 7); x.fill();
+    }
+    /* M-PESA arc */
+    x.font = '800 54px Switzer, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    var word = 'M-PESA  \u2022  REWARD', span = 1.5, start = -Math.PI / 2 - span / 2;
+    for (k = 0; k < word.length; k++) {
+      var aa = start + span * (k + 0.5) / word.length;
+      x.save(); x.translate(c + Math.cos(aa) * 335, c + Math.sin(aa) * 335); x.rotate(aa + Math.PI / 2);
+      x.fillStyle = 'rgba(255,248,210,.75)'; x.fillText(word[k], 0, 3); x.fillStyle = '#8a5404'; x.fillText(word[k], 0, 0); x.restore();
+    }
+    /* embossed value: light edge up-left, shadow down-right */
+    function emboss(t, size, y) {
+      x.font = '900 ' + size + 'px Switzer, sans-serif';
+      x.fillStyle = 'rgba(255,250,215,.9)'; x.fillText(t, c - 5, y - 5);
+      x.fillStyle = 'rgba(90,50,0,.6)'; x.fillText(t, c + 6, y + 7);
+      var tg = x.createLinearGradient(0, y - size / 2, 0, y + size / 2); tg.addColorStop(0, '#c88a16'); tg.addColorStop(1, '#8a5404');
+      x.fillStyle = tg; x.fillText(t, c, y);
+    }
+    emboss(txt, txt.length > 2 ? 250 : 300, c + 10); emboss(unit, 96, c + 200);
+    /* polished sheen */
+    var sh = x.createLinearGradient(0, 0, S, S * 0.8);
+    sh.addColorStop(0.25, 'rgba(255,255,255,0)'); sh.addColorStop(0.38, 'rgba(255,255,255,.28)'); sh.addColorStop(0.46, 'rgba(255,255,255,0)');
+    x.fillStyle = sh; x.beginPath(); x.arc(c, c, 500, 0, 7); x.fill();
+    var t = tex(cc); t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; return t;
   };
+  /* reeded edge */
+  var edgeTex = (function () {
+    var e = cv(1024, 32), x = e.getContext('2d');
+    for (var i = 0; i < 1024; i += 8) { x.fillStyle = '#f6cf5c'; x.fillRect(i, 0, 4, 32); x.fillStyle = '#9a6406'; x.fillRect(i + 4, 0, 4, 32); }
+    return tex(e);
+  })();
   var prizeG = new THREE.Group(); prizeG.visible = false; scene.add(prizeG);
-  var coinSide = new THREE.MeshStandardMaterial({ color: 0xe0a92a, metalness: 1, roughness: 0.25 });
-  var coinMatF = new THREE.MeshStandardMaterial({ metalness: 0.85, roughness: 0.25, emissive: 0x5a3a00, emissiveIntensity: 0.25 });
-  var coin = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.08, 64), [coinSide, coinMatF, coinMatF]);
+  var coinSide = new THREE.MeshStandardMaterial({ map: edgeTex, bumpMap: edgeTex, bumpScale: 0.02, metalness: 1, roughness: 0.3 });
+  var coinMatF = new THREE.MeshStandardMaterial({ metalness: 0.75, roughness: 0.28, emissive: 0x3a2400, emissiveIntensity: 0.2 });
+  var coin = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.09, 96), [coinSide, coinMatF, coinMatF]);
   coin.rotation.x = Math.PI / 2; coin.castShadow = true; prizeG.add(coin);
   var heart = new THREE.Mesh(new THREE.SphereGeometry(0.42, 32, 16), new THREE.MeshPhysicalMaterial({ color: 0xff5a6a, roughness: 0.2, clearcoat: 1 }));
   heart.visible = false; prizeG.add(heart);
@@ -458,7 +492,6 @@
     beams.scale.set(1, Math.max(0.01, ease.back(lb)), 1); beams.rotation.y = now * 0.4;
     beams.children.forEach(function (m, i) { m.material.opacity = (0.45 + 0.25 * Math.sin(now * 3 + i)) * lb * (1 - seg(t, 3.6, 4.6) * 0.6); });
     inner.intensity = t < 1.2 ? inner.intensity : 14 * (1 - seg(t, 2.2, 4) * 0.5);
-    bloom.strength = 0.25 + 0.75 * lb * (1 - seg(t, 2.6, 4) * 0.6);
     /* sparkles and confetti */
     if (burstDone) {
       sparks.material.opacity = 1 - seg(t, 2.6, 4.2);
@@ -503,7 +536,7 @@
   }
   function preparePrize() {
     if (prize.lose) { coin.visible = false; heart.visible = true; }
-    else { coin.visible = true; heart.visible = false; coinMatF.map = coinFace(prize.amt, prize.unit); coinMatF.needsUpdate = true; }
+    else { coin.visible = true; heart.visible = false; coinMatF.map = coinFace(prize.amt, prize.unit); coinMatF.bumpMap = coinMatF.map; coinMatF.bumpScale = 0.015; coinMatF.needsUpdate = true; }
   }
 
   /* ---------- buttons ---------- */
@@ -527,7 +560,7 @@
     rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 12e6 }); chunks = [];
     rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
     rec.onstop = function () {
-      recording = false; $('rec').classList.remove('on'); $('rec').textContent = '● Record video'; overlay = null;
+      recording = false; $('rec').classList.remove('on'); $('rec').textContent = '● Record'; overlay = null;
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })); a.download = 'gift-box-opening.webm'; a.click();
     };
     overlay = function () {
@@ -576,11 +609,19 @@
   function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
   /* ---------- loop ---------- */
+  /* hex colours are sRGB: convert once so they render true to the colour code */
+  var seen = new Set();
+  scene.traverse(function (o) {
+    [].concat(o.material || []).forEach(function (m) {
+      if (seen.has(m) || m.isShadowMaterial) return; seen.add(m);
+      if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear();
+    });
+  });
   reset(); preparePrize();
   function frame() {
     var dt = Math.min(0.05, clock.getDelta()), now = clock.elapsedTime;
     step(dt, now);
-    composer.render();
+    renderer.render(scene, camera);
     if (overlay) overlay();
     requestAnimationFrame(frame);
   }
