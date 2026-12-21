@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gift box — 3D opening</title>
+<style>
+  @font-face{font-family:Switzer;src:url(assets/fonts/switzer-700.woff2) format('woff2');font-weight:700}
+  @font-face{font-family:Switzer;src:url(assets/fonts/switzer-800.woff2) format('woff2');font-weight:800}
+  @font-face{font-family:Switzer;src:url(assets/fonts/switzer-500.woff2) format('woff2');font-weight:500}
+  :root{--ink:#3a1d08;--muted:#8a6a4a}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#fff;font-family:Switzer,system-ui,sans-serif}
+  .phone{position:relative;width:390px;height:844px;max-width:100vw;max-height:100vh;margin:0 auto;overflow:hidden;background:#fff}
+  canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:manipulation;cursor:pointer}
+  .ui{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+  .kick{margin-top:58px;background:#c41e2a;color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;padding:6px 14px;border-radius:999px}
+  h1{margin:12px 0 4px;font-size:26px;font-weight:800;color:var(--ink);text-align:center}
+  .sub{font-size:14px;color:var(--muted);text-align:center;line-height:1.45;min-height:40px}
+  .tier{margin-top:12px;font-size:12px;font-weight:800;letter-spacing:2px;padding:7px 16px;border-radius:999px;background:#fff;color:#c41e2a;box-shadow:0 4px 14px rgba(90,40,0,.12);transition:transform .3s,background .4s,color .4s}
+  .tier.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+  .dots{position:absolute;top:610px;display:flex;gap:10px}
+  .dots i{width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);transition:background .3s,transform .3s}
+  .dots i.on{background:var(--dot,#c41e2a);transform:scale(1.15)}
+  .say{position:absolute;top:640px;font-size:20px;font-weight:800;color:var(--ink)}
+  .card{position:absolute;left:24px;right:24px;top:430px;padding:22px 20px 20px;border-radius:24px;background:#fff;text-align:center;box-shadow:0 20px 50px rgba(90,40,0,.25);opacity:0;transform:translateY(40px) scale(.9);transition:opacity .5s,transform .7s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+  .card.on{opacity:1;transform:none;pointer-events:auto}
+  .card .am{font-size:14px;color:#1b7341;font-weight:700}
+  .card .t{font-size:22px;font-weight:800;color:#16181d;margin-top:4px}
+  .card .amt{font-size:46px;font-weight:800;color:#c41e2a;line-height:1.1;margin-top:6px}
+  .card .amt small{font-size:18px;margin-left:4px}
+  .card .l{font-size:14px;font-weight:700;color:#16181d}
+  .card button{margin-top:16px;width:100%;height:50px;border:0;border-radius:999px;background:linear-gradient(90deg,#1b9a4c,#27b25c);color:#fff;font:800 15px Switzer,system-ui;letter-spacing:.5px;cursor:pointer}
+  .tools{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:8px;pointer-events:auto}
+  .tools button,.tools select{flex:1;height:38px;border:0;border-radius:12px;background:rgba(255,255,255,.85);color:var(--ink);font:700 12px Switzer,system-ui;cursor:pointer;box-shadow:0 2px 8px rgba(90,40,0,.12)}
+  .tools button.rec{background:#c41e2a;color:#fff}
+  .tools button.rec.on{animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.6}}
+  .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.95),rgba(255,236,170,.5) 40%,transparent 70%);opacity:0;pointer-events:none;transition:opacity .5s}
+  .flash.on{opacity:1;transition:none}
+  .err{position:absolute;inset:auto 20px 80px;color:#7a1010;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="ui">
+    <span class="kick">THANK YOU FOR USING M-PESA</span>
+    <h1 id="title">Your gift box</h1>
+    <div class="sub" id="sub">Tap it a few times to open.<br>Every tap can upgrade your gift.</div>
+    <span class="tier" id="tier">COMMON</span>
+    <div class="dots" id="dots"><i></i><i></i><i></i></div>
+    <div class="say" id="say">Tap! Tap!</div>
+    <div class="card" id="card">
+      <div class="am" id="cAm">እንኳን ደስ አለዎት!</div>
+      <div class="t" id="cT">Congratulations!</div>
+      <div class="amt" id="cAmt">20<small>ETB</small></div>
+      <div class="l" id="cL">Cashback</div>
+      <button type="button" id="again">PLAY AGAIN</button>
+    </div>
+  </div>
+  <div class="flash" id="flash"></div>
+  <div class="tools">
+    <select id="prize" aria-label="Prize">
+      <option value="random">Random prize</option>
+      <option value="none">No prize (stays red)</option>
+      <option value="points">50 points (red)</option>
+      <option value="air">25 ETB airtime (green)</option>
+      <option value="cash">100 ETB cashback (gold)</option>
+    </select>
+    <button type="button" id="auto">Auto play</button>
+    <button type="button" class="rec" id="rec">● Record video</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+/* A real-time 3D Ethiopian gift box (hat-box shape, woven body, tibeb band,
+   satin bow, gold clasp). Tap 3 times: each tap can upgrade its colour
+   (red = common, green = rare, gold = epic), then it opens: shake, bow pops,
+   ribbons fall, lid bursts off, light pours out, sparkles and the prize rises.
+   "Record video" saves the whole sequence as a .webm. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!window.THREE) { $('phone').insertAdjacentHTML('beforeend', '<div class="err">Couldn’t load the 3D library. Check the internet connection.</div>'); return; }
+  var phone = $('phone'), W = phone.clientWidth, H = phone.clientHeight;
+
+  /* ---------- renderer, scene, camera ---------- */
+  var renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setSize(W, H);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.95;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  phone.insertBefore(renderer.domElement, phone.firstChild);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+  var CAM = new THREE.Vector3(0, 2.6, 11.2), LOOK = new THREE.Vector3(0, 0.95, 0);
+  camera.position.copy(CAM); camera.lookAt(LOOK);
+  /* cream backdrop, exactly the game overlay's colours (not tone-mapped) */
+  (function () {
+    var d = 60, h = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.25;
+    var bg = new THREE.Mesh(new THREE.PlaneGeometry(h * camera.aspect, h), new THREE.MeshBasicMaterial({ map: bgTexture(), toneMapped: false, depthWrite: false }));
+    bg.position.z = -d; bg.renderOrder = -1; camera.add(bg); scene.add(camera);
+  })();
+
+  /* soft studio reflections */
+  var pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(studio(), 0.04).texture;
+
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x6b3a14, 0.55));
+  var key = new THREE.DirectionalLight(0xfff1d6, 1.6);
+  key.position.set(3.5, 6, 4.5); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -0.0008;
+  ['left', 'right', 'top', 'bottom'].forEach(function (k, i) { key.shadow.camera[k] = [-3, 3, 3, -3][i]; });
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xffd59a, 0.9); rim.position.set(-4, 3, -3); scene.add(rim);
+  var inner = new THREE.PointLight(0xffc24a, 0, 6, 2); inner.position.set(0, 0.95, 0); scene.add(inner);
+
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.22 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+  /* bloom for the glow, sparkles and gold */
+  var composer = new THREE.EffectComposer(renderer);
+  composer.addPass(new THREE.RenderPass(scene, camera));
+  var bloom = new THREE.UnrealBloomPass(new THREE.Vector2(W, H), 0.25, 0.5, 0.97);
+  composer.addPass(bloom);
+
+  /* ---------- colour tiers ---------- */
+  var TIERS = {
+    common: { name: 'COMMON', main: '#c8161f', deep: '#7a0a10', light: '#ff5a52', band: '#ffffff', ribbon: '#139a48', dot: '#c41e2a', ui: '#c41e2a' },
+    rare:   { name: 'RARE!',  main: '#13924a', deep: '#06481f', light: '#46d47f', band: '#ffffff', ribbon: '#d8262a', dot: '#1fa856', ui: '#0b6531' },
+    epic:   { name: 'EPIC!!', main: '#e2a315', deep: '#8a5a04', light: '#ffe07a', band: '#c8161f', ribbon: '#c8161f', dot: '#e0a020', ui: '#a35a00' }
+  };
+
+  /* ---------- textures (drawn on canvas) ---------- */
+  function cv(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function tex(c, rep) { var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; if (rep) { t.wrapS = THREE.RepeatWrapping; } return t; }
+  function bgTexture() {
+    var c = cv(W, H), x = c.getContext('2d');
+    x.save(); x.translate(W / 2, H * 0.45); x.scale(1.2 * W / 2, 0.7 * H / 2);
+    var g = x.createRadialGradient(0, 0, 0, 0, 0, 1.15);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.7, '#ffffff'); g.addColorStop(1, '#f6f6f6');
+    x.fillStyle = g; x.fillRect(-3, -3, 6, 6); x.restore();
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+  }
+  function studio() {
+    var s = new THREE.Scene(), m = function (c, e) { return new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide }); };
+    s.add(new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), m(0x5a3a22)));
+    [[0, 9, 0, 14, .4, 14, 0xffffff], [8, 3, 4, 1, 6, 6, 0xfff0d0], [-8, 2, -2, 1, 6, 6, 0xffe0b0], [0, 3, 9, 8, 4, 1, 0xffffff]].forEach(function (p) {
+      var b = new THREE.Mesh(new THREE.BoxGeometry(p[3], p[4], p[5]), new THREE.MeshBasicMaterial({ color: p[6] }));
+      b.position.set(p[0], p[1], p[2]); s.add(b);
+    });
+    return s;
+  }
+  /* woven coils + tibeb band; recoloured per tier */
+  function bodyCanvas(T) {
+    var c = cv(2048, 640), x = c.getContext('2d'), rows = 11, rh = c.height / rows;
+    for (var r = 0; r < rows; r++) {
+      var y = r * rh, g = x.createLinearGradient(0, y, 0, y + rh);
+      g.addColorStop(0, T.deep); g.addColorStop(0.35, T.light); g.addColorStop(0.6, T.main); g.addColorStop(1, T.deep);
+      x.fillStyle = g; x.fillRect(0, y, c.width, rh);
+      x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 3;
+      for (var s = (r % 2) * 18; s < c.width; s += 36) { x.beginPath(); x.moveTo(s, y + 4); x.lineTo(s + 10, y + rh - 4); x.stroke(); }
+      x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 2;
+      for (s = (r % 2) * 18 + 4; s < c.width; s += 36) { x.beginPath(); x.moveTo(s, y + 4); x.lineTo(s + 10, y + rh - 4); x.stroke(); }
+    }
+    band(x, c.width, c.height * 0.44, c.height * 0.2, T);
+    return c;
+  }
+  function band(x, w, y, h, T) {
+    x.fillStyle = T.band === '#ffffff' ? '#f4efe6' : T.band; x.fillRect(0, y, w, h);
+    x.fillStyle = T.deep; x.fillRect(0, y, w, h * 0.12); x.fillRect(0, y + h * 0.88, w, h * 0.12);
+    var n = 48, tw = w / n;
+    x.fillStyle = T.band === '#ffffff' ? T.main : '#f4efe6';
+    for (var i = 0; i < n; i++) {
+      x.beginPath(); x.moveTo(i * tw, y + h * 0.12); x.lineTo(i * tw + tw / 2, y + h * 0.5); x.lineTo((i + 1) * tw, y + h * 0.12); x.fill();
+      x.beginPath(); x.moveTo(i * tw, y + h * 0.88); x.lineTo(i * tw + tw / 2, y + h * 0.5); x.lineTo((i + 1) * tw, y + h * 0.88); x.fill();
+    }
+    x.fillStyle = '#1fa856';
+    for (i = 0; i < n; i++) { x.beginPath(); x.arc(i * tw + tw / 2, y + h * 0.5, h * 0.06, 0, 7); x.fill(); }
+  }
+  function rimCanvas(T) {
+    var c = cv(2048, 160), x = c.getContext('2d');
+    var g = x.createLinearGradient(0, 0, 0, 160); g.addColorStop(0, T.light); g.addColorStop(0.5, T.main); g.addColorStop(1, T.deep);
+    x.fillStyle = g; x.fillRect(0, 0, 2048, 160);
+    band(x, 2048, 40, 80, T); return c;
+  }
+  function topCanvas(T) {
+    var c = cv(1024, 1024), x = c.getContext('2d');
+    x.fillStyle = T.main; x.fillRect(0, 0, 1024, 1024);
+    for (var r = 500; r > 20; r -= 34) {
+      var g = x.createRadialGradient(512, 512, Math.max(0, r - 34), 512, 512, r);
+      g.addColorStop(0, T.deep); g.addColorStop(0.5, T.light); g.addColorStop(1, T.main);
+      x.strokeStyle = g; x.lineWidth = 30; x.beginPath(); x.arc(512, 512, r - 17, 0, 7); x.stroke();
+    }
+    var hl = x.createRadialGradient(380, 360, 10, 380, 360, 420); hl.addColorStop(0, 'rgba(255,255,255,.28)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = hl; x.fillRect(0, 0, 1024, 1024); return c;
+  }
+  function spriteTex() {
+    var c = cv(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,240,190,.9)'); g.addColorStop(1, 'rgba(255,200,80,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 2; x.beginPath(); x.moveTo(32, 2); x.lineTo(32, 62); x.moveTo(2, 32); x.lineTo(62, 32); x.stroke();
+    return new THREE.CanvasTexture(c);
+  }
+  function beamTex() {
+    var c = cv(8, 256), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, 'rgba(255,230,150,0)'); g.addColorStop(0.7, 'rgba(255,230,150,.35)'); g.addColorStop(1, 'rgba(255,250,220,.9)');
+    x.fillStyle = g; x.fillRect(0, 0, 8, 256); return new THREE.CanvasTexture(c);
+  }
+
+  /* ---------- materials ---------- */
+  var mats = {
+    body: new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 }),
+    rim: new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.05 }),
+    top: new THREE.MeshPhysicalMaterial({ roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.35 }),
+    inside: new THREE.MeshStandardMaterial({ color: 0x3a1206, roughness: 0.9, side: THREE.BackSide }),
+    ribbon: new THREE.MeshPhysicalMaterial({ roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.25, side: THREE.DoubleSide }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xf3c24a, metalness: 1, roughness: 0.22 }),
+    gem: new THREE.MeshPhysicalMaterial({ color: 0x18a34f, roughness: 0.05, clearcoat: 1, emissive: 0x0a4020, emissiveIntensity: 0.4 }),
+    glow: new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+  };
+  var current = null;
+  function paint(T) {
+    [['body', bodyCanvas(T)], ['rim', rimCanvas(T)], ['top', topCanvas(T)]].forEach(function (p) {
+      var old = mats[p[0]].map; mats[p[0]].map = tex(p[1], true); mats[p[0]].bumpMap = mats[p[0]].map; mats[p[0]].bumpScale = 0.012; mats[p[0]].needsUpdate = true;
+      if (old) old.dispose();
+    });
+    mats.ribbon.color.set(T.ribbon);
+    var tl = $('tier'); tl.textContent = T.name; tl.style.color = T.ui;
+    document.documentElement.style.setProperty('--dot', T.dot);
+    current = T;
+  }
+
+  /* ---------- the box ---------- */
+  var R = 1.0, BH = 1.05, LR = 1.07, LH = 0.26;
+  var root = new THREE.Group(); scene.add(root);
+  var boxG = new THREE.Group(); root.add(boxG);
+  function sh(m) { m.castShadow = true; m.receiveShadow = true; return m; }
+
+  var body = sh(new THREE.Mesh(new THREE.CylinderGeometry(R, R * 0.96, BH, 96, 1, true), mats.body));
+  body.position.y = BH / 2; boxG.add(body);
+  var bottom = sh(new THREE.Mesh(new THREE.CircleGeometry(R * 0.96, 64), mats.inside)); bottom.rotation.x = -Math.PI / 2; bottom.position.y = 0.02; boxG.add(bottom);
+  var inside = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.97, R * 0.93, BH - 0.02, 64, 1, true), mats.inside); inside.position.y = BH / 2 + 0.01; boxG.add(inside);
+  var lip = sh(new THREE.Mesh(new THREE.TorusGeometry(R, 0.035, 12, 96), mats.gold)); lip.rotation.x = Math.PI / 2; lip.position.y = BH; boxG.add(lip);
+  var glowDisc = new THREE.Mesh(new THREE.CircleGeometry(R * 0.95, 64), mats.glow); glowDisc.rotation.x = -Math.PI / 2; glowDisc.position.y = BH - 0.05; boxG.add(glowDisc);
+
+  /* gold clasp with an emerald, on the front */
+  var shield = new THREE.Shape();
+  shield.moveTo(-0.17, 0.16); shield.lineTo(0.17, 0.16); shield.quadraticCurveTo(0.2, 0.16, 0.2, 0.12);
+  shield.lineTo(0.2, -0.04); shield.quadraticCurveTo(0.2, -0.16, 0, -0.24); shield.quadraticCurveTo(-0.2, -0.16, -0.2, -0.04);
+  shield.lineTo(-0.2, 0.12); shield.quadraticCurveTo(-0.2, 0.16, -0.17, 0.16);
+  var clasp = sh(new THREE.Mesh(new THREE.ExtrudeGeometry(shield, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 4 }), mats.gold));
+  clasp.position.set(0, BH * 0.52, R - 0.005); boxG.add(clasp);
+  var gem = new THREE.Mesh(new THREE.SphereGeometry(0.075, 32, 16), mats.gem); gem.scale.z = 0.6; gem.position.set(0, BH * 0.52 - 0.02, R + 0.085); boxG.add(gem);
+
+  /* lid */
+  var lidG = new THREE.Group(); lidG.position.y = BH; root.add(lidG);
+  var lid = sh(new THREE.Mesh(new THREE.CylinderGeometry(LR, LR, LH, 96, 1, true), mats.rim)); lid.position.y = LH / 2 - 0.06; lidG.add(lid);
+  var lidTop = sh(new THREE.Mesh(new THREE.CircleGeometry(LR, 96), mats.top)); lidTop.rotation.x = -Math.PI / 2; lidTop.position.y = LH - 0.06; lidG.add(lidTop);
+  var lidUnder = new THREE.Mesh(new THREE.CircleGeometry(LR, 64), mats.inside); lidUnder.rotation.x = Math.PI / 2; lidUnder.position.y = -0.05; lidG.add(lidUnder);
+  var lidEdge = sh(new THREE.Mesh(new THREE.TorusGeometry(LR, 0.03, 12, 96), mats.gold)); lidEdge.rotation.x = Math.PI / 2; lidEdge.position.y = LH - 0.06; lidG.add(lidEdge);
+
+  /* ribbons: a cross over the lid that runs down its sides, plus a strap down the body */
+  var ribbons = [], TOPY = LH - 0.055;
+  function strap(w, len, x, z, ry, parent, kind) {
+    var m = sh(new THREE.Mesh(new THREE.BoxGeometry(w, 0.018, len), mats.ribbon));
+    m.position.set(x, TOPY + 0.01, z); m.rotation.y = ry; parent.add(m); ribbons.push({ m: m, kind: kind }); return m;
+  }
+  strap(0.26, LR * 2.02, 0, 0, 0, lidG, 'top'); strap(0.26, LR * 2.02, 0, 0, Math.PI / 2, lidG, 'top');
+  [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function (d) {
+    var m = sh(new THREE.Mesh(new THREE.BoxGeometry(0.26, LH + 0.02, 0.018), mats.ribbon));
+    m.position.set(d[0] * (LR + 0.012), LH / 2 - 0.05, d[1] * (LR + 0.012)); m.rotation.y = Math.atan2(d[0], d[1]); lidG.add(m); ribbons.push({ m: m, kind: 'side' });
+  });
+  var bodyStrap = sh(new THREE.Mesh(new THREE.BoxGeometry(0.24, BH * 0.42, 0.016), mats.ribbon));
+  bodyStrap.position.set(0, BH * 0.8, R + 0.01); boxG.add(bodyStrap); ribbons.push({ m: bodyStrap, kind: 'side' });
+
+  /* bow: two satin loops, a knot and two tails */
+  var bow = new THREE.Group(); bow.position.y = TOPY + 0.03; lidG.add(bow);
+  function loop(side) {
+    var g = new THREE.TorusGeometry(0.3, 0.075, 18, 64, Math.PI * 2);
+    var m = sh(new THREE.Mesh(g, mats.ribbon)); m.scale.set(1, 0.7, 0.32);
+    m.position.set(side * 0.3, 0.2, 0); m.rotation.set(0, side * 0.25, side * 0.45); return m;
+  }
+  var loopL = loop(-1), loopR = loop(1); bow.add(loopL, loopR);
+  var knot = sh(new THREE.Mesh(new THREE.SphereGeometry(0.13, 32, 16), mats.ribbon)); knot.scale.set(1, 0.85, 0.8); knot.position.y = 0.08; bow.add(knot);
+  function tail(side) {
+    var g = new THREE.PlaneGeometry(0.2, 0.75, 1, 12), p = g.attributes.position;
+    for (var i = 0; i < p.count; i++) { var y = p.getY(i); p.setZ(i, Math.sin((y + 0.375) * 3) * 0.06); }
+    g.computeVertexNormals();
+    var m = sh(new THREE.Mesh(g, mats.ribbon)); m.position.set(side * 0.16, -0.15, 0.32); m.rotation.set(-1.05, 0, side * 0.35); return m;
+  }
+  var tailL = tail(-1), tailR = tail(1); bow.add(tailL, tailR);
+
+  /* ---------- effects: beams, sparkles, confetti, the prize ---------- */
+  var beams = new THREE.Group(); beams.position.y = BH; root.add(beams);
+  var bt = beamTex();
+  for (var b = 0; b < 9; b++) {
+    var bm = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 4.2), new THREE.MeshBasicMaterial({ map: bt, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    bm.geometry.translate(0, 2.1, 0); bm.rotation.y = b / 9 * Math.PI; bm.rotation.z = (b % 2 ? 1 : -1) * (0.18 + (b % 3) * 0.12);
+    beams.add(bm);
+  }
+  var N = 260, spGeo = new THREE.BufferGeometry(), spPos = new Float32Array(N * 3), spCol = new Float32Array(N * 3), spVel = [];
+  spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3)); spGeo.setAttribute('color', new THREE.BufferAttribute(spCol, 3));
+  var sparks = new THREE.Points(spGeo, new THREE.PointsMaterial({ size: 0.16, map: spriteTex(), vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  scene.add(sparks);
+  var confetti = [], CONF = ['#c8161f', '#1fa856', '#f3c24a', '#ffffff', '#ff7a59'];
+  for (var c = 0; c < 70; c++) {
+    var cm = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.12), new THREE.MeshStandardMaterial({ color: CONF[c % 5], side: THREE.DoubleSide, roughness: 0.4, metalness: c % 5 === 2 ? 0.8 : 0 }));
+    cm.visible = false; scene.add(cm); confetti.push({ m: cm, v: new THREE.Vector3(), s: new THREE.Vector3() });
+  }
+  var coinFace = function (txt, unit) {
+    var cc = cv(512, 512), x = cc.getContext('2d'), g = x.createRadialGradient(200, 180, 20, 256, 256, 260);
+    g.addColorStop(0, '#fff3b0'); g.addColorStop(0.5, '#f3c24a'); g.addColorStop(1, '#b07a0a');
+    x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+    x.strokeStyle = '#9a6406'; x.lineWidth = 18; x.beginPath(); x.arc(256, 256, 220, 0, 7); x.stroke();
+    x.fillStyle = '#7a4a02'; x.textAlign = 'center'; x.font = '800 170px Switzer, sans-serif'; x.fillText(txt, 256, 290);
+    x.font = '800 64px Switzer, sans-serif'; x.fillText(unit, 256, 370); return tex(cc);
+  };
+  var prizeG = new THREE.Group(); prizeG.visible = false; scene.add(prizeG);
+  var coinSide = new THREE.MeshStandardMaterial({ color: 0xe0a92a, metalness: 1, roughness: 0.25 });
+  var coinMatF = new THREE.MeshStandardMaterial({ metalness: 0.85, roughness: 0.25, emissive: 0x5a3a00, emissiveIntensity: 0.25 });
+  var coin = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.08, 64), [coinSide, coinMatF, coinMatF]);
+  coin.rotation.x = Math.PI / 2; coin.castShadow = true; prizeG.add(coin);
+  var heart = new THREE.Mesh(new THREE.SphereGeometry(0.42, 32, 16), new THREE.MeshPhysicalMaterial({ color: 0xff5a6a, roughness: 0.2, clearcoat: 1 }));
+  heart.visible = false; prizeG.add(heart);
+
+  /* ---------- prizes and tiers ---------- */
+  var PRIZES = {
+    none:   { tier: 'common', path: ['common', 'common', 'common'], amt: '', unit: '', label: '', lose: true },
+    points: { tier: 'common', path: ['common', 'common', 'common'], amt: '50', unit: 'PTS', label: 'Loyalty points' },
+    air:    { tier: 'rare', path: ['common', 'rare', 'rare'], amt: '25', unit: 'ETB', label: 'Airtime' },
+    cash:   { tier: 'epic', path: ['common', 'rare', 'epic'], amt: '100', unit: 'ETB', label: 'Cashback' }
+  };
+  function pickPrize() {
+    var v = $('prize').value; if (v !== 'random') return PRIZES[v];
+    var r = Math.random(); return r < 0.25 ? PRIZES.none : r < 0.55 ? PRIZES.points : r < 0.85 ? PRIZES.air : PRIZES.cash;
+  }
+
+  /* ---------- state ---------- */
+  var taps = 0, prize = null, openAt = -1, squash = 0, squashV = 0, shake = 0, clock = new THREE.Clock(), flashT = 0;
+  function reset() {
+    taps = 0; openAt = -1; prize = pickPrize(); squash = squashV = shake = 0;
+    paint(TIERS.common);
+    lidG.position.set(0, BH, 0); lidG.rotation.set(0, 0, 0); lidG.visible = true;
+    bow.position.set(0, TOPY + 0.03, 0); bow.rotation.set(0, 0, 0); bow.scale.set(1, 1, 1); bow.visible = true;
+    ribbons.forEach(function (r) { r.m.visible = true; if (!r.home) r.home = { p: r.m.position.clone(), r: r.m.rotation.clone(), parent: r.m.parent }; if (r.m.parent !== r.home.parent) { scene.remove(r.m); r.home.parent.add(r.m); } r.m.position.copy(r.home.p); r.m.rotation.copy(r.home.r); r.v = null; });
+    mats.glow.opacity = 0; inner.intensity = 0; beams.children.forEach(function (m) { m.material.opacity = 0; }); beams.scale.set(1, 0.01, 1);
+    sparks.material.opacity = 0; confetti.forEach(function (c) { c.m.visible = false; });
+    prizeG.visible = false; heart.visible = false; coin.visible = true;
+    root.rotation.set(0, -0.35, 0); root.position.set(0, 0, 0); root.scale.set(1, 1, 1);
+    $('title').textContent = 'Your gift box'; $('sub').innerHTML = 'Tap it a few times to open.<br>Every tap can upgrade your gift.';
+    $('say').textContent = 'Tap! Tap!'; $('say').style.opacity = 1; $('dots').style.opacity = 1; $('tier').style.opacity = 1;
+    [].forEach.call($('dots').children, function (d) { d.classList.remove('on'); });
+    $('card').classList.remove('on');
+  }
+
+  function tap() {
+    if (openAt >= 0) return;
+    if (taps < 3) {
+      taps++; squashV -= 9; shake = 0.35;
+      $('dots').children[taps - 1].classList.add('on');
+      var t = TIERS[prize.path[taps - 1]];
+      if (t !== current) { paint(t); flash(); var tl = $('tier'); tl.classList.remove('pop'); void tl.offsetWidth; tl.classList.add('pop'); }
+      $('say').textContent = taps < 2 ? 'Tap! Tap!' : taps < 3 ? '1 more tap!' : 'Tap to open!';
+      if (taps === 3) $('title').textContent = 'Tap to open!';
+      return;
+    }
+    openAt = clock.elapsedTime;
+    $('say').style.opacity = 0; $('dots').style.opacity = 0;
+  }
+  function flash() { var f = $('flash'); f.classList.add('on'); flashT = clock.elapsedTime; setTimeout(function () { f.classList.remove('on'); }, 60); }
+
+  renderer.domElement.addEventListener('pointerdown', tap);
+
+  /* ---------- the opening timeline ---------- */
+  var ease = { out: function (t) { return 1 - Math.pow(1 - t, 3); }, inOut: function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }, back: function (t) { var c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); } };
+  function clamp(v) { return Math.max(0, Math.min(1, v)); }
+  function seg(t, a, b) { return clamp((t - a) / (b - a)); }
+  var burstDone = false, ribbonsDone = false;
+  function startRibbons() {
+    ribbons.forEach(function (r, i) {
+      var wp = new THREE.Vector3(), wq = new THREE.Quaternion();
+      r.m.getWorldPosition(wp); r.m.getWorldQuaternion(wq);
+      r.m.parent.remove(r.m); scene.add(r.m); r.m.position.copy(wp); r.m.quaternion.copy(wq);
+      var dir = new THREE.Vector3(wp.x, 0, wp.z).normalize();
+      if (!isFinite(dir.x)) dir.set(Math.random() - 0.5, 0, 0.5).normalize();
+      r.v = new THREE.Vector3(dir.x * (1.5 + Math.random()), 2.5 + Math.random() * 1.5, dir.z * (1.5 + Math.random()) + 0.6);
+      r.w = new THREE.Vector3((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+    });
+  }
+  function startBurst() {
+    for (var i = 0; i < N; i++) {
+      var a = Math.random() * Math.PI * 2, rr = Math.random() * 0.8, up = 3 + Math.random() * 4.5;
+      spPos[i * 3] = Math.cos(a) * rr; spPos[i * 3 + 1] = BH; spPos[i * 3 + 2] = Math.sin(a) * rr;
+      spVel[i] = new THREE.Vector3(Math.cos(a) * (0.6 + Math.random() * 2), up, Math.sin(a) * (0.6 + Math.random() * 2));
+      var col = new THREE.Color(['#fff6d0', '#ffd36b', '#ffffff', current.light][i % 4]);
+      spCol[i * 3] = col.r; spCol[i * 3 + 1] = col.g; spCol[i * 3 + 2] = col.b;
+    }
+    spGeo.attributes.position.needsUpdate = true; spGeo.attributes.color.needsUpdate = true;
+    confetti.forEach(function (c) {
+      var a = Math.random() * Math.PI * 2;
+      c.m.visible = true; c.m.position.set(Math.cos(a) * 0.5, BH + 0.2, Math.sin(a) * 0.5);
+      c.v.set(Math.cos(a) * (1 + Math.random() * 2.2), 4 + Math.random() * 3.5, Math.sin(a) * (1 + Math.random() * 2.2) + 0.5);
+      c.s.set(Math.random() * 10, Math.random() * 10, Math.random() * 10);
+    });
+  }
+
+  function step(dt, now) {
+    /* squash spring for taps */
+    squashV += (-squash * 120 - squashV * 9) * dt; squash += squashV * dt;
+    var idle = openAt < 0 ? Math.sin(now * 2.2) * 0.04 : 0;
+    var s = 1 + squash * 0.04;
+    root.scale.set(1 / Math.sqrt(Math.max(0.6, s)), s, 1 / Math.sqrt(Math.max(0.6, s)));
+    shake = Math.max(0, shake - dt * 1.8);
+    root.rotation.z = Math.sin(now * 40) * shake * 0.12;
+    if (openAt < 0) { root.position.y = idle; root.rotation.y = -0.35 + Math.sin(now * 0.7) * 0.12; return; }
+
+    var t = now - openAt;
+    /* 0–0.9 s: anticipation — trembling, light leaking from the seam */
+    var a = seg(t, 0, 0.9);
+    root.rotation.z = Math.sin(now * 55) * 0.05 * a * (t < 0.9 ? 1 : 0);
+    root.position.y = t < 0.9 ? Math.sin(now * 60) * 0.015 * a : root.position.y;
+    inner.intensity = 6 * a; mats.glow.opacity = 0.9 * a;
+    lidG.position.y = BH + (t < 0.9 ? Math.max(0, Math.sin(now * 30)) * 0.04 * a : 0);
+    /* 0.9 s: the bow pops, ribbons fly off */
+    if (t >= 0.9 && !ribbonsDone) { ribbonsDone = true; startRibbons(); squashV -= 14; }
+    var bp = seg(t, 0.9, 1.25);
+    bow.scale.setScalar(1 + ease.out(bp) * 0.4); bow.position.y = TOPY + 0.03 + ease.out(bp) * 0.9; bow.rotation.y = bp * 3;
+    bow.visible = bp < 1;
+    ribbons.forEach(function (r) {
+      if (!r.v) return; r.v.y -= 9.8 * dt; r.m.position.addScaledVector(r.v, dt);
+      r.m.rotation.x += r.w.x * dt; r.m.rotation.y += r.w.y * dt; r.m.rotation.z += r.w.z * dt;
+      if (r.m.position.y < -3) r.m.visible = false;
+    });
+    /* 1.2 s: the lid bursts off in an arc, spinning */
+    var lp = seg(t, 1.2, 2.3);
+    if (lp > 0) {
+      var e = ease.out(lp);
+      lidG.position.set(e * 2.2, BH + Math.sin(lp * Math.PI * 0.85) * 2.6 + lp * 0.4, -e * 0.6);
+      lidG.rotation.set(-e * 1.1, e * 2.2, -e * 0.9);
+      lidG.visible = lp < 1 || lidG.position.y > -2;
+      if (lp > 0.92) { lidG.position.y -= (lp - 0.92) * 40; }
+    }
+    if (t >= 1.2 && !burstDone) { burstDone = true; startBurst(); squashV += 20; flash(); }
+    /* light pours out */
+    var lb = seg(t, 1.2, 1.9);
+    beams.scale.set(1, Math.max(0.01, ease.back(lb)), 1); beams.rotation.y = now * 0.4;
+    beams.children.forEach(function (m, i) { m.material.opacity = (0.45 + 0.25 * Math.sin(now * 3 + i)) * lb * (1 - seg(t, 3.6, 4.6) * 0.6); });
+    inner.intensity = t < 1.2 ? inner.intensity : 14 * (1 - seg(t, 2.2, 4) * 0.5);
+    bloom.strength = 0.25 + 0.75 * lb * (1 - seg(t, 2.6, 4) * 0.6);
+    /* sparkles and confetti */
+    if (burstDone) {
+      sparks.material.opacity = 1 - seg(t, 2.6, 4.2);
+      for (var i = 0; i < N; i++) { var v = spVel[i]; v.y -= 4.2 * dt; v.multiplyScalar(1 - dt * 0.6); spPos[i * 3] += v.x * dt; spPos[i * 3 + 1] += v.y * dt; spPos[i * 3 + 2] += v.z * dt; }
+      spGeo.attributes.position.needsUpdate = true;
+      confetti.forEach(function (c) {
+        c.v.y -= 6 * dt; c.v.multiplyScalar(1 - dt * 1.4); c.m.position.addScaledVector(c.v, dt);
+        c.m.rotation.x += c.s.x * dt; c.m.rotation.y += c.s.y * dt; c.m.rotation.z += c.s.z * dt;
+        if (c.m.position.y < 0.02) { c.m.position.y = 0.02; c.v.set(0, 0, 0); c.s.multiplyScalar(0.9); }
+      });
+    }
+    /* 1.6 s: the prize rises out of the box, spinning to face you */
+    var pp = seg(t, 1.6, 2.8);
+    if (pp > 0) {
+      prizeG.visible = true;
+      prizeG.position.set(0, BH - 0.3 + ease.back(pp) * 1.75, 0.15);
+      prizeG.rotation.y = (1 - ease.out(pp)) * Math.PI * 4 + Math.sin(now * 1.5) * 0.15 * pp;
+      var sc = 0.4 + 0.6 * ease.out(pp); prizeG.scale.setScalar(sc);
+    }
+    /* box settles and turns to face front; camera eases in a little */
+    var st = seg(t, 1.2, 2.6);
+    root.rotation.y = -0.35 * (1 - ease.inOut(st));
+    var ci = ease.inOut(seg(t, 0.2, 2.8));
+    camera.position.set(CAM.x, CAM.y + ci * 0.5, CAM.z - ci * 1.2);
+    if (t > 1.2 && t < 1.5) camera.position.x += Math.sin(now * 70) * 0.03 * (1.5 - t) * 3;
+    camera.lookAt(LOOK.x, LOOK.y + ci * 0.45, LOOK.z);
+    /* 2.9 s: the reward card */
+    if (t > 2.9 && !$('card').classList.contains('on')) showCard();
+  }
+
+  function showCard() {
+    var lose = !!prize.lose;
+    $('cAm').textContent = lose ? 'በሚቀጥለው ግብይት ይሳካልዎት' : 'እንኳን ደስ አለዎት!';
+    $('cT').textContent = lose ? 'So close!' : 'Congratulations!';
+    $('cAmt').innerHTML = lose ? 'Not this time' : prize.amt + '<small>' + prize.unit + '</small>';
+    $('cAmt').style.fontSize = lose ? '30px' : '';
+    $('cL').textContent = lose ? 'Every transaction is a new chance.' : prize.label;
+    $('title').textContent = lose ? 'No prize this time' : 'You won!'; $('sub').textContent = '';
+    $('tier').style.opacity = 0;
+    $('card').classList.add('on');
+    if (recording) setTimeout(stopRec, 2200);
+  }
+  function preparePrize() {
+    if (prize.lose) { coin.visible = false; heart.visible = true; }
+    else { coin.visible = true; heart.visible = false; coinMatF.map = coinFace(prize.amt, prize.unit); coinMatF.needsUpdate = true; }
+  }
+
+  /* ---------- buttons ---------- */
+  $('again').onclick = function () { reset(); burstDone = ribbonsDone = false; camera.position.copy(CAM); camera.lookAt(LOOK); preparePrize(); };
+  $('prize').onchange = function () { $('again').onclick(); };
+  function autoPlay() {
+    $('again').onclick();
+    [500, 1050, 1600, 2300].forEach(function (d) { setTimeout(tap, d); });
+  }
+  $('auto').onclick = autoPlay;
+
+  /* record the canvas (with the page text drawn on top) to a .webm */
+  var recording = false, rec = null, chunks = [];
+  function stopRec() { if (rec && rec.state !== 'inactive') rec.stop(); }
+  $('rec').onclick = function () {
+    if (recording) { stopRec(); return; }
+    if (!window.MediaRecorder || !renderer.domElement.captureStream) { alert('Video recording isn’t supported in this browser. Try Chrome or Edge.'); return; }
+    var out = cv(W * 2, H * 2), ox = out.getContext('2d');
+    var stream = out.captureStream(60);
+    var type = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
+    rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 12e6 }); chunks = [];
+    rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+    rec.onstop = function () {
+      recording = false; $('rec').classList.remove('on'); $('rec').textContent = '● Record video'; overlay = null;
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })); a.download = 'gift-box-opening.webm'; a.click();
+    };
+    overlay = function () {
+      ox.drawImage(renderer.domElement, 0, 0, out.width, out.height);
+      drawUI(ox, out.width / W);
+    };
+    recording = true; $('rec').classList.add('on'); $('rec').textContent = '■ Stop';
+    rec.start(); autoPlay();
+  };
+  var overlay = null;
+  function drawUI(x, k) {
+    x.save(); x.scale(k, k); x.textAlign = 'center';
+    var pr = phone.getBoundingClientRect();
+    ['.kick', 'h1', '.sub', '.tier', '.say'].forEach(function (sel) {
+      var el = phone.querySelector(sel); if (!el || !el.textContent) return;
+      var cs = getComputedStyle(el); if (+cs.opacity < 0.05) return;
+      var r = el.getBoundingClientRect(), cx = r.left - pr.left + r.width / 2;
+      x.globalAlpha = +cs.opacity;
+      if (sel === '.kick' || sel === '.tier') {
+        x.fillStyle = cs.backgroundColor; rr(x, r.left - pr.left, r.top - pr.top, r.width, r.height, r.height / 2); x.fill();
+      }
+      x.fillStyle = cs.color; x.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      el.innerText.split('\n').forEach(function (ln, i, all) {
+        var lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3;
+        x.fillText(ln, cx, r.top - pr.top + r.height / 2 + (i - (all.length - 1) / 2) * lh + parseFloat(cs.fontSize) * 0.35);
+      });
+    });
+    var card = $('card');
+    if (card.classList.contains('on')) {
+      var r = card.getBoundingClientRect(), op = +getComputedStyle(card).opacity;
+      x.globalAlpha = op; x.fillStyle = '#fff'; x.shadowColor = 'rgba(90,40,0,.25)'; x.shadowBlur = 30; x.shadowOffsetY = 12;
+      rr(x, r.left - pr.left, r.top - pr.top, r.width, r.height, 24); x.fill(); x.shadowColor = 'transparent';
+      [].forEach.call(card.children, function (el) {
+        var cs = getComputedStyle(el), q = el.getBoundingClientRect(), cx = q.left - pr.left + q.width / 2;
+        if (el.tagName === 'BUTTON') { var g = x.createLinearGradient(q.left - pr.left, 0, q.right - pr.left, 0); g.addColorStop(0, '#1b9a4c'); g.addColorStop(1, '#27b25c'); x.fillStyle = g; rr(x, q.left - pr.left, q.top - pr.top, q.width, q.height, q.height / 2); x.fill(); x.fillStyle = '#fff'; }
+        else x.fillStyle = cs.color;
+        x.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        x.fillText(el.innerText.replace(/\n/g, ' '), cx, q.top - pr.top + q.height / 2 + parseFloat(cs.fontSize) * 0.35);
+      });
+    }
+    var fl = $('flash'); if (fl.classList.contains('on') || clock.elapsedTime - flashT < 0.5) {
+      var fa = 1 - (clock.elapsedTime - flashT) / 0.5; if (fa > 0) { x.globalAlpha = fa; var g2 = x.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, W * 0.7); g2.addColorStop(0, 'rgba(255,255,255,.95)'); g2.addColorStop(1, 'rgba(255,236,170,0)'); x.fillStyle = g2; x.fillRect(0, 0, W, H); }
+    }
+    x.restore();
+  }
+  function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+
+  /* ---------- loop ---------- */
+  reset(); preparePrize();
+  function frame() {
+    var dt = Math.min(0.05, clock.getDelta()), now = clock.elapsedTime;
+    step(dt, now);
+    composer.render();
+    if (overlay) overlay();
+    requestAnimationFrame(frame);
+  }
+  frame();
+  window.__gift3d = { tap: tap, autoPlay: autoPlay, reset: function () { $('again').onclick(); } };
+  if (/[?&]auto/.test(location.search)) setTimeout(autoPlay, 600);
+})();
+</script>
+</body>
+</html>

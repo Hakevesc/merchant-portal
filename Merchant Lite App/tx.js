@@ -96,6 +96,7 @@ window.TX = (function () {
     ['Transact', [['tx.html?type=airtime', 'Sell Airtime'], ['tx.html?type=package', 'Sell Package'], ['tx.html?type=deposit', 'Pay to mobile number'],
       ['tx.html?type=owner', 'Withdraw to Owner'], ['tx.html?type=agent', 'Withdraw from Agent'], ['tx.html?type=bank', 'Send to Bank'],
       ['dstv.html', 'Pay DStv'], ['df-form.html', 'Distribute Float']]],
+    ['Rewards', [['tx.html?type=airtime&play=basket', 'Gift box game'], ['tx.html?type=airtime&play=wheel', 'Spin the wheel'], ['tx.html?type=airtime&play=banners', 'Genna banners']]],
     ['Mekoya', [['mk-not-eligible.html', 'Not eligible']]],
     ['Account', [['op-list.html', 'Operators'], ['pin.html?mode=change', 'Change PIN'], ['pin.html?mode=forgot', 'Forgot PIN'], ['pin.html?mode=unlock', 'Unlock PIN']]]
   ];
@@ -165,7 +166,9 @@ window.TX = (function () {
     el.innerHTML = '<div class="phone-scroll"><div class="header"><button class="icon-btn" aria-label="Close" data-close>' + X.replace('<svg', '<svg style="width:22px;height:22px;stroke:#1a1a1a;fill:none;stroke-width:2;stroke-linecap:round"') + '</button><span></span><div class="header-title">' + (o.title || 'SUCCESSFUL') + '</div></div>' +
       '<div class="page"><div class="watermark"></div><div class="sum-card"><div class="result-ico">' + CM.ICON.check + '</div><div class="result-title">' + o.done + '</div>' +
       items(o.rows) + '<div class="qr-fold"><button type="button" class="qr-head" data-qrtoggle aria-expanded="false">Click to view QR code<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' +
-      '<div class="qr-body"><button type="button" class="qr-box" data-qr aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div></div></div></div></div>' +
+      '<div class="qr-body"><button type="button" class="qr-box" data-qr aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div></div></div>' +
+      /* reward game: a gift basket to open (gift.js) */
+      (window.GIFT && o.gift !== false ? GIFT.card({ ref: o.ref }) : '') + '</div></div>' +
       '<div class="footer"><button class="btn btn-primary" data-done>Done</button>' +
       '<div class="act-links"><div class="act-links-row"><button data-rc>' + I.download + 'Receipt</button><button data-share>' + I.share + 'Share</button></div><button class="act-links-other" data-again>' + (o.again || 'Do another') + '</button></div></div>' +
       '<div class="tx-qr" data-qrbox><div class="tx-qr-card"><div class="sheet-title">Receipt QR code</div><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"><p>Transaction ID <b>' + o.ref + '</b></p><button class="btn btn-ghost" data-qrclose>Close</button></div></div>';
@@ -179,6 +182,7 @@ window.TX = (function () {
     el.querySelector('[data-qr]').onclick = function () { qb.classList.add('on'); };
     /* QR folded away until asked for. */
     el.querySelector('[data-qrtoggle]').onclick = function () { var f = this.parentElement, open = f.classList.toggle('open'); this.setAttribute('aria-expanded', open); };
+    if (window.GIFT) GIFT.bind(el);
     el.querySelector('[data-qrclose]').onclick = qb.onclick = function (e) { if (e.target === qb || e.target.hasAttribute('data-qrclose')) qb.classList.remove('on'); };
   }
 

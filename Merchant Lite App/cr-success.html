@@ -23,6 +23,7 @@
   <div class="page">
     <div class="watermark"></div>
     <div class="sum-card" id="summary"></div>
+    <div id="giftSlot"></div>
   </div>
 </div>
 <div class="footer">
@@ -40,6 +41,7 @@
 </div>
 <script src="cm.js?v=13"></script>
 <script src="cr.js?v=6"></script>
+<script src="gift.js?v=22"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
@@ -73,6 +75,8 @@
       '<div class="qr-body"><button type="button" class="qr-box" id="qrBtn" aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div></div>';
   /* Tap the QR to show it large, easy to scan from another phone. */
   $('qrRef').textContent = (paid || tx).ref;
+  /* reward game: a gift basket to open (gift.js) */
+  $('giftSlot').innerHTML = GIFT.card({ ref: (paid || tx).ref }); GIFT.bind($('giftSlot'));
   $('qrBtn').onclick = function () { CM.openSheet('qrSheet'); };
   $('qrToggle').onclick = function () { var f = this.parentElement, open = f.classList.toggle('open'); this.setAttribute('aria-expanded', open); };
   document.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { CM.copy(b.dataset.copy, 'Transaction ID'); }; });
