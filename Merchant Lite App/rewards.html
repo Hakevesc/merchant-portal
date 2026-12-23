@@ -7,14 +7,14 @@
 <link rel="stylesheet" href="cm.css?v=6">
 <style>
   .header{padding-bottom:14px}
-  .goal{padding:16px;border:1px solid var(--line);border-radius:16px}
+  .goal{margin-top:6px;padding:16px 16px 14px;border-radius:18px;box-shadow:0 0 0 1px #e6eaec,0 5px 12px rgba(20,30,25,.06)}
   .goal .gl-t{font-size:18px}.goal .gl-s{font-size:13px}
   /* wide, short cards: one in full and the next one showing at the edge, so it is clear the row swipes */
-  .rc-row{display:flex;gap:10px;margin:0 -16px;padding:4px 16px 16px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none}
+  .rc-row{display:flex;gap:10px;margin:0 -16px;padding:4px 16px 18px;margin-bottom:-18px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none}
   .rc-row::-webkit-scrollbar{display:none}
-  .rc{flex:0 0 292px;display:grid;grid-template-columns:44px 1fr 78px;align-items:center;gap:10px;scroll-snap-align:start;padding:13px 14px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #e6eaec,0 5px 12px rgba(20,30,25,.08)}
+  .rc{flex:0 0 292px;display:grid;grid-template-columns:46px 1fr 78px;align-items:center;gap:12px;scroll-snap-align:start;padding:13px 14px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #e6eaec,0 5px 12px rgba(20,30,25,.08)}
   .rc:only-child{flex:1 1 100%}
-  .rc-art svg{display:block;width:44px;height:44px}
+  .rc-art svg{display:block;width:46px;height:46px}
   .rc-t{display:block;font-size:16px;font-weight:700;line-height:1.25}
   .rc-d{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
   .rc .gl-go{width:78px;padding:0}
@@ -24,17 +24,29 @@
   .gb-row:focus-visible,.gb-more:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
   .gb-ico{flex:0 0 38px;height:38px;border-radius:50%;background:var(--green-l);color:var(--green-d);display:flex;align-items:center;justify-content:center}
   .gb-ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .win-art{flex:0 0 38px;height:38px}.win-art svg{display:block;width:38px;height:38px;overflow:visible}
   .gb-main{flex:1;min-width:0}
-  .gb-main b{display:block;font-size:14px;font-weight:700}
+  .gb-main b{display:block;font-size:14.5px;font-weight:700}
   .gb-main small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
-  .gb-st{font-size:12px;font-weight:700;color:var(--green-d)}
-  .gb-st.draw{color:#8f5208}
+  .gb-st{padding:4px 10px;border-radius:12px;background:var(--green-l);font-size:12px;font-weight:700;color:var(--green-d)}
+  .gb-st.draw{background:#fff3d6;color:#7a4300}
   .gb-chev{width:16px;height:16px;fill:none;stroke:#9aa0a6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .gb-none{padding:22px 18px;text-align:center;font-size:13px;line-height:1.5;color:var(--muted)}
   .gb-more{border:0;background:none;padding:6px 0;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--green-d);cursor:pointer;text-transform:none;letter-spacing:0}
-  .page .section-label{margin-top:26px}
-  .gb-rules{list-style:none;margin-bottom:18px}
-  .gb-rules li{padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+  .page .section-label{margin-top:28px}
+  /* How it works: the three levels, then three short steps */
+  .hw-lv{display:flex;gap:8px;margin-bottom:20px}
+  .hw-lv div{flex:1;padding:12px 4px 11px;border-radius:14px;background:#f3f6f4;text-align:center}
+  .hw-lv svg{display:block;width:52px;height:52px;margin:0 auto 6px}
+  .hw-lv b{display:block;font-size:15px;font-weight:800}
+  .hw-lv span{display:block;margin-top:1px;font-size:12.5px;color:var(--muted)}
+  .hw-st{list-style:none;counter-reset:s}
+  .hw-st li{position:relative;counter-increment:s;min-height:54px;padding:3px 0 14px 44px}
+  .hw-st li:before{content:counter(s);position:absolute;left:0;top:0;z-index:1;width:30px;height:30px;border-radius:50%;background:var(--green-d);color:#fff;font-size:14px;font-weight:800;line-height:30px;text-align:center}
+  .hw-st li:not(:last-child):after{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;background:#d5e6db}
+  .hw-st b{display:block;font-size:14.5px;font-weight:700}
+  .hw-st span{display:block;margin-top:1px;font-size:13px;line-height:1.4;color:var(--muted)}
+  .hw-note{margin:2px 0 18px;padding:11px 14px;border-radius:12px;background:var(--green-l);font-size:13px;line-height:1.4;color:var(--ink-2)}
   .kv{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px}
   .kv span{color:var(--muted)}.kv b{text-align:right;font-weight:700}
   .how{margin:14px 0 18px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
@@ -50,10 +62,10 @@
   <div class="page">
     <section class="goal" id="goal" aria-label="Daily goal" aria-live="polite"></section>
     <div id="readyWrap"><div class="section-label" id="readyT"></div><div class="rc-row" id="ready"></div></div>
-    <div class="section-label">What counts</div>
-    <div class="gb-card" id="earn"></div>
     <div class="section-label"><span>Your wins</span><button type="button" class="gb-more" id="more" hidden>See all</button></div>
     <div class="gb-card" id="list"></div>
+    <div class="section-label">What counts</div>
+    <div class="gb-card" id="earn"></div>
   </div>
 </div>
 <div class="gesture-bar"></div>
@@ -61,14 +73,14 @@
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
 <div class="sheet" id="infoSheet" role="dialog" aria-label="How it works">
   <div class="sheet-title">How it works</div>
-  <ul class="gb-rules" id="rules"></ul>
+  <div id="rules"></div>
   <button class="btn btn-primary" type="button" onclick="CM.closeSheet()">Got it</button>
 </div>
 <div class="sheet" id="winSheet" role="dialog" aria-label="Reward"></div>
 
 <script src="cm.js?v=13"></script>
 <script src="tx.js?v=17"></script>
-<script src="gift.js?v=65"></script>
+<script src="gift.js?v=68"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, all = false, wheel = GIFT.game() === 'wheel', one = wheel ? 'spin' : 'box';
@@ -79,9 +91,10 @@
   $('backBtn').onclick = function () { location.href = 'index.html'; };
   $('infoBtn').innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>';
   $('infoBtn').onclick = function () { CM.openSheet('infoSheet'); };
-  $('rules').innerHTML = ['Reach ' + GIFT.GOALS[0] + ', ' + GIFT.GOALS[1] + ' and ' + GIFT.GOALS[2] + ' sales in a day. Each goal gives you a better ' + one + '.',
-    GIFT.CFG.free ? 'You also get one free ' + one + ' every day.' : '', 'Every ' + one + ' wins. Prizes are chosen at random and paid at once.', 'Your sales start from zero each day. ' + (wheel ? 'Spins' : 'Boxes') + ' you have not used stay here.', 'Failed and reversed sales do not count.']
-    .filter(Boolean).map(function (t) { return '<li>' + t + '</li>'; }).join('');
+  $('rules').innerHTML = '<div class="hw-lv">' + GIFT.LEVEL.map(function (t, i) { return '<div>' + GIFT.mini(t) + '<b>' + GIFT.GOALS[i] + ' sales</b><span>' + GIFT.playName(t) + '</span></div>'; }).join('') + '</div>' +
+    '<ol class="hw-st">' + [['Sell as usual', 'Each sale moves you closer to a goal.'], ['Reach a goal', 'Each goal earns a better ' + one + '.'], [(wheel ? 'Spin' : 'Open') + ' and win', 'Every ' + one + ' wins. The prize is paid at once.']]
+      .map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('') + '</ol>' +
+    '<p class="hw-note">' + (GIFT.CFG.free ? 'You also get one free ' + one + ' every day. ' : '') + 'Sales start from zero each day, but unused ' + (wheel ? 'spins' : 'boxes') + ' stay.</p>';
 
   function render() {
     var g = GIFT.goal(), w = GIFT.waiting().reverse(), free = GIFT.freeReady();
@@ -98,7 +111,7 @@
     $('more').hidden = h.length < 4; $('more').textContent = all ? 'Show less' : 'See all';
     $('list').innerHTML = h.length ? (all ? h : h.slice(0, 3)).map(function (r) {
       var draw = GIFT.status(r) === 'draw';
-      return '<button type="button" class="gb-row" data-win="' + r.ref + '"><span class="gb-ico">' + GIFT.icon(GIFT.prize(r.id).kind) + '</span><span class="gb-main"><b>' + r.title + '</b><small>' + TX.stamp(r.at) + '</small></span>' +
+      return '<button type="button" class="gb-row" data-win="' + r.ref + '"><span class="win-art">' + GIFT.art(GIFT.prize(r.id).kind) + '</span><span class="gb-main"><b>' + r.title + '</b><small>' + TX.stamp(r.at) + '</small></span>' +
         '<span class="gb-st' + (draw ? ' draw">In the draw' : '">Paid') + '</span>' + CHEV + '</button>';
     }).join('') : '<div class="gb-none">Your prizes will show here.</div>';
   }

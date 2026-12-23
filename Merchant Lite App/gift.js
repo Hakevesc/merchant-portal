@@ -399,7 +399,7 @@ var GIFT = (function () {
     var slice = 'M0 0L-' + X + ' -' + Y + 'A' + R + ' ' + R + ' 0 0 1 ' + X + ' -' + Y + 'Z';
     var segs = slices(tier).map(function (p, i) {
       return '<g transform="rotate(' + i * 45 + ')"><path d="' + slice + '" fill="' + ['#fff', '#e8343e', '#fff', '#1c9b52'][i % 4] + '"/>' +
-        '<text y="-228" text-anchor="middle" font-size="25" font-weight="900" fill="' + (i % 2 ? '#fff' : '#16181d') + '" font-family="Switzer,Inter,Arial,sans-serif">' + sliceName(p) + '</text>' +
+        '<text y="-228" text-anchor="middle" font-size="24"font-weight="900" fill="' + (i % 2 ? '#fff' : '#16181d') + '" font-family="Switzer,Inter,Arial,sans-serif">' + sliceName(p) + '</text>' +
         prizeArt(p.kind).replace('<svg ', '<svg x="-46" y="-212" width="92" height="92" ') + '</g>';
     }).join(''), dots = '';
     for (var i = 0; i < 16; i++) dots += '<circle cy="-298" r="6.500" transform="rotate(' + (i * 22.5 + 11.25) + ')"/>';
@@ -479,14 +479,14 @@ var GIFT = (function () {
       '.gift-ov.reveal{background:transparent!important}' +
       '.gift-ov.reveal>:not(.gp):not(.gift-conf){opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}' +
       '.gift-ov{transition:opacity .25s,background .5s}' +
-      '.tb-say{margin-top:18px;font-size:22px;font-weight:900;color:#fff;letter-spacing:.2px;text-align:center;min-height:30px}' +
+      '.tb-say{margin-top:26px;padding:0 34px;height:54px;border-radius:27px;background:#fff;font-size:18px;font-weight:900;line-height:54px;color:#16181d;text-align:center;pointer-events:none}' +
       '.tb-say.pulse{animation:gtPulse 1s ease-in-out infinite}' +
       '.gift-ov.is-box .gift-head{padding-top:84px}' +
       '.gift-ov.is-box .gift-stage{margin:auto 0}' +
       /* room for the open lid */
       '.gift-ov.is-box .gift-head,.tb-say{transition:opacity .2s}.is-box.picked .gift-head,.is-box.picked .tb-say{opacity:0}' +
       '.gift-ov.is-box .gift-foot{margin-top:0}' +
-      '.gift-ov.is-box .gift-big{width:280px;animation:none}' +
+      '.gift-ov.is-box .gift-big{font:inherit;display:flex;flex-direction:column;align-items:center;width:280px;animation:none}' +
       '.gift-ov.is-box .gift-big:focus-visible{outline-color:#fff}' +
       /* reward pop-up: the game dims, the card swings up. Plain white card. */
       '.gp{--d:.7s;position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.7);animation:gpDim .3s ease-out both}' +
@@ -498,7 +498,7 @@ var GIFT = (function () {
       '.gp-in{position:relative;margin-top:66px;animation:gpCard .75s cubic-bezier(.3,.8,.4,1) var(--d) both}' +
       /* a thin sliver that spins open to the full card */
       '@keyframes gpCard{0%{opacity:0;transform:perspective(900px) scale(.08) rotateY(84deg)}12%{opacity:1}45%{transform:perspective(900px) scale(.62) rotateY(66deg)}78%{transform:perspective(900px) scale(1.06) rotateY(-10deg)}100%{opacity:1;transform:perspective(900px)}}' +
-      '.gp-card{position:relative;width:300px;padding:84px 24px 24px;border-radius:36px;text-align:center;background:#fff;}' +
+      '.gp-card{position:relative;width:300px;padding:84px 24px 24px;border-radius:28px;text-align:center;background:#fff}' +
       '.gp-card>:not(.gp-art){position:relative}' +
       '.gp-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}' +
       '.gift-ov.is-wheel .gift-wheel{transform-origin:50% 0;transition:transform .9s cubic-bezier(.3,1.2,.5,1)}' +
@@ -515,7 +515,7 @@ var GIFT = (function () {
       '.gp-sub{margin-top:8px;font-size:13px;line-height:1.45;color:#5f6671}' +
       '.gp-code{display:inline-block;margin-top:12px;padding:7px 16px;border:1.5px dashed #1c9b52;border-radius:10px;font-size:15px;font-weight:800;letter-spacing:1px;color:#1b7341;background:#fff}' +
       '.gp-ref{margin-top:10px;font-size:11.5px;color:#5f6671}.gp-ref b{color:#16181d;letter-spacing:.4px}' +
-      '.gp-btn{position:relative;display:block;width:220px;height:56px;margin:18px auto 0;border:none;border-radius:28px;overflow:hidden;background:#15803d;color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer}' +
+      '.gp-btn{position:relative;display:block;width:100%;height:54px;margin:20px 0 0;border:none;border-radius:28px;overflow:hidden;background:#15803d;color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer}' +
       '.gp-btn:after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:20%;transform:skewX(-20deg);background:rgba(255,255,255,.3);animation:gpShine 2.6s ease-in-out calc(var(--d) + 1s) infinite}' +
       '@keyframes gpShine{45%,100%{left:120%}}' +
       '.gp-btn:active{transform:scale(.97)}' +
@@ -556,10 +556,10 @@ var GIFT = (function () {
       '.gift-ov.is-wheel{touch-action:none;user-select:none;-webkit-user-select:none}' +
       '.gift-ov.is-wheel .gift-head{padding-top:84px}' +
       '.gift-ov.is-wheel .gift-foot{margin:14px 0 0;padding:0 24px}' +
-      '.gift-ov.is-wheel .gift-stage{position:absolute;left:0;right:0;top:56%;margin:0;height:0}' +
-      '.gift-ov.is-wheel .gift-wheel{position:absolute;left:50%;top:0;width:620px;max-width:none;margin-left:-310px;padding:0;border:none;background:none}' +
+      '.gift-ov.is-wheel .gift-stage{position:absolute;left:0;right:0;top:52%;margin:0;height:0}' +
+      '.gift-ov.is-wheel .gift-wheel{position:absolute;left:50%;top:0;width:min(540px,138vw);max-width:none;margin-left:max(-270px,-69vw);padding:0;border:none;background:none}' +
       '.gift-ov.is-wheel.reveal .gift-stage{transform:none}' +
-      '.wh-swipe{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:20px;font-weight:900;pointer-events:none;transition:opacity .2s}' +
+      '.wh-swipe{position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:20px;font-weight:900;pointer-events:none;transition:opacity .2s}' +
       '.wh-swipe svg{display:block;width:34px;height:44px;margin:0 auto 4px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}' +
       '.wh-swipe path{animation:whUp 1.3s ease-in-out infinite}.wh-swipe path:nth-child(1){animation-delay:.3s}.wh-swipe path:nth-child(2){animation-delay:.15s}' +
       '@keyframes whUp{0%,100%{opacity:.25;transform:translateY(5px)}45%{opacity:1;transform:translateY(-3px)}}' +
@@ -567,21 +567,21 @@ var GIFT = (function () {
       '.gift-big.gift-wheel{animation:none}' +
       '.gift-wheel:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:50%}' +
       /* the goal: a bar with a box or wheel at each step */
-      '.gl-t{display:block;font-size:15px;font-weight:800;line-height:1.3;color:#16181d}' +
-      '.gl-s{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:#5f6671}' +
-      '.gl-bar{position:relative;display:block;height:8px;margin:26px 13px 20px 0;border-radius:4px;background:#e4e9e6}' +
-      '.gl-bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#1c9b52;transition:width .9s cubic-bezier(.3,.9,.4,1)}' +
-      '.gl-m{position:absolute;top:-17px;width:30px;margin-left:-15px;text-align:center}' +
-      '.gl-m svg{display:block;width:30px;height:30px}' +
-      '.gl-m em{display:block;margin-top:2px;font-style:normal;font-size:11px;font-weight:700;line-height:14px;color:#5f6671}' +
+      '.gl-t{display:block;font-size:16px;letter-spacing:-.1px;font-weight:800;line-height:1.3;color:#16181d}' +
+      '.gl-s{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:#5f6671}' +
+      '.gl-bar{position:relative;display:block;height:10px;margin:28px 20px 26px 0;border-radius:5px;background:#e4e9e6}' +
+      '.gl-bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#1c9b52;transition:width .9s cubic-bezier(.3,.9,.4,1)}' +
+      '.gl-m{position:absolute;top:-20px;width:60px;margin-left:-30px;text-align:center}' +
+      '.gl-m svg{display:block;width:34px;height:34px;margin:0 auto}' +
+      '.gl-m em{display:block;margin-top:4px;font-style:normal;font-size:12px;font-weight:500;line-height:15px;white-space:nowrap;color:#5f6671}.gl-m em b{font-weight:800;color:#16181d}' +
       '.gl-m.off svg{stroke:none;--b:#b9c3bd!important;--bs:#a5b1aa!important;--r:#eef2f0!important}' +
       '.gl-m.hit svg{animation:glHit .6s cubic-bezier(.3,1.6,.5,1) .7s both}@keyframes glHit{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:none}}' +
       /* on a success page */
       '.gl-card{display:block;width:100%;margin:14px 0 6px;padding:13px 14px 12px;border-radius:14px;background:#f3f6f4;text-align:left;font:inherit;color:#16181d}' +
-      '.gl-won{display:flex;align-items:center;gap:12px;width:100%;margin-top:28px;padding:12px 0 0;border:0;border-top:1px solid #dde3df;background:none;text-align:left;font:inherit;color:inherit}' +
+      '.gl-won{display:flex;align-items:center;gap:12px;width:100%;margin-top:32px;padding:12px 0 0;border:0;border-top:1px solid #dde3df;background:none;text-align:left;font:inherit;color:inherit}' +
       '.gl-won svg{flex:0 0 40px;width:40px;height:40px;overflow:visible}.gl-won b{display:block;font-size:14px;font-weight:800}.gl-won small{display:block;margin-top:1px;font-size:12px;color:#5f6671}' +
       '.gl-go{margin-left:auto;flex-shrink:0;height:36px;padding:0 18px;border:0;border-radius:18px;background:#15803d;color:#fff;font:inherit;font-size:13.5px;font-weight:800;line-height:36px;cursor:pointer}' +
-      '.gl-go:focus-visible{outline:2px solid #15803d;outline-offset:2px}' +
+      '.gl-go{transition:transform .12s}.gl-go:active{transform:scale(.95)}.gl-go:focus-visible{outline:2px solid #15803d;outline-offset:2px}' +
       /* a payment arrives while the app is open */
       '.gl-note{position:fixed;left:12px;right:12px;top:14px;z-index:390;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;background:#16181d;color:#fff;transform:translateY(-140%);transition:transform .4s cubic-bezier(.3,1.2,.5,1)}' +
       '.gl-note.on{transform:none}.gl-note svg{flex:0 0 34px;width:34px;height:34px}.gl-note b{display:block;font-size:14px;font-weight:800}.gl-note small{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:#d9dcdf}' +
@@ -627,7 +627,7 @@ var GIFT = (function () {
   }
   function bar(before, after) {
     return '<span class="gl-bar" role="img" aria-label="' + after + ' of ' + GOALS[2] + ' sales"><i style="width:' + fill(before).toFixed(1) + '%" data-to="' + fill(after).toFixed(1) + '"></i>' + GOALS.map(function (g, i) {
-      return '<span class="gl-m' + (after < g ? ' off' : before < g ? ' hit' : '') + '" style="left:' + ((i + 1) * 100 / 3).toFixed(2) + '%">' + mini(LEVEL[i]) + '<em>' + g + '</em></span>';
+      return '<span class="gl-m' + (after < g ? ' off' : before < g ? ' hit' : '') + '" style="left:' + ((i + 1) * 100 / 3).toFixed(2) + '%">' + mini(LEVEL[i]) + '<em><b>' + g + '</b> ' + TIERS[LEVEL[i]].label + '</em></span>';
     }).join('') + '</span>';
   }
   function grow(root) { root.querySelectorAll('.gl-bar>i').forEach(function (e) { void e.offsetWidth; setTimeout(function () { e.style.width = e.dataset.to + '%'; }, 60); }); }
@@ -703,7 +703,7 @@ var GIFT = (function () {
       (isWheel ? '<div class="gift-foot">Slice sizes do not show the chances.</div>' +
           '<div class="gift-stage"><div class="wh-swipe"><svg viewBox="0 0 34 44" aria-hidden="true"><path d="M7 15 17 5l10 10"/><path d="M7 27 17 17l10 10"/><path d="M7 39 17 29l10 10"/></svg>Swipe up to spin</div>' +
           '<button type="button" class="gift-wheel gift-big" aria-label="Spin the wheel">' + wheel(box.tier) + '</button></div>'
-        : '<div class="gift-stage"><button type="button" class="gift-big" aria-label="Open the box">' + box2d(box.tier) + '</button><div class="tb-say pulse">Tap to open</div></div>' +
+        : '<div class="gift-stage"><button type="button" class="gift-big" aria-label="Open the box">' + box2d(box.tier) + '<span class="tb-say pulse">Tap to open</span></button></div>' +
           '<div class="gift-foot">Prizes are chosen at random.</div>');
     document.body.scrollTop = 0;
     document.body.appendChild(ov);
@@ -775,13 +775,13 @@ var GIFT = (function () {
     function reveal(pz, entry) {
       var gp = document.createElement('div'), num = /^\d+$/.test(pz.amt) && +pz.amt > 1;
       /* the ring passes behind the prize, then in front of it */
-      function ring(d) { return '<svg class="gp-orb" viewBox="0 0 124 124" aria-hidden="true"><g transform="rotate(-10 62 66)"><path d="' + d + '"/></g></svg>'; }
+      function ring(d) { return '<svg class="gp-orb" viewBox="0 0 124 124" aria-hidden="true"><g transform="rotate(-10 62 82)"><path d="' + d + '"/></g></svg>'; }
       /* red prizes get the green card so they stand out */
       gp.className = 'gp' + (pz.kind === 'fee' ? ' green' : '');
       gp.innerHTML = '<canvas class="gp-fx" aria-hidden="true"></canvas>' +
         '<div class="gp-top"><div class="gp-am" lang="am">\u12a5\u1295\u12b3\u1295 \u12f0\u1235 \u12a0\u1208\u12ce\u1275!</div><div class="gp-t">Congratulations!</div></div>' +
         '<div class="gp-in"><div class="gp-card" tabindex="-1" role="alertdialog" aria-label="You won ' + pz.title + '">' +
-          '<div class="gp-art">' + ring('M-14 66A76 20 0 0 1 138 66') + prizeArt(pz.kind) + ring('M-14 66A76 20 0 0 0 138 66') + '</div>' +
+          '<div class="gp-art">' + ring('M-14 82A76 20 0 0 1 138 82') + prizeArt(pz.kind) + ring('M-14 82A76 20 0 0 0 138 82') + '</div>' +
           '<div class="gp-lbl">' + pz.label + '</div>' +
           '<div class="gp-amt"><span class="gp-n">' + pz.amt + '</span>' + (pz.unit ? '<small>' + pz.unit + '</small>' : '') + '</div>' +
           '<div class="gp-sub">' + pz.done + '</div>' +

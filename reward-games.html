@@ -17,7 +17,7 @@
     .pz { display: flex; align-items: center; gap: 12px; font-weight: 700; color: #0f172a; }
     .pz svg { width: 38px; height: 38px; flex-shrink: 0; overflow: visible; }
     tr.off .pz, tr.off .in { opacity: 0.45; }
-    .premium-table th:last-child, .premium-table td:last-child { text-align: right; }
+    #p-prizes .premium-table th:last-child, #p-prizes .premium-table td:last-child { text-align: right; }
     .in { display: inline-flex; align-items: center; height: 42px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fafc; overflow: hidden; }
     .in:focus-within { border-color: #239150; background: #fff; box-shadow: 0 0 0 3px rgba(35,145,80,0.16); }
     .in input { width: 70px; height: 100%; border: 0; outline: 0; background: none; padding: 0 4px 0 14px; font: 700 0.95rem 'Barlow', sans-serif; color: #0f172a; font-variant-numeric: tabular-nums; }
@@ -134,7 +134,7 @@
       <button class="b" type="button" id="reset">Restore defaults</button><a class="b" id="try" href="#" target="_blank" rel="noopener">Try the game</a><button class="submit-btn" type="button" id="save">Save changes</button></div>
   </div>
 
-  <script src="Merchant%20Lite%20App/gift.js?v=65"></script>
+  <script src="Merchant%20Lite%20App/gift.js?v=68"></script>
   <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, cfg = GIFT.config(), saved = JSON.stringify(cfg), list = GIFT.PRIZES;
