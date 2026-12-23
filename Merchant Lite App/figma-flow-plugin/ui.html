@@ -73,7 +73,7 @@
             continue;
           }
           var entry = z.file(st0.file);
-          if (entry) steps.push({ label: st0.label, bytes: await entry.async('uint8array') });
+          if (entry) steps.push({ label: st0.label, bytes: await entry.async('uint8array'), w: st0.w, h: st0.h });
         }
         flows.push({ title: f.title, steps: steps });
       }

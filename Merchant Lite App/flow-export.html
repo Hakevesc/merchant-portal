@@ -95,6 +95,31 @@
   var PIN_LOCKED = PIN_CONFIRM.concat(['pin:0000', 'pin:0000', 'pin:0000', 'wait:400']);
   var WC_REQ = { reqId: 'FIG-WC', offer: 'w30', amount: 5000, days: 30, back: 'cr-apply.html?offer=w30' };
   var STOCK_REQ = { reqId: 'FIG-ST', offer: 'u14d', amount: 3000, till: '600100', note: '', back: 'cr-stock.html?company=unilever&bank=dashen' };
+  /* Rewards. BANNER: slide the adverts to the reward banner. OPEN: tap it, and
+     let the game settle. 'play:ms' moves the page's own clock, so the box, wheel
+     and ball are caught at the same moment on every export. */
+  var BANNER = ['left:.promo-row', 'wait:200'];
+  var OPEN = ['clock:', 'left:.promo-row', 'click:giftPromo', 'play:1000'];
+  var SELL = ['val:phone:712345678', 'val:amount:50', 'wait:200'];
+  var SELL_PIN = SELL.concat(['click:goBtn', 'wait:200', 'sel:[data-ok]', 'wait:500']);
+  var SOLD = SELL_PIN.concat(['clock:', 'pin:1234', 'play:300']);
+  function rw(o) { return { rewards: o }; }
+  function setRewards(o) {
+    var d = new Date(), day = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), noon = d.setHours(12, 0, 0, 0), DAY = 864e5, G = { common: [1, 3], rare: [2, 6], epic: [3, 9] };
+    var s = { day: day, steps: o.steps || 0, boxes: [], played: {}, history: [], seen: {}, shown: {} };
+    if (o.used) { s.boxes.push({ ref: 'FREE-' + day, tier: 'common', from: 'Free every day', at: noon }); s.played['FREE-' + day] = 1; }
+    (o.boxes || []).forEach(function (t) { s.boxes.push({ ref: 'GOAL-' + day + '-' + G[t][0], tier: t, from: 'Daily goal, ' + G[t][1] + ' sales', at: noon }); });
+    if (o.wins) s.history = [['air10', '10 ETB airtime', 'common', .1, 'GB7K2MX9QD'], ['cash20', '20 ETB cashback', 'epic', 1.1, 'GBH4TR8WNC'], ['ticket', 'Monday draw ticket', 'rare', 1.3, 'GBP6VZ3JLA'], ['data', '100 MB data bundle', 'rare', 2.1, 'GBX9CE5RUM'],
+      ['points', '50 loyalty points', 'common', 2.4, 'GBN2WB7HKS'], ['fee', 'Free next transaction', 'epic', 3.2, 'GBQ8LD4YTF'], ['cash100', '100 ETB cashback', 'epic', 4.1, 'GBE5JG6PVX']].map(function (x, i) {
+      var h = { ref: 'WIN' + i, id: x[0], title: x[1], tier: x[2], at: noon - x[3] * DAY, from: 'Daily goal, ' + G[x[2]][1] + ' sales', game: o.game || 'basket', rwd: x[4] };
+      if (x[0] === 'ticket') h.code = 'MW-48215';
+      return h;
+    });
+    sessionStorage.setItem('gift_state_v2', JSON.stringify(s));
+    sessionStorage.setItem('gift_config_v2', JSON.stringify({ game: o.game || 'basket' }));
+    sessionStorage.removeItem('how_lang');
+  }
+
   var PRODUCTS = {
     'Merchant Term Loan': [
       { title: 'Activate Credit', steps: [
@@ -174,6 +199,93 @@
         ['Home', 'index.html', 'first'],
         ['Mekoya — Not eligible', 'mk-not-eligible.html', 'first', null, 0, null, 'mekoyaNotEligible'],
         ['Cash Sweep — Not eligible', 'cm-not-eligible.html', 'first', null, 0, null, 'cashSweepNotEligible'] ] }
+    ],
+    /* The whole rewards feature. rw(): the merchant's day for that screen. */
+    'Merchant Rewards': [
+      { title: 'Daily goal — sell and win', steps: [
+        ['Home — one sale to go', 'index.html', 'active', null, 0, BANNER, rw({ steps: 2, used: 1 })],
+        ['Transact', 'tr-menu.html', 'active', null, 0, null, rw({ steps: 2, used: 1 })],
+        ['Sell Airtime', 'tx.html?type=airtime', 'active', null, 0, null, rw({ steps: 2, used: 1 })],
+        ['Number and amount entered', 'tx.html?type=airtime', 'active', null, 0, SELL, rw({ steps: 2, used: 1 })],
+        ['Confirm', 'tx.html?type=airtime', 'active', null, 0, SELL.concat(['click:goBtn', 'wait:400']), rw({ steps: 2, used: 1 })],
+        ['Enter PIN', 'tx.html?type=airtime', 'active', null, 0, SELL_PIN, rw({ steps: 2, used: 1 })],
+        ['Airtime sold — goal reached', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:1600']), rw({ steps: 2, used: 1 })],
+        ['Gift box opens by itself', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:3300']), rw({ steps: 2, used: 1 })],
+        ['Box opening', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:3300', 'sel:.gift-big', 'play:1100']), rw({ steps: 2, used: 1 })],
+        ['Prize won', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:3300', 'sel:.gift-big', 'play:7000']), rw({ steps: 2, used: 1 })],
+        ['Airtime sold — prize shown', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:3300', 'sel:.gift-big', 'play:7000', 'sel:.gp-btn', 'play:600']), rw({ steps: 2, used: 1 })] ] },
+      { title: 'A sale moves the goal', only: true, steps: [
+        ['Airtime sold — next goal closer', 'tx.html?type=airtime', 'active', null, 0, SOLD.concat(['play:1600']), rw({ steps: 0, used: 1 })],
+        ['Goal reached — box saved for later', 'tx.html?type=airtime', 'active', null, 0, SOLD.concat(['play:3300', 'sel:.gift-x', 'play:600']), rw({ steps: 2, used: 1 })],
+        ['Customer payment received', 'index.html?sim=payment', 'active', null, 0, ['clock:', 'left:.promo-row', 'play:1900'], rw({ steps: 1, used: 1 })],
+        ['Home — all goals reached', 'index.html', 'active', null, 0, BANNER, rw({ steps: 9, used: 1 })] ] },
+      { title: 'Gift box — free every day', steps: [
+        ['Home — free box today', 'index.html', 'active', null, 0, BANNER, rw({})],
+        ['Gift box', 'index.html', 'active', null, 0, OPEN, rw({})],
+        ['Lid lets go', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:640']), rw({})],
+        ['Prize jumps out', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1200']), rw({})],
+        ['Prize won', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:7000']), rw({})],
+        ['Home — next goal', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:7000', 'sel:.gp-btn', 'play:900']), rw({})] ] },
+      { title: 'Gift box — Lucky and Mega', steps: [
+        ['Home — Lucky box ready', 'index.html', 'active', null, 0, BANNER, rw({ steps: 6, used: 1, boxes: ['rare'] })],
+        ['Lucky box', 'index.html', 'active', null, 0, OPEN, rw({ steps: 6, used: 1, boxes: ['rare'] })],
+        ['Lucky box open', 'index.html?gift=data', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1200']), rw({ steps: 6, used: 1, boxes: ['rare'] })],
+        ['Home — Mega box ready', 'index.html', 'active', null, 0, BANNER, rw({ steps: 9, used: 1, boxes: ['epic'] })],
+        ['Mega box', 'index.html', 'active', null, 0, OPEN, rw({ steps: 9, used: 1, boxes: ['epic'] })],
+        ['Mega box open', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1200']), rw({ steps: 9, used: 1, boxes: ['epic'] })],
+        ['Prize won — one more box waiting', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:7000']), rw({ steps: 9, used: 1, boxes: ['rare', 'epic'] })] ] },
+      { title: 'Spin wheel', steps: [
+        ['Home — free spin today', 'index.html', 'active', null, 0, BANNER, rw({ game: 'wheel' })],
+        ['Spin wheel', 'index.html', 'active', null, 0, OPEN, rw({ game: 'wheel' })],
+        ['Spinning', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1500']), rw({ game: 'wheel' })],
+        ['Wheel stops on the prize', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'until:.wh.won', 'play:640']), rw({ game: 'wheel' })],
+        ['Prize won', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'until:.gp', 'play:5300']), rw({ game: 'wheel' })],
+        ['Lucky spin', 'index.html', 'active', null, 0, OPEN, rw({ game: 'wheel', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Mega spin', 'index.html', 'active', null, 0, OPEN, rw({ game: 'wheel', steps: 9, used: 1, boxes: ['epic'] })],
+        ['Rewards — spins ready', 'rewards.html', 'active', null, 0, null, rw({ game: 'wheel', steps: 7, boxes: ['rare'], wins: 1 })] ] },
+      { title: 'Genna game', steps: [
+        ['Home — free Genna game today', 'index.html', 'active', null, 0, BANNER, rw({ game: 'genna' })],
+        ['Ready to hit', 'index.html', 'active', null, 0, OPEN, rw({ game: 'genna' })],
+        ['Stick pulled back', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:290']), rw({ game: 'genna' })],
+        ['Ball hit', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:700']), rw({ game: 'genna' })],
+        ['Ball comes to the screen', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1160']), rw({ game: 'genna' })],
+        ['Prize won', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'until:.gp', 'play:4000']), rw({ game: 'genna' })],
+        ['Lucky ball', 'index.html', 'active', null, 0, OPEN, rw({ game: 'genna', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Mega ball', 'index.html', 'active', null, 0, OPEN, rw({ game: 'genna', steps: 9, used: 1, boxes: ['epic'] })],
+        ['Rewards — balls ready', 'rewards.html', 'active', null, 0, null, rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })] ] },
+      { title: 'Every prize pop-up', only: true, steps: [['Airtime, small', 'air10'], ['Airtime, large', 'air25'], ['Data bundle', 'data'], ['Cashback, small', 'cash20'], ['Cashback, large', 'cash100'], ['Monday draw ticket', 'ticket'], ['Loyalty points', 'points'], ['Free next transaction', 'fee']].map(function (x) {
+        return [x[0], 'index.html?gift=' + x[1], 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:7000']), rw({})];
+      }) },
+      { title: 'Rewards page', steps: [
+        ['Home', 'index.html', 'active', null, 0, BANNER, rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['Rewards', 'rewards.html', 'active', null, 0, null, rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['Rewards — lower part', 'rewards.html', 'active', null, 0, ['down:.phone-scroll'], rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['All wins', 'rewards.html', 'active', null, 0, ['click:more', 'show:#list'], rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['A win — paid', 'rewards.html', 'active', null, 0, ['sel:[data-win]', 'wait:400'], rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['A win — in the draw', 'rewards.html', 'active', null, 0, ['sel:[data-win="WIN2"]', 'wait:400'], rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['How it works — English', 'rewards.html', 'active', null, 0, ['click:infoBtn', 'wait:400'], rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['How it works — Amharic', 'rewards.html', 'active', null, 0, ['click:infoBtn', 'click:hw-am', 'wait:400'], rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['Start of the day, no wins yet', 'rewards.html', 'active', null, 0, null, rw({})],
+        ['All goals reached', 'rewards.html', 'active', null, 0, null, rw({ steps: 9, used: 1, wins: 1 })] ] },
+      { title: 'Ways to Rewards', steps: [
+        ['Home — reward banner', 'index.html', 'active', null, 0, BANNER, rw({ steps: 1, used: 1 })],
+        ['Transact', 'tr-menu.html', 'active', null, 0, ['show:a[href^="rewards.html"]'], rw({ steps: 7, boxes: ['rare'] })],
+        ['Account', 'ac-menu.html', 'active', null, 0, ['show:a[href^="rewards.html"]'], rw({ steps: 7, boxes: ['rare'] })],
+        ['Rewards', 'rewards.html?from=account', 'active', null, 0, null, rw({ steps: 7, boxes: ['rare'], wins: 1 })] ] }
+    ],
+    /* Web pages: captured at laptop width, the full length of the page. */
+    'Rewards Portal': [
+      { title: 'Reward Games', only: true, web: 1366, steps: [
+        ['Prizes and Chances', '../reward-games.html#prizes', 'active', null, 1200, null, rw({ wins: 1 })],
+        ['Chances do not add up', '../reward-games.html#prizes', 'active', null, 1200, ['type:tr[data-id=air10] [data-k=chance]:30'], rw({ wins: 1 })],
+        ['Game and Goals', '../reward-games.html#rules', 'active', null, 1200, null, rw({ wins: 1 })],
+        ['Genna game chosen', '../reward-games.html#rules', 'active', null, 1200, ['sel:[name=game][value=genna]'], rw({ wins: 1 })],
+        ['Changes saved', '../reward-games.html#rules', 'active', null, 1200, ['sel:[name=game][value=genna]', 'click:save'], rw({ wins: 1 })],
+        ['What Counts', '../reward-games.html#counts', 'active', null, 1200, null, rw({ wins: 1 })],
+        ['Rewards Given', '../reward-games.html#given', 'active', null, 1200, null, rw({ wins: 1 })],
+        ['Rewards Given — cashback only', '../reward-games.html#given', 'active', null, 1200, ['sel:#kinds [data-k=cash]'], rw({ wins: 1 })],
+        ['Rewards Given — nothing found', '../reward-games.html#given', 'active', null, 1200, ['type:#gq:Zzz'], rw({ wins: 1 })],
+        ['Reset demo data', '../reward-games.html#given', 'active', null, 1200, ['sel:.sb-reset'], rw({ wins: 1 })] ] }
     ]
   };
 
@@ -196,6 +308,7 @@
     st.termLoanScopeAccepted = true;
     sessionStorage.setItem(CR.STATE_KEY, JSON.stringify(st));
     if (step[3]) sessionStorage.setItem('cr_req', JSON.stringify(step[3])); else sessionStorage.removeItem('cr_req');
+    setRewards(step[6] && step[6].rewards || {});
     if (step[6] === 'mekoyaNotEligible') {
       sessionStorage.setItem('mekoya_state_v1', JSON.stringify({ eligible: false, onboarded: false, active: false, outstanding: 0, graceUntil: '', dueDate: '' }));
     } else if (step[6] === 'cashSweepNotEligible') {
@@ -219,19 +332,81 @@
     $('list').querySelectorAll('button').forEach(function (b) { b.onclick = function () { if (!busy) preview(+b.dataset.i); }; });
   }
   function mark(i) { $('list').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); }); }
+  /* ---------- the page's own clock ----------
+     'clock:' stops time in the page; 'play:ms' then moves it on in even steps:
+     timers, drawn frames and CSS animations together. */
+  function clock(win) {
+    var N = { now: win.performance.now, raf: win.requestAnimationFrame, st: win.setTimeout, rnd: win.Math.random };
+    var t = win.performance.now(), frames = [], timers = [], seed = 7, k = win.__clk = {};
+    win.performance.now = function () { return t; };
+    win.requestAnimationFrame = function (f) { frames.push(f); return 0; };
+    win.setTimeout = function (f, ms) { timers.push({ at: t + (+ms || 0), f: f }); return 0; };
+    win.Math.random = function () { seed = seed * 48271 % 2147483647; return seed / 2147483647; };
+    function css(ms) { win.document.getAnimations().forEach(function (a) { if (a.playState !== 'paused') a.pause(); a.currentTime = (+a.currentTime || 0) + ms; }); }
+    css(0);
+    k.play = function (ms) {
+      for (var end = t + ms; t < end - .5;) {
+        t += 16;
+        timers.filter(function (x) { return x.at <= t; }).sort(function (a, b) { return a.at - b.at; }).forEach(function (x) { timers.splice(timers.indexOf(x), 1); x.f.call(win); });
+        frames.splice(0).forEach(function (f) { f.call(win, t); });
+        css(16);
+      }
+    };
+    /* the real clock again for the capture; what was moving stays where it is */
+    k.off = function () { win.performance.now = N.now; win.requestAnimationFrame = N.raf; win.setTimeout = N.st; win.Math.random = N.rnd; };
+  }
+  /* Hold every animation where it is now, as plain styles, so both formats draw
+     the same moment. */
+  function freeze(win) {
+    var doc = win.document, list = doc.getAnimations(), held = [];
+    if (win.__clk) win.__clk.off();
+    list.forEach(function (a) {
+      var e = a.effect, el = e && e.target;
+      if (!el) return;
+      if (!win.__clk && e.getTiming().iterations !== Infinity) a.finish();
+      if (e.pseudoElement) return;
+      try { a.commitStyles(); held.push(el); } catch (x) {}
+    });
+    held.forEach(function (el) { el.style.setProperty('animation', 'none', 'important'); el.style.setProperty('transition', 'none', 'important'); });
+    list.forEach(function (a) { try { if (!a.effect.pseudoElement) a.cancel(); } catch (x) {} });
+    /* a game covers the whole page: leave the page under it out of the design */
+    var ov = doc.querySelector('.gift-ov');
+    if (ov && !ov.classList.contains('reveal')) [].forEach.call(ov.parentNode.children, function (c) { if (c !== ov && !/SCRIPT|STYLE/.test(c.tagName)) c.style.setProperty('visibility', 'hidden', 'important'); });
+    /* a browser dialog and its dimmed backdrop, as ordinary layers */
+    var dlg = doc.querySelector('dialog[open]');
+    if (dlg) {
+      dlg.close(); dlg.setAttribute('open', '');
+      dlg.style.cssText += ';position:fixed;inset:0;height:fit-content;z-index:100000';
+      var dim = doc.createElement('div'); dim.className = 'backdrop'; dim.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.5)';
+      dlg.parentNode.insertBefore(dim, dlg); doc.documentElement.style.overflow = 'hidden';
+    }
+  }
+  /* Web flows: a laptop-wide frame, shrunk to fit beside the list. */
+  function size(w, h) {
+    var web = w > 390, k = web ? Math.min(1, Math.max(.35, (innerWidth - 430) / w)) : 1;
+    frame.style.cssText = web ? 'width:' + w + 'px;height:' + h + 'px;border-radius:0;transform-origin:0 0;transform:scale(' + k + ');margin:0 ' + (w * k - w) + 'px ' + (h * k - h) + 'px 0' : '';
+    $('check').style.cssText = frame.style.cssText;
+  }
   function load(step) {
-    return new Promise(function (res) {
+    return new Promise(function (res, rej) {
       prepare(step);
+      var web = (flows().filter(function (f) { return f.steps.indexOf(step) > -1; })[0] || {}).web;
+      size(web || 390, 860);
       frame.onload = function () {
+        /* the Genna canvas is remembered as shapes, for the design format */
+        ensureCapture(frame.contentWindow).then(function () { frame.contentWindow.FigmaCapture.record(frame.contentWindow); }).catch(function () {});
         setTimeout(function () {
           act(step[5] || []).then(function () {
             /* Snap sheets and transitions to their end state before capturing. */
-            try { frame.contentDocument.getAnimations().forEach(function (an) { if (an.effect && an.effect.getTiming().iterations !== Infinity) an.finish(); }); } catch (e) {}
+            try { freeze(frame.contentWindow); } catch (e) {}
+            var d = frame.contentDocument;
+            if (web && !d.querySelector('.backdrop')) size(web, Math.max(860, d.documentElement.scrollHeight));
             setTimeout(res, 60);
-          });
+          }).catch(rej);
         }, step[4] || 900);
       };
-      frame.src = step[1] + (step[1].indexOf('?') < 0 ? '?' : '&') + 'export=' + Date.now();
+      var u = step[1].split('#');
+      frame.src = u[0] + (u[0].indexOf('?') < 0 ? '?' : '&') + 'export=' + Date.now() + (u[1] ? '#' + u[1] : '');
     });
   }
   /* Steps like the PIN sheet: tick consent, tap the button, wait for the sheet. */
@@ -248,7 +423,13 @@
           ['input', 'change'].forEach(function (t) { ve.dispatchEvent(new Event(t, { bubbles: true })); });
           if (ve.oninput) ve.oninput(); if (ve.onchange) ve.onchange();
         }
-        if (k === 'sel') { var s2 = doc.querySelector(v); if (s2) s2.click(); }
+        if (k === 'sel') { var s2 = doc.querySelector(v); if (!s2) throw new Error('Not on the page: ' + v); s2.click(); }
+        if (k === 'clock') clock(frame.contentWindow);
+        if (k === 'play') frame.contentWindow.__clk.play(+v);
+        if (k === 'until') { for (var n = 0; n < 200 && !doc.querySelector(v); n++) frame.contentWindow.__clk.play(48); if (n > 199) throw new Error('Never shown: ' + v); }
+        if (k === 'left' || k === 'down') { var sc = doc.querySelector(v); sc.style.scrollSnapType = 'none'; if (k === 'left') sc.scrollLeft = 9999; else sc.scrollTop = 9999; }
+        if (k === 'show') doc.querySelector(v).scrollIntoView({ block: 'center' });
+        if (k === 'type') { var ty = doc.querySelector(v.slice(0, v.lastIndexOf(':'))); ty.value = v.slice(v.lastIndexOf(':') + 1); ty.dispatchEvent(new Event('input', { bubbles: true })); }
         if (k === 'file') {
           var fi = doc.getElementById(v.split(':')[0]), dt = new frame.contentWindow.DataTransfer();
           dt.items.add(new frame.contentWindow.File([new Uint8Array(1887436)], v.split(':')[1], { type: 'application/pdf' }));
@@ -259,7 +440,7 @@
       });
     }, Promise.resolve());
   }
-  function preview(i) { $('check').hidden = true; mark(i); load(flows()[flowIdx].steps[i]); }
+  function preview(i) { $('check').hidden = true; mark(i); load(flows()[flowIdx].steps[i]).catch(function (e) { $('status').textContent = 'Preview failed: ' + e.message; }); }
   $('product').onchange = function () { product = this.value; flowIdx = 0; renderFlows(); preview(0); };
   $('flow').onchange = function () { flowIdx = +this.value; renderSteps(); preview(0); };
 
@@ -270,6 +451,23 @@
       var s = win.document.createElement('script'); s.src = LIB; s.onload = res; s.onerror = function () { rej(new Error('Could not load html-to-image')); };
       win.document.head.appendChild(s);
     });
+  }
+  /* The portal's Google font as text to put in the picture, fetched once.
+     (html-to-image's own version skips every second font file.) */
+  var webFont = null;
+  function webFonts(doc) {
+    if (webFont) return webFont;
+    var link = doc.querySelector('link[rel=stylesheet][href*="fonts.googleapis"]');
+    if (!link) return Promise.resolve('');
+    return (webFont = fetch(link.href).then(function (r) { return r.text(); }).then(function (css) {
+      var latin = (css.match(/@font-face\s*{[^}]*}/g) || []).filter(function (f) { return /U\+0000-00FF/i.test(f); });
+      return Promise.all(latin.map(function (f) {
+        var u = /url\(([^)]+)\)/.exec(f)[1];
+        return fetch(u).then(function (r) { return r.blob(); }).then(function (b) {
+          return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(f.replace(u, fr.result)); }; fr.readAsDataURL(b); });
+        });
+      }));
+    }).then(function (x) { return x.join('\n'); }).catch(function (e) { webFont = null; throw e; }));
   }
   function capture() {
     var win = frame.contentWindow, doc = win.document;
@@ -293,16 +491,37 @@
         el.style.display = 'none'; el.parentNode.insertBefore(d, el);
         undo.push(function () { d.remove(); el.style.display = ''; });
       });
-      var body = doc.body;
-      return win.htmlToImage.toBlob(body, { width: 390, height: 844, pixelRatio: 2, cacheBust: true,
-        style: { margin: '0', boxShadow: 'none', transform: 'none', borderRadius: '0' } });
+      /* it also forgets how far a list was scrolled: move the content instead */
+      [].slice.call(doc.querySelectorAll('body *')).forEach(function (el) {
+        var x = el.scrollLeft, y = el.scrollTop; if (!x && !y) return;
+        var kept = [].filter.call(el.children, function (c) { return !/sticky|fixed/.test(win.getComputedStyle(c).position); }).map(function (c) { var o = c.style.transform, t = win.getComputedStyle(c).transform; c.style.transform = 'translate(' + -x + 'px,' + -y + 'px)' + (t === 'none' ? '' : ' ' + t); return [c, o]; });
+        el.scrollLeft = el.scrollTop = 0;
+        undo.push(function () { kept.forEach(function (q) { q[0].style.transform = q[1]; }); el.scrollLeft = x; el.scrollTop = y; });
+      });
+      var body = doc.body, web = win.innerWidth > 400 && { w: body.clientWidth, h: win.innerHeight };
+      var opt = { width: web ? web.w : 390, height: web ? web.h : 844, pixelRatio: 2, cacheBust: true,
+        style: { margin: '0', boxShadow: 'none', transform: 'none', borderRadius: '0' } };
+      if (!web) return win.htmlToImage.toBlob(body, opt);
+      return webFonts(doc).then(function (css) {
+        opt.fontEmbedCSS = css; return win.htmlToImage.toSvg(body, opt);
+      }).then(function (url) {
+        /* a picture's own fonts are ready a moment after the picture: draw it, wait, draw it again */
+        return new Promise(function (ok, no) {
+          var im = new Image(), c = document.createElement('canvas'), g = c.getContext('2d');
+          c.width = web.w * 2; c.height = web.h * 2;
+          function put() { g.clearRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); }
+          im.onload = function () { put(); setTimeout(function () { put(); c.toBlob(ok); }, 400); };
+          im.onerror = function () { no(new Error('Could not draw the page')); };
+          im.src = url;
+        });
+      });
     }).then(function (b) { undo.forEach(function (f) { f(); }); return b; }, function (e) { undo.forEach(function (f) { f(); }); throw e; });
   }
   /* Design format: the layer tree of the screen plus its icons and images. */
   function ensureCapture(win) {
     if (win.FigmaCapture) return Promise.resolve();
     return new Promise(function (res, rej) {
-      var s = win.document.createElement('script'); s.src = 'figma-capture.js?v=11'; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
+      var s = win.document.createElement('script'); s.src = new URL('figma-capture.js?v=13', location.href).href; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
       win.document.head.appendChild(s);
     });
   }
@@ -344,7 +563,7 @@
             zip.file(base + '.json', JSON.stringify(out.tree));
             entry.steps.push({ label: s[0], design: base + '.json', assets: Object.keys(out.assets), w: out.w, h: out.h });
           } else {
-            zip.file(base + '.png', out); entry.steps.push({ label: s[0], file: base + '.png' });
+            zip.file(base + '.png', out); entry.steps.push({ label: s[0], file: base + '.png', w: f.web || 390, h: f.web ? frame.contentWindow.innerHeight : 844 });
           }
           n++; $('bar').style.width = Math.round(n / total * 100) + '%'; renderSteps(si + 1); mark(si);
         });
@@ -371,6 +590,7 @@
   var from = new URLSearchParams(location.search).get('from'), startStep = 0;
   if (from) Object.keys(PRODUCTS).some(function (p) {
     return PRODUCTS[p].some(function (f, fi) {
+      if (from === 'rewards.html' && f.title !== 'Rewards page') return false;
       var si = f.steps.findIndex(function (s) { return s[1].split('?')[0] === from; });
       if (si < 0) return false;
       product = p; flowIdx = fi; startStep = si; $('product').value = p; return true;
@@ -394,7 +614,7 @@
       b.textContent = 'Check design of this screen';
     }).catch(function (e) { b.textContent = 'Check failed: ' + e.message; }).then(function () { b.disabled = false; });
   };
-  window.__flowExport = { captureDesign: captureDesign, capture: capture, load: load, flows: flows };   /* for checking in the console */
+  window.__flowExport = { captureDesign: captureDesign, capture: capture, load: load, flows: flows, all: PRODUCTS, pick: function (p) { product = p; } };   /* for checking in the console */
   renderFlows(); preview(startStep);
 })();
 </script>

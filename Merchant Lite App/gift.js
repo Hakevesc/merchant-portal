@@ -19,6 +19,9 @@
    ========================================================================== */
 var GIFT = (function () {
   var KEY = 'gift_state_v2', CKEY = 'gift_config_v2', Q = new URLSearchParams(location.search);
+  /* localStorage, so the portal (another tab) sees the same rewards. The Flow
+     Export page has its own copy, so exporting never touches the real one. */
+  var DB = Q.get('export') ? sessionStorage : localStorage;
 
   /* chance: percent for the Gift, Lucky and Mega level; each column adds up to
      100. These are the defaults: the portal's Reward Games page changes them.
@@ -56,9 +59,9 @@ var GIFT = (function () {
     return c;
   }
   function config() {
-    try { return Object.assign(defaults(), JSON.parse(localStorage.getItem(CKEY) || '{}')); } catch (e) { return defaults(); }
+    try { return Object.assign(defaults(), JSON.parse(DB.getItem(CKEY) || '{}')); } catch (e) { return defaults(); }
   }
-  function saveConfig(c) { try { localStorage.setItem(CKEY, JSON.stringify(c)); } catch (e) {} }
+  function saveConfig(c) { try { DB.setItem(CKEY, JSON.stringify(c)); } catch (e) {} }
   var CFG = config();
   /* the three games, and how each one is spoken about */
   var WORD = {
@@ -80,15 +83,14 @@ var GIFT = (function () {
   function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function load() {
     var s = null;
-    try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    try { s = JSON.parse(DB.getItem(KEY) || 'null'); } catch (e) {}
     if (!s) s = { day: today(), steps: 0, boxes: [], played: {}, history: [], seen: {}, shown: {} };
     if (s.day !== today()) { s.day = today(); s.steps = 0; }
     return s;
   }
-  /* localStorage, so the portal (another tab) sees the same rewards */
-  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function save(s) { try { DB.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
   var demo = Q.get('gift');
-  if (demo === 'reset') { try { localStorage.removeItem(KEY); } catch (e) {} demo = null; }
+  if (demo === 'reset') { try { DB.removeItem(KEY); } catch (e) {} demo = null; }
 
   function stepsFor(from) {
     var x = SOURCES.filter(function (q) { return q.from.indexOf(from) > -1; })[0];
@@ -1119,7 +1121,7 @@ var GIFT = (function () {
     PRIZES: PRIZES, SOURCES: SOURCES, LEVEL: LEVEL, GOALS: GOALS, SIZE: SIZE, CFG: CFG, config: config, defaults: defaults, saveConfig: saveConfig,
     prize: prize, art: prizeArt, icon: function (kind) { return ICO[kind]; }, mini: function (t) { css(); return mini(t); }, playName: playName, game: gameNow,
     box: function (tier) { css(); return box2d(tier); }, wheel: function (tier) { css(); return wheel(tier); }, rig: boxRig,
-    history: function () { return load().history; }, status: status, samples: samples, clear: function () { try { localStorage.removeItem(KEY); } catch (e) {} },
+    history: function () { return load().history; }, status: status, samples: samples, DB: DB, clear: function () { try { DB.removeItem(KEY); } catch (e) {} },
     word: word, show: function (tier, game) { css(); game = game || gameNow(); return game === 'wheel' ? wheel(tier) : game === 'genna' ? gennaArt(tier) : box2d(tier); },
     line: line, waiting: waiting, freeReady: freeReady, claimFree: claimFree
   };

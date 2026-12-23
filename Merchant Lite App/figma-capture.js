@@ -169,14 +169,42 @@
       for (var x = x0; x < (rx ? w : x0 + 1); x += b.w)
         ctx.drawImage(im, x * SCALE, y * SCALE, b.w * SCALE, b.h * SCALE);
   }
-  function rasterUrlLayer(url, w, h, size, pos, repeat) {
+  function rasterUrlLayer(url, w, h, size, pos, repeat, mask) {
     return loadImg(url).then(function (im) {
       if (!im) return null;
       var c = document.createElement('canvas');
       c.width = Math.max(1, Math.min(4000, Math.round(w * SCALE))); c.height = Math.max(1, Math.min(4000, Math.round(h * SCALE)));
-      try { drawLayer(c.getContext('2d'), im, w, h, size, pos, repeat); } catch (e) { return null; }
+      try { drawLayer(c.getContext('2d'), im, w, h, size, pos, repeat); if (mask && /^linear-gradient/.test(mask)) fade(c.getContext('2d'), mask, w, h); } catch (e) { return null; }
       return canvasBytes(c).then(function (b) { return b ? addPng(b) : null; });
     });
+  }
+  /* A conic gradient has no exact Figma twin at every angle: draw it. */
+  function rasterConic(layer, w, h) {
+    var m = /^conic-gradient\((.*)\)$/.exec(layer);
+    if (!m) return null;
+    var parts = splitTop(m[1]), from = 0, c = document.createElement('canvas');
+    if (/^from |^at /.test(parts[0])) { var fm = /from ([\d.-]+)deg/.exec(parts.shift()); if (fm) from = +fm[1]; }
+    var stops = [];
+    parts.forEach(function (p) {
+      var cm = /^(rgba?\([^)]*\)|#[0-9a-f]+|[a-z]+)\s*(.*)$/i.exec(p); if (!cm) return;
+      var at = cm[2].split(/\s+/).filter(Boolean).map(function (v) { return /%$/.test(v) ? parseFloat(v) / 100 : parseFloat(v) / 360; });
+      (at.length ? at : [null]).forEach(function (a) { stops.push([a, cm[1]]); });
+    });
+    stops.forEach(function (s, i) { if (s[0] == null) s[0] = i / Math.max(1, stops.length - 1); });
+    c.width = Math.max(1, Math.min(2000, Math.round(w * SCALE))); c.height = Math.max(1, Math.min(2000, Math.round(h * SCALE)));
+    var ctx = c.getContext('2d'), g = ctx.createConicGradient((from - 90) * Math.PI / 180, c.width / 2, c.height / 2);
+    stops.forEach(function (s) { g.addColorStop(Math.max(0, Math.min(1, s[0])), s[1]); });
+    ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+    return canvasBytes(c).then(function (b) { return b ? addPng(b) : null; });
+  }
+  /* mask-image: linear-gradient(...) fades a picture out: fade the pixels. */
+  function fade(ctx, layer, w, h) {
+    var g = linearGradient(layer, 1000, 1000 * h / w), m = /([\d.-]+)deg/.exec(layer), a = (m ? +m[1] : 180) * Math.PI / 180;
+    if (!g) return;
+    var dx = Math.sin(a), dy = -Math.cos(a), L = Math.abs(w * dx) + Math.abs(h * dy), S = SCALE;
+    var lg = ctx.createLinearGradient((w / 2 - dx * L / 2) * S, (h / 2 - dy * L / 2) * S, (w / 2 + dx * L / 2) * S, (h / 2 + dy * L / 2) * S);
+    g.stops.forEach(function (s) { lg.addColorStop(s.position, 'rgba(0,0,0,' + s.color.a + ')'); });
+    ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = lg; ctx.fillRect(0, 0, w * S, h * S);
   }
   /* A CSS mask icon: the mask shape painted in the element's background. */
   function rasterMask(url, w, h, st) {
@@ -197,11 +225,35 @@
   var SVG_PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'stroke-dashoffset',
     'stroke-miterlimit', 'opacity', 'fill-opacity', 'stroke-opacity', 'fill-rule', 'clip-rule', 'stop-color', 'stop-opacity',
     'font-size', 'font-weight', 'font-family', 'text-anchor', 'dominant-baseline'];
+  /* Numbers an SVG attribute can hold, for a matrix. */
+  function mat(m) { return 'matrix(' + [m.a, m.b, m.c, m.d, m.e, m.f].map(function (v) { return +v.toFixed(5); }).join(',') + ')'; }
+  function moved(cs) { return cs.transform !== 'none' || (cs.scale || 'none') !== 'none' || (cs.rotate || 'none') !== 'none' || (cs.translate || 'none') !== 'none'; }
+  /* Words inside a drawing (the wheel's labels, "ETB" on a coin) become real
+     text layers, turned the same way, so no font has to survive the SVG import. */
+  function svgWords(svg) {
+    return [].slice.call(svg.querySelectorAll('text')).map(function (el) {
+      var cs = getComputedStyle(el), chars = el.textContent.trim(), m = el.getScreenCTM(), b;
+      if (!chars || cs.display === 'none' || cs.visibility === 'hidden' || !m) return null;
+      try { b = el.getBBox(); } catch (e) { return null; }
+      if (!b.width) return null;
+      var k = Math.hypot(m.a, m.b), cx = b.x + b.width / 2, cy = b.y + b.height / 2, w = b.width * k, h = b.height * k;
+      var X = m.a * cx + m.c * cy + m.e - rootRect.left, Y = m.b * cx + m.d * cy + m.f - rootRect.top;
+      var st = { font: fontOf(cs), size: px(cs.fontSize) * k, color: color(cs.fill) || { r: 0, g: 0, b: 0, a: 1 }, ls: 0, u: false, s: false };
+      return { t: 'T', n: chars.slice(0, 40), x: X - w / 2, y: Y - h / 2, w: w, h: h, chars: chars, runs: scripts([{ start: 0, end: chars.length, style: st }], chars), lh: h, align: 'center', multi: false, rot: Math.atan2(m.b, m.a) * 180 / Math.PI };
+    }).filter(Boolean);
+  }
   function svgText(svg, w, h) {
     var clone = svg.cloneNode(true);
     var src = [svg].concat([].slice.call(svg.querySelectorAll('*'))), dst = [clone].concat([].slice.call(clone.querySelectorAll('*')));
     for (var i = 0; i < src.length; i++) {
-      var cs = getComputedStyle(src[i]), d = dst[i];
+      var cs = getComputedStyle(src[i]), d = dst[i], tn0 = src[i].tagName.toLowerCase();
+      if (tn0 === 'text') { d.setAttribute('data-drop', '1'); continue; }
+      /* CSS transforms (a spinning disc, a swinging lid) go onto the shape itself;
+         a nested <svg> becomes a plain group. */
+      if (i && !src[i].closest('defs,clipPath,mask') && (moved(cs) || tn0 === 'svg')) {
+        var pm = src[i].parentNode.getScreenCTM && src[i].parentNode.getScreenCTM(), em = src[i].getScreenCTM();
+        if (pm && em && pm.a * pm.d - pm.b * pm.c) d.setAttribute('transform', mat(pm.inverse().multiply(em)));
+      }
       if (cs.display === 'none' || cs.visibility === 'hidden') { d.setAttribute('display', 'none'); continue; }
       SVG_PROPS.forEach(function (p) {
         var v = cs.getPropertyValue(p);
@@ -227,6 +279,13 @@
         }
       }
     }
+    [].slice.call(clone.querySelectorAll('[data-drop]')).forEach(function (e) { e.remove(); });
+    [].slice.call(clone.querySelectorAll('svg')).reverse().forEach(function (e) {
+      var g0 = clone.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
+      [].slice.call(e.attributes).forEach(function (a) { if (!/^(x|y|width|height|viewBox|xmlns|preserveAspectRatio)$/.test(a.name)) g0.setAttribute(a.name, a.value); });
+      while (e.firstChild) g0.appendChild(e.firstChild);
+      e.parentNode.replaceChild(g0, e);
+    });
     if (!clone.getAttribute('viewBox')) {
       var bw = px(svg.getAttribute('width')) || w, bh = px(svg.getAttribute('height')) || h;
       clone.setAttribute('viewBox', '0 0 ' + bw + ' ' + bh);
@@ -313,10 +372,101 @@
     if (!w.some(Boolean)) return null;
     var side = ['Top', 'Right', 'Bottom', 'Left'][w.findIndex(Boolean)];
     var c = color(st['border' + side + 'Color']);
-    return c ? { color: c, w: w } : null;
+    return c ? { color: c, w: w, dash: st['border' + side + 'Style'] === 'dashed' } : null;
+  }
+
+  /* ---------- canvas -> vectors ----------
+     A canvas made while record() is on remembers what was drawn since it was
+     last cleared, so the Genna stick and ball reach Figma as shapes. */
+  function record(win) {
+    var P = win.HTMLCanvasElement.prototype, native = P.getContext;
+    if (P.__rec) return; P.__rec = 1;
+    P.getContext = function (kind) {
+      var ctx = native.apply(this, arguments);
+      if (kind !== '2d' || !ctx) return ctx;
+      if (this.__ctx) return this.__ctx;
+      var cv = this, log = [], last = null;
+      cv.__log = function () { return log; };
+      return (cv.__ctx = new win.Proxy(ctx, {
+        get: function (t, k) {
+          var v = t[k];
+          if (typeof v !== 'function') return v;
+          return function () {
+            var a = [].slice.call(arguments);
+            if (k === 'setTransform') last = a;
+            if (k === 'clearRect') log = last ? [['setTransform', last]] : []; else log.push([k, a]);
+            return v.apply(t, a);
+          };
+        },
+        set: function (t, k, v) { log.push(['=', k, v]); t[k] = v; return true; }
+      }));
+    };
+  }
+  function canvasSvg(cv, w, h) {
+    if (!cv.__log || !cv.__log().length) return null;
+    var S = { m: new DOMMatrix(), clip: '', fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, lineCap: 'butt', lineJoin: 'miter', globalAlpha: 1 }, stack = [], d = '', pt = null, out = '', defs = '', nc = 0, bad = false;
+    function n(v) { return +(+v).toFixed(2); }
+    function paint(prop, v) {
+      var c = color(v); if (!c) return prop + '="none"';
+      var a = c.a * S.globalAlpha;
+      return prop + '="#' + [c.r, c.g, c.b].map(function (x) { return ('0' + Math.round(x * 255).toString(16)).slice(-2); }).join('') + '"' + (a < 1 ? ' ' + prop + '-opacity="' + a.toFixed(3) + '"' : '');
+    }
+    function add(path, attrs) {
+      if (!path) return;
+      var e = '<path d="' + path + '" transform="' + mat(S.m) + '" ' + attrs + '/>';
+      out += S.clip ? '<g clip-path="url(#' + S.clip + ')">' + e + '</g>' : e;
+    }
+    function arc(x, y, rx, ry, rot, a0, a1, ccw) {
+      var T = 2 * Math.PI, sw = a1 - a0, c = Math.cos(rot || 0), s = Math.sin(rot || 0);
+      if (!ccw && sw >= T || ccw && -sw >= T) sw = ccw ? -T : T; else { sw = sw % T; if (!ccw && sw < 0) sw += T; if (ccw && sw > 0) sw -= T; }
+      if (Math.abs(Math.abs(sw) - T) < .01) sw = sw < 0 ? -T : T;
+      function p(a) { var u = Math.cos(a) * rx, v = Math.sin(a) * ry; return n(x + u * c - v * s) + ' ' + n(y + u * s + v * c); }
+      d += (d && !/Z$/.test(d) ? 'L' : 'M') + p(a0);
+      for (var i = 1, k = Math.ceil(Math.abs(sw) / (Math.PI / 2) - .001); i <= k; i++) d += 'A' + n(rx) + ' ' + n(ry) + ' ' + n((rot || 0) * 180 / Math.PI) + ' 0 ' + (sw > 0 ? 1 : 0) + ' ' + p(a0 + sw * i / k);
+    }
+    cv.__log().forEach(function (o) {
+      var k = o[0], a = o[1];
+      if (k === '=') { S[a] = o[2]; return; }
+      if (k === 'save') stack.push(Object.assign({}, S));
+      else if (k === 'restore') { if (stack.length) S = stack.pop(); }
+      else if (k === 'setTransform') S.m = new DOMMatrix(a);
+      else if (k === 'translate') S.m = S.m.translate(a[0], a[1]);
+      else if (k === 'rotate') S.m = S.m.rotate(a[0] * 180 / Math.PI);
+      else if (k === 'scale') S.m = S.m.scale(a[0], a[1]);
+      else if (k === 'beginPath') d = '';
+      else if (k === 'moveTo') d += 'M' + a.map(n).join(' ');
+      else if (k === 'lineTo') d += (d ? 'L' : 'M') + a.map(n).join(' ');
+      else if (k === 'bezierCurveTo') d += 'C' + a.map(n).join(' ');
+      else if (k === 'quadraticCurveTo') d += 'Q' + a.map(n).join(' ');
+      else if (k === 'closePath') d += 'Z';
+      else if (k === 'arc') arc(a[0], a[1], a[2], a[2], 0, a[3], a[4], a[5]);
+      else if (k === 'ellipse') arc(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
+      else if (k === 'fill') add(d, paint('fill', S.fillStyle) + (a[0] === 'evenodd' ? ' fill-rule="evenodd"' : ''));
+      else if (k === 'stroke') add(d, 'fill="none" ' + paint('stroke', S.strokeStyle) + ' stroke-width="' + n(S.lineWidth) + '" stroke-linecap="' + S.lineCap + '" stroke-linejoin="' + S.lineJoin + '"');
+      else if (k === 'fillRect') add('M' + n(a[0]) + ' ' + n(a[1]) + 'h' + n(a[2]) + 'v' + n(a[3]) + 'h' + n(-a[2]) + 'Z', paint('fill', S.fillStyle));
+      else if (k === 'clip') { var id = 'cv' + (++nc); defs += '<clipPath id="' + id + '"><path d="' + d + '" transform="' + mat(S.m) + '"/></clipPath>'; S.clip = id; }
+      else bad = true;   /* drawn some other way: keep the picture */
+    });
+    if (bad || !out) return null;
+    out = out.replace(/<\/g><g clip-path="url\(#(cv\d+)\)">/g, function (m, id, at, all) { var open = all.lastIndexOf('<g clip-path', at); return all.substr(open, 60).indexOf('#' + id + ')') > -1 ? '' : m; });
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + cv.width + ' ' + cv.height + '">' + (defs ? '<defs>' + defs + '</defs>' : '') + out + '</svg>';
   }
 
   /* ---------- text ---------- */
+  /* Amharic is not in the app's font: give those letters a font that has them. */
+  var ETH = /[\u1200-\u139f\u2d80-\u2ddf\uab00-\uab2f]/;
+  function scripts(runs, chars) {
+    var out = [];
+    runs.forEach(function (r) {
+      for (var i = r.start; i < r.end;) {
+        var eth = ETH.test(chars[i]), j = i + 1;
+        while (j < r.end && (ETH.test(chars[j]) === eth || !/[A-Za-z0-9]/.test(chars[j]) && !ETH.test(chars[j]) && eth && j + 1 < r.end && ETH.test(chars[j + 1]))) j++;
+        out.push({ start: i, end: j, style: eth ? Object.assign({}, r.style, { font: Object.assign({}, r.style.font, { family: 'Noto Sans Ethiopic' }) }) : r.style });
+        i = j;
+      }
+    });
+    return out;
+  }
   var INLINE = /^(inline|contents)$/;
   function isIconFont(st, text) { return /tabler|icon|material|fontawesome|lucide/i.test(st.fontFamily) || /[-]/.test(text); }
   function collapse(t, st) {
@@ -453,7 +603,7 @@
     }
     var runs = [], pos = 0;
     segs.forEach(function (s) { runs.push({ start: pos, end: pos + s.text.length, style: s.style }); pos += s.text.length; });
-    return { t: 'T', n: chars.slice(0, 40), x: x, y: r.top - rootRect.top, w: Math.max(1, w), h: r.height, chars: chars, runs: runs,
+    return { t: 'T', n: chars.slice(0, 40), x: x, y: r.top - rootRect.top, w: Math.max(1, w), h: r.height, chars: chars, runs: scripts(runs, chars),
              lh: lh, align: align === 'justify' ? 'left' : align, multi: multi, baked: baked, o: px(st.opacity || 1) };
   }
 
@@ -497,8 +647,10 @@
       layers.forEach(function (layer, i) {
         var g = linearGradient(layer, w, h) || radialGradient(layer, w, h);
         if (g) { paints[i] = g; return; }
+        var cg = rasterConic(layer, w, h);
+        if (cg) { jobs.push(cg.then(function (id) { if (id) paints[i] = { type: 'IMAGE', asset: id }; })); return; }
         var u = urlOf(layer);
-        if (u) jobs.push(rasterUrlLayer(u, w, h, sizes[i % sizes.length], poss[i % poss.length], reps[i % reps.length]).then(function (id) {
+        if (u) jobs.push(rasterUrlLayer(u, w, h, sizes[i % sizes.length], poss[i % poss.length], reps[i % reps.length], mask).then(function (id) {
           if (id) paints[i] = { type: 'IMAGE', asset: id };
         }));
       });
@@ -517,6 +669,12 @@
     var span = document.createElement('span');
     for (var i = 0; i < ps.length; i++) { var p = ps[i]; try { span.style.setProperty(p, ps.getPropertyValue(p)); } catch (e) {} }
     span.style.setProperty('content', 'normal');
+    var cn = /^counter\(([\w-]+)/.exec(content);
+    if (cn) {   /* list numbers: count the items up to this one */
+      var num = 0;
+      for (var sib = el; sib; sib = sib.previousElementSibling) if (getComputedStyle(sib).counterIncrement.indexOf(cn[1] + ' ') === 0) num += parseInt(getComputedStyle(sib).counterIncrement.split(' ')[1], 10) || 1;
+      content = '"' + num + '"';
+    }
     var txt = /^["'](.*)["']$/.exec(content);
     var u = urlOf(content);
     if (txt) span.textContent = txt[1].replace(/\\([0-9a-f]{1,6})\s?/gi, function (m, h) { return String.fromCodePoint(parseInt(h, 16)); });
@@ -571,9 +729,18 @@
     function tagZ(list) { list.forEach(function (n) { if (n.z == null) n.z = z; }); return list; }
 
     if (tag === 'svg') {
-      var sn = { t: 'S', n: el.getAttribute('aria-label') || 'icon', x: r.left - rootRect.left, y: r.top - rootRect.top, w: r.width, h: r.height, asset: addSvg(svgText(el, r.width, r.height)) };
+      /* a turned drawing measures bigger than it is: use its own size, same centre */
+      var sw = r.width, sh = r.height, tf = /^matrix\(([^)]+)\)/.exec(st.transform), lw = px(st.width), lh0 = px(st.height);
+      if (tf && lw && lh0) {
+        var tv = tf[1].split(',').map(Number), ta = Math.atan2(tv[1], tv[0]);
+        if (Math.abs(ta) > .001) { var ks = r.width / (lw * Math.abs(Math.cos(ta)) + lh0 * Math.abs(Math.sin(ta))); sw = lw * ks; sh = lh0 * ks; }
+      }
+      var sn = { t: 'S', n: el.getAttribute('aria-label') || nameOf(el).replace(/^svg$/, 'icon'), x: r.left + (r.width - sw) / 2 - rootRect.left, y: r.top + (r.height - sh) / 2 - rootRect.top, w: sw, h: sh, asset: addSvg(svgText(el, sw, sh)) };
+      if (st.overflow === 'visible') sn.open = true;
       var so = parseFloat(st.opacity); if (so < 1) sn.o = so;
-      return Promise.resolve(tagZ([sn]));
+      /* an icon can sit on its own coloured disc */
+      var disc = color(st.backgroundColor);
+      return Promise.resolve(tagZ((disc ? [{ t: 'F', n: 'disc', x: sn.x, y: sn.y, w: sw, h: sh, fills: [{ type: 'SOLID', color: disc }], r: radii(st, sw, sh), c: [] }] : []).concat([sn], svgWords(el))));
     }
     if (tag === 'img') {
       return imgAsset(el, r.width, r.height).then(function (a) {
@@ -587,6 +754,9 @@
       });
     }
     if (tag === 'canvas') {
+      var cs0 = canvasSvg(el, r.width, r.height);
+      if (cs0) return Promise.resolve(tagZ([{ t: 'S', n: nameOf(el), x: r.left - rootRect.left, y: r.top - rootRect.top, w: r.width, h: r.height, asset: addSvg(cs0) }]));
+      if (el.__log) return Promise.resolve([]);   /* cleared: nothing on it */
       return canvasBytes(el).then(function (b) { return b ? tagZ([{ t: 'F', n: 'canvas', x: r.left - rootRect.left, y: r.top - rootRect.top, w: r.width, h: r.height, fills: [{ type: 'IMAGE', asset: addPng(b) }], c: [] }]) : []; });
     }
     if (el.children.length === 0 && el.textContent.trim() && isIconFont(st, el.textContent)) {
@@ -619,7 +789,7 @@
           ss.ls = ls;
           var lh2 = px(st.fontSize) * 1.25, cx = r.left - rootRect.left + px(st.paddingLeft) + px(st.borderLeftWidth);
           kids.push({ t: 'T', n: ph ? 'placeholder' : 'value', x: cx, y: r.top - rootRect.top + (r.height - lh2) / 2, w: r.width - px(st.paddingLeft) - px(st.paddingRight), h: lh2,
-                      chars: transform(txt, st), runs: [{ start: 0, end: txt.length, style: ss }], lh: lh2, align: st.textAlign === 'center' ? 'center' : st.textAlign === 'right' ? 'right' : 'left', multi: false });
+                      chars: transform(txt, st), runs: scripts([{ start: 0, end: txt.length, style: ss }], txt), lh: lh2, align: st.textAlign === 'center' ? 'center' : st.textAlign === 'right' ? 'right' : 'left', multi: false });
         }
         if (el.type === 'checkbox' || el.type === 'radio') {
           /* native boxes: draw a simple box (checked = filled with the accent colour) */
@@ -711,7 +881,9 @@
       var d = document.createElement('div'), s = d.style;
       s.position = 'absolute'; s.left = (n.x - px) + 'px'; s.top = (n.y - py) + 'px'; s.width = n.w + 'px'; s.height = n.h + 'px'; s.boxSizing = 'border-box';
       if (n.o != null) s.opacity = n.o;
+      if (n.t === 'S' && n.open) { d.innerHTML = out.assets[n.asset].text; d.firstChild.style.cssText = 'display:block;width:100%;height:100%;overflow:visible'; return d; }
       if (n.t === 'S') { s.background = 'url("' + urls[n.asset] + '") 0 0/100% 100% no-repeat'; return d; }
+      if (n.rot) s.transform = 'rotate(' + n.rot + 'deg)';
       if (n.t === 'T') {
         s.whiteSpace = n.multi && !n.baked ? 'pre-wrap' : 'pre'; s.textAlign = n.align; s.lineHeight = n.lh + 'px';
         n.runs.forEach(function (r) {
@@ -737,7 +909,7 @@
   }
 
   window.FigmaCapture = {
-    render: render,
+    render: render, record: record,
     capture: function (root) {
       root = root || document.body;
       assets = {}; uid = 0;

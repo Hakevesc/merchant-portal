@@ -52,10 +52,10 @@ function titleCard(product, title, status) {
   return f;
 }
 
-function screen(flowTitle, index, label, bytes) {
+function screen(flowTitle, index, label, bytes, w, h) {
   var f = figma.createFrame();
   f.name = flowTitle + ' · ' + (index < 10 ? '0' : '') + index + ' ' + label;
-  f.resize(W, H);
+  f.resize(w || W, h || H);   // portal pages are wider than a phone
   f.clipsContent = true;
   var img = figma.createImage(bytes);
   f.fills = [{ type: 'IMAGE', imageHash: img.hash, scaleMode: 'FILL' }];
@@ -89,23 +89,23 @@ figma.ui.onmessage = async function (msg) {
     ]);
     var x0 = startX(), y = startY(), made = [], count = 0;
     for (var r = 0; r < msg.flows.length; r++) {
-      var flow = msg.flows[r], x = x0;
+      var flow = msg.flows[r], x = x0, rowH = H;
       var card = titleCard(msg.product, flow.title, msg.status);
       card.x = x; card.y = y; figma.currentPage.appendChild(card); made.push(card);
       x += W + GAP;
       for (var s = 0; s < flow.steps.length; s++) {
         var st = flow.steps[s];
-        var fr = st.tree ? await designScreen(flow.title, s + 1, st) : screen(flow.title, s + 1, st.label, st.bytes);
+        var fr = st.tree ? await designScreen(flow.title, s + 1, st) : screen(flow.title, s + 1, st.label, st.bytes, st.w, st.h);
         fr.x = x; fr.y = y; figma.currentPage.appendChild(fr); made.push(fr);
         figma.ui.postMessage({ type: 'progress', text: 'Building ' + flow.title + ' · ' + (s + 1) + '/' + flow.steps.length });
-        x += W + GAP; count++;
+        x += fr.width + GAP; rowH = Math.max(rowH, fr.height); count++;
       }
       if (msg.section) {
         var sec = figma.createSection();
         sec.name = flow.title;
         figma.currentPage.appendChild(sec);
         sec.x = x0 - 60; sec.y = y - 80;
-        sec.resizeWithoutConstraints(x - x0 + 120 - GAP, H + 140);
+        sec.resizeWithoutConstraints(x - x0 + 120 - GAP, rowH + 140);
         var rowNodes = made.slice(made.length - flow.steps.length - 1);
         for (var k = 0; k < rowNodes.length; k++) {
           var n = rowNodes[k], ax = n.x, ay = n.y;
@@ -113,11 +113,12 @@ figma.ui.onmessage = async function (msg) {
         }
         made.splice(made.length - rowNodes.length, rowNodes.length, sec);
       }
-      y += H + ROW_GAP;
+      y += rowH + ROW_GAP;
     }
     figma.currentPage.selection = made;
     figma.viewport.scrollAndZoomIntoView(made);
-    figma.notify('Imported ' + msg.flows.length + ' flow' + (msg.flows.length > 1 ? 's' : '') + ', ' + count + ' screens.');
+    figma.notify('Imported ' + msg.flows.length + ' flow' + (msg.flows.length > 1 ? 's' : '') + ', ' + count + ' screens.' +
+      (LOST ? ' ' + LOST + ' icons or images could not be placed.' : '') + (NO_AMHARIC ? ' No Amharic font found: install Noto Sans Ethiopic.' : ''));
     figma.ui.postMessage({ type: 'done', flows: msg.flows.length, screens: count });
   } catch (e) {
     figma.ui.postMessage({ type: 'error', message: String(e && e.message || e) });
@@ -127,10 +128,10 @@ figma.ui.onmessage = async function (msg) {
 // ---------------------------------------------------------------------------
 // Design mode: rebuild a captured screen (figma-capture.js) as editable layers.
 // Every icon/image comes from the zip, so nothing is fetched here.
-var ASSETS = {}, IMAGE_HASH = {}, FONTS = null, FONT_PICK = {};
+var ASSETS = {}, IMAGE_HASH = {}, FONTS = null, FONT_PICK = {}, LOST = 0, NO_AMHARIC = false;
 
 async function prepareDesign(assets) {
-  ASSETS = assets; IMAGE_HASH = {}; FONT_PICK = {};
+  ASSETS = assets; IMAGE_HASH = {}; FONT_PICK = {}; LOST = 0; NO_AMHARIC = false;
   if (!FONTS) {
     FONTS = {};
     var list = await figma.listAvailableFontsAsync();
@@ -148,7 +149,8 @@ function pickFont(f) {
   if (FONT_PICK[key]) return FONT_PICK[key];
   var w = Math.min(900, Math.max(100, Math.round(f.weight / 100) * 100));
   var order = [w, w + 100, w - 100, w + 200, w - 200, 400].filter(function (v) { return v >= 100 && v <= 900; });
-  var fams = [f.family, 'Switzer', 'Inter'];
+  // Amharic letters: any font that has them, never Inter (it would show boxes).
+  var fams = /Ethiopic/.test(f.family) ? [f.family, 'Noto Serif Ethiopic', 'Abyssinica SIL', 'Nyala', 'Ebrima', 'Kefa', 'Inter'] : [f.family, 'Switzer', 'Inter'];
   for (var i = 0; i < fams.length; i++) {
     var styles = FONTS[fams[i]];
     if (!styles) continue;
@@ -156,6 +158,7 @@ function pickFont(f) {
       var names = WEIGHT_NAMES[order[j]];
       for (var k = 0; k < names.length; k++) {
         var st = f.italic ? (order[j] === 400 ? 'Italic' : names[k] + ' Italic') : names[k];
+        if (styles[st] && /Ethiopic/.test(f.family) && fams[i] === 'Inter') NO_AMHARIC = true;
         if (styles[st]) return (FONT_PICK[key] = { family: fams[i], style: st });
       }
     }
@@ -169,7 +172,7 @@ function paintsOf(fills) {
     if (f.type === 'SOLID') return { type: 'SOLID', color: rgb(f.color), opacity: f.color.a };
     if (f.type === 'IMAGE') {
       var a = ASSETS[f.asset];
-      if (!a || !a.bytes) return null;
+      if (!a || !a.bytes) { LOST++; return null; }
       if (!IMAGE_HASH[f.asset]) IMAGE_HASH[f.asset] = figma.createImage(a.bytes).hash;
       return { type: 'IMAGE', imageHash: IMAGE_HASH[f.asset], scaleMode: 'FILL' };
     }
@@ -185,6 +188,7 @@ function decorate(node, n) {
     if (w[0] === w[1] && w[1] === w[2] && w[2] === w[3]) node.strokeWeight = w[0];
     else { node.strokeTopWeight = w[0]; node.strokeRightWeight = w[1]; node.strokeBottomWeight = w[2]; node.strokeLeftWeight = w[3]; }
   }
+  if (n.stroke && n.stroke.dash) node.dashPattern = [4, 4];
   var fx = (n.fx || []).map(function (e) {
     return { type: e.type, color: e.color, offset: { x: e.x, y: e.y }, radius: e.blur, spread: e.spread, visible: true, blendMode: 'NORMAL' };
   });
@@ -226,6 +230,10 @@ async function buildText(n, parent, px, py) {
     t.y = n.multi ? n.y - py : n.y - py + (n.h - t.height) / 2;
   }
   if (n.o != null && n.o < 1) t.opacity = n.o;
+  if (n.rot) {   // a label turned with its drawing: same centre, same angle
+    var a = n.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), cx = n.x - px + n.w / 2, cy = n.y - py + n.h / 2, tw = t.width / 2, th = t.height / 2;
+    t.relativeTransform = [[c, -s, cx - c * tw + s * th], [s, c, cy - s * tw - c * th]];
+  }
   return t;
 }
 
@@ -234,12 +242,13 @@ async function buildNode(n, parent, px, py) {
   if (n.t === 'S') {
     var a = ASSETS[n.asset], v = null;
     try { v = a && a.text ? figma.createNodeFromSvg(a.text) : null; } catch (e) { v = null; }
-    if (!v) return null;
+    if (!v) { LOST++; return null; }
     parent.appendChild(v);
     v.name = n.n || 'icon';
     v.x = n.x - px; v.y = n.y - py;
     if (Math.abs(v.width - n.w) > 0.5 || Math.abs(v.height - n.h) > 0.5) v.resize(Math.max(0.01, n.w), Math.max(0.01, n.h));
     v.fills = [];
+    if (n.open) v.clipsContent = false;   // parts drawn past the edge stay visible
     if (n.o != null) v.opacity = n.o;
     return v;
   }

@@ -117,7 +117,7 @@
 
 <script src="cm.js?v=13"></script>
 <script src="tx.js?v=18"></script>
-<script src="gift.js?v=79"></script>
+<script src="gift.js?v=80"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, all = false, W = GIFT.word(), one = W.one;
@@ -156,9 +156,9 @@
   }
   document.querySelector('.hw-tab').onclick = function (e) {
     var b = e.target.closest('[data-lang]'); if (!b) return;
-    how(b.dataset.lang); try { localStorage.setItem('how_lang', b.dataset.lang); } catch (x) {}
+    how(b.dataset.lang); try { GIFT.DB.setItem('how_lang', b.dataset.lang); } catch (x) {}
   };
-  var saved = null; try { saved = localStorage.getItem('how_lang'); } catch (x) {}
+  var saved = null; try { saved = GIFT.DB.getItem('how_lang'); } catch (x) {}
   how(saved === 'am' ? 'am' : 'en');
 
   function render() {
