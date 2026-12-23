@@ -167,8 +167,16 @@ body{
   background:#d32b22;
   box-shadow:0 3px 10px rgba(0,0,0,.10);
 }
-.promo-wrap{position:relative;margin:16px 14px 0}
-.promo-slideshow{position:relative;overflow:hidden;width:100%}
+/* a row like the balance cards: the adverts change in their own place, and the
+   reward banner shows at the right edge; swipe the row to see it in full */
+.promo-row{display:flex;gap:10px;margin-top:12px;padding:4px 14px 10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 14px;scrollbar-width:none}
+.promo-row::-webkit-scrollbar{display:none}
+.promo-row.drag{scroll-snap-type:none;cursor:grabbing}
+.promo-row>*{flex:0 0 calc(100% - 26px);min-width:0;scroll-snap-align:start}
+.promo-row>.winner-banner{margin:0}
+.promo-row a,.promo-row img{-webkit-user-drag:none;user-select:none}
+.promo-wrap{position:relative}
+.promo-slideshow{position:relative;overflow:hidden;width:100%;border-radius:16px}
 .promo-track{display:flex;width:100%;padding:0;transition:transform .45s ease}
 .promo-track>.winner-banner{flex:0 0 100%;width:100%;height:178px;margin:0}
 .promo-indicators{position:absolute;z-index:8;right:16px;bottom:10px;display:flex;align-items:center;gap:6px}
@@ -186,27 +194,21 @@ body{
 .save-cta{display:inline-flex;align-items:center;justify-content:center;height:31px;margin-top:11px;padding:0 14px;border-radius:17px;background:#fff;color:#08794c;font-size:10px;font-weight:800;letter-spacing:.45px}
 .save-art{position:absolute;right:5px;top:20px;z-index:2;width:122px;height:135px;color:#fff;opacity:.95}
 .save-art svg{display:block;width:100%;height:100%;overflow:visible}
-/* Rewards slide: today's goal progress, and the box or spin when one is ready */
+/* Reward banner: today's goal progress, and the box or spin when one is ready */
 .gift-promo{background:#fff;color:#16181d;box-shadow:inset 0 0 0 1px #e1e6e3}
 .gift-promo:after,.gift-promo .tb-cf{display:none}
-.gift-promo .save-content{width:auto;padding:15px 18px 0}
-.gift-promo .save-title{margin:0 104px 0 0;font-size:19px;line-height:1.15}
-.gift-promo .save-copy{margin:3px 104px 0 0;font-size:12.5px;color:#5f6671}
-.gift-promo .save-cta{height:32px;margin-top:8px;padding:0 17px;font-size:12.5px;letter-spacing:0;background:#15803d;color:#fff}
+.gift-promo .save-content{width:auto;padding:12px 18px 0}
+.gift-promo .save-title{margin:0 104px 0 0;font-size:17px;line-height:19px}
+.gift-promo .save-copy{margin:2px 100px 0 0;font-size:12.5px;line-height:16px;color:#5f6671}
+.gift-promo .save-cta{height:29px;margin-top:6px;padding:0 17px;font-size:12.5px;letter-spacing:0;background:#15803d;color:#fff}
 .gift-promo .gift-photo{position:absolute;right:16px;top:10px;z-index:2;width:92px;transform-origin:50% 90%;animation:giftNudge 3.6s ease-in-out infinite}
 .gift-promo[data-tier=epic] .tb{--b:#dfe7e3!important;--bs:#bccac3!important;--l:#eaf0ed!important;--ls:#cbd6d0!important}   /* the white box needs an edge on white */
-.gift-promo .gl-bar{position:absolute;left:18px;right:18px;top:122px;height:8px;margin:0 22px 0 0}
+.gift-promo .gl-bar{position:absolute;left:18px;right:18px;top:127px;height:8px;margin:0 22px 0 0}
 .gift-promo .gl-m{top:-17px}
 .gift-promo .gl-m svg{width:30px;height:30px}
 .gift-promo .gl-m em{margin-top:3px}
-/* the dots are white on the photo slides, green-grey on this one */
-.promo-wrap.light .promo-indicators button{background:#c3cdc7;box-shadow:none}
-.promo-wrap.light .promo-indicators button.on{background:#15803d}
 @keyframes giftNudge{0%,70%,100%{transform:none}76%{transform:rotate(-3deg)}82%{transform:rotate(3deg)}88%{transform:rotate(-2deg)}}
 @media (prefers-reduced-motion:reduce){.gift-promo .gift-photo{animation:none}.promo-track{transition:none}}
-.promo-slideshow{touch-action:pan-y}
-.promo-track.drag{transition:none}
-.promo-track a,.promo-track img{-webkit-user-drag:none;user-select:none}
 .winner-photo{
   position:absolute;
   inset:0;
@@ -610,13 +612,10 @@ body.sheet-open .phone-scroll{overflow:hidden}
 </div>
 
 <!-- ===== Home promotions ===== -->
+<div class="promo-row">
 <div class="promo-wrap">
 <div class="promo-slideshow" role="region" aria-roledescription="slideshow" aria-label="Home promotions">
 <div class="promo-track">
-<a class="winner-banner save-promo gift-promo" id="giftPromo" href="rewards.html">
-  <span class="gift-photo" data-box></span>
-  <div class="save-content"><div class="save-title" data-t></div><div class="save-copy" data-c></div><span class="save-cta" data-b></span></div><span data-g></span>
-</a>
 <div class="winner-banner">
   <div class="winner-photo"></div>
   <div class="winner-tint"></div>
@@ -664,8 +663,12 @@ body.sheet-open .phone-scroll{overflow:hidden}
   <button type="button" class="on" data-promo-index="0" aria-label="Show promotion 1" aria-current="true"></button>
   <button type="button" data-promo-index="1" aria-label="Show promotion 2" aria-current="false"></button>
   <button type="button" data-promo-index="2" aria-label="Show promotion 3" aria-current="false"></button>
-  <button type="button" data-promo-index="3" aria-label="Show promotion 4" aria-current="false"></button>
 </div>
+</div>
+<a class="winner-banner save-promo gift-promo" id="giftPromo" href="rewards.html">
+  <span class="gift-photo" data-box></span>
+  <div class="save-content"><div class="save-title" data-t></div><div class="save-copy" data-c></div><span class="save-cta" data-b></span></div><span data-g></span>
+</a>
 </div>
 
 <!-- ===== Quick actions ===== -->
@@ -800,7 +803,7 @@ body.sheet-open .phone-scroll{overflow:hidden}
 <script src="tx.js?v=17"></script>
 <script src="gift.js?v=68"></script>
 <script>
-/* The rewards slide follows what the merchant can do now: open an earned box,
+/* The reward banner follows what the merchant can do now: open an earned box,
    open today's free one, or see how far the next goal is. */
 (function () {
   var $ = function (id) { return document.getElementById(id); }, ban = $('giftPromo'), wheel = GIFT.game() === 'wheel';
@@ -848,7 +851,6 @@ body.sheet-open .phone-scroll{overflow:hidden}
   var index = 0, timer;
   function paint() {
     track.style.transform = 'translate3d(-' + (index * 100) + '%,0,0)';
-    slideshow.parentElement.classList.toggle('light', slides[index].id === 'giftPromo');
     slides.forEach(function (slide, i) {
       var visible = i === index;
       slide.setAttribute('aria-hidden', visible ? 'false' : 'true');
@@ -876,31 +878,25 @@ body.sheet-open .phone-scroll{overflow:hidden}
       schedule();
     };
   });
-  /* Swipe: follow the finger, then settle on the nearest slide. */
-  var x0 = null, dx = 0, moved = false;
-  slideshow.addEventListener('pointerdown', function (e) { x0 = e.clientX; dx = 0; moved = false; window.clearTimeout(timer); });
+  /* Fingers swipe the row natively; this lets a mouse drag it too. */
+  var row = document.querySelector('.promo-row'), x0 = null, s0 = 0, moved = false;
+  row.addEventListener('pointerdown', function (e) { moved = false; if (e.pointerType === 'mouse') { x0 = e.clientX; s0 = row.scrollLeft; } });
   window.addEventListener('pointermove', function (e) {
-    if (x0 === null) return;
-    dx = e.clientX - x0;
-    if (Math.abs(dx) < 6 && !moved) return;
-    moved = true;
-    track.classList.add('drag');
-    var edge = (index === 0 && dx > 0) || (index === slides.length - 1 && dx < 0);
-    track.style.transform = 'translate3d(calc(-' + (index * 100) + '% + ' + (edge ? dx / 3 : dx) + 'px),0,0)';
+    if (x0 === null || (!moved && Math.abs(e.clientX - x0) < 6)) return;
+    moved = true; row.classList.add('drag'); row.scrollLeft = s0 - (e.clientX - x0);
   });
   function release(e) {
     if (x0 === null) return;
-    x0 = null;
-    track.classList.remove('drag');
-    if (e.type === 'pointerup' && Math.abs(dx) > 45) index = Math.max(0, Math.min(slides.length - 1, index + (dx < 0 ? 1 : -1)));
-    paint();
-    schedule();
+    var dx = e.clientX - x0; x0 = null;
+    if (!moved) return;
+    row.scrollTo({ left: Math.abs(dx) > 45 ? (dx < 0 ? row.scrollWidth : 0) : s0, behavior: 'smooth' });
+    setTimeout(function () { row.classList.remove('drag'); }, 400);
   }
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
-  /* a swipe that ends on a banner must not open it */
-  slideshow.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-  slideshow.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  /* a drag that ends on a banner must not open it */
+  row.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  row.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
   paint();
   schedule();

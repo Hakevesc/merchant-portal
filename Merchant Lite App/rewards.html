@@ -35,9 +35,14 @@
   .gb-more{border:0;background:none;padding:6px 0;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--green-d);cursor:pointer;text-transform:none;letter-spacing:0}
   .page .section-label{margin-top:28px}
   /* How it works: the three levels, then three short steps */
-  .hw-lv{display:flex;gap:8px;margin-bottom:20px}
-  .hw-lv div{flex:1;padding:12px 4px 11px;border-radius:14px;background:#f3f6f4;text-align:center}
-  .hw-lv svg{display:block;width:52px;height:52px;margin:0 auto 6px}
+  .hw-tab{display:flex;gap:4px;margin-bottom:12px;padding:4px;border-radius:22px;background:#eef1ef}
+  .hw-tab button{flex:1;height:36px;border:0;border-radius:18px;background:none;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink-2);cursor:pointer}
+  .hw-tab button.on{background:var(--green-d);color:#fff}
+  .hw-tab button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  #infoSheet :lang(am){font-family:"Noto Sans Ethiopic","Kefa","Nyala","Ebrima",sans-serif;letter-spacing:0}
+  .hw-lv{display:flex;gap:8px;margin-bottom:18px}
+  .hw-lv div{flex:1;padding:10px 4px 10px;border-radius:14px;background:#f3f6f4;text-align:center}
+  .hw-lv svg{display:block;width:46px;height:46px;margin:0 auto 5px}
   .hw-lv b{display:block;font-size:15px;font-weight:800}
   .hw-lv span{display:block;margin-top:1px;font-size:12.5px;color:var(--muted)}
   .hw-st{list-style:none;counter-reset:s}
@@ -71,10 +76,14 @@
 <div class="gesture-bar"></div>
 
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
-<div class="sheet" id="infoSheet" role="dialog" aria-label="How it works">
-  <div class="sheet-title">How it works</div>
-  <div id="rules"></div>
-  <button class="btn btn-primary" type="button" onclick="CM.closeSheet()">Got it</button>
+<div class="sheet" id="infoSheet" role="dialog" aria-labelledby="hwT">
+  <div class="sheet-title" id="hwT"></div>
+  <div class="hw-tab" role="tablist" aria-label="Language">
+    <button type="button" role="tab" id="hw-en" data-lang="en" lang="en" aria-controls="rules">English</button>
+    <button type="button" role="tab" id="hw-am" data-lang="am" lang="am" aria-controls="rules">አማርኛ</button>
+  </div>
+  <div id="rules" role="tabpanel"></div>
+  <button class="btn btn-primary" type="button" id="hwOk" onclick="CM.closeSheet()">Got it</button>
 </div>
 <div class="sheet" id="winSheet" role="dialog" aria-label="Reward"></div>
 
@@ -91,10 +100,37 @@
   $('backBtn').onclick = function () { location.href = 'index.html'; };
   $('infoBtn').innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>';
   $('infoBtn').onclick = function () { CM.openSheet('infoSheet'); };
-  $('rules').innerHTML = '<div class="hw-lv">' + GIFT.LEVEL.map(function (t, i) { return '<div>' + GIFT.mini(t) + '<b>' + GIFT.GOALS[i] + ' sales</b><span>' + GIFT.playName(t) + '</span></div>'; }).join('') + '</div>' +
-    '<ol class="hw-st">' + [['Sell as usual', 'Each sale moves you closer to a goal.'], ['Reach a goal', 'Each goal earns a better ' + one + '.'], [(wheel ? 'Spin' : 'Open') + ' and win', 'Every ' + one + ' wins. The prize is paid at once.']]
-      .map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('') + '</ol>' +
-    '<p class="hw-note">' + (GIFT.CFG.free ? 'You also get one free ' + one + ' every day. ' : '') + 'Sales start from zero each day, but unused ' + (wheel ? 'spins' : 'boxes') + ' stay.</p>';
+  /* How it works, in English and Amharic. The choice is remembered. */
+  var HOW = {
+    en: {
+      title: 'How it works', ok: 'Got it', sales: ' sales', level: wheel ? ['Gift spin', 'Lucky spin', 'Mega spin'] : ['Gift box', 'Lucky box', 'Mega box'],
+      steps: [['Sell as usual and receive payment', 'Each one moves you closer to a goal.'], ['Reach a goal', 'Each goal earns a better ' + one + '.'],
+        wheel ? ['Spin and win', 'Every spin wins. The prize is paid at once.'] : ['Open and win', 'Every box wins. The prize is paid at once.']],
+      free: 'You also get one free ' + one + ' every day. ', note: 'Sales start from zero each day, but unused ' + (wheel ? 'spins' : 'boxes') + ' stay.'
+    },
+    am: {
+      title: 'እንዴት እንደሚሠራ', ok: 'ገባኝ', sales: ' ሽያጭ', level: wheel ? ['የስጦታ ዙር', 'የዕድል ዙር', 'ሜጋ ዙር'] : ['የስጦታ ሳጥን', 'የዕድል ሳጥን', 'ሜጋ ሳጥን'],
+      steps: [['እንደተለመደው ይሽጡ፣ ክፍያ ይቀበሉ', 'እያንዳንዱ ወደ ግብዎ ያቀርብዎታል።'], ['ግብዎ ላይ ይድረሱ', 'እያንዳንዱ ግብ የተሻለ ' + (wheel ? 'ዙር' : 'ሳጥን') + ' ያስገኛል።'],
+        wheel ? ['አሽከርክረው ያሸንፉ', 'ሁሉም ዙር ያሸንፋል። ሽልማቱ ወዲያውኑ ይከፈላል።'] : ['ከፍተው ያሸንፉ', 'ሁሉም ሳጥን ያሸንፋል። ሽልማቱ ወዲያውኑ ይከፈላል።']],
+      free: 'በየቀኑ አንድ ነፃ ' + (wheel ? 'ዙር' : 'ሳጥን') + ' ያገኛሉ። ', note: 'ሽያጭ በየቀኑ ከዜሮ ይጀምራል፤ ያልተጠቀሙባቸው ' + (wheel ? 'ዙሮች' : 'ሳጥኖች') + ' ግን ይቆያሉ።'
+    }
+  };
+  function how(lang) {
+    var h = HOW[lang];
+    ['hwT', 'rules', 'hwOk'].forEach(function (id) { $(id).lang = lang; });
+    $('hwT').textContent = h.title; $('hwOk').textContent = h.ok;
+    $('rules').setAttribute('aria-labelledby', 'hw-' + lang);
+    document.querySelectorAll('.hw-tab button').forEach(function (b) { var on = b.dataset.lang === lang; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    $('rules').innerHTML = '<div class="hw-lv">' + GIFT.LEVEL.map(function (t, i) { return '<div>' + GIFT.mini(t) + '<b>' + GIFT.GOALS[i] + h.sales + '</b><span>' + h.level[i] + '</span></div>'; }).join('') + '</div>' +
+      '<ol class="hw-st">' + h.steps.map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('') + '</ol>' +
+      '<p class="hw-note">' + (GIFT.CFG.free ? h.free : '') + h.note + '</p>';
+  }
+  document.querySelector('.hw-tab').onclick = function (e) {
+    var b = e.target.closest('[data-lang]'); if (!b) return;
+    how(b.dataset.lang); try { localStorage.setItem('how_lang', b.dataset.lang); } catch (x) {}
+  };
+  var saved = null; try { saved = localStorage.getItem('how_lang'); } catch (x) {}
+  how(saved === 'am' ? 'am' : 'en');
 
   function render() {
     var g = GIFT.goal(), w = GIFT.waiting().reverse(), free = GIFT.freeReady();
