@@ -43,6 +43,12 @@
               <span class="sb-link-text">Merchant Tools</span>
             </a>
           </li>
+          <li class="sb-item">
+            <a class="sb-link sb-sub-link" href="reward-games.html" data-page="reward-games">
+              <span class="sb-link-icon"><i data-lucide="gift"></i></span>
+              <span class="sb-link-text">Reward Games</span>
+            </a>
+          </li>
         </ul>
       </li>
 
@@ -216,6 +222,7 @@
     'eligibility.html':        'merchant-tools',
     'blacklist.html':          'merchant-tools',
     'merchant-tools.html':     'merchant-tools',
+    'reward-games.html':       'reward-games',
     'loyalty-care-desk.html':  'loyalty-care-desk',
     'loyalty-fulfilment.html': 'loyalty-fulfilment',
     'loyalty-blacklist.html':  'loyalty-blacklist',

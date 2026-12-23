@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reward Games — Merchant Promo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="portal.css" />
+  <link rel="stylesheet" href="loyalty.css" />
+  <style>
+    .portal-wrap { max-width: 1200px; }
+    [hidden] { display: none !important; }
+    .lead { margin-bottom: 20px; }
+    .pz { display: flex; align-items: center; gap: 12px; font-weight: 700; color: #0f172a; }
+    .pz svg { width: 38px; height: 38px; flex-shrink: 0; overflow: visible; }
+    tr.off .pz, tr.off .in { opacity: 0.45; }
+    .premium-table th:last-child, .premium-table td:last-child { text-align: right; }
+    .in { display: inline-flex; align-items: center; height: 42px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fafc; overflow: hidden; }
+    .in:focus-within { border-color: #239150; background: #fff; box-shadow: 0 0 0 3px rgba(35,145,80,0.16); }
+    .in input { width: 70px; height: 100%; border: 0; outline: 0; background: none; padding: 0 4px 0 14px; font: 700 0.95rem 'Barlow', sans-serif; color: #0f172a; font-variant-numeric: tabular-nums; }
+    .in span { padding-right: 12px; font-size: 0.8rem; font-weight: 600; color: #64748b; }
+    .fixed { color: #64748b; font-weight: 600; }
+    .sw { position: relative; display: inline-block; width: 46px; height: 28px; flex-shrink: 0; vertical-align: middle; }
+    .sw input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 1; }
+    .sw i { position: absolute; inset: 0; border-radius: 14px; background: #cbd5e1; transition: background 0.15s; }
+    .sw i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+    .sw input:checked + i { background: #239150; }
+    .sw input:checked + i::after { transform: translateX(18px); }
+    .sw input:focus-visible + i { outline: 3px solid rgba(35,145,80,0.4); outline-offset: 2px; }
+    .in.pc input { width: 46px; }
+    .in:not(.pc) span { min-width: 38px; }
+    .lv { display: inline-flex; align-items: center; gap: 8px; }
+    .lv svg { width: 26px; height: 26px; }
+    .premium-table tfoot td { border-top: 2px solid #e2e8f0; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
+    .premium-table tfoot small { display: block; font-size: 0.8rem; font-weight: 500; color: #64748b; }
+    .bad-t { color: #b91c1c; }
+    .set { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; border-top: 1px solid #edf2f7; }
+    .set b { display: block; font-size: 0.95rem; font-weight: 700; color: #0f172a; }
+    .set small { display: block; margin-top: 2px; font-size: 0.83rem; font-weight: 500; color: #64748b; }
+    .seg { display: flex; border: 1.5px solid #cbd5e1; border-radius: 12px; overflow: hidden; }
+    .seg label { position: relative; cursor: pointer; }
+    .seg input { position: absolute; inset: 0; opacity: 0; }
+    .seg span { display: block; padding: 11px 18px; font-size: 0.88rem; font-weight: 700; color: #64748b; }
+    .seg input:checked + span { background: #eaf5ee; color: #1b7341; }
+    .seg input:focus-visible + span { box-shadow: inset 0 0 0 2px #239150; }
+    .step { display: flex; align-items: center; gap: 6px; }
+    .step button { width: 42px; height: 42px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; font-size: 1.2rem; cursor: pointer; }
+    .step button:disabled { opacity: 0.35; cursor: default; }
+    .step output { width: 40px; text-align: center; font-size: 1.05rem; font-weight: 800; color: #0f172a; }
+    .save { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 24px; padding: 14px 24px; border: 1px solid #e2e8f0; border-radius: 18px; background: #fff; box-shadow: 0 -6px 24px rgba(15,23,42,0.07); }
+    .save .submit-btn { width: auto; margin: 0; }
+    .msg { flex: 1; min-width: 200px; font-size: 0.87rem; font-weight: 600; color: #64748b; }
+    .msg.bad { color: #b91c1c; } .msg.ok { color: #1b7341; }
+    .b { height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; color: #334155; font: 700 0.88rem 'Barlow', sans-serif; text-decoration: none; cursor: pointer; }
+    .b:hover { background: #f8fafc; }
+    .b:focus-visible, .step button:focus-visible, .tab-btn:focus-visible { outline: 3px solid rgba(35,145,80,0.4); outline-offset: 2px; }
+    .ref { font-weight: 700; white-space: nowrap; }
+    #kpis { display: flex; flex-wrap: wrap; margin: 4px 0 26px; }
+    #kpis div { flex: 1 1 140px; padding: 4px 20px; border-left: 1px solid #e2e8f0; }
+    #kpis div:first-child { padding-left: 0; border-left: 0; }
+    #kpis b { display: block; font-size: 1.7rem; font-weight: 800; color: #0f172a; }
+    #kpis span { font-size: 0.83rem; font-weight: 600; color: #64748b; }
+    @media (max-width: 700px) { .set { flex-wrap: wrap; } .portal-wrap { padding-left: 16px; padding-right: 16px; } .el-card { padding: 20px; } }
+  </style>
+</head>
+<body class="portal-body">
+
+  <!-- Topbar -->
+  <div class="portal-topbar">
+    <div class="brand" style="display:flex;align-items:center;gap:16px;position:relative;z-index:1;">
+      <div class="logo-wrapper" style="display:flex;align-items:center;justify-content:center;background:#fff;border-radius:14px;padding:9px 18px;box-shadow:0 4px 14px rgba(0,0,0,0.16);">
+        <img src="M-Pesa-Logo.png" alt="M-PESA" style="height:30px;object-fit:contain;display:block;" />
+      </div>
+      <span class="brand-title" style="font-family:'Barlow',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:.6px;text-transform:uppercase;color:#fff;padding-left:16px;border-left:2px solid rgba(255,255,255,0.28);line-height:1.15;">Merchant Promo</span>
+    </div>
+    <div class="topbar-right" style="position:relative;z-index:1;">
+      <a href="index.html" class="logout-btn"><i data-lucide="log-out" style="width:16px;height:16px;stroke-width:2.5;"></i> Logout</a>
+    </div>
+  </div>
+
+  <!-- Breadcrumb -->
+  <div class="portal-nav">
+    <a href="home.html"><i data-lucide="home" style="width:16px;height:16px;vertical-align:middle;margin-right:4px;"></i> Home</a>
+    &nbsp;›&nbsp;
+    <span>Merchant Promo</span>
+    &nbsp;›&nbsp;
+    <span class="crumb-active" >Reward Games</span>
+  </div>
+
+  <div class="portal-wrap">
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn" type="button" role="tab" data-t="prizes"><i data-lucide="gift"></i> Prizes and Chances</button>
+      <button class="tab-btn" type="button" role="tab" data-t="rules"><i data-lucide="sliders-horizontal"></i> Rules and Games</button>
+      <button class="tab-btn" type="button" role="tab" data-t="given"><i data-lucide="list-checks"></i> Rewards Given</button>
+    </div>
+
+    <section class="tab-panel" id="p-prizes"><div class="el-card">
+      <h2 class="card-title">Prizes</h2>
+      <p class="card-subtitle lead">Every play wins. Set what each prize is worth and how often it is won at each level. Each level must add up to 100%.</p>
+      <div class="table-responsive"><table class="premium-table"><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table></div>
+    </div></section>
+
+    <section class="tab-panel" id="p-rules">
+      <div class="el-card">
+        <h2 class="card-title">Game</h2>
+        <p class="card-subtitle lead">How merchants play in the app.</p>
+        <div class="set"><div><b>When a goal is reached</b><small>What merchants play. Both use the same prizes and chances.</small></div>
+          <div class="seg" role="radiogroup" aria-label="Game"><label><input type="radio" name="game" value="basket"><span>Gift box</span></label><label><input type="radio" name="game" value="wheel"><span>Spin wheel</span></label></div></div>
+        <div class="set"><div><b>One free play every day</b><small>At Gift level, from the banner on the app home page.</small></div><label class="sw"><input type="checkbox" id="free" aria-label="One free play every day"><i></i></label></div>
+      </div>
+      <div class="el-card">
+        <h2 class="card-title">Daily goals</h2>
+        <p class="card-subtitle lead">How many sales in a day earn each level. A shop&rsquo;s size comes from its usual daily sales. The sample shop in the app is small.</p>
+        <div class="table-responsive"><table class="premium-table"><thead><tr id="goalHeads"></tr></thead><tbody id="goals"></tbody></table></div>
+      </div>
+      <div class="el-card">
+        <h2 class="card-title">What counts as a sale</h2>
+        <p class="card-subtitle lead">How many sales one transaction counts for. Set airtime to 2 to make it count double, or 0 to leave a type out.</p>
+        <div id="earn"></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="p-given"><div class="el-card">
+      <h2 class="card-title">Rewards given</h2>
+      <p class="card-subtitle lead">Every play in the merchant app on this browser. Prizes are paid at once. In production this lists all merchants.</p>
+      <div id="kpis"></div>
+      <div id="given"></div>
+    </div></section>
+
+    <div class="save" id="saveBar"><span class="msg" id="msg" role="status"></span>
+      <button class="b" type="button" id="reset">Restore defaults</button><a class="b" id="try" href="#" target="_blank" rel="noopener">Try the game</a><button class="submit-btn" type="button" id="save">Save changes</button></div>
+  </div>
+
+  <script src="Merchant%20Lite%20App/gift.js?v=65"></script>
+  <script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, cfg = GIFT.config(), saved = JSON.stringify(cfg), list = GIFT.PRIZES;
+  var NAME = { air10: 'Airtime, small', air25: 'Airtime, large', data: 'Data bundle', cash20: 'Cashback, small', cash100: 'Cashback, large', ticket: 'Monday draw ticket', points: 'Loyalty points', fee: 'Free next transaction' };
+  var LEVELS = ['Gift', 'Lucky', 'Mega'], SIZES = [['small', 'Small shop'], ['medium', 'Medium shop'], ['large', 'Large shop']];
+  var levelHeads = LEVELS.map(function (l, i) { return '<th><span class="lv">' + GIFT.mini(GIFT.LEVEL[i]) + l + '</span></th>'; }).join('');
+  $('heads').innerHTML = '<th>Prize</th><th>Value</th>' + levelHeads + '<th>Active</th>';
+  $('goalHeads').innerHTML = '<th>Shop size</th>' + levelHeads;
+
+  function rows() {
+    $('rows').innerHTML = list.map(function (p) {
+      var c = cfg.prizes[p.id], num = /^\d+$/.test(c.amt) && p.kind !== 'ticket';
+      return '<tr data-id="' + p.id + '"' + (c.on ? '' : ' class="off"') + '><td><div class="pz">' + GIFT.art(p.kind) + NAME[p.id] + '</div></td>' +
+        '<td>' + (num ? '<label class="in"><input data-k="amt" inputmode="numeric" maxlength="5" aria-label="' + NAME[p.id] + ' value" value="' + c.amt + '"><span>' + p.unit + '</span></label>' : '<span class="fixed">' + (p.kind === 'ticket' ? '1 ticket' : 'Fee removed') + '</span>') + '</td>' +
+        LEVELS.map(function (l, i) { return '<td><label class="in pc"><input data-k="chance" data-l="' + i + '" inputmode="numeric" maxlength="3" aria-label="' + NAME[p.id] + ', ' + l + ' chance" value="' + c.chance[i] + '"><span>%</span></label></td>'; }).join('') +
+        '<td><label class="sw"><input type="checkbox" data-k="on" aria-label="' + NAME[p.id] + ' active"' + (c.on ? ' checked' : '') + '><i></i></label></td></tr>';
+    }).join('');
+  }
+  $('rows').addEventListener('input', function (e) {
+    var k = e.target.dataset.k, tr = e.target.closest('tr'), c = cfg.prizes[tr.dataset.id];
+    if (k === 'on') { c.on = e.target.checked; tr.className = c.on ? '' : 'off'; }
+    else { e.target.value = e.target.value.replace(/\D/g, ''); if (k === 'chance') c.chance[e.target.dataset.l] = +e.target.value; else c.amt = e.target.value.replace(/^0+(?=\d)/, ''); }
+    check();
+  });
+
+  function rules() {
+    document.querySelectorAll('[name=game]').forEach(function (r) { r.checked = r.value === cfg.game; });
+    $('free').checked = cfg.free;
+    $('goals').innerHTML = SIZES.map(function (z) {
+      return '<tr><td><div class="pz">' + z[1] + '</div></td>' + cfg.goals[z[0]].map(function (g, i) { return '<td><label class="in"><input data-z="' + z[0] + '" data-l="' + i + '" inputmode="numeric" maxlength="4" aria-label="' + z[1] + ', sales for ' + LEVELS[i] + '" value="' + g + '"><span>sales</span></label></td>'; }).join('') + '</tr>';
+    }).join('');
+    $('earn').innerHTML = GIFT.SOURCES.map(function (x) {
+      var n = cfg.earn[x.id];
+      return '<div class="set"><div><b>' + x.label + '</b></div><div class="step" data-e="' + x.id + '"><button type="button" aria-label="' + x.label + ', less"' + (n < 1 ? ' disabled' : '') + '>&minus;</button><output>' + n + '</output><button type="button" aria-label="' + x.label + ', more"' + (n > 4 ? ' disabled' : '') + '>+</button></div></div>';
+    }).join('');
+  }
+  document.querySelectorAll('[name=game]').forEach(function (r) { r.onchange = function () { cfg.game = r.value; check(); }; });
+  $('free').onchange = function () { cfg.free = this.checked; check(); };
+  $('goals').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, ''); cfg.goals[e.target.dataset.z][e.target.dataset.l] = +e.target.value; check(); });
+  $('earn').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var id = b.parentNode.dataset.e, up = !b.previousElementSibling ? -1 : 1; cfg.earn[id] += up; rules(); check();
+    var t = $('earn').querySelector('[data-e=' + id + ']').children[up < 0 ? 0 : 2]; if (!t.disabled) t.focus();
+  });
+
+  function when(t) { return new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }); }
+  function given() {
+    var h = GIFT.history(), etb = 0;
+    h.forEach(function (r) { var k = GIFT.prize(r.id).kind; if (k === 'airtime' || k === 'cash') etb += parseInt(r.title, 10); });
+    $('kpis').innerHTML = [['Prizes given', h.length], ['ETB in airtime and cashback', etb.toLocaleString('en-US')], ['Draw tickets', h.filter(function (r) { return r.code; }).length], ['Earned, not played yet', GIFT.waiting().length]].map(function (k) { return '<div><b>' + k[1] + '</b><span>' + k[0] + '</span></div>'; }).join('');
+    $('given').innerHTML = h.length ? '<div class="table-responsive"><table class="premium-table"><thead><tr><th>Reward</th><th>Level</th><th>Earned from</th><th>Date won</th><th>Reference</th><th>Status</th></tr></thead><tbody>' + h.map(function (r) {
+      var draw = GIFT.status(r) === 'draw';
+      return '<tr><td><div class="pz">' + GIFT.art(GIFT.prize(r.id).kind) + r.title + '</div></td><td><span class="lv">' + GIFT.mini(r.tier) + LEVELS[GIFT.LEVEL.indexOf(r.tier)] + '</span></td><td>' + r.from + '</td><td>' + when(r.at) + '</td><td class="ref">' + r.rwd + '</td><td><span class="lp-chip lp-chip-' + (draw ? 'allocated">In the draw' : 'received">Paid') + '</span></td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="empty-state"><h3>No rewards yet</h3><p>Rewards won in the merchant app show here.</p></div>';
+  }
+  window.addEventListener('storage', given);   /* the app is open in another tab */
+
+  function check(note) {
+    var bad = '', t = [0, 0, 0], cost = [0, 0, 0];
+    list.forEach(function (p) {
+      var c = cfg.prizes[p.id]; if (!c.on) return;
+      if (!c.amt || c.amt === '0') bad = 'Enter a value for ' + NAME[p.id] + '.';
+      c.chance.forEach(function (n, i) { t[i] += n; if (p.kind === 'airtime' || p.kind === 'cash') cost[i] += n * c.amt / 100; });
+    });
+    $('foot').innerHTML = '<tr><td colspan="2">Total chance</td>' + t.map(function (n) { return '<td' + (n === 100 ? '' : ' class="bad-t"') + '>' + n + '%</td>'; }).join('') + '<td></td></tr>' +
+      '<tr><td colspan="2">Average cost of one play<small>Airtime and cashback only</small></td>' + cost.map(function (n) { return '<td>' + n.toFixed(2) + ' ETB</td>'; }).join('') + '<td></td></tr>';
+    t.forEach(function (n, i) { if (n !== 100 && !bad) bad = LEVELS[i] + ' adds up to ' + n + '%. Make it 100%.'; });
+    SIZES.forEach(function (z) { var g = cfg.goals[z[0]]; if (!(g[0] > 0 && g[1] > g[0] && g[2] > g[1]) && !bad) bad = z[1] + ': each goal must be higher than the one before.'; });
+    if (!bad && !GIFT.SOURCES.some(function (x) { return cfg.earn[x.id]; })) bad = 'Choose at least one transaction that counts as a sale.';
+    var dirty = JSON.stringify(cfg) !== saved;
+    $('save').disabled = !!bad || !dirty;
+    $('msg').className = 'msg' + (bad ? ' bad' : note ? ' ok' : '');
+    $('msg').textContent = bad || note || (dirty ? 'You have unsaved changes.' : '');
+    $('try').href = 'Merchant%20Lite%20App/index.html?play=' + JSON.parse(saved).game + '&tier=rare';
+  }
+  $('save').onclick = function () { GIFT.saveConfig(cfg); saved = JSON.stringify(cfg); check('Saved. The app now uses these settings.'); };
+  $('reset').onclick = function () { cfg = GIFT.defaults(); rows(); rules(); check(); };
+  window.addEventListener('beforeunload', function (e) { if (JSON.stringify(cfg) !== saved) e.preventDefault(); });
+
+  function tab() {
+    var h = location.hash.slice(1); if (!/^(prizes|rules|given)$/.test(h)) h = 'prizes';
+    ['prizes', 'rules', 'given'].forEach(function (k) { $('p-' + k).classList.toggle('active', k === h); });
+    document.querySelectorAll('.tab-btn').forEach(function (t) { var on = t.dataset.t === h; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+    $('saveBar').hidden = h === 'given';
+  }
+  document.querySelectorAll('.tab-btn').forEach(function (t) { t.onclick = function () { location.hash = t.dataset.t; }; });
+  window.addEventListener('hashchange', tab);
+  rows(); rules(); given(); check(); tab();
+})();
+  </script>
+  <script src="sidebar.js?v=2"></script>
+</body>
+</html>

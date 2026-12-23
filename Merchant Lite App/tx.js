@@ -96,7 +96,7 @@ window.TX = (function () {
     ['Transact', [['tx.html?type=airtime', 'Sell Airtime'], ['tx.html?type=package', 'Sell Package'], ['tx.html?type=deposit', 'Pay to mobile number'],
       ['tx.html?type=owner', 'Withdraw to Owner'], ['tx.html?type=agent', 'Withdraw from Agent'], ['tx.html?type=bank', 'Send to Bank'],
       ['dstv.html', 'Pay DStv'], ['df-form.html', 'Distribute Float']]],
-    ['Rewards', [['tx.html?type=airtime&play=basket', 'Gift box game'], ['tx.html?type=airtime&play=wheel', 'Spin the wheel'], ['tx.html?type=airtime&play=banners', 'Genna banners'], ['gift-open-3d.html', '3D gift box opening'], ['tibeb-strip.html', 'Tibeb strip pattern']]],
+    ['Rewards', [['index.html?gift=reset', 'Home: start of the day'], ['index.html?sim=payment', 'Home: a customer pays'], ['tx.html?type=airtime', 'Sell airtime: goal moves'], ['rewards.html', 'Rewards page'], ['rewards.html?demo=1', 'Rewards: sample data'], ['index.html?use=basket', 'Use the gift box'], ['index.html?use=wheel', 'Use the wheel'], ['tx.html?type=airtime&play=banners', 'Genna banners']]],
     ['Mekoya', [['mk-not-eligible.html', 'Not eligible']]],
     ['Account', [['op-list.html', 'Operators'], ['pin.html?mode=change', 'Change PIN'], ['pin.html?mode=forgot', 'Forgot PIN'], ['pin.html?mode=unlock', 'Unlock PIN']]]
   ];
@@ -111,7 +111,7 @@ window.TX = (function () {
       }).join('');
     }).join('') + '<button class="tf-reset" type="button">Reset demo data</button>';
     document.documentElement.appendChild(el);
-    el.querySelector('.tf-reset').onclick = function () { sessionStorage.removeItem(KEY); location.reload(); };
+    el.querySelector('.tf-reset').onclick = function () { sessionStorage.removeItem(KEY); localStorage.removeItem('gift_state_v2'); location.reload(); };
     var mekoyaDenied = el.querySelector('a[href="mk-not-eligible.html"]');
     if (mekoyaDenied) mekoyaDenied.onclick = function () {
       var mekoya = {};
@@ -128,6 +128,8 @@ window.TX = (function () {
       '#txFlows .tf-reset{margin-top:12px;width:100%;padding:8px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;font-size:11.5px;font-weight:700;color:#6b7280;cursor:pointer}' +
       '@media (max-width:900px){#txFlows{display:none}}';
     document.head.appendChild(css);
+    var cur = el.querySelector('.tf-link.on');
+    if (cur) el.scrollTop = cur.offsetTop - el.clientHeight / 2;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', flowPanel); else flowPanel();
   /* PIN / OTP boxes need a blank placeholder so CSS can tell empty from filled. */
@@ -167,8 +169,8 @@ window.TX = (function () {
       '<div class="page"><div class="watermark"></div><div class="sum-card"><div class="result-ico">' + CM.ICON.check + '</div><div class="result-title">' + o.done + '</div>' +
       items(o.rows) + '<div class="qr-fold"><button type="button" class="qr-head" data-qrtoggle aria-expanded="false">Click to view QR code<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' +
       '<div class="qr-body"><button type="button" class="qr-box" data-qr aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div></div></div>' +
-      /* reward game: a gift basket to open (gift.js) */
-      (window.GIFT && o.gift !== false ? GIFT.card({ ref: o.ref }) : '') + '</div></div>' +
+      /* daily goal: how far this sale moved it (gift.js) */
+      (window.GIFT && o.gift !== false ? GIFT.card({ ref: o.ref, from: o.done }) : '') + '</div></div>' +
       '<div class="footer"><button class="btn btn-primary" data-done>Done</button>' +
       '<div class="act-links"><div class="act-links-row"><button data-rc>' + I.download + 'Receipt</button><button data-share>' + I.share + 'Share</button></div><button class="act-links-other" data-again>' + (o.again || 'Do another') + '</button></div></div>' +
       '<div class="tx-qr" data-qrbox><div class="tx-qr-card"><div class="sheet-title">Receipt QR code</div><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"><p>Transaction ID <b>' + o.ref + '</b></p><button class="btn btn-ghost" data-qrclose>Close</button></div></div>';

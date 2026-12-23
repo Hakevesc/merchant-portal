@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rewards</title>
+<link rel="stylesheet" href="cm.css?v=6">
+<style>
+  .header{padding-bottom:14px}
+  .goal{padding:16px;border:1px solid var(--line);border-radius:16px}
+  .goal .gl-t{font-size:18px}.goal .gl-s{font-size:13px}
+  /* wide, short cards: one in full and the next one showing at the edge, so it is clear the row swipes */
+  .rc-row{display:flex;gap:10px;margin:0 -16px;padding:4px 16px 16px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none}
+  .rc-row::-webkit-scrollbar{display:none}
+  .rc{flex:0 0 292px;display:grid;grid-template-columns:44px 1fr 78px;align-items:center;gap:10px;scroll-snap-align:start;padding:13px 14px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #e6eaec,0 5px 12px rgba(20,30,25,.08)}
+  .rc:only-child{flex:1 1 100%}
+  .rc-art svg{display:block;width:44px;height:44px}
+  .rc-t{display:block;font-size:16px;font-weight:700;line-height:1.25}
+  .rc-d{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+  .rc .gl-go{width:78px;padding:0}
+  .gb-card{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .gb-row{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:11px 14px;border:0;background:#fff;text-align:left;text-decoration:none;color:inherit;cursor:pointer;font-family:inherit}
+  .gb-row+.gb-row{border-top:1px solid var(--line)}
+  .gb-row:focus-visible,.gb-more:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+  .gb-ico{flex:0 0 38px;height:38px;border-radius:50%;background:var(--green-l);color:var(--green-d);display:flex;align-items:center;justify-content:center}
+  .gb-ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .gb-main{flex:1;min-width:0}
+  .gb-main b{display:block;font-size:14px;font-weight:700}
+  .gb-main small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+  .gb-st{font-size:12px;font-weight:700;color:var(--green-d)}
+  .gb-st.draw{color:#8f5208}
+  .gb-chev{width:16px;height:16px;fill:none;stroke:#9aa0a6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .gb-none{padding:22px 18px;text-align:center;font-size:13px;line-height:1.5;color:var(--muted)}
+  .gb-more{border:0;background:none;padding:6px 0;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--green-d);cursor:pointer;text-transform:none;letter-spacing:0}
+  .page .section-label{margin-top:26px}
+  .gb-rules{list-style:none;margin-bottom:18px}
+  .gb-rules li{padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+  .kv{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .kv span{color:var(--muted)}.kv b{text-align:right;font-weight:700}
+  .how{margin:14px 0 18px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="phone-scroll">
+  <div class="header">
+    <button class="icon-btn" id="backBtn" aria-label="Back"></button>
+    <button class="icon-btn right" id="infoBtn" aria-label="How it works"></button>
+    <div class="header-title">REWARDS</div>
+  </div>
+  <div class="page">
+    <section class="goal" id="goal" aria-label="Daily goal" aria-live="polite"></section>
+    <div id="readyWrap"><div class="section-label" id="readyT"></div><div class="rc-row" id="ready"></div></div>
+    <div class="section-label">What counts</div>
+    <div class="gb-card" id="earn"></div>
+    <div class="section-label"><span>Your wins</span><button type="button" class="gb-more" id="more" hidden>See all</button></div>
+    <div class="gb-card" id="list"></div>
+  </div>
+</div>
+<div class="gesture-bar"></div>
+
+<div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
+<div class="sheet" id="infoSheet" role="dialog" aria-label="How it works">
+  <div class="sheet-title">How it works</div>
+  <ul class="gb-rules" id="rules"></ul>
+  <button class="btn btn-primary" type="button" onclick="CM.closeSheet()">Got it</button>
+</div>
+<div class="sheet" id="winSheet" role="dialog" aria-label="Reward"></div>
+
+<script src="cm.js?v=13"></script>
+<script src="tx.js?v=17"></script>
+<script src="gift.js?v=65"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, all = false, wheel = GIFT.game() === 'wheel', one = wheel ? 'spin' : 'box';
+  var CHEV = '<svg class="gb-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  if (new URLSearchParams(location.search).get('demo')) { GIFT.samples(); history.replaceState(null, '', 'rewards.html'); }
+
+  $('backBtn').innerHTML = CM.ICON.back;
+  $('backBtn').onclick = function () { location.href = 'index.html'; };
+  $('infoBtn').innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>';
+  $('infoBtn').onclick = function () { CM.openSheet('infoSheet'); };
+  $('rules').innerHTML = ['Reach ' + GIFT.GOALS[0] + ', ' + GIFT.GOALS[1] + ' and ' + GIFT.GOALS[2] + ' sales in a day. Each goal gives you a better ' + one + '.',
+    GIFT.CFG.free ? 'You also get one free ' + one + ' every day.' : '', 'Every ' + one + ' wins. Prizes are chosen at random and paid at once.', 'Your sales start from zero each day. ' + (wheel ? 'Spins' : 'Boxes') + ' you have not used stay here.', 'Failed and reversed sales do not count.']
+    .filter(Boolean).map(function (t) { return '<li>' + t + '</li>'; }).join('');
+
+  function render() {
+    var g = GIFT.goal(), w = GIFT.waiting().reverse(), free = GIFT.freeReady();
+    $('goal').innerHTML = '<span class="gl-t">' + g.title + '</span><span class="gl-s">' + g.sub + '</span>' + g.bar;
+    var cards = w.map(function (b) { return [b.ref, b.tier, GIFT.playName(b.tier), b.from]; });
+    if (free) cards.push(['', 'common', 'Free ' + one, 'One every day']);
+    $('readyWrap').hidden = !cards.length;
+    $('readyT').textContent = 'Ready to ' + (wheel ? 'spin' : 'open') + ' (' + cards.length + ')';
+    $('ready').innerHTML = cards.map(function (c) {
+      return '<article class="rc"><div class="rc-art">' + GIFT.mini(c[1]) + '</div><div><b class="rc-t">' + c[2] + '</b><span class="rc-d">' + c[3] + '</span></div><button type="button" class="gl-go" data-play="' + c[0] + '" aria-label="' + (wheel ? 'Spin: ' : 'Open: ') + c[2] + '">' + (wheel ? 'Spin' : 'Open') + '</button></article>';
+    }).join('');
+
+    var h = GIFT.history();
+    $('more').hidden = h.length < 4; $('more').textContent = all ? 'Show less' : 'See all';
+    $('list').innerHTML = h.length ? (all ? h : h.slice(0, 3)).map(function (r) {
+      var draw = GIFT.status(r) === 'draw';
+      return '<button type="button" class="gb-row" data-win="' + r.ref + '"><span class="gb-ico">' + GIFT.icon(GIFT.prize(r.id).kind) + '</span><span class="gb-main"><b>' + r.title + '</b><small>' + TX.stamp(r.at) + '</small></span>' +
+        '<span class="gb-st' + (draw ? ' draw">In the draw' : '">Paid') + '</span>' + CHEV + '</button>';
+    }).join('') : '<div class="gb-none">Your prizes will show here.</div>';
+  }
+  $('ready').onclick = function (e) {
+    var b = e.target.closest('[data-play]');
+    if (b) GIFT.play(b.dataset.play || GIFT.claimFree(), render);
+  };
+  $('more').onclick = function () { all = !all; render(); };
+
+  function kv(k, v) { return v ? '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>' : ''; }
+  $('list').onclick = function (e) {
+    var b = e.target.closest('[data-win]'), h = b && GIFT.history().filter(function (x) { return x.ref === b.dataset.win; })[0];
+    if (!h) return;
+    var draw = GIFT.status(h) === 'draw';
+    $('winSheet').innerHTML = '<div class="sheet-title">' + h.title + '</div>' + kv('Status', draw ? 'In the draw' : 'Paid') + kv('Won on', TX.stamp(h.at)) + kv('Earned from', h.from) + kv('Ticket number', h.code) + kv('Reward ref.', h.rwd) +
+      '<p class="how">' + (draw ? 'Winners are announced on Monday.' : GIFT.prize(h.id).done) + '</p><button class="btn btn-primary" type="button" onclick="CM.closeSheet()">Done</button>';
+    CM.openSheet('winSheet');
+  };
+
+  var ICON = { payment: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/>', airtime: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>', package: '<path d="M12 3 4 7v10l8 4 8-4V7l-8-4zM4 7l8 4 8-4M12 11v10"/>' };
+  var LINK = { airtime: ['Sell airtime', 'tx.html?type=airtime'], package: ['Sell a package', 'tx.html?type=package'], payment: ['Receive a payment', ''] };
+  $('earn').innerHTML = GIFT.SOURCES.filter(function (x) { return GIFT.CFG.earn[x.id]; }).map(function (x) {
+    var l = LINK[x.id] || [x.label, ''], n = GIFT.CFG.earn[x.id], in_ = '<span class="gb-ico"><svg viewBox="0 0 24 24">' + (ICON[x.id] || '<path d="M5 12h14M13 6l6 6-6 6"/>') + '</svg></span><span class="gb-main"><b>' + l[0] + '</b>' + (n > 1 ? '<small>Counts as ' + n + ' sales</small>' : '') + '</span>';
+    return l[1] ? '<a class="gb-row" href="' + l[1] + '">' + in_ + CHEV + '</a>' : '<div class="gb-row" style="cursor:default">' + in_ + '</div>';
+  }).join('');
+  render();
+})();
+</script>
+</body>
+</html>

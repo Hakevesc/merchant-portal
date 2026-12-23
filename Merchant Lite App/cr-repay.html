@@ -65,8 +65,8 @@
 
 <script src="cm.js?v=13"></script>
 <script src="cr.js?v=6"></script>
-<script src="gift.js?v=27"></script>
-<script src="tx.js?v=10"></script>
+<script src="gift.js?v=65"></script>
+<script src="tx.js?v=17"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
@@ -155,8 +155,8 @@
       '<div class="qr-body"><button type="button" class="qr-box" id="qrBtn" aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div></div></div>';
         /* Tap the QR to show it large. */
         $('qrRef').textContent = r.ref;
-        /* reward game: a gift basket to open (gift.js) */
-        $('body').insertAdjacentHTML('beforeend', GIFT.card({ ref: r.ref })); GIFT.bind($('body'));
+        /* daily goal: how far this sale moved it (gift.js) */
+        $('body').insertAdjacentHTML('beforeend', GIFT.card({ ref: r.ref, from: 'Loan repayment' })); GIFT.bind($('body'));
         $('qrBtn').onclick = function () { CM.openSheet('qrSheet'); };
         $('qrToggle').onclick = function () { var f = this.parentElement, open = f.classList.toggle('open'); this.setAttribute('aria-expanded', open); };
         var EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.9"/></svg>';
