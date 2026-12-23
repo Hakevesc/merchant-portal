@@ -22,11 +22,13 @@
 
 <script src="cm.js?v=13"></script>
 <script src="cr.js?v=6"></script>
-<script src="tx.js?v=17"></script>
+<script src="tx.js?v=18"></script>
+<script src="gift.js?v=79"></script>
 <script>
 (function () {
   var CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
   var IC = {
+    gift: '<svg viewBox="0 0 24 24"><path d="M4 11h16v9.5H4zM3 7.500h18V11H3zM12 7.500v13M12 7.500C9 7.500 7 6.500 7 5s2.500-2.500 5 2.500c2.500-5 5-4 5-2.500s-2 2.500-5 2.500z"/></svg>',
     ops: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18.5 14.5c1.6.8 2.5 2.4 2.5 4.5"/></svg>',
     bell: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
     lang: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>',
@@ -38,7 +40,7 @@
   var O = TX.OWNER;
   document.getElementById('me').innerHTML = '<span class="av">' + TX.initials(O.name) + '</span><span style="flex:1"><b>' + O.name + '</b><small>' + TX.BIZ.name + ' · Business ' + TX.BIZ.number + '</small></span><span class="pill ok">Owner</span>';
   document.getElementById('biz').innerHTML = row('op-list.html', 'ops', 'Operators', TX.state.operators.length + ' people can use this account') +
-    row('pn-home.html', 'bell', 'Payment Notifications', 'Employees who get payment SMS') + row('#lang', 'lang', 'Language', 'English');
+    row('pn-home.html', 'bell', 'Payment Notifications', 'Employees who get payment SMS') + row('rewards.html?from=account', 'gift', 'My Rewards', GIFT.line()) + row('#lang', 'lang', 'Language', 'English');
   document.getElementById('sec').innerHTML = row('pin.html?mode=change', 'key', 'Change PIN') + row('pin.html?mode=forgot', 'help', 'Forgot PIN') + row('pin.html?mode=unlock', 'lock', 'Unlock PIN');
   document.querySelector('a[href="#lang"]').onclick = function (e) { e.preventDefault(); CM.toast('Language: English, Amharic, Afaan Oromoo, Tigrinya, Somali.'); };
   document.getElementById('outBtn').onclick = function () { TX.state.signedIn = false; TX.save(); location.href = 'on-pin.html'; };

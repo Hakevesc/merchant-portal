@@ -96,7 +96,7 @@ window.TX = (function () {
     ['Transact', [['tx.html?type=airtime', 'Sell Airtime'], ['tx.html?type=package', 'Sell Package'], ['tx.html?type=deposit', 'Pay to mobile number'],
       ['tx.html?type=owner', 'Withdraw to Owner'], ['tx.html?type=agent', 'Withdraw from Agent'], ['tx.html?type=bank', 'Send to Bank'],
       ['dstv.html', 'Pay DStv'], ['df-form.html', 'Distribute Float']]],
-    ['Rewards', [['index.html?gift=reset', 'Home: start of the day'], ['index.html?sim=payment', 'Home: a customer pays'], ['tx.html?type=airtime', 'Sell airtime: goal moves'], ['rewards.html', 'Rewards page'], ['rewards.html?demo=1', 'Rewards: sample data'], ['index.html?use=basket', 'Use the gift box'], ['index.html?use=wheel', 'Use the wheel'], ['tx.html?type=airtime&play=banners', 'Genna banners']]],
+    ['Rewards', [['index.html?gift=reset', 'Home: start of the day'], ['index.html?sim=payment', 'Home: a customer pays'], ['tx.html?type=airtime', 'Sell airtime: goal moves'], ['rewards.html', 'Rewards page'], ['rewards.html?demo=1', 'Rewards: sample data'], ['index.html?use=basket', 'Use the gift box'], ['index.html?use=wheel', 'Use the wheel'], ['index.html?use=genna', 'Use the Genna game'], ['tx.html?type=airtime&play=banners', 'Genna banners']]],
     ['Mekoya', [['mk-not-eligible.html', 'Not eligible']]],
     ['Account', [['op-list.html', 'Operators'], ['pin.html?mode=change', 'Change PIN'], ['pin.html?mode=forgot', 'Forgot PIN'], ['pin.html?mode=unlock', 'Unlock PIN']]]
   ];

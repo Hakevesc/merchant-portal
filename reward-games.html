@@ -13,9 +13,12 @@
   <style>
     .portal-wrap { max-width: 1200px; }
     [hidden] { display: none !important; }
-    .lead { margin-bottom: 20px; }
+    .lead { margin-bottom: 18px; }
+    .el-card { padding: 26px 28px; border-radius: 20px; }
+    .tab-bar { margin-bottom: 20px; }
+    .premium-table td { padding: 8px 13px; }
     .pz { display: flex; align-items: center; gap: 12px; font-weight: 700; color: #0f172a; }
-    .pz svg { width: 38px; height: 38px; flex-shrink: 0; overflow: visible; }
+    .pz svg { width: 34px; height: 34px; flex-shrink: 0; overflow: visible; }
     tr.off .pz, tr.off .in { opacity: 0.45; }
     #p-prizes .premium-table th:last-child, #p-prizes .premium-table td:last-child { text-align: right; }
     .in { display: inline-flex; align-items: center; height: 42px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fafc; overflow: hidden; }
@@ -40,12 +43,26 @@
     .set { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; border-top: 1px solid #edf2f7; }
     .set b { display: block; font-size: 0.95rem; font-weight: 700; color: #0f172a; }
     .set small { display: block; margin-top: 2px; font-size: 0.83rem; font-weight: 500; color: #64748b; }
-    .seg { display: flex; border: 1.5px solid #cbd5e1; border-radius: 12px; overflow: hidden; }
-    .seg label { position: relative; cursor: pointer; }
-    .seg input { position: absolute; inset: 0; opacity: 0; }
-    .seg span { display: block; padding: 11px 18px; font-size: 0.88rem; font-weight: 700; color: #64748b; }
-    .seg input:checked + span { background: #eaf5ee; color: #1b7341; }
-    .seg input:focus-visible + span { box-shadow: inset 0 0 0 2px #239150; }
+    /* the two games, as pictures */
+    .games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .game { position: relative; display: flex; align-items: center; gap: 14px; padding: 30px 16px 16px; border: 2px solid #e2e8f0; border-radius: 16px; cursor: pointer; }
+    .game:hover { border-color: #b7ddc5; }
+    .game input { position: absolute; opacity: 0; }
+    .game:has(input:checked) { border-color: #239150; background: #f4faf6; }
+    .game:has(input:focus-visible) { outline: 3px solid rgba(35,145,80,0.4); outline-offset: 2px; }
+    .game-art { flex: 0 0 76px; pointer-events: none; }
+    .game-art .tb-cf { display: none; }
+    .game b { display: block; font-size: 1.02rem; font-weight: 800; color: #0f172a; }
+    .game small { display: block; margin-top: 3px; font-size: 0.83rem; font-weight: 500; line-height: 1.4; color: #64748b; }
+    .game-on { display: none; position: absolute; right: 10px; top: 10px; white-space: nowrap; padding: 4px 11px; border-radius: 50px; background: #239150; color: #fff; font-size: 0.75rem; font-weight: 700; }
+    .game input:checked ~ .game-on { display: block; }
+    .games + .set { margin-top: 16px; border-top: 0; padding-bottom: 0; }
+    /* what counts: two columns, so it fits one screen */
+    #earn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    #earn .set { padding: 12px 12px 12px 18px; border: 1.5px solid #e2e8f0; border-radius: 14px; }
+    #earn .set.zero { background: #f8fafc; }
+    #earn .set.zero b, #earn .set.zero output { color: #64748b; }
+    #earn .set:not(.zero) small { color: #1b7341; }
     .step { display: flex; align-items: center; gap: 6px; }
     .step button { width: 42px; height: 42px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; font-size: 1.2rem; cursor: pointer; }
     .step button:disabled { opacity: 0.35; cursor: default; }
@@ -57,12 +74,41 @@
     .b { height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; color: #334155; font: 700 0.88rem 'Barlow', sans-serif; text-decoration: none; cursor: pointer; }
     .b:hover { background: #f8fafc; }
     .b:focus-visible, .step button:focus-visible, .tab-btn:focus-visible { outline: 3px solid rgba(35,145,80,0.4); outline-offset: 2px; }
-    .ref { font-weight: 700; white-space: nowrap; }
-    #kpis { display: flex; flex-wrap: wrap; margin: 4px 0 26px; }
-    #kpis div { flex: 1 1 140px; padding: 4px 20px; border-left: 1px solid #e2e8f0; }
-    #kpis div:first-child { padding-left: 0; border-left: 0; }
-    #kpis b { display: block; font-size: 1.7rem; font-weight: 800; color: #0f172a; }
+    #kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    #kpis div { padding: 16px 20px; border: 1px solid rgba(226,232,240,0.8); border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+    #kpis b { display: block; font-size: 1.7rem; font-weight: 800; line-height: 1.2; color: #0f172a; font-variant-numeric: tabular-nums; }
+    #kpis b small { margin-left: 5px; font-size: 0.85rem; font-weight: 700; color: #64748b; }
     #kpis span { font-size: 0.83rem; font-weight: 600; color: #64748b; }
+    .g-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .g-find { display: flex; gap: 10px; flex-wrap: wrap; }
+    .g-find input, .g-find select { height: 42px; padding: 0 14px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fafc; font: 600 0.87rem 'Barlow', sans-serif; color: #0f172a; }
+    .g-find input { width: 230px; }
+    .g-find input:focus, .g-find select:focus { outline: 0; border-color: #239150; background: #fff; box-shadow: 0 0 0 3px rgba(35,145,80,0.16); }
+    /* prize types: the count, and a filter */
+    .kinds { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .kinds button { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1.5px solid #e2e8f0; border-radius: 50px; background: #fff; font: 700 0.85rem 'Barlow', sans-serif; color: #334155; cursor: pointer; }
+    .kinds button:hover { background: #f8fafc; }
+    .kinds button svg { width: 22px; height: 22px; overflow: visible; }
+    .kinds button span { color: #64748b; font-variant-numeric: tabular-nums; }
+    .kinds button.on { border-color: #239150; background: #eaf5ee; color: #1b7341; } .kinds button.on span { color: #1b7341; }
+    .kinds button:focus-visible, .sb-reset:focus-visible { outline: 3px solid rgba(35,145,80,0.4); outline-offset: 2px; }
+    .mer b { display: block; font-weight: 700; color: #0f172a; } .mer small { font-size: 0.8rem; font-weight: 500; color: #64748b; }
+    #givenList td { white-space: nowrap; }
+    .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 0.85rem; font-weight: 600; color: #64748b; }
+    .pager div { display: flex; gap: 8px; } .pager .b { height: 38px; } .pager .b:disabled { opacity: 0.4; cursor: default; }
+    /* left menu, bottom */
+    .sb-reset { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 9px; flex-shrink: 0; height: 44px; margin: auto 14px 18px; border: 1.5px solid rgba(255,255,255,0.35); border-radius: 12px; background: rgba(255,255,255,0.1); color: #fff; font: 700 0.86rem 'Barlow', sans-serif; white-space: nowrap; overflow: hidden; cursor: pointer; }
+    .sb-reset:hover { background: rgba(255,255,255,0.2); }
+    .sb-reset:focus-visible { outline-color: #fff; }
+    .sb-reset svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .portal-sidebar.collapsed .sb-reset span { display: none; }
+    dialog { width: min(420px, calc(100vw - 32px)); margin: auto; padding: 26px; border: 0; border-radius: 20px; font-family: 'Barlow', sans-serif; color: #0f172a; box-shadow: 0 24px 60px rgba(15,23,42,0.3); }
+    dialog::backdrop { background: rgba(15,23,42,0.5); }
+    dialog h2 { font-size: 1.2rem; font-weight: 800; } dialog p { margin: 8px 0 20px; font-size: 0.92rem; line-height: 1.5; color: #475569; }
+    dialog form { display: flex; justify-content: flex-end; gap: 10px; }
+    .b.red { border-color: #c81e1e; background: #c81e1e; color: #fff; } .b.red:hover { background: #a81818; }
+    .toast { position: fixed; left: 50%; bottom: 28px; z-index: 300; transform: translateX(-50%); padding: 13px 20px; border-radius: 12px; background: #0f172a; color: #fff; font-size: 0.9rem; font-weight: 600; }
+    @media (max-width: 900px) { #kpis { grid-template-columns: 1fr 1fr; } #earn, .games { grid-template-columns: 1fr; } }
     @media (max-width: 700px) { .set { flex-wrap: wrap; } .portal-wrap { padding-left: 16px; padding-right: 16px; } .el-card { padding: 20px; } }
   </style>
 </head>
@@ -93,7 +139,8 @@
   <div class="portal-wrap">
     <div class="tab-bar" role="tablist">
       <button class="tab-btn" type="button" role="tab" data-t="prizes"><i data-lucide="gift"></i> Prizes and Chances</button>
-      <button class="tab-btn" type="button" role="tab" data-t="rules"><i data-lucide="sliders-horizontal"></i> Rules and Games</button>
+      <button class="tab-btn" type="button" role="tab" data-t="rules"><i data-lucide="target"></i> Game and Goals</button>
+      <button class="tab-btn" type="button" role="tab" data-t="counts"><i data-lucide="receipt"></i> What Counts</button>
       <button class="tab-btn" type="button" role="tab" data-t="given"><i data-lucide="list-checks"></i> Rewards Given</button>
     </div>
 
@@ -106,9 +153,12 @@
     <section class="tab-panel" id="p-rules">
       <div class="el-card">
         <h2 class="card-title">Game</h2>
-        <p class="card-subtitle lead">How merchants play in the app.</p>
-        <div class="set"><div><b>When a goal is reached</b><small>What merchants play. Both use the same prizes and chances.</small></div>
-          <div class="seg" role="radiogroup" aria-label="Game"><label><input type="radio" name="game" value="basket"><span>Gift box</span></label><label><input type="radio" name="game" value="wheel"><span>Spin wheel</span></label></div></div>
+        <p class="card-subtitle lead">What merchants play when they reach a goal. All three use the same prizes and chances.</p>
+        <div class="games" role="radiogroup" aria-label="Game">
+          <label class="game"><input type="radio" name="game" value="basket"><span class="game-art" id="artBox"></span><span><b>Gift box</b><small>The merchant taps the box and the prize jumps out.</small></span><span class="game-on">In use</span></label>
+          <label class="game"><input type="radio" name="game" value="wheel"><span class="game-art" id="artWheel"></span><span><b>Spin wheel</b><small>The merchant swipes up and the wheel stops on the prize.</small></span><span class="game-on">In use</span></label>
+          <label class="game"><input type="radio" name="game" value="genna"><span class="game-art" id="artGenna"></span><span><b>Genna game</b><small>The stick hits the ball, and it bursts on the screen into the prize.</small></span><span class="game-on">In use</span></label>
+        </div>
         <div class="set"><div><b>One free play every day</b><small>At Gift level, from the banner on the app home page.</small></div><label class="sw"><input type="checkbox" id="free" aria-label="One free play every day"><i></i></label></div>
       </div>
       <div class="el-card">
@@ -116,6 +166,9 @@
         <p class="card-subtitle lead">How many sales in a day earn each level. A shop&rsquo;s size comes from its usual daily sales. The sample shop in the app is small.</p>
         <div class="table-responsive"><table class="premium-table"><thead><tr id="goalHeads"></tr></thead><tbody id="goals"></tbody></table></div>
       </div>
+    </section>
+
+    <section class="tab-panel" id="p-counts">
       <div class="el-card">
         <h2 class="card-title">What counts as a sale</h2>
         <p class="card-subtitle lead">How many sales one transaction counts for. Set airtime to 2 to make it count double, or 0 to leave a type out.</p>
@@ -123,18 +176,27 @@
       </div>
     </section>
 
-    <section class="tab-panel" id="p-given"><div class="el-card">
-      <h2 class="card-title">Rewards given</h2>
-      <p class="card-subtitle lead">Every play in the merchant app on this browser. Prizes are paid at once. In production this lists all merchants.</p>
+    <section class="tab-panel" id="p-given">
       <div id="kpis"></div>
-      <div id="given"></div>
-    </div></section>
+      <div class="el-card">
+        <div class="g-top"><div><h2 class="card-title">Rewards given</h2><p class="card-subtitle">Sample merchants, plus every prize won in the app on this browser.</p></div>
+          <div class="g-find"><input type="search" id="gq" placeholder="Merchant, short code or ref." aria-label="Search rewards">
+            <select id="gl" aria-label="Level"><option value="">All levels</option><option value="common">Gift</option><option value="rare">Lucky</option><option value="epic">Mega</option></select>
+            <select id="gd" aria-label="Period"><option value="30">Last 30 days</option><option value="7">Last 7 days</option><option value="1">Today</option></select></div></div>
+        <div class="kinds" id="kinds" role="group" aria-label="Prize type"></div>
+        <div id="givenList"></div>
+      </div>
+    </section>
 
     <div class="save" id="saveBar"><span class="msg" id="msg" role="status"></span>
       <button class="b" type="button" id="reset">Restore defaults</button><a class="b" id="try" href="#" target="_blank" rel="noopener">Try the game</a><button class="submit-btn" type="button" id="save">Save changes</button></div>
+
+    <dialog id="ask" aria-labelledby="askT"><h2 id="askT">Reset demo data?</h2>
+      <p>This clears the sales, boxes and prizes from the app on this browser, and puts the sample rewards back as they were. Your prize, goal and game settings stay.</p>
+      <form method="dialog"><button class="b" value="no">Cancel</button><button class="b red" value="yes">Reset</button></form></dialog>
   </div>
 
-  <script src="Merchant%20Lite%20App/gift.js?v=68"></script>
+  <script src="Merchant%20Lite%20App/gift.js?v=79"></script>
   <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, cfg = GIFT.config(), saved = JSON.stringify(cfg), list = GIFT.PRIZES;
@@ -168,9 +230,10 @@
     }).join('');
     $('earn').innerHTML = GIFT.SOURCES.map(function (x) {
       var n = cfg.earn[x.id];
-      return '<div class="set"><div><b>' + x.label + '</b></div><div class="step" data-e="' + x.id + '"><button type="button" aria-label="' + x.label + ', less"' + (n < 1 ? ' disabled' : '') + '>&minus;</button><output>' + n + '</output><button type="button" aria-label="' + x.label + ', more"' + (n > 4 ? ' disabled' : '') + '>+</button></div></div>';
+      return '<div class="set' + (n ? '' : ' zero') + '"><div><b>' + x.label + '</b><small>' + (n ? 'Counts as ' + n + (n > 1 ? ' sales' : ' sale') : 'Does not count') + '</small></div><div class="step" data-e="' + x.id + '"><button type="button" aria-label="' + x.label + ', less"' + (n < 1 ? ' disabled' : '') + '>&minus;</button><output>' + n + '</output><button type="button" aria-label="' + x.label + ', more"' + (n > 4 ? ' disabled' : '') + '>+</button></div></div>';
     }).join('');
   }
+  $('artBox').innerHTML = GIFT.box('common'); $('artWheel').innerHTML = GIFT.wheel('common'); $('artGenna').innerHTML = GIFT.show('common', 'genna');
   document.querySelectorAll('[name=game]').forEach(function (r) { r.onchange = function () { cfg.game = r.value; check(); }; });
   $('free').onchange = function () { cfg.free = this.checked; check(); };
   $('goals').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, ''); cfg.goals[e.target.dataset.z][e.target.dataset.l] = +e.target.value; check(); });
@@ -181,16 +244,52 @@
   });
 
   function when(t) { return new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }); }
-  function given() {
-    var h = GIFT.history(), etb = 0;
-    h.forEach(function (r) { var k = GIFT.prize(r.id).kind; if (k === 'airtime' || k === 'cash') etb += parseInt(r.title, 10); });
-    $('kpis').innerHTML = [['Prizes given', h.length], ['ETB in airtime and cashback', etb.toLocaleString('en-US')], ['Draw tickets', h.filter(function (r) { return r.code; }).length], ['Earned, not played yet', GIFT.waiting().length]].map(function (k) { return '<div><b>' + k[1] + '</b><span>' + k[0] + '</span></div>'; }).join('');
-    $('given').innerHTML = h.length ? '<div class="table-responsive"><table class="premium-table"><thead><tr><th>Reward</th><th>Level</th><th>Earned from</th><th>Date won</th><th>Reference</th><th>Status</th></tr></thead><tbody>' + h.map(function (r) {
-      var draw = GIFT.status(r) === 'draw';
-      return '<tr><td><div class="pz">' + GIFT.art(GIFT.prize(r.id).kind) + r.title + '</div></td><td><span class="lv">' + GIFT.mini(r.tier) + LEVELS[GIFT.LEVEL.indexOf(r.tier)] + '</span></td><td>' + r.from + '</td><td>' + when(r.at) + '</td><td class="ref">' + r.rwd + '</td><td><span class="lp-chip lp-chip-' + (draw ? 'allocated">In the draw' : 'received">Paid') + '</span></td></tr>';
-    }).join('') + '</tbody></table></div>' : '<div class="empty-state"><h3>No rewards yet</h3><p>Rewards won in the merchant app show here.</p></div>';
+  /* Sample rewards from other shops, the same on every load. They use the
+     default prizes, so the list does not change when the settings do. */
+  var SHOPS = [['Selam Mini Market', 'small'], ['Abay Pharmacy', 'medium'], ['Tana Electronics', 'medium'], ['Bole Corner Shop', 'small'], ['Entoto Bakery', 'small'], ['Merkato Wholesale', 'large'], ['Awash Stationery', 'small'], ['Lalibela Coffee House', 'medium'], ['Adama Building Supply', 'large'], ['Hawassa Fresh Fish', 'small'], ['Gonder Shoes', 'medium'], ['Piassa Mobile Centre', 'large']];
+  function samples() {
+    var x = 20261, out = [], def = GIFT.defaults(), day = 864e5, mid = new Date().setHours(0, 0, 0, 0);
+    function rnd() { x = (x * 48271) % 2147483647; return x / 2147483647; }
+    for (var i = 0; i < 86; i++) {
+      var s = Math.floor(rnd() * SHOPS.length), a = rnd(), lv = a < .6 ? 0 : a < .88 ? 1 : 2, free = lv === 0 && rnd() < .45, n = rnd() * 100, p = list[0], ref = 'GB';
+      for (var k = 0; k < list.length; k++) { p = list[k]; n -= def.prizes[p.id].chance[lv]; if (n < 0) break; }
+      for (k = 0; k < 8; k++) ref += 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(rnd() * 32)];
+      var at = mid - Math.floor(i / 3) * day + (8 + rnd() * 11) * 36e5;
+      if (at > Date.now()) at -= 29 * day;   /* not later than now */
+      out.push({ shop: SHOPS[s][0], code: 344210 + s * 37, id: p.id, title: p.title.replace(p.amt, def.prizes[p.id].amt), at: at, tier: GIFT.LEVEL[lv], from: free ? 'Free every day' : 'Daily goal, ' + def.goals[SHOPS[s][1]][lv] + ' sales', rwd: ref });
+    }
+    return out;
   }
+  var SAMPLE = samples(), KIND = [['airtime', 'Airtime'], ['cash', 'Cashback'], ['data', 'Data'], ['ticket', 'Draw ticket'], ['points', 'Points'], ['fee', 'Free fee']], kind = '', page = 0, PER = 10;
+  function kindOf(r) { return GIFT.prize(r.id).kind; }
+  function given() {
+    var own = GIFT.history().filter(function (r) { return !/^SAMPLE/.test(r.ref); }).map(function (r) { return Object.assign({ shop: 'London Cafe', code: 344100 }, r); });
+    var days = +$('gd').value, since = new Date().setHours(0, 0, 0, 0) - (days - 1) * 864e5, q = $('gq').value.trim().toLowerCase(), lv = $('gl').value;
+    /* the figures and type counts follow the search, level and period */
+    var all = own.concat(SAMPLE).filter(function (r) { return r.at >= since && (!lv || r.tier === lv) && (!q || (r.shop + ' ' + r.code + ' ' + r.rwd).toLowerCase().indexOf(q) > -1); }).sort(function (a, b) { return b.at - a.at; });
+    var etb = 0, shops = {}, by = {};
+    all.forEach(function (r) { var k = kindOf(r); by[k] = (by[k] || 0) + 1; shops[r.code] = 1; if (k === 'airtime' || k === 'cash') etb += parseInt(r.title, 10); });
+    $('kpis').innerHTML = [['Prizes given', all.length, ''], ['Paid in airtime and cashback', etb.toLocaleString('en-US'), 'ETB'], ['Average cost of one prize', all.length ? (etb / all.length).toFixed(2) : '0.00', 'ETB'], ['Merchants who won', Object.keys(shops).length, '']].map(function (k) { return '<div><span>' + k[0] + '</span><b>' + k[1] + (k[2] ? '<small>' + k[2] + '</small>' : '') + '</b></div>'; }).join('');
+    $('kinds').innerHTML = '<button type="button" data-k="" aria-pressed="' + !kind + '"' + (kind ? '' : ' class="on"') + '>All <span>' + all.length + '</span></button>' + KIND.map(function (k) { return '<button type="button" data-k="' + k[0] + '" aria-pressed="' + (kind === k[0]) + '"' + (kind === k[0] ? ' class="on"' : '') + '>' + GIFT.art(k[0]) + k[1] + ' <span>' + (by[k[0]] || 0) + '</span></button>'; }).join('');
+    var h = kind ? all.filter(function (r) { return kindOf(r) === kind; }) : all, pages = Math.max(1, Math.ceil(h.length / PER));
+    page = Math.min(page, pages - 1);
+    $('givenList').innerHTML = h.length ? '<div class="table-responsive"><table class="premium-table"><thead><tr><th>Merchant</th><th>Prize</th><th>Level</th><th>Earned from</th><th>Date won and ref.</th><th>Status</th></tr></thead><tbody>' + h.slice(page * PER, page * PER + PER).map(function (r) {
+      var draw = GIFT.status(r) === 'draw';
+      return '<tr><td class="mer"><b>' + r.shop + '</b><small>' + r.code + '</small></td><td><div class="pz">' + GIFT.art(kindOf(r)) + r.title + '</div></td><td><span class="lv">' + GIFT.mini(r.tier) + LEVELS[GIFT.LEVEL.indexOf(r.tier)] + '</span></td><td>' + r.from + '</td><td class="mer"><b>' + when(r.at) + '</b><small>' + r.rwd + '</small></td><td><span class="lp-chip lp-chip-' + (draw ? 'pending">In the draw' : 'fulfilled">Paid') + '</span></td></tr>';
+    }).join('') + '</tbody></table></div><div class="pager"><span>' + (page * PER + 1) + ' to ' + Math.min(h.length, page * PER + PER) + ' of ' + h.length + '</span><div><button class="b" type="button" data-p="-1"' + (page ? '' : ' disabled') + '>Previous</button><button class="b" type="button" data-p="1"' + (page < pages - 1 ? '' : ' disabled') + '>Next</button></div></div>'
+      : '<div class="empty-state"><h3>No rewards found</h3><p>Try another search, level or period.</p></div>';
+  }
+  ['gq', 'gl', 'gd'].forEach(function (id) { $(id).addEventListener('input', function () { page = 0; given(); }); });
+  $('kinds').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; kind = b.dataset.k; page = 0; given(); $('kinds').querySelector('[data-k="' + kind + '"]').focus(); };
+  $('givenList').onclick = function (e) { var b = e.target.closest('[data-p]'); if (b) { page += +b.dataset.p; given(); } };
   window.addEventListener('storage', given);   /* the app is open in another tab */
+  function say(t) { var d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3500); }
+  $('ask').addEventListener('close', function () {
+    if (this.returnValue !== 'yes') return;
+    this.returnValue = '';
+    GIFT.clear(); kind = ''; page = 0; $('gq').value = ''; $('gl').value = ''; $('gd').value = '30'; given();
+    location.hash = 'given'; say('Demo data is reset.');
+  });
 
   function check(note) {
     var bad = '', t = [0, 0, 0], cost = [0, 0, 0];
@@ -215,16 +314,25 @@
   window.addEventListener('beforeunload', function (e) { if (JSON.stringify(cfg) !== saved) e.preventDefault(); });
 
   function tab() {
-    var h = location.hash.slice(1); if (!/^(prizes|rules|given)$/.test(h)) h = 'prizes';
-    ['prizes', 'rules', 'given'].forEach(function (k) { $('p-' + k).classList.toggle('active', k === h); });
+    var h = location.hash.slice(1); if (!/^(prizes|rules|counts|given)$/.test(h)) h = 'prizes';
+    ['prizes', 'rules', 'counts', 'given'].forEach(function (k) { $('p-' + k).classList.toggle('active', k === h); });
     document.querySelectorAll('.tab-btn').forEach(function (t) { var on = t.dataset.t === h; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
     $('saveBar').hidden = h === 'given';
   }
   document.querySelectorAll('.tab-btn').forEach(function (t) { t.onclick = function () { location.hash = t.dataset.t; }; });
-  window.addEventListener('hashchange', tab);
+  window.addEventListener('hashchange', function () { tab(); window.scrollTo(0, 0); });
   rows(); rules(); given(); check(); tab();
 })();
   </script>
   <script src="sidebar.js?v=2"></script>
+  <script>
+  /* at the bottom of the left menu, on this page only */
+  (function () {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sb-reset'; b.title = 'Reset demo data'; b.setAttribute('aria-label', 'Reset demo data');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.700L3 8"/><path d="M3 3v5h5"/></svg><span>Reset demo data</span>';
+    b.onclick = function () { document.getElementById('ask').showModal(); };
+    document.getElementById('portalSidebar').appendChild(b);
+  })();
+  </script>
 </body>
 </html>

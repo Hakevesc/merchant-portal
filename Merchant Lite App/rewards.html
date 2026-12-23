@@ -6,55 +6,83 @@
 <title>Rewards</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <style>
+  /* same style as the home page: grey page, white cards with a soft shadow, no outlines */
+  :root{--green:#2ea836;--green-d:#237f2a;--green-l:#e9f6ea;--red:#dd383a;--red-l:#fdeced;--muted:#5f6671;--lift:0 1px 2px rgba(16,24,40,.05),0 4px 12px rgba(16,24,40,.06)}
+  .phone-scroll{background:#f5f6f7}
   .header{padding-bottom:14px}
-  .goal{margin-top:6px;padding:16px 16px 14px;border-radius:18px;box-shadow:0 0 0 1px #e6eaec,0 5px 12px rgba(20,30,25,.06)}
-  .goal .gl-t{font-size:18px}.goal .gl-s{font-size:13px}
+  .page .section-label{margin-top:24px}
+  /* today's goal: the one strong block on the page */
+  .goal{margin-top:14px;padding:18px 16px 14px;border-radius:16px;background:linear-gradient(35deg,#d12f32 0%,#dd383a 45%,#ee6260 100%);color:#fff}
+  .goal-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .goal-k{display:block;font-size:13px;font-weight:600}
+  .goal-n{display:block;margin-top:2px;font-size:18px;font-weight:700;line-height:44px;white-space:nowrap}
+  .goal-n b{margin-right:6px;font-size:44px;font-weight:900;letter-spacing:-1px}
+  .goal-t{display:block;font-size:15px;font-weight:700;line-height:20px}
+  .goal-next{flex:0 0 76px;height:76px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+  .goal-next svg{width:48px;height:48px;overflow:visible}
+  .goal .gl-bar{height:8px;margin:26px 20px 32px 0;background:#f0a09f}
+  .goal .gl-bar>i{background:#fff}
+  .goal .gl-m{top:-12px}
+  .goal .gl-m svg{width:32px;height:32px;padding:6px;border-radius:50%;background:#fff;overflow:visible}
+  .goal .gl-m.off svg{background:#f8d0cf}
+  .goal .gl-m em{color:#fff}.goal .gl-m em b{color:#fff}
   /* wide, short cards: one in full and the next one showing at the edge, so it is clear the row swipes */
   .rc-row{display:flex;gap:10px;margin:0 -16px;padding:4px 16px 18px;margin-bottom:-18px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none}
   .rc-row::-webkit-scrollbar{display:none}
-  .rc{flex:0 0 292px;display:grid;grid-template-columns:46px 1fr 78px;align-items:center;gap:12px;scroll-snap-align:start;padding:13px 14px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #e6eaec,0 5px 12px rgba(20,30,25,.08)}
+  .rc{flex:0 0 292px;display:grid;grid-template-columns:52px 1fr 78px;align-items:center;gap:12px;scroll-snap-align:start;padding:14px;border-radius:16px;background:#fff;box-shadow:var(--lift)}
   .rc:only-child{flex:1 1 100%}
-  .rc-art svg{display:block;width:46px;height:46px}
-  .rc-t{display:block;font-size:16px;font-weight:700;line-height:1.25}
-  .rc-d{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+  .rc-art svg{display:block;width:52px;height:52px}
+  .rc-t{display:block;font-size:15px;font-weight:700;line-height:1.25}
+  .rc-d{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
   .rc .gl-go{width:78px;padding:0}
-  .gb-card{border:1px solid var(--line);border-radius:16px;overflow:hidden}
-  .gb-row{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:11px 14px;border:0;background:#fff;text-align:left;text-decoration:none;color:inherit;cursor:pointer;font-family:inherit}
-  .gb-row+.gb-row{border-top:1px solid var(--line)}
+  .gb-card{border-radius:16px;overflow:hidden;background:#fff;box-shadow:var(--lift)}
+  .gb-sum{display:flex;align-items:baseline;justify-content:space-between;padding:14px 14px 4px;font-size:13px;color:var(--muted)}
+  .gb-sum b{font-size:24px;font-weight:800;letter-spacing:-.4px;color:var(--ink)}.gb-sum small{margin-left:4px;font-size:13px;font-weight:700}
+  .gb-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;background:#fff;text-align:left;color:inherit;cursor:pointer;font-family:inherit}
+  .gb-row:active{background:#f7f8f8}
   .gb-row:focus-visible,.gb-more:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
-  .gb-ico{flex:0 0 38px;height:38px;border-radius:50%;background:var(--green-l);color:var(--green-d);display:flex;align-items:center;justify-content:center}
-  .gb-ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .win-art{flex:0 0 38px;height:38px}.win-art svg{display:block;width:38px;height:38px;overflow:visible}
   .gb-main{flex:1;min-width:0}
-  .gb-main b{display:block;font-size:14.5px;font-weight:700}
+  .gb-main b{display:block;font-size:15px;font-weight:700}
   .gb-main small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
-  .gb-st{padding:4px 10px;border-radius:12px;background:var(--green-l);font-size:12px;font-weight:700;color:var(--green-d)}
+  .gb-st{padding:4px 10px;border-radius:999px;background:var(--green-l);font-size:12px;font-weight:700;color:var(--green-d)}
   .gb-st.draw{background:#fff3d6;color:#7a4300}
-  .gb-chev{width:16px;height:16px;fill:none;stroke:#9aa0a6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .gb-chev{width:16px;height:16px;fill:none;stroke:#8a919b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .gb-none{padding:22px 18px;text-align:center;font-size:13px;line-height:1.5;color:var(--muted)}
-  .gb-more{border:0;background:none;padding:6px 0;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--green-d);cursor:pointer;text-transform:none;letter-spacing:0}
-  .page .section-label{margin-top:28px}
+  .gb-more{border:0;background:none;padding:6px 0;font-family:inherit;font-size:13px;font-weight:700;color:var(--green-d);cursor:pointer;text-transform:none;letter-spacing:0}
+  /* ways to earn: tiles, as on the home page */
+  .ea{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .ea>*{min-height:98px;padding:12px;border-radius:16px;background:#fff;box-shadow:var(--lift);color:inherit;text-decoration:none;transition:transform .15s}
+  .ea>a:active{transform:scale(.98)}.ea>a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .ea-i{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin-bottom:8px;border-radius:50%;background:var(--red-l);color:var(--red)}
+  .ea-i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ea b{display:block;font-size:13px;font-weight:600;line-height:15px}.ea small{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
+  /* one prize */
+  .ws{text-align:center;padding-bottom:10px}
+  .ws svg{display:block;width:84px;height:84px;margin:4px auto 10px;overflow:visible}
+  .ws b{display:block;margin-bottom:8px;font-size:18px;font-weight:800}
+  .ws p{margin-top:10px;font-size:13px;line-height:1.45;color:var(--muted)}
   /* How it works: the three levels, then three short steps */
-  .hw-tab{display:flex;gap:4px;margin-bottom:12px;padding:4px;border-radius:22px;background:#eef1ef}
+  .hw-tab{display:flex;gap:4px;margin-bottom:12px;padding:4px;border-radius:22px;background:#f1f2f4}
   .hw-tab button{flex:1;height:36px;border:0;border-radius:18px;background:none;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink-2);cursor:pointer}
-  .hw-tab button.on{background:var(--green-d);color:#fff}
+  .hw-tab button.on{background:var(--red);color:#fff}
   .hw-tab button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
   #infoSheet :lang(am){font-family:"Noto Sans Ethiopic","Kefa","Nyala","Ebrima",sans-serif;letter-spacing:0}
   .hw-lv{display:flex;gap:8px;margin-bottom:18px}
-  .hw-lv div{flex:1;padding:10px 4px 10px;border-radius:14px;background:#f3f6f4;text-align:center}
+  .hw-lv div{flex:1;padding:10px 4px 10px;border-radius:14px;background:#f5f6f7;text-align:center}
   .hw-lv svg{display:block;width:46px;height:46px;margin:0 auto 5px}
   .hw-lv b{display:block;font-size:15px;font-weight:800}
   .hw-lv span{display:block;margin-top:1px;font-size:12.5px;color:var(--muted)}
   .hw-st{list-style:none;counter-reset:s}
   .hw-st li{position:relative;counter-increment:s;min-height:54px;padding:3px 0 14px 44px}
-  .hw-st li:before{content:counter(s);position:absolute;left:0;top:0;z-index:1;width:30px;height:30px;border-radius:50%;background:var(--green-d);color:#fff;font-size:14px;font-weight:800;line-height:30px;text-align:center}
-  .hw-st li:not(:last-child):after{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;background:#d5e6db}
+  .hw-st li:before{content:counter(s);position:absolute;left:0;top:0;z-index:1;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;font-weight:800;line-height:30px;text-align:center}
+  .hw-st li:not(:last-child):after{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;background:#f6d3d3}
   .hw-st b{display:block;font-size:14.5px;font-weight:700}
   .hw-st span{display:block;margin-top:1px;font-size:13px;line-height:1.4;color:var(--muted)}
   .hw-note{margin:2px 0 18px;padding:11px 14px;border-radius:12px;background:var(--green-l);font-size:13px;line-height:1.4;color:var(--ink-2)}
-  .kv{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .kv{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:13px}
   .kv span{color:var(--muted)}.kv b{text-align:right;font-weight:700}
-  .how{margin:14px 0 18px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+  .kv+.btn{margin-top:18px}
 </style>
 </head>
 <body>
@@ -69,8 +97,8 @@
     <div id="readyWrap"><div class="section-label" id="readyT"></div><div class="rc-row" id="ready"></div></div>
     <div class="section-label"><span>Your wins</span><button type="button" class="gb-more" id="more" hidden>See all</button></div>
     <div class="gb-card" id="list"></div>
-    <div class="section-label">What counts</div>
-    <div class="gb-card" id="earn"></div>
+    <div class="section-label">Ways to earn</div>
+    <div class="ea" id="earn"></div>
   </div>
 </div>
 <div class="gesture-bar"></div>
@@ -88,31 +116,32 @@
 <div class="sheet" id="winSheet" role="dialog" aria-label="Reward"></div>
 
 <script src="cm.js?v=13"></script>
-<script src="tx.js?v=17"></script>
-<script src="gift.js?v=68"></script>
+<script src="tx.js?v=18"></script>
+<script src="gift.js?v=79"></script>
 <script>
 (function () {
-  var $ = function (id) { return document.getElementById(id); }, all = false, wheel = GIFT.game() === 'wheel', one = wheel ? 'spin' : 'box';
+  var $ = function (id) { return document.getElementById(id); }, all = false, W = GIFT.word(), one = W.one;
   var CHEV = '<svg class="gb-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   if (new URLSearchParams(location.search).get('demo')) { GIFT.samples(); history.replaceState(null, '', 'rewards.html'); }
 
   $('backBtn').innerHTML = CM.ICON.back;
-  $('backBtn').onclick = function () { location.href = 'index.html'; };
+  $('backBtn').onclick = function () { location.href = { account: 'ac-menu.html', transact: 'tr-menu.html' }[new URLSearchParams(location.search).get('from')] || 'index.html'; };
   $('infoBtn').innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>';
   $('infoBtn').onclick = function () { CM.openSheet('infoSheet'); };
   /* How it works, in English and Amharic. The choice is remembered. */
+  var AM = { box: ['ሳጥን', 'ሳጥኖች', 'ከፍተው ያሸንፉ'], spin: ['ዙር', 'ዙሮች', 'አሽከርክረው ያሸንፉ'], ball: ['ኳስ', 'ኳሶች', 'ኳሱን መትተው ያሸንፉ'] }[one];
   var HOW = {
     en: {
-      title: 'How it works', ok: 'Got it', sales: ' sales', level: wheel ? ['Gift spin', 'Lucky spin', 'Mega spin'] : ['Gift box', 'Lucky box', 'Mega box'],
+      title: 'How it works', ok: 'Got it', sales: ' sales', level: ['Gift ' + one, 'Lucky ' + one, 'Mega ' + one],
       steps: [['Sell as usual and receive payment', 'Each one moves you closer to a goal.'], ['Reach a goal', 'Each goal earns a better ' + one + '.'],
-        wheel ? ['Spin and win', 'Every spin wins. The prize is paid at once.'] : ['Open and win', 'Every box wins. The prize is paid at once.']],
-      free: 'You also get one free ' + one + ' every day. ', note: 'Sales start from zero each day, but unused ' + (wheel ? 'spins' : 'boxes') + ' stay.'
+        [(one === 'ball' ? 'Hit the ball' : W.go) + ' and win', 'Every ' + one + ' wins. The prize is paid at once.']],
+      free: 'You also get one free ' + one + ' every day. ', note: 'Sales start from zero each day, but unused ' + W.many + ' stay.'
     },
     am: {
-      title: 'እንዴት እንደሚሠራ', ok: 'ገባኝ', sales: ' ሽያጭ', level: wheel ? ['የስጦታ ዙር', 'የዕድል ዙር', 'ሜጋ ዙር'] : ['የስጦታ ሳጥን', 'የዕድል ሳጥን', 'ሜጋ ሳጥን'],
-      steps: [['እንደተለመደው ይሽጡ፣ ክፍያ ይቀበሉ', 'እያንዳንዱ ወደ ግብዎ ያቀርብዎታል።'], ['ግብዎ ላይ ይድረሱ', 'እያንዳንዱ ግብ የተሻለ ' + (wheel ? 'ዙር' : 'ሳጥን') + ' ያስገኛል።'],
-        wheel ? ['አሽከርክረው ያሸንፉ', 'ሁሉም ዙር ያሸንፋል። ሽልማቱ ወዲያውኑ ይከፈላል።'] : ['ከፍተው ያሸንፉ', 'ሁሉም ሳጥን ያሸንፋል። ሽልማቱ ወዲያውኑ ይከፈላል።']],
-      free: 'በየቀኑ አንድ ነፃ ' + (wheel ? 'ዙር' : 'ሳጥን') + ' ያገኛሉ። ', note: 'ሽያጭ በየቀኑ ከዜሮ ይጀምራል፤ ያልተጠቀሙባቸው ' + (wheel ? 'ዙሮች' : 'ሳጥኖች') + ' ግን ይቆያሉ።'
+      title: 'እንዴት እንደሚሠራ', ok: 'ገባኝ', sales: ' ሽያጭ', level: ['የስጦታ ' + AM[0], 'የዕድል ' + AM[0], 'ሜጋ ' + AM[0]],
+      steps: [['እንደተለመደው ይሽጡ፣ ክፍያ ይቀበሉ', 'እያንዳንዱ ወደ ግብዎ ያቀርብዎታል።'], ['ግብዎ ላይ ይድረሱ', 'እያንዳንዱ ግብ የተሻለ ' + AM[0] + ' ያስገኛል።'],
+        [AM[2], 'ሁሉም ' + AM[0] + ' ያሸንፋል። ሽልማቱ ወዲያውኑ ይከፈላል።']],
+      free: 'በየቀኑ አንድ ነፃ ' + AM[0] + ' ያገኛሉ። ', note: 'ሽያጭ በየቀኑ ከዜሮ ይጀምራል፤ ያልተጠቀሙባቸው ' + AM[1] + ' ግን ይቆያሉ።'
     }
   };
   function how(lang) {
@@ -134,22 +163,26 @@
 
   function render() {
     var g = GIFT.goal(), w = GIFT.waiting().reverse(), free = GIFT.freeReady();
-    $('goal').innerHTML = '<span class="gl-t">' + g.title + '</span><span class="gl-s">' + g.sub + '</span>' + g.bar;
+    var at = GIFT.GOALS.filter(function (x) { return x <= g.steps; }).length, done = at > 2;
+    $('goal').innerHTML = '<div class="goal-top"><div><span class="goal-k">Today</span><span class="goal-n"><b>' + g.steps + '</b>' + (done ? 'sales' : 'of ' + GIFT.GOALS[at] + ' sales') + '</span></div>' +
+      '<span class="goal-next">' + GIFT.mini(GIFT.LEVEL[at] || 'epic') + '</span></div><span class="goal-t">' + g.title + (done ? '. New goals start tomorrow.' : '') + '</span>' + g.bar;
     var cards = w.map(function (b) { return [b.ref, b.tier, GIFT.playName(b.tier), b.from]; });
     if (free) cards.push(['', 'common', 'Free ' + one, 'One every day']);
     $('readyWrap').hidden = !cards.length;
-    $('readyT').textContent = 'Ready to ' + (wheel ? 'spin' : 'open') + ' (' + cards.length + ')';
+    $('readyT').textContent = 'Ready to ' + W.go.toLowerCase() + ' (' + cards.length + ')';
     $('ready').innerHTML = cards.map(function (c) {
-      return '<article class="rc"><div class="rc-art">' + GIFT.mini(c[1]) + '</div><div><b class="rc-t">' + c[2] + '</b><span class="rc-d">' + c[3] + '</span></div><button type="button" class="gl-go" data-play="' + c[0] + '" aria-label="' + (wheel ? 'Spin: ' : 'Open: ') + c[2] + '">' + (wheel ? 'Spin' : 'Open') + '</button></article>';
+      return '<article class="rc"><div class="rc-art">' + GIFT.mini(c[1]) + '</div><div><b class="rc-t">' + c[2] + '</b><span class="rc-d">' + c[3] + '</span></div><button type="button" class="gl-go" data-play="' + c[0] + '" aria-label="' + W.go + ': ' + c[2] + '">' + W.go + '</button></article>';
     }).join('');
 
     var h = GIFT.history();
     $('more').hidden = h.length < 4; $('more').textContent = all ? 'Show less' : 'See all';
-    $('list').innerHTML = h.length ? (all ? h : h.slice(0, 3)).map(function (r) {
+    /* what the prizes in birr add up to: airtime and cashback */
+    var sum = h.reduce(function (a, x) { var m = /^(\d+) ETB/.exec(x.title); return a + (m ? +m[1] : 0); }, 0);
+    $('list').innerHTML = (sum ? '<div class="gb-sum"><span><b>' + sum.toLocaleString('en-US') + '</b><small>ETB won</small></span><span>' + h.length + (h.length === 1 ? ' prize' : ' prizes') + '</span></div>' : '') + (h.length ? (all ? h : h.slice(0, 3)).map(function (r) {
       var draw = GIFT.status(r) === 'draw';
       return '<button type="button" class="gb-row" data-win="' + r.ref + '"><span class="win-art">' + GIFT.art(GIFT.prize(r.id).kind) + '</span><span class="gb-main"><b>' + r.title + '</b><small>' + TX.stamp(r.at) + '</small></span>' +
         '<span class="gb-st' + (draw ? ' draw">In the draw' : '">Paid') + '</span>' + CHEV + '</button>';
-    }).join('') : '<div class="gb-none">Your prizes will show here.</div>';
+    }).join('') : '<div class="gb-none">Your prizes will show here.</div>');
   }
   $('ready').onclick = function (e) {
     var b = e.target.closest('[data-play]');
@@ -162,16 +195,16 @@
     var b = e.target.closest('[data-win]'), h = b && GIFT.history().filter(function (x) { return x.ref === b.dataset.win; })[0];
     if (!h) return;
     var draw = GIFT.status(h) === 'draw';
-    $('winSheet').innerHTML = '<div class="sheet-title">' + h.title + '</div>' + kv('Status', draw ? 'In the draw' : 'Paid') + kv('Won on', TX.stamp(h.at)) + kv('Earned from', h.from) + kv('Ticket number', h.code) + kv('Reward ref.', h.rwd) +
-      '<p class="how">' + (draw ? 'Winners are announced on Monday.' : GIFT.prize(h.id).done) + '</p><button class="btn btn-primary" type="button" onclick="CM.closeSheet()">Done</button>';
+    $('winSheet').innerHTML = '<div class="ws">' + GIFT.art(GIFT.prize(h.id).kind) + '<b>' + h.title + '</b><span class="gb-st' + (draw ? ' draw">In the draw' : '">Paid') + '</span><p>' + (draw ? 'Winners are announced on Monday.' : GIFT.prize(h.id).done) + '</p></div>' + kv('Won on', TX.stamp(h.at)) + kv('Earned from', h.from) + kv('Ticket number', h.code) + kv('Reward ref.', h.rwd) +
+      '<button class="btn btn-primary" type="button" onclick="CM.closeSheet()">Done</button>';
     CM.openSheet('winSheet');
   };
 
   var ICON = { payment: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/>', airtime: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>', package: '<path d="M12 3 4 7v10l8 4 8-4V7l-8-4zM4 7l8 4 8-4M12 11v10"/>' };
-  var LINK = { airtime: ['Sell airtime', 'tx.html?type=airtime'], package: ['Sell a package', 'tx.html?type=package'], payment: ['Receive a payment', ''] };
+  var LINK = { airtime: ['Sell<br>airtime', 'tx.html?type=airtime'], package: ['Sell a<br>package', 'tx.html?type=package'], payment: ['Receive<br>payment', ''] };
   $('earn').innerHTML = GIFT.SOURCES.filter(function (x) { return GIFT.CFG.earn[x.id]; }).map(function (x) {
-    var l = LINK[x.id] || [x.label, ''], n = GIFT.CFG.earn[x.id], in_ = '<span class="gb-ico"><svg viewBox="0 0 24 24">' + (ICON[x.id] || '<path d="M5 12h14M13 6l6 6-6 6"/>') + '</svg></span><span class="gb-main"><b>' + l[0] + '</b>' + (n > 1 ? '<small>Counts as ' + n + ' sales</small>' : '') + '</span>';
-    return l[1] ? '<a class="gb-row" href="' + l[1] + '">' + in_ + CHEV + '</a>' : '<div class="gb-row" style="cursor:default">' + in_ + '</div>';
+    var l = LINK[x.id] || [x.label, ''], n = GIFT.CFG.earn[x.id], in_ = '<span class="ea-i"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICON[x.id] || '<path d="M5 12h14M13 6l6 6-6 6"/>') + '</svg></span><b>' + l[0] + '</b>' + (n > 1 ? '<small>Counts as ' + n + '</small>' : '');
+    return l[1] ? '<a href="' + l[1] + '">' + in_ + '</a>' : '<div>' + in_ + '</div>';
   }).join('');
   render();
 })();
