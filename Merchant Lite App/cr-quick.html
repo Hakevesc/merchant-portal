@@ -130,7 +130,7 @@
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=6"></script>
+<script src="cr.js?v=8"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
@@ -143,7 +143,9 @@
   /* Tabs choose which offers Quick Apply looks at. */
   /* Stock, Working Capital, Driver, BNPL. Driver and BNPL aren't live yet. */
   var TABS = [['fmcg', 'Stock'], ['wc', 'Working Capital'], ['drive', 'Driver'], ['bnpl', 'BNPL']];
-  var tab = 'fmcg', pool, days, customDays = '', customActive = false, stockCompanyKey = '', stockTillTouched = false;
+  var tab = 'fmcg', pool, days, customDays = '', customActive = false, stockCompanyKey = '', stockTillTouched = false, maxDays = 60;
+  /* Only the suppliers with an offer from the banks shown. */
+  document.querySelectorAll('#stockCompany option').forEach(function (x) { if (x.value && !CR.offersFor('fmcg', x.value).length) x.remove(); });
   $('tabs').innerHTML = TABS.map(function (t) { return '<button data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   document.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () {
     if (b.dataset.t === 'drive' || b.dataset.t === 'bnpl') { location.href = 'soon.html?back=cr-quick.html&what=' + encodeURIComponent(CR.PRODUCTS[b.dataset.t].title); return; }
@@ -153,13 +155,22 @@
   function setTab(t) {
     tab = t;
     if (t !== 'wc') { customDays = ''; customActive = false; }
-    var productOffers = CR.OFFERS.filter(function (o) { return o.product === t; });
+    var productOffers = CR.offersFor(t);
     pool = t === 'fmcg' && stockCompanyKey
       ? productOffers.filter(function (o) { return o.company === stockCompanyKey; })
       : productOffers;
     $('stockFields').style.display = t === 'fmcg' ? '' : 'none';
+    if (!pool.length) {
+      clearTimeout(timer); seq++;
+      $('periods').innerHTML = '';
+      $('result').innerHTML = '<div class="card quote-empty" style="margin-top:12px">No offers here right now.</div>';
+      $('foot').innerHTML = '<button class="btn btn-red" disabled>Continue</button>';
+      render();
+      return;
+    }
     var MIN = Math.min.apply(null, pool.map(function (o) { return o.min; }));
-    var MAX = Math.min(CR.available(), Math.max.apply(null, pool.map(function (o) { return o.max; })));
+    var MAX = Math.max(MIN, Math.min(CR.available(), Math.max.apply(null, pool.map(function (o) { return o.max; }))));
+    maxDays = Math.max.apply(null, pool.map(function (o) { return o.days; }));
     $('slider').min = MIN; $('slider').max = MAX;
     var a = Math.max(MIN, Math.min(amt() || 5000, MAX));
     $('slider').value = a; $('amount').value = CR.fmtNum(a);
@@ -170,7 +181,7 @@
     if (customActive && customDays && t === 'wc') days = +customDays;
     else if (PERIODS.indexOf(days) < 0) days = PERIODS.indexOf(14) >= 0 ? 14 : PERIODS[0];
     $('periods').innerHTML = PERIODS.map(function (d) { return '<button data-d="' + d + '"><b>' + d + '</b><small>days</small></button>'; }).join('') +
-      (t === 'wc' ? '<label class="custom-date" id="customDateOption"><b>Custom</b><small>Date</small><input type="number" id="customDaysInput" min="10" max="60" step="1" inputmode="numeric" placeholder="Days" aria-label="Enter a custom repayment period in days"></label>' : '');
+      (t === 'wc' ? '<label class="custom-date" id="customDateOption"><b>Custom</b><small>Date</small><input type="number" id="customDaysInput" min="10" max="' + maxDays + '" step="1" inputmode="numeric" placeholder="Days" aria-label="Enter a custom repayment period in days"></label>' : '');
     $('periods').classList.toggle('has-custom', t === 'wc');
     document.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { customDays = ''; customActive = false; days = +b.dataset.d; reset(); }; });
     var customOption = $('customDateOption'), customInput = $('customDaysInput');
@@ -183,7 +194,7 @@
       customInput.oninput = function () {
         customDays = this.value.replace(/\D/g, '').slice(0, 3);
         if (this.value !== customDays) this.value = customDays;
-        if (customDays && +customDays >= 10 && +customDays <= 60) days = +customDays;
+        if (customDays && +customDays >= 10 && +customDays <= maxDays) days = +customDays;
         reset();
       };
     }
@@ -236,11 +247,11 @@
     document.querySelectorAll('[data-d]').forEach(function (b) { b.classList.toggle('on', !customActive && +b.dataset.d === days); });
     var dateOption = $('customDateOption');
     if (dateOption) {
-      var validCustomDays = !!customDays && +customDays >= 10 && +customDays <= 60;
+      var validCustomDays = !!customDays && +customDays >= 10 && +customDays <= maxDays;
       dateOption.classList.toggle('editing', customActive);
       dateOption.classList.toggle('on', customActive && validCustomDays);
       $('customDaysInput').value = customDays;
-      $('customDaysInput').setAttribute('aria-label', validCustomDays ? 'Custom repayment period: ' + customDays + ' days' : 'Enter a custom repayment period from 10 to 60 days');
+      $('customDaysInput').setAttribute('aria-label', validCustomDays ? 'Custom repayment period: ' + customDays + ' days' : 'Enter a custom repayment period from 10 to ' + maxDays + ' days');
     }
     var sl = $('slider'), f = (sl.value - sl.min) / ((sl.max - sl.min) || 1) * 100;
     sl.style.setProperty('--fill', Math.max(0, Math.min(100, f)) + '%');
@@ -277,8 +288,8 @@
   function check() {
     var a = amt(), me = ++seq;
     if (!(a > 0)) return;
-    if (tab === 'wc' && customActive && (!customDays || +customDays < 10 || +customDays > 60)) {
-      $('result').innerHTML = '<div class="notice warn" style="margin-top:14px">Enter a custom repayment period from 10 to 60 days.</div>';
+    if (tab === 'wc' && customActive && (!customDays || +customDays < 10 || +customDays > maxDays)) {
+      $('result').innerHTML = '<div class="notice warn" style="margin-top:14px">Enter a custom repayment period from 10 to ' + maxDays + ' days.</div>';
       $('foot').innerHTML = '<button class="btn btn-red" disabled>Continue</button>';
       return;
     }
@@ -332,6 +343,13 @@
         $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="chgBtn">Change request</button><button class="btn btn-red" id="accBtn"' + (canAccept ? '' : ' disabled') + '>Accept</button></div>';
         if (canAccept) $('accBtn').onclick = function () { go(alt.o, alt.a); };
         $('chgBtn').onclick = function () { $('amount').value = CR.fmtNum(alt.a); $('slider').value = alt.a; reset(); };
+        return;
+      }
+      /* Every offer starts above what's left of the limit. */
+      var least = Math.min.apply(null, forPeriod.map(function (o) { return o.min; }));
+      if (forPeriod.length && least > CR.available()) {
+        $('result').innerHTML = '<div class="notice warn" style="margin-top:14px">' + I.alert + '<span>Offers start at ' + CM.money(least) + ' ETB. Your available limit is <b>' + CM.money(CR.available()) + ' ETB</b>. Repay a loan to free up your limit.</span></div>';
+        $('foot').innerHTML = '<button class="btn btn-ghost" onclick="location.href=\'cr-home.html?show=loans\'">See my loans</button>';
         return;
       }
       $('result').innerHTML = '<div class="notice bad" style="margin-top:14px">' + I.alert + '<span>No offer is available for ' + days + ' days right now. Try a lower amount, another period, or see the standard offers.</span></div>';

@@ -2,7 +2,7 @@
    screens (Merchant Credit and Savings URS). Loaded after cm.js, which
    supplies icons, money formatting, sheets, toasts and PDF receipts. */
 window.CR = (function () {
-  var KEY = 'cr_state_v2';
+  var KEY = 'cr_state_v3', BANK_KEY = 'cr_bank';
   var DAY = 864e5;
 
   var LENDERS = {
@@ -26,15 +26,19 @@ window.CR = (function () {
     coke: { name: 'Coca-Cola (EABC)', short: 'C', color: '#e41e2b', till: '600300', logo: 'assets/companies/coca-cola.svg' }
   };
 
-  /* rate = one-off fee on the amount; penalty = per day after the due date. */
+  /* rate = one-off fee on the amount; penalty = per day after the due date
+     (PENALTY when an offer doesn't set its own); interestDaily = interest for
+     each day of the loan. */
   var OFFERS = [
     /* Stock on credit: one 14-day offer per company, paid straight to its till. */
-    /* Unilever and Coca-Cola charge an access fee only; Habesha adds interest. */
-    { id: 'u14', product: 'fmcg', company: 'unilever', lender: 'awash', min: 1, max: 20000, access: 0.025, days: 14 },
+    /* Awash Bank's agreed terms. Unilever and Coca-Cola charge an access fee
+       only; Habesha adds daily interest. The other banks' offers are samples. */
+    { id: 'u14', product: 'fmcg', company: 'unilever', lender: 'awash', min: 25000, max: 50000, access: 0.025, penalty: 0.005, days: 14 },
+    { id: 'h14a', product: 'fmcg', company: 'habesha', lender: 'awash', min: 35000, max: 50000, interestDaily: 0.0014, access: 0.02, penalty: 0.002, days: 14 },
+    { id: 'c14a', product: 'fmcg', company: 'coke', lender: 'awash', min: 35000, max: 50000, access: 0.04, penalty: 0.002, days: 14 },
     { id: 'u14d', product: 'fmcg', company: 'unilever', lender: 'dashen', min: 1, max: 25000, access: 0.022, days: 14 },
     { id: 'u14c', product: 'fmcg', company: 'unilever', lender: 'cbe', min: 1, max: 30000, access: 0.028, days: 14 },
     { id: 'h14', product: 'fmcg', company: 'habesha', lender: 'dashen', min: 1, max: 25000, interest: 0.02, access: 0.01, days: 14 },
-    { id: 'h14a', product: 'fmcg', company: 'habesha', lender: 'awash', min: 1, max: 30000, interest: 0.018, access: 0.012, days: 14 },
     { id: 'c14', product: 'fmcg', company: 'coke', lender: 'cbe', min: 1, max: 15000, access: 0.018, days: 14 },
     { id: 'c14o', product: 'fmcg', company: 'coke', lender: 'coop', min: 1, max: 20000, access: 0.02, days: 14 },
     /* Working Capital is priced like the customer Term Loan (Lehulum): an
@@ -50,6 +54,22 @@ window.CR = (function () {
   ];
   var PENALTY = 0.005;
   var LIMIT = 50000, SCORE = 712;
+
+  /* Whose offers the prototype shows: one bank, or 'all'. Awash unless changed
+     in the panel beside the phone or with ?banks=all in the address. */
+  var BANK = (function () {
+    var valid = function (b) { return b === 'all' || !!LENDERS[b]; };
+    try {
+      var asked = new URLSearchParams(location.search).get('banks');
+      if (asked && valid(asked)) {
+        if (asked !== (sessionStorage.getItem(BANK_KEY) || 'awash')) sessionStorage.removeItem(KEY);
+        sessionStorage.setItem(BANK_KEY, asked);
+      }
+      var b = sessionStorage.getItem(BANK_KEY);
+      if (b && valid(b)) return b;
+    } catch (e) {}
+    return 'awash';
+  })();
   var MERCHANT = { name: 'London Cafe', short: '344100' };
 
   function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
@@ -68,8 +88,9 @@ window.CR = (function () {
 
   /* A loan the merchant already has, for the "Active" demo flow. */
   function seedLoans() {
+    var by = BANK === 'all' ? 'awash' : BANK;
     return [{
-      id: 'LN-48211', offer: 'w30', product: 'wc', lender: 'awash', amount: 6000, fee: 510, access: 240, dailyFee: 270, total: 6510,
+      id: 'LN-48211', offer: 'w30', product: 'wc', lender: by, amount: 6000, fee: 510, access: 240, dailyFee: 270, total: 6510,
       days: 30, taken: addDays(-28).toISOString(), due: addDays(2).toISOString(), paid: 1000, rate: 0.085,
       instalments: [{ n: 1, amount: 6510, due: addDays(2).toISOString() }],
       history: [
@@ -77,14 +98,14 @@ window.CR = (function () {
         { type: 'repay', amount: 1000, at: dateLabel(addDays(-6)) + ', 4:40 PM', ref: 'CRR4D8XN2C' }
       ]
     }, {
-      id: 'LN-39017', offer: 'c14', product: 'fmcg', company: 'coke', lender: 'cbe', amount: 4000, fee: 72, access: 72, total: 4072,
-      days: 14, taken: addDays(-62).toISOString(), due: addDays(-48).toISOString(), paid: 4112, supplierPaid: 4000, rate: 0.018,
-      instalments: [{ n: 1, amount: 4072, due: addDays(-48).toISOString() }],
+      id: 'LN-39017', offer: 'c14a', product: 'fmcg', company: 'coke', lender: by, amount: 35000, fee: 1400, access: 1400, total: 36400,
+      days: 14, taken: addDays(-62).toISOString(), due: addDays(-48).toISOString(), paid: 36540, supplierPaid: 35000, rate: 0.04,
+      instalments: [{ n: 1, amount: 36400, due: addDays(-48).toISOString() }],
       history: [
-        { type: 'disburse', amount: 4000, at: dateLabel(addDays(-62)) + ', 9:05 AM', ref: 'CRP2M7HQ4D' },
-        { type: 'supplier', amount: 4000, at: dateLabel(addDays(-62)) + ', 9:06 AM', ref: 'CRS8N3KV1T', supplier: 'Coca-Cola (EABC)' },
-        { type: 'penalty', amount: 40, at: dateLabel(addDays(-46)) + ', 12:00 AM', ref: 'CRL6W9PB3R', days: 2 },
-        { type: 'repay', amount: 4112, at: dateLabel(addDays(-46)) + ', 11:20 AM', ref: 'CRR1Z5TC8J' }
+        { type: 'disburse', amount: 35000, at: dateLabel(addDays(-62)) + ', 9:05 AM', ref: 'CRP2M7HQ4D' },
+        { type: 'supplier', amount: 35000, at: dateLabel(addDays(-62)) + ', 9:06 AM', ref: 'CRS8N3KV1T', supplier: 'Coca-Cola (EABC)' },
+        { type: 'penalty', amount: 140, at: dateLabel(addDays(-46)) + ', 12:00 AM', ref: 'CRL6W9PB3R', days: 2 },
+        { type: 'repay', amount: 36540, at: dateLabel(addDays(-46)) + ', 11:20 AM', ref: 'CRR1Z5TC8J' }
       ]
     }];
   }
@@ -116,7 +137,12 @@ window.CR = (function () {
 
   function offer(id) { return OFFERS.filter(function (o) { return o.id === id; })[0] || null; }
   function offersFor(product, company) {
-    return OFFERS.filter(function (o) { return o.product === product && (!company || o.company === company); });
+    return OFFERS.filter(function (o) { return o.product === product && (!company || o.company === company) && (BANK === 'all' || o.lender === BANK); });
+  }
+  /* Late penalty per day for an offer, or for the offer a loan came from. */
+  function penaltyOf(x) {
+    var o = x && x.offer ? offer(x.offer) : x;
+    return o && o.penalty != null ? o.penalty : PENALTY;
   }
   function lender(id) { return LENDERS[id]; }
   function balanceOf(l) { return Math.max(0, Math.round((l.total - l.paid) * 100) / 100); }
@@ -136,7 +162,7 @@ window.CR = (function () {
     var access = 0, dailyFee = 0, interest = 0, fee, n = o.inst || 1;
     if (o.rate == null) {
       access = r2(amount * (o.access || 0));
-      interest = r2(amount * (o.interest || 0));
+      interest = r2(amount * (o.interestDaily ? o.interestDaily * days : o.interest || 0));
       dailyFee = r2(amount * (o.daily || 0) * days);
       fee = r2(access + interest + dailyFee);
     } else fee = r2(amount * o.rate);
@@ -145,16 +171,18 @@ window.CR = (function () {
       insts.push({ n: k + 1, amount: k === n - 1 ? r2(total - each * (n - 1)) : each, due: addDays(Math.round(days * (k + 1) / n)) });
     }
     return { amount: amount, fee: fee, access: access, interest: interest, dailyFee: dailyFee, total: total, days: days, instalments: insts,
-      due: insts[n - 1].due, penalty: r2(amount * PENALTY) };
+      due: insts[n - 1].due, penalty: r2(amount * penaltyOf(o)) };
   }
   function pct(r) { return (r * 100).toFixed(2).replace(/\.?0+$/, '') + '%'; }
+  /* "2%" charged once, "0.14%/day" when interest is daily, '' for none. */
+  function interestLabel(o) { return o.interestDaily ? pct(o.interestDaily) + '/day' : o.interest ? pct(o.interest) : ''; }
   /* "2%" for a flat fee, "4% + 0.15%/day" for term-loan pricing, or the
      interest and access fee an offer charges. */
   function feeLabel(o) {
     if (o.rate != null) return pct(o.rate);
     var parts = [];
-    if (o.interest) parts.push(pct(o.interest) + ' interest');
-    if (o.access) parts.push(pct(o.access) + (o.daily || o.interest ? ' access' : ''));
+    if (interestLabel(o)) parts.push(interestLabel(o) + ' interest');
+    if (o.access) parts.push(pct(o.access) + (o.daily || interestLabel(o) ? ' access' : ''));
     if (o.daily) parts.push(pct(o.daily) + '/day');
     return parts.join(' + ');
   }
@@ -162,7 +190,8 @@ window.CR = (function () {
   function feeRows(o, q) {
     var rows = [];
     if (o.rate != null) return [['Fee (' + pct(o.rate) + ')', q.fee]];
-    if (o.interest) rows.push(['Interest (' + pct(o.interest) + ')', q.interest]);
+    if (o.interestDaily) rows.push(['Interest (' + pct(o.interestDaily) + ' × ' + q.days + ' days)', q.interest]);
+    else if (o.interest) rows.push(['Interest (' + pct(o.interest) + ')', q.interest]);
     if (o.access) rows.push(['Access fee (' + pct(o.access) + ')', q.access]);
     if (o.daily) rows.push(['Daily fee (' + pct(o.daily) + ' × ' + q.days + ' days)', q.dailyFee]);
     return rows;
@@ -179,6 +208,7 @@ window.CR = (function () {
   function nextInst(l) { return instOf(l).filter(function (i) { return i.left > 0.004; })[0] || null; }
   /* Why an amount can't be borrowed from an offer, or '' when it can. */
   function amountProblem(o, amount) {
+    if (available() < o.min) return 'This offer starts at ' + CM.money(o.min) + ' ETB. Your available limit is ' + CM.money(available()) + ' ETB.';
     if (!(amount > 0)) return 'required';
     if (amount < o.min) return 'The minimum for this offer is ' + CM.money(o.min) + ' ETB.';
     if (amount > o.max) return 'The most this offer allows is ' + CM.money(o.max) + ' ETB.';
@@ -248,8 +278,8 @@ window.CR = (function () {
       '<b>' + NAME[h.type] + '</b><div class="txs-amt' + (inn ? ' in' : ch ? ' ch' : '') + '">' + (inn ? '+' : ch ? '' : '-') + CM.money(h.amount) + ' <small>ETB</small></div></div>' +
       '<div class="kvs">' + row('Loan', loanTitle(l)) + row('Lender', lend.bank) + (h.supplier ? row('Paid to', h.supplier) : '') +
         (ch ? (h.type === 'interest'
-            ? row('Period', h.days + ' of ' + l.days + ' days') + row('Rate', l.interest ? pct(offer(l.offer).interest || 0) + ' flat' : pct(offer(l.offer).daily || 0) + ' per day')
-            : row('Days late', h.days) + row('Rate', pct(PENALTY) + ' of the loan per day')) + row('Added to', 'Loan balance')
+            ? row('Period', h.days + ' of ' + l.days + ' days') + row('Rate', offer(l.offer).interestDaily ? pct(offer(l.offer).interestDaily) + ' per day' : l.interest ? pct(offer(l.offer).interest || 0) + ' flat' : pct(offer(l.offer).daily || 0) + ' per day')
+            : row('Days late', h.days) + row('Rate', pct(penaltyOf(l)) + ' of the loan per day')) + row('Added to', 'Loan balance')
           : row(inn ? 'Sent to' : 'Paid from', 'Wallet · ' + MERCHANT.name)) +
         '<div class="kv"><span>' + (ch ? 'Reference' : 'Transaction ID') + '</span><b>' + h.ref + '<button type="button" class="copy-btn" aria-label="Copy reference">' + CM.ICON.copy + '</button></b></div>' +
         row(ch ? 'As of' : 'Date and time', h.at.split(',')[0]) + row('Status', ch ? '<span class="pill warn">Charged</span>' : '<span class="pill ok">Successful</span>') + '</div>' +
@@ -272,7 +302,7 @@ window.CR = (function () {
       var acc = r2((l.interest || 0) * Math.min(1, elapsed / l.days) + (l.dailyFee ? l.dailyFee * elapsed / l.days : 0));
       if (acc > 0) h.push({ type: 'interest', amount: acc, at: dateLabel(new Date()) + ', 12:00 AM', ref: l.id + '-INT', days: elapsed, charge: true });
       var od = -Math.round((new Date(l.due) - today()) / DAY);
-      if (od > 0) h.push({ type: 'penalty', amount: r2(l.amount * PENALTY * od), at: dateLabel(new Date()) + ', 12:00 AM', ref: l.id + '-PEN', days: od, charge: true });
+      if (od > 0) h.push({ type: 'penalty', amount: r2(l.amount * penaltyOf(l) * od), at: dateLabel(new Date()) + ', 12:00 AM', ref: l.id + '-PEN', days: od, charge: true });
     }
     return h;
   }
@@ -531,14 +561,22 @@ window.CR = (function () {
     el.innerHTML = '<div class="dp-title">Credit flows</div>' +
       [['first', '1', 'First time', 'Credit not activated yet'], ['active', '2', 'Active with a loan', 'One Working Capital loan to repay'], ['noscore', '3', 'No credit score', 'Too little activity to score yet']].map(function (f) {
         return '<button class="dp-flow' + (cur === f[0] ? ' on' : '') + '" data-crflow="' + f[0] + '"><span class="dp-num">' + f[1] + '</span><span><b>' + f[2] + '</b><small>' + f[3] + '</small></span></button>';
-      }).join('') + '<div class="dp-note">Wrong PIN to test: 0000. Switching resets the demo data.</div>';
+      }).join('') + '<div class="dp-title" style="margin:16px 0 8px">Bank offers</div><select id="crBank" style="width:100%;height:40px;padding:0 10px;border-radius:12px;border:1.5px solid #e5e7eb;background:#fff;font-family:inherit;font-size:13px;font-weight:700;color:#16181d;cursor:pointer" aria-label="Bank offers">' +
+      ['awash', 'dashen', 'cbe', 'coop'].map(function (k) { return [k, LENDERS[k].bank]; }).concat([['all', 'All banks']]).map(function (b) {
+        return '<option value="' + b[0] + '"' + (b[0] === BANK ? ' selected' : '') + '>' + b[1] + '</option>';
+      }).join('') + '</select><div class="dp-note">Wrong PIN to test: 0000. Switching resets the demo data.</div>';
     document.documentElement.appendChild(el);
+    el.querySelector('#crBank').onchange = function () {
+      BANK = this.value;
+      try { sessionStorage.setItem(BANK_KEY, BANK); } catch (e) {}
+      scenario(cur);
+    };
     el.querySelectorAll('[data-crflow]').forEach(function (b) { b.onclick = function () { scenario(b.dataset.crflow); }; });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demoPanel); else demoPanel();
 
   return {
-    state: state, save: save, LENDERS: LENDERS, PRODUCTS: PRODUCTS, COMPANIES: COMPANIES, OFFERS: OFFERS, PENALTY: PENALTY,
+    state: state, save: save, LENDERS: LENDERS, PRODUCTS: PRODUCTS, COMPANIES: COMPANIES, OFFERS: OFFERS, penaltyOf: penaltyOf, interestLabel: interestLabel, BANK_KEY: BANK_KEY,
     LIMIT: LIMIT, SCORE: SCORE, MERCHANT: MERCHANT, SCENARIOS: SCENARIOS, STATE_KEY: KEY,
     offer: offer, offersFor: offersFor, lender: lender, loan: loan, balanceOf: balanceOf, activeLoans: activeLoans,
     outstanding: outstanding, available: available, quote: quote, feeLabel: feeLabel, feeRows: feeRows, pct: pct, instOf: instOf, nextInst: nextInst, amountProblem: amountProblem, statusOf: statusOf,

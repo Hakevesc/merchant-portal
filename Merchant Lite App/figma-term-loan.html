@@ -35,12 +35,12 @@
 <iframe class="phone" id="pageIframe" title="Screen preview"></iframe>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=7"></script>
+<script src="cr.js?v=8"></script>
 <script>
 (function () {
   /* label, file, demo state, optional loan request for Confirm, optional wait (ms). */
   var WC_REQ = { reqId: 'FIG-WC', offer: 'w30', amount: 5000, days: 30, back: 'cr-apply.html?offer=w30' };
-  var STOCK_REQ = { reqId: 'FIG-ST', offer: 'u14d', amount: 3000, till: '600100', note: '', back: 'cr-stock.html?company=unilever&bank=dashen' };
+  var STOCK_REQ = { reqId: 'FIG-ST', offer: 'u14', amount: 25000, till: '600100', note: '', back: 'cr-stock.html?company=unilever&bank=awash' };
   var SCREENS = [
     ['Saving & Credit — new user', 'cr-menu.html', 'first'],
     ['Activate credit', 'cr-activate.html', 'first'],
@@ -72,6 +72,7 @@
   window.__galleryBefore = function (item) {
     var st = CR.SCENARIOS[item.state]();
     st.termLoanScopeAccepted = true;
+    sessionStorage.removeItem(CR.BANK_KEY);
     sessionStorage.setItem(CR.STATE_KEY, JSON.stringify(st));
     if (item.req) sessionStorage.setItem('cr_req', JSON.stringify(item.req)); else sessionStorage.removeItem('cr_req');
     window.__galleryWait = item.wait || 700;

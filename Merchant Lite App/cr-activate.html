@@ -47,7 +47,7 @@
     <h2>Credit Benefits</h2>
     <div class="b-row">
       <div class="b"><svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg><span>Stock and Working Capital</span></div>
-      <div class="b"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/></svg><span>Repay in 7 to 60 Days</span></div>
+      <div class="b"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/></svg><span id="termDays">Repay in 10 to 30 Days</span></div>
       <div class="b"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9.5 9.5c0-1.2 1.1-2 2.5-2s2.5.8 2.5 2-1.1 1.8-2.5 2.2-2.5 1-2.5 2.3 1.1 2 2.5 2 2.5-.8 2.5-2"/></svg><span>Fees Shown Upfront</span></div>
     </div>
   </div>
@@ -58,7 +58,7 @@
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=6"></script>
+<script src="cr.js?v=8"></script>
 <script>
 (function () {
   var I = CM.ICON, consentKey = 'cr_terms_consent_activation';
@@ -67,6 +67,12 @@
   /* Scope step skipped for now (cr-scope.html kept). */ // if (!CR.state.termLoanScopeAccepted) { location.replace('cr-scope.html?next=cr-activate.html'); return; }
   if (CR.state.credit) { location.replace('cr-home.html'); return; }
 
+  /* Shortest and longest period of the banks shown. */
+  var spans = CR.offersFor('fmcg').concat(CR.offersFor('wc')).reduce(function (a, o) { return a.concat(o.periods || [o.days]); }, []);
+  if (spans.length) {
+    var lo = Math.min.apply(null, spans), hi = Math.max.apply(null, spans);
+    document.getElementById('termDays').textContent = 'Repay in ' + (lo === hi ? lo : lo + ' to ' + hi) + ' Days';
+  }
   document.getElementById('termsLink').href = 'cr-terms.html?next=activate';
   try { document.getElementById('agree').checked = sessionStorage.getItem(consentKey) === '1'; } catch (e) {}
   /* Activate stays disabled until consent (URS FR 02). */

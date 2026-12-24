@@ -69,7 +69,7 @@
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=6"></script>
+<script src="cr.js?v=8"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
@@ -109,6 +109,8 @@
 
   function render() {
     var bk = bank ? CR.lender(bank) : null;
+    /* Nothing to filter when a single bank offers loans. */
+    $('bankDd').parentNode.style.display = BANKS.length > 1 ? '' : 'none';
     $('bankDd').innerHTML = (bk ? CM.bankAv(bk, true) : '') + '<span class="t">' + (bk ? bk.bank : 'All Banks') + '</span>' + CARET;
     $('periodDd').innerHTML = '<span class="t">' + (period === 'all' ? 'All Periods' : period + ' days') + '</span>' + CARET;
     $('bankDd').classList.toggle('on', !!bank);
@@ -122,7 +124,7 @@
         '<div class="offer-grid"><div>CREDIT LIMIT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
         '<div>FEE<strong>' + CR.pct(o.rate) + '</strong></div><div>REPAY IN<strong>' + o.days + ' days</strong></div></div>' +
         '<div class="tl-row"><button type="button" class="tl-toggle">Loan conditions<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' + '<button class="btn btn-primary tl-apply" data-o="' + o.id + '">Apply</button>' + '</div><div class="tl-cond"><div class="kvs">' +
-          '<div class="kv"><span>Fee</span><b>' + CR.pct(o.rate) + ' of the amount</b></div><div class="kv"><span>Late penalty / day</span><b>' + CR.pct(CR.PENALTY) + '</b></div>' +
+          '<div class="kv"><span>Fee</span><b>' + CR.pct(o.rate) + ' of the amount</b></div><div class="kv"><span>Late penalty / day</span><b>' + CR.pct(CR.penaltyOf(o)) + '</b></div>' +
           '<div class="kv"><span>Repayment</span><b>One payment after ' + o.days + ' days</b></div></div></div></div>';
     }).join('') : '<div class="card empty"><b>No offer available</b>No offer matches these filters. Try another bank or period.</div>';
     document.querySelectorAll('[data-o]').forEach(function (b) {
@@ -144,11 +146,11 @@
     return '<div class="offer tl-card"><div class="offer-top">' + CM.bankAv(l, true) + '<b>' + o.name + '<small>' + l.bank + '</small></b></div>' +
       '<div class="offer-grid"><div>CREDIT LIMIT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
       '<div>REPAY IN<strong>' + (o.periods || [o.days]).join(' / ') + ' days</strong></div><div>INSTALMENTS<strong>' + (o.inst || 1) + '</strong></div></div>' +
-      '<div class="tl-fee"><b>' + pct(o.access) + ' access</b><span>' + pct(o.daily) + '/day</span><span>Late ' + pct(CR.PENALTY) + '/day</span></div>' +
+      '<div class="tl-fee"><b>' + pct(o.access) + ' access</b><span>' + pct(o.daily) + '/day</span><span>Late ' + pct(CR.penaltyOf(o)) + '/day</span></div>' +
       '<div class="tl-eg">e.g. <b>' + CM.money(ex).replace('.00', '') + ' ETB</b> over ' + exDays + ' days \u2192 <b>' + CM.money(exQ.total) + ' ETB</b> to repay</div>' +
       '<div class="tl-row"><button type="button" class="tl-toggle">Loan conditions<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' + '<button class="btn btn-primary tl-apply" data-apply="' + o.id + '">Apply</button>' + '</div><div class="tl-cond"><div class="kvs">' +
         '<div class="kv"><span>Access fee</span><b>' + pct(o.access) + '</b></div><div class="kv"><span>Daily fee</span><b>' + pct(o.daily) + '</b></div>' +
-        '<div class="kv"><span>Late penalty / day</span><b>' + pct(CR.PENALTY) + '</b></div><div class="kv"><span>Instalments</span><b>' + (o.inst || 1) + '</b></div></div></div></div>';
+        '<div class="kv"><span>Late penalty / day</span><b>' + pct(CR.penaltyOf(o)) + '</b></div><div class="kv"><span>Instalments</span><b>' + (o.inst || 1) + '</b></div></div></div></div>';
   }
   /* Available credit and score at the top. */
   var sc = CR.score ? CR.score() : CR.SCORE;

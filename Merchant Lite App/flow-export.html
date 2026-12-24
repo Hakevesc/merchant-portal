@@ -59,7 +59,7 @@
 <div class="phone check" id="check" hidden><div class="check-tag">Design preview</div><div id="checkHost"></div></div>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=7"></script>
+<script src="cr.js?v=8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 (function () {
@@ -76,11 +76,9 @@
   var QUICK_FILLED = QUICK_SUPPLIER.concat(['val:stockTill:600100', 'wait:2600']);
   var WC_AMOUNT = ['val:amount:5,000', 'wait:900'];
   var WC_FILLED = WC_AMOUNT.concat(['tick:agree', 'wait:400']);
-  /* Stock order, step by step: choose bank, then till, then amount → quote. */
-  var STOCK_SHEET = ['click:terms', 'wait:500'];
-  var STOCK_BANK = STOCK_SHEET.concat(['sel:#bankList [data-bank="u14d"]', 'wait:500']);
-  var STOCK_TILL = STOCK_BANK.concat(['val:till:600100', 'wait:400']);
-  var STOCK_FILLED = STOCK_TILL.concat(['val:amount:3,000', 'wait:900']);
+  /* Stock order, step by step: till, then amount → quote. Awash is the only bank. */
+  var STOCK_TILL = ['val:till:600100', 'wait:400'];
+  var STOCK_FILLED = STOCK_TILL.concat(['val:amount:25,000', 'wait:900']);
   /* Repay on Loan details opens the repayment confirm page straight away. */
   var QUICK_REPAY = 'cr-repay.html?id=LN-48211&quick=1&amount=5510.00';
   var QUICK_PIN = ['click:confBtn', 'wait:700'];
@@ -94,7 +92,7 @@
   var PIN_WRONG = PIN_CONFIRM.concat(['pin:0000', 'wait:400']);
   var PIN_LOCKED = PIN_CONFIRM.concat(['pin:0000', 'pin:0000', 'pin:0000', 'wait:400']);
   var WC_REQ = { reqId: 'FIG-WC', offer: 'w30', amount: 5000, days: 30, back: 'cr-apply.html?offer=w30' };
-  var STOCK_REQ = { reqId: 'FIG-ST', offer: 'u14d', amount: 3000, till: '600100', note: '', back: 'cr-stock.html?company=unilever&bank=dashen' };
+  var STOCK_REQ = { reqId: 'FIG-ST', offer: 'u14', amount: 25000, till: '600100', note: '', back: 'cr-stock.html?company=unilever&bank=awash' };
   /* Rewards. BANNER: slide the adverts to the reward banner. OPEN: tap it, and
      let the game settle. 'play:ms' moves the page's own clock, so the box, wheel
      and ball are caught at the same moment on every export. */
@@ -145,7 +143,6 @@
       { title: 'Working Capital Loan', steps: [
         ['Credit home', 'cr-home.html', 'active'],
         ['Working Capital offers', 'cr-offers.html?product=wc', 'active'],
-        ['Choose bank', 'cr-offers.html?product=wc', 'active', null, 0, ['click:bankDd', 'wait:400']],
         ['Choose period', 'cr-offers.html?product=wc', 'active', null, 0, ['click:periodDd', 'wait:400']],
         ['Apply', 'cr-apply.html?offer=w30', 'active'],
         ['Amount entered', 'cr-apply.html?offer=w30', 'active', null, 0, WC_FILLED],
@@ -157,8 +154,6 @@
         ['Credit home', 'cr-home.html', 'active'],
         ['Choose company', 'cr-companies.html', 'active'],
         ['Unilever Ethiopia', 'cr-stock.html?company=unilever', 'active'],
-        ['Choose bank', 'cr-stock.html?company=unilever', 'active', null, 0, STOCK_SHEET],
-        ['Bank selected', 'cr-stock.html?company=unilever', 'active', null, 0, STOCK_BANK],
         ['Till number entered', 'cr-stock.html?company=unilever', 'active', null, 0, STOCK_TILL],
         ['Amount entered — quote', 'cr-stock.html?company=unilever', 'active', null, 0, STOCK_FILLED],
         ['Confirm', 'cr-confirm.html', 'active', STOCK_REQ],
@@ -306,6 +301,7 @@
     /* '+pending': the score is being recalculated after a statement upload. */
     if (/\+pending/.test(step[2])) st.scorePending = { gain: 30, until: Date.now() + 600000 };
     st.termLoanScopeAccepted = true;
+    sessionStorage.removeItem(CR.BANK_KEY);
     sessionStorage.setItem(CR.STATE_KEY, JSON.stringify(st));
     if (step[3]) sessionStorage.setItem('cr_req', JSON.stringify(step[3])); else sessionStorage.removeItem('cr_req');
     setRewards(step[6] && step[6].rewards || {});

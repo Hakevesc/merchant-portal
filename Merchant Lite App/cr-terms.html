@@ -21,7 +21,7 @@
     </section>
     <section class="cr-term-section">
       <h2>2. SERVICE OVERVIEW</h2>
-      <p>A Term Loan is a loan from one of our partner banks, sent to your M-PESA balance or paid to the supplier shown on your offer. You repay it in one or more instalments over a fixed period, such as 10, 30 or 60 days. The product, lender, repayment schedule and destination are shown before you confirm.</p>
+      <p>A Term Loan is a loan from one of our partner banks, sent to your M-PESA balance or paid to the supplier shown on your offer. You repay it in one or more instalments over a fixed period, such as 10, 14 or 30 days. The product, lender, repayment schedule and destination are shown before you confirm.</p>
     </section>
     <section class="cr-term-section">
       <h2>3. ELIGIBILITY</h2>
@@ -34,9 +34,10 @@
     </section>
     <section class="cr-term-section">
       <h2>5. FEES AND CHARGES</h2>
-      <p>All fees and charges that apply to your selected loan are shown before you confirm and on your receipt. The charges can differ between offers. Review the access fee, daily fee, any other charge and the total repayment amount before entering your M-PESA PIN. There are no hidden charges.</p>
-      <ul>
+      <p>All fees and charges that apply to your selected loan are shown before you confirm and on your receipt. The charges can differ between offers. Review the access fee, interest, daily fee, any other charge and the total repayment amount before entering your M-PESA PIN. There are no hidden charges.</p>
+      <ul id="feeList">
         <li><b>Access fee:</b> Shown on the selected offer and charged as stated there.</li>
+        <li><b>Interest:</b> Shown on the offer when it applies.</li>
         <li><b>Daily fee:</b> Shown on the offer when it applies, including the number of days used to calculate it.</li>
         <li><b>Late penalty:</b> A daily penalty may be added to an overdue amount as described below.</li>
       </ul>
@@ -51,7 +52,7 @@
     </section>
     <section class="cr-term-section">
       <h2>8. LATE REPAYMENT</h2>
-      <p>If an instalment is not paid by its due date, a late penalty of 0.5% per day is added to what you owe until it is cleared. Late repayment is reported to the partner bank and lowers your credit score, which can reduce your limit.</p>
+      <p>If an instalment is not paid by its due date, <span id="latePenalty">a daily late penalty, shown on your offer, is added to what you owe until it is cleared</span>. Late repayment is reported to the partner bank and lowers your credit score, which can reduce your limit.</p>
     </section>
     <section class="cr-term-section">
       <h2>9. CREDIT SCORE AND DATA</h2>
@@ -71,6 +72,7 @@
 <div class="footer cr-terms-footer"><button class="btn btn-primary" id="understandBtn">I UNDERSTAND</button></div>
 <div class="gesture-bar"></div>
 <script src="cm.js?v=13"></script>
+<script src="cr.js?v=8"></script>
 <script>
 (function () {
   var query = new URLSearchParams(location.search), next = query.get('next') || 'activate';
@@ -79,6 +81,19 @@
   if (!/^[a-z0-9_-]{1,24}$/i.test(offer)) offer = '';
   var target = next === 'apply' ? 'cr-apply.html' + (offer ? '?offer=' + encodeURIComponent(offer) : '')
     : next === 'confirm' ? 'cr-confirm.html' : 'cr-activate.html';
+  /* Opened from an offer: show that offer's own charges and penalty. */
+  var o = offer && CR.offer(offer);
+  if (o && o.access != null) {
+    var late = CR.pct(CR.penaltyOf(o)), li = function (k, v) { return '<li><b>' + k + ':</b> ' + v + '</li>'; };
+    document.getElementById('feeList').innerHTML =
+      li('Your offer', CR.lender(o.lender).bank + ', ' + (o.company ? CR.COMPANIES[o.company].name : CR.PRODUCTS[o.product].title)) +
+      li('Access fee', CR.pct(o.access) + ' of the loan amount, charged once.') +
+      (o.interestDaily ? li('Interest', CR.pct(o.interestDaily) + ' of the loan amount for each day of the loan.')
+        : o.interest ? li('Interest', CR.pct(o.interest) + ' of the loan amount, charged once.') : o.daily ? '' : li('Interest', 'None.')) +
+      (o.daily ? li('Daily fee', CR.pct(o.daily) + ' of the loan amount for each day of the loan.') : '') +
+      li('Late penalty', late + ' of the loan amount for each day a payment is late.');
+    document.getElementById('latePenalty').textContent = 'a late penalty of ' + late + ' per day is added to what you owe until it is cleared';
+  }
   function returnToFlow() {
     var ref = document.referrer;
     if (ref) {

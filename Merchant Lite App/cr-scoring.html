@@ -32,7 +32,7 @@
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=6"></script>
+<script src="cr.js?v=8"></script>
 <script>
 (function () {
   var I = CM.ICON, body = document.getElementById('body'), foot = document.getElementById('foot');
@@ -75,7 +75,7 @@
       body.innerHTML = '<div class="card" style="text-align:center;margin-bottom:12px"><div class="result-ico">' + I.check + '</div><div class="result-title">Credit activated. You qualify!</div>' +
         '<div class="muted" style="font-size:11px;font-weight:600">YOUR CREDIT LIMIT</div><div style="font-size:26px;font-weight:700;margin-top:4px">' + CM.money(CR.LIMIT) + ' <small style="font-size:13px">ETB</small></div></div>' +
         scoreCard() + '<div class="sec">Products you qualify for</div>' +
-        Object.keys(CR.PRODUCTS).map(function (k) {
+        Object.keys(CR.PRODUCTS).filter(function (k) { return CR.offersFor(k).length; }).map(function (k) {
           var p = CR.PRODUCTS[k], max = Math.max.apply(null, CR.offersFor(k).map(function (o) { return o.max; }));
           return '<div class="prod"><span class="ico">' + CR.PICON[p.icon] + '</span><span class="tx"><b>' + p.title + '</b><small>Up to ' + CM.money(Math.min(max, CR.LIMIT)) + ' ETB</small></span></div>';
         }).join('');

@@ -38,7 +38,7 @@
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=6"></script>
+<script src="cr.js?v=8"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
@@ -69,7 +69,7 @@
       row('Repayment period', l.days + ' days, one payment') +
       row('Taken on', CR.dateLabel(l.taken)) +
       row('Due date', CR.dateLabel(l.due)) +
-      row('Late penalty', '0.5% of the principal per day') +
+      row('Late penalty', CR.pct(CR.penaltyOf(l)) + ' of the principal per day') +
       row('Repayment method', 'Wallet, collected on the due date') +
       row('Loan contract', 'Disbursement receipt (PDF)', '<button id="dlContract" aria-label="Download loan contract">' + I.download + '</button>') +
     '</div>';

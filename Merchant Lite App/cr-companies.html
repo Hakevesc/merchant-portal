@@ -21,7 +21,7 @@
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=6"></script>
+<script src="cr.js?v=8"></script>
 <script>
 (function () {
   var I = CM.ICON;
@@ -33,12 +33,19 @@
      next step is straight to the till and amount. */
   var bank = '';
   document.getElementById('list').innerHTML = Object.keys(CR.COMPANIES).filter(function (k) {
-    return !bank || CR.offersFor('fmcg', k).some(function (o) { return o.lender === bank; });
+    return CR.offersFor('fmcg', k).some(function (o) { return !bank || o.lender === bank; });
   }).map(function (k) {
     var c = CR.COMPANIES[k], offers = CR.offersFor('fmcg', k).filter(function (o) { return !bank || o.lender === bank; });
     var low = function (f) { return Math.min.apply(null, offers.map(function (o) { return o[f] || 0; })); };
-    var terms = (offers[0].interest ? 'Interest from ' + CR.pct(low('interest')) + ' \u00b7 ' : '') + 'Access fee from ' + CR.pct(low('access')) +
-      ' \u00b7 ' + offers[0].days + ' days \u00b7 ' + offers.length + (offers.length === 1 ? ' bank' : ' banks');
+    /* Interest for the whole loan, so daily and one-off rates compare. */
+    var interest = offers.map(function (o) { return o.interestDaily ? o.interestDaily * o.days : o.interest || 0; });
+    /* One bank: its exact terms and amounts. Several: the lowest of each. */
+    var one = offers.length === 1 ? offers[0] : null, whole = function (n) { return CM.money(n).replace('.00', ''); };
+    var terms = one
+      ? (CR.interestLabel(one) ? 'Interest ' + CR.interestLabel(one) + ' \u00b7 ' : '') + 'Access fee ' + CR.pct(one.access) + ' \u00b7 ' + one.days + ' days<br>' +
+        whole(one.min) + ' \u2013 ' + whole(one.max) + ' ETB'
+      : (interest.some(Boolean) ? 'Interest from ' + CR.pct(Math.min.apply(null, interest)) + ' \u00b7 ' : '') + 'Access fee from ' + CR.pct(low('access')) +
+      ' \u00b7 ' + offers[0].days + ' days \u00b7 ' + offers.length + ' banks';
     return '<a class="prod" href="cr-stock.html?company=' + k + (bank ? '&bank=' + bank : '') + '">' + CR.coLogo(c, 42) +
       '<span class="tx"><b>' + c.name + '</b><small>' + terms + '</small></span>' + CHEV + '</a>';
   }).join('');

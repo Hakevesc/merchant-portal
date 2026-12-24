@@ -65,7 +65,7 @@
 </div>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=6"></script>
+<script src="cr.js?v=8"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
@@ -74,15 +74,15 @@
   CR.helpButton($('helpBtn'));
   if (!S.credit) { location.replace('cr-activate.html'); return; }
   if (!co) { location.replace('cr-companies.html'); return; }
-  /* Every bank that finances this company. None is picked by default: the
-     merchant chooses (a bank comes back preset only when returning from Confirm). */
+  /* Every bank that finances this company. A single bank is already chosen;
+     with several the merchant picks (preset only when returning from Confirm). */
   var offers = CR.offersFor('fmcg', key).sort(function (x, y) { return CR.quote(x, 1000).fee - CR.quote(y, 1000).fee; });
+  if (!offers.length) { location.replace('cr-companies.html'); return; }
   var qs = new URLSearchParams(location.search);
-  var o = offers.filter(function (x) { return x.lender === qs.get('bank'); })[0] || null, l = o ? CR.lender(o.lender) : null;
-  var pct = function (r) { return (r * 100).toFixed(1).replace('.0', '') + '%'; };
+  var o = offers.filter(function (x) { return x.lender === qs.get('bank'); })[0] || (offers.length === 1 ? offers[0] : null), l = o ? CR.lender(o.lender) : null;
   $('title').textContent = co.name.toUpperCase();
   $('scanBtn').innerHTML = CR.PICON.qr;
-  function termsOf(x) { return (x.interest ? 'Interest ' + pct(x.interest) + ' · ' : '') + 'Access fee ' + pct(x.access) + ' · ' + x.days + ' days'; }
+  function termsOf(x) { return (CR.interestLabel(x) ? 'Interest ' + CR.interestLabel(x) + ' · ' : '') + 'Access fee ' + CR.pct(x.access) + ' · ' + x.days + ' days'; }
   function paintBank() {
     $('terms').classList.toggle('empty', !o);
     $('terms').innerHTML = o
@@ -121,7 +121,6 @@
       : '';
     $('tillField').classList.toggle('error', !s && !!tillErr);
 
-    var limitNote = 'Available limit <b>' + CM.money(CR.available()) + ' ETB</b>';
     if (!o) {
       $('amountField').classList.remove('error');
       $('amountNote').className = 'field-note';
@@ -130,16 +129,17 @@
       $('goBtn').disabled = true;
       return;
     }
-    var problem = CR.amountProblem(o, a), bad = a && problem;
+    var most = Math.min(o.max, CR.available()), whole = function (n) { return CM.money(n).replace('.00', ''); };
+    var problem = CR.amountProblem(o, a), bad = (a || most < o.min) && problem;
     $('amountField').classList.toggle('error', !!bad);
     $('amountNote').className = 'field-note' + (bad ? ' error' : '');
-    $('amountNote').innerHTML = bad ? problem : '';
+    $('amountNote').innerHTML = bad ? problem : 'From ' + whole(o.min) + ' to ' + whole(most) + ' ETB';
 
     var q = CR.quote(o, a || 0);
     $('quote').innerHTML =
       '<div class="kv"><span>Due date</span><b>' + CR.dateLabel(q.due) + ' (' + o.days + ' days)</b></div>' +
       CR.feeRows(o, q).map(function (r) { return '<div class="kv"><span>' + r[0] + '</span><b>' + CM.money(r[1]) + ' ETB</b></div>'; }).join('') +
-      '<div class="kv"><span>Late penalty (' + CR.pct(CR.PENALTY) + '/Day)</span><b>0.00 ETB</b></div>' +
+      '<div class="kv"><span>Late penalty (' + CR.pct(CR.penaltyOf(o)) + '/Day)</span><b>0.00 ETB</b></div>' +
       '<div class="kv total"><span>Total to repay</span><b>' + CM.money(q.total) + ' ETB</b></div>';
     $('goBtn').disabled = !s || !!problem;
   }

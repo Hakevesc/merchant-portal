@@ -28,7 +28,7 @@ var loans = [{
   ]
 }];
 var q = new URLSearchParams(location.search);
-sessionStorage.setItem('cr_state_v2', JSON.stringify({
+sessionStorage.setItem('cr_state_v3', JSON.stringify({
   credit: true, savings: q.get('sav') === '1', scored: true, wallet: 24605, loans: loans, last: null
 }));
 location.replace(q.get('to') || 'cr-menu.html');

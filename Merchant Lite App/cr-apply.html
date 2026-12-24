@@ -59,7 +59,7 @@
   <div class="btn-row"><button class="btn btn-ghost" onclick="CM.closeSheet()">Cancel</button><button class="btn btn-primary" id="applyBtn">Apply</button></div>
 </div>
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=6"></script>
+<script src="cr.js?v=8"></script>
 <script src="tx.js?v=18"></script>
 <script>
 (function () {
@@ -79,7 +79,7 @@
 
   var l = CR.lender(o.lender), days = o.days;
   var pct = function (r) { return (r * 100).toFixed(2).replace(/\.?0+$/, '') + '%'; };
-  $('penaltyNote').textContent = pct(CR.PENALTY);
+  $('penaltyNote').textContent = pct(CR.penaltyOf(o));
   $('offerCard').innerHTML = '<div class="offer-top">' + CM.bankAv(l, true) + '<b>' + o.name +
     '<small class="muted" style="display:block;font-size:11px;font-weight:600">' + l.bank + ' · ' + CR.PRODUCTS[o.product].name + '</small></b></div>' +
     /* Instalments show in the repayment schedule below, so only limit and fees here. */
@@ -114,7 +114,7 @@
       '<div class="kv"><span>Due date</span><b>' + CR.dateLabel(q.due) + ' (' + days + ' days)</b></div>' +
       '<div class="kv"><span>Access fee (' + pct(o.access) + ')</span><b>' + CM.money(q.access) + ' ETB</b></div>' +
       '<div class="kv"><span>Daily fee (' + pct(o.daily) + ' × ' + days + ' days)</span><b>' + CM.money(q.dailyFee) + ' ETB</b></div>' +
-      '<div class="kv"><span>Late penalty (' + CR.pct(CR.PENALTY) + '/Day)</span><b>0.00 ETB</b></div>' +
+      '<div class="kv"><span>Late penalty (' + CR.pct(CR.penaltyOf(o)) + '/Day)</span><b>0.00 ETB</b></div>' +
       '<div class="kv total"><span>Total repayment</span><b>' + CM.money(q.total) + ' ETB</b></div>';
     $('goBtn').disabled = !!problem || !$('agree').checked;
   }

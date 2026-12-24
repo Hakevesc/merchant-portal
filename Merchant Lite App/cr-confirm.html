@@ -26,7 +26,7 @@
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=6"></script>
+<script src="cr.js?v=8"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
@@ -57,14 +57,14 @@
     item('Repayment period', qt.days + ' days, ' + (qt.instalments.length > 1 ? qt.instalments.length + ' instalments' : 'one payment')) +
     item('Loan amount', CM.money(qt.amount) + ' ETB') +
     CR.feeRows(o, qt).map(function (r) { return item(r[0], CM.money(r[1]) + ' ETB'); }).join('') +
-    item('Late penalty (' + CR.pct(CR.PENALTY) + '/Day)', '0.00 ETB') +
+    item('Late penalty (' + CR.pct(CR.penaltyOf(o)) + '/Day)', '0.00 ETB') +
     item('Total repayment', '<b style="color:var(--green-d)">' + CM.money(qt.total) + ' ETB</b>') +
     item('Due date', CR.dateLabel(qt.due) + ' (' + qt.days + ' days)') +
     item('Repayment method', 'Wallet, collected on the due date') +
     (sup ? item('Paid to', sup.name + ' · Till ' + req.till) + (req.note ? item('Description', CM.esc(req.note)) : '')
          : item('Disbursement account', 'Working account · ' + CR.MERCHANT.name + ' ' + CR.MERCHANT.short));
-  $('termsNote').innerHTML = 'I agree to the <a href="#" id="termsLink">loan terms</a>. Late repayment adds a <b>' + CR.pct(CR.PENALTY) + '</b> daily penalty and can lower my credit score.';
-  $('termsLink').href = 'cr-terms.html?next=confirm';
+  $('termsNote').innerHTML = 'I agree to the <a href="#" id="termsLink">loan terms</a>. Late repayment adds a <b>' + CR.pct(CR.penaltyOf(o)) + '</b> daily penalty and can lower my credit score.';
+  $('termsLink').href = 'cr-terms.html?next=confirm&offer=' + encodeURIComponent(o.id);
   try { $('agree').checked = sessionStorage.getItem(consentKey) === '1'; } catch (e) {}
   /* Confirm only once the terms are accepted. */
   $('agree').onchange = function () {

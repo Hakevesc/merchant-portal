@@ -64,7 +64,7 @@
 </div>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=6"></script>
+<script src="cr.js?v=8"></script>
 <script src="gift.js?v=80"></script>
 <script src="tx.js?v=18"></script>
 <script>
@@ -129,7 +129,7 @@
   };
   function splitOf(a) {
     var od = Math.max(0, -CR.daysTo(next ? next.due : l.due));
-    var paidLeft, left, parts = [['Penalty', Math.round(l.amount * CR.PENALTY * od * 100) / 100], ['Interest', l.interest || 0], ['Fees', Math.round((l.fee - (l.interest || 0)) * 100) / 100], ['Principal', l.amount]];
+    var paidLeft, left, parts = [['Penalty', Math.round(l.amount * CR.penaltyOf(l) * od * 100) / 100], ['Interest', l.interest || 0], ['Fees', Math.round((l.fee - (l.interest || 0)) * 100) / 100], ['Principal', l.amount]];
     paidLeft = l.paid; left = a;
     var split = parts.map(function (p) {
       var owed = p[0] === 'Penalty' ? p[1] : Math.max(0, p[1] - Math.max(0, Math.min(p[1], paidLeft)));
