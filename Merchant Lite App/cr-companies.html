@@ -21,7 +21,7 @@
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=8"></script>
+<script src="cr.js?v=9"></script>
 <script>
 (function () {
   var I = CM.ICON;
@@ -43,7 +43,7 @@
     var one = offers.length === 1 ? offers[0] : null, whole = function (n) { return CM.money(n).replace('.00', ''); };
     var terms = one
       ? (CR.interestLabel(one) ? 'Interest ' + CR.interestLabel(one) + ' \u00b7 ' : '') + 'Access fee ' + CR.pct(one.access) + ' \u00b7 ' + one.days + ' days<br>' +
-        whole(one.min) + ' \u2013 ' + whole(one.max) + ' ETB'
+        'Up to ' + whole(one.max) + ' ETB'
       : (interest.some(Boolean) ? 'Interest from ' + CR.pct(Math.min.apply(null, interest)) + ' \u00b7 ' : '') + 'Access fee from ' + CR.pct(low('access')) +
       ' \u00b7 ' + offers[0].days + ' days \u00b7 ' + offers.length + ' banks';
     return '<a class="prod" href="cr-stock.html?company=' + k + (bank ? '&bank=' + bank : '') + '">' + CR.coLogo(c, 42) +

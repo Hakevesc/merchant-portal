@@ -65,7 +65,7 @@
 </div>
 
 <script src="cm.js?v=13"></script>
-<script src="cr.js?v=8"></script>
+<script src="cr.js?v=9"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
@@ -133,7 +133,7 @@
     var problem = CR.amountProblem(o, a), bad = (a || most < o.min) && problem;
     $('amountField').classList.toggle('error', !!bad);
     $('amountNote').className = 'field-note' + (bad ? ' error' : '');
-    $('amountNote').innerHTML = bad ? problem : 'From ' + whole(o.min) + ' to ' + whole(most) + ' ETB';
+    $('amountNote').innerHTML = bad ? problem : (o.min > 1 ? 'From ' + whole(o.min) + ' to ' : 'Up to ') + whole(most) + ' ETB';
 
     var q = CR.quote(o, a || 0);
     $('quote').innerHTML =

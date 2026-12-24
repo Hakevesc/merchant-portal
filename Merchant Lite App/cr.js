@@ -32,10 +32,11 @@ window.CR = (function () {
   var OFFERS = [
     /* Stock on credit: one 14-day offer per company, paid straight to its till. */
     /* Awash Bank's agreed terms. Unilever and Coca-Cola charge an access fee
-       only; Habesha adds daily interest. The other banks' offers are samples. */
-    { id: 'u14', product: 'fmcg', company: 'unilever', lender: 'awash', min: 25000, max: 50000, access: 0.025, penalty: 0.005, days: 14 },
-    { id: 'h14a', product: 'fmcg', company: 'habesha', lender: 'awash', min: 35000, max: 50000, interestDaily: 0.0014, access: 0.02, penalty: 0.002, days: 14 },
-    { id: 'c14a', product: 'fmcg', company: 'coke', lender: 'awash', min: 35000, max: 50000, access: 0.04, penalty: 0.002, days: 14 },
+       only; Habesha adds daily interest. Merchants
+       borrow what the purchase costs, from 1 birr. Other banks' offers are samples. */
+    { id: 'u14', product: 'fmcg', company: 'unilever', lender: 'awash', min: 1, max: 50000, access: 0.025, penalty: 0.005, days: 14 },
+    { id: 'h14a', product: 'fmcg', company: 'habesha', lender: 'awash', min: 1, max: 50000, interestDaily: 0.0014, access: 0.02, penalty: 0.002, days: 14 },
+    { id: 'c14a', product: 'fmcg', company: 'coke', lender: 'awash', min: 1, max: 50000, access: 0.04, penalty: 0.002, days: 14 },
     { id: 'u14d', product: 'fmcg', company: 'unilever', lender: 'dashen', min: 1, max: 25000, access: 0.022, days: 14 },
     { id: 'u14c', product: 'fmcg', company: 'unilever', lender: 'cbe', min: 1, max: 30000, access: 0.028, days: 14 },
     { id: 'h14', product: 'fmcg', company: 'habesha', lender: 'dashen', min: 1, max: 25000, interest: 0.02, access: 0.01, days: 14 },

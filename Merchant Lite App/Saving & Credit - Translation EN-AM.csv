@@ -494,6 +494,6 @@
 493,Credit Terms & Conditions,Interest: {pct} of the loan amount for each day of the loan.,ወለድ፦ ለእያንዳንዱ የብድር ቀን ከብድሩ መጠን {pct}።,Shown for Habesha,
 494,Credit Terms & Conditions,Late penalty: {pct} of the loan amount for each day a payment is late.,የዘገየ ክፍያ ቅጣት፦ ክፍያው ለዘገየበት ለእያንዳንዱ ቀን ከብድሩ መጠን {pct}።,,
 495,Stock on Credit — Choose company,Interest {pct}/day · Access fee {pct2} · {n} days,ወለድ {pct}/በቀን · የአገልግሎት ክፍያ {pct2} · {n} ቀናት,When one bank offers loans,
-496,Stock order,From {min} to {max} ETB,ከ{min} እስከ {max} ብር,Hint under the amount,
+496,Stock order,Up to {max} ETB,እስከ {max} ብር,Hint under the amount,
 497,Stock order,This offer starts at {min} ETB. Your available limit is {limit} ETB.,ይህ ቅናሽ ከ{min} ብር ይጀምራል። ያለዎት ገደብ {limit} ብር ነው።,,
 498,Stock order,Interest ({pct} × {n} days),ወለድ ({pct} × {n} ቀናት),,
