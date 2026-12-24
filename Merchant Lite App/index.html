@@ -176,30 +176,18 @@ body{
   background:var(--red);
   box-shadow:none;
 }
-/* a row like the balance cards: the adverts change in their own place, and the
-   reward banner shows at the right edge; swipe the row to see it in full */
+/* one row for the adverts and the reward banner, like the balance cards: it
+   slides by itself, and the next card shows at the right edge */
 .promo-row{display:flex;gap:10px;margin-top:10px;padding:4px 16px 12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
 .promo-row::-webkit-scrollbar{display:none}
-.promo-row.drag{scroll-snap-type:none;cursor:grabbing}
-.promo-row>*{flex:0 0 calc(100% - 44px);min-width:0;scroll-snap-align:start}
-.promo-row>.winner-banner{flex-basis:100%;margin:0}
+.promo-row.drag{scroll-snap-type:none}
+.promo-row>.winner-banner{flex:0 0 calc(100% - 44px);width:auto;min-width:0;height:178px;margin:0;scroll-snap-align:start}
 .promo-row a,.promo-row img{-webkit-user-drag:none;user-select:none}
-.promo-wrap{position:relative}
-.promo-slideshow{position:relative;overflow:hidden;width:100%;border-radius:var(--r-card)}
-.promo-track{display:flex;width:100%;padding:0;transition:transform .45s ease}
-.promo-track>.winner-banner{flex:0 0 100%;width:100%;height:178px;margin:0}
-.promo-indicators{position:absolute;z-index:8;right:16px;bottom:10px;display:flex;align-items:center;gap:6px}
-.promo-indicators button{width:7px;height:7px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.58);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:pointer}
-.promo-indicators button.on{width:18px;background:#fff}
-.promo-indicators button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .save-promo{display:block;color:var(--ink);text-decoration:none;background:linear-gradient(35deg,#fff 0%,#eef8ef 45%,#cdebd0 100%);color:var(--ink)}
 .credit-promo{color:#fff;background:linear-gradient(35deg,#d12f32 0%,#dd383a 45%,#ee6260 100%)}
 .credit-promo .save-cta{background:#fff;color:var(--red)}
 .credit-promo .save-badge{background:rgba(0,0,0,.18);color:#fff}
 .credit-promo .save-copy,.credit-promo .save-art{color:#fff}
-/* the dots are white on the red slides, grey and green on the light one */
-.promo-wrap.light .promo-indicators button{background:#a9cfac;box-shadow:none}
-.promo-wrap.light .promo-indicators button.on{background:var(--green)}
 .save-promo:focus-visible{outline:3px solid #f4c643;outline-offset:-5px}
 .gift-promo:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
 .save-promo:after{content:'';position:absolute;right:-43px;top:-62px;width:190px;height:190px;border:1px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:0 0 0 16px rgba(255,255,255,.05),0 0 0 34px rgba(255,255,255,.04);display:none}
@@ -210,6 +198,26 @@ body{
 .save-cta{display:inline-flex;align-items:center;justify-content:center;height:31px;margin-top:11px;padding:0 14px;border-radius:var(--r-pill);background:var(--green);color:#fff;font-size:var(--t-s);font-weight:800;letter-spacing:.2px}
 .save-art{position:absolute;right:6px;top:26px;z-index:2;width:98px;height:98px;color:var(--green);opacity:.95}
 .save-art svg{display:block;width:100%;height:100%;overflow:visible}
+/* Genna banner: a still picture; a tap opens the video as a story */
+.genna-promo{display:block;padding:0;border:0;background:#8fb27c;font:inherit;text-align:left;cursor:pointer}
+.genna-promo img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.genna-pill{position:absolute;left:12px;bottom:10px;display:flex;align-items:center;gap:6px;height:30px;padding:0 14px 0 11px;border-radius:15px;background:#fff;color:var(--ink);font-size:var(--t-m);font-weight:800}
+.genna-pill svg{width:12px;height:12px;fill:var(--red)}
+.genna-promo:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.story{position:fixed;inset:0;z-index:420;display:flex;flex-direction:column;background:#16181d;color:#fff;overflow:hidden;opacity:0;transform:var(--from,scale(.6));border-radius:28px;transition:transform .34s cubic-bezier(.2,.9,.3,1),opacity .2s,border-radius .34s}
+.story.on{opacity:1;transform:none;border-radius:0}
+.story-bar{flex:none;height:3px;margin:12px 14px 0;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.story-bar i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 50%}
+.story-top{flex:none;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 16px}
+.story-top b{flex:1;font-size:15px;font-weight:700}
+.story-top button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer}
+.story-top svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.story-view{flex:1;min-height:0;position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.story-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.story-go{flex:none;padding:0;border:0;font-family:inherit;cursor:pointer;margin:12px 16px 20px;height:50px;border-radius:25px;background:var(--green);color:#fff;font-size:16px;font-weight:800;line-height:50px;text-align:center}
+.story-top button:focus-visible,.story-go:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.story-go:focus-visible{outline-offset:3px}
+
 /* Reward banner: today's goal progress, and the box or spin when one is ready */
 .gift-promo{background:#fff;color:var(--ink);box-shadow:var(--lift)}
 .gift-promo .tb-cf{display:none}
@@ -224,7 +232,7 @@ body{
 .gift-promo .gl-m svg{width:28px;height:28px}
 .gift-promo .gl-m em{margin-top:3px}
 @keyframes giftNudge{0%,70%,100%{transform:none}76%{transform:rotate(-3deg)}82%{transform:rotate(3deg)}88%{transform:rotate(-2deg)}}
-@media (prefers-reduced-motion:reduce){.gift-promo .gift-photo{animation:none}.promo-track{transition:none}}
+@media (prefers-reduced-motion:reduce){.gift-promo .gift-photo{animation:none}.story{transition:none}}
 .winner-photo{
   position:absolute;
   inset:0;
@@ -598,10 +606,15 @@ body.sheet-open .phone-scroll{overflow:hidden}
 </div>
 
 <!-- ===== Home promotions ===== -->
-<div class="promo-row">
-<div class="promo-wrap">
-<div class="promo-slideshow" role="region" aria-roledescription="slideshow" aria-label="Home promotions">
-<div class="promo-track">
+<div class="promo-row" role="region" aria-label="Home promotions">
+<button type="button" class="winner-banner genna-promo" id="gennaPromo" aria-label="Watch the Genna rewards video" aria-haspopup="dialog">
+  <img src="assets/genna/genna-banner.jpg" alt="">
+  <span class="genna-pill"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 .8v10.400L11 6z"/></svg>Genna rewards</span>
+</button>
+<a class="winner-banner save-promo gift-promo" id="giftPromo" href="rewards.html">
+  <span class="gift-photo" data-box></span>
+  <div class="save-content"><div class="save-title" data-t></div><div class="save-copy" data-c></div><span class="save-cta" data-b></span></div><span data-g></span>
+</a>
 <div class="winner-banner">
   <div class="winner-photo"></div>
   <div class="winner-tint"></div>
@@ -638,18 +651,6 @@ body.sheet-open .phone-scroll{overflow:hidden}
     <path d="M24 111h92" stroke="rgba(255,255,255,.38)"/>
   </svg></div>
   <div class="save-content"><span class="save-badge">BUSINESS CREDIT</span><div class="save-title">CREDIT FOR BUSINESS</div><div class="save-copy">Stock and working capital.</div><span class="save-cta">EXPLORE CREDIT&nbsp; →</span></div>
-</a>
-</div>
-</div>
-<div class="promo-indicators" role="group" aria-label="Choose home promotion">
-  <button type="button" class="on" data-promo-index="0" aria-label="Show promotion 1" aria-current="true"></button>
-  <button type="button" data-promo-index="1" aria-label="Show promotion 2" aria-current="false"></button>
-  <button type="button" data-promo-index="2" aria-label="Show promotion 3" aria-current="false"></button>
-</div>
-</div>
-<a class="winner-banner save-promo gift-promo" id="giftPromo" href="rewards.html">
-  <span class="gift-photo" data-box></span>
-  <div class="save-content"><div class="save-title" data-t></div><div class="save-copy" data-c></div><span class="save-cta" data-b></span></div><span data-g></span>
 </a>
 </div>
 
@@ -783,7 +784,7 @@ body.sheet-open .phone-scroll{overflow:hidden}
 <div class="gesture-bar"></div>
 
 <script src="tx.js?v=18"></script>
-<script src="gift.js?v=80"></script>
+<script src="gift.js?v=81"></script>
 <script>
 /* The reward banner follows what the merchant can do now: open an earned box,
    open today's free one, or see how far the next goal is. */
@@ -823,57 +824,51 @@ body.sheet-open .phone-scroll{overflow:hidden}
 </script>
 <script>
 (function () {
-  var slideshow = document.querySelector('.promo-slideshow');
-  var track = slideshow && slideshow.querySelector('.promo-track');
-  var slides = track ? Array.prototype.slice.call(track.children) : [];
-  var dots = slideshow && slideshow.parentElement
-    ? Array.prototype.slice.call(slideshow.parentElement.querySelectorAll('[data-promo-index]')) : [];
-  if (!slideshow || slides.length < 2) return;
-
-  var index = 0, timer;
-  function paint() {
-    track.style.transform = 'translate3d(-' + (index * 100) + '%,0,0)';
-    slideshow.parentElement.classList.toggle('light', /save-promo(?! credit)/.test(slides[index].className));
-    slides.forEach(function (slide, i) {
-      var visible = i === index;
-      slide.setAttribute('aria-hidden', visible ? 'false' : 'true');
-      slide.inert = !visible;
+  var row = document.querySelector('.promo-row'), slides = [].slice.call(row.children);
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var index = 0, timer, still, glide = 0, x0 = null, s0 = 0, moved = false, held = false;
+  function left(i) { return slides[i].offsetLeft - slides[0].offsetLeft; }
+  /* our own glide: the browser's smooth scroll can start late and stop between two cards */
+  function stop() { cancelAnimationFrame(glide); glide = 0; row.classList.remove('drag'); }
+  function go(i) {
+    stop();
+    var from = row.scrollLeft, to = Math.min(left(i), row.scrollWidth - row.clientWidth), t0 = performance.now(), ms = calm ? 0 : 450;
+    row.classList.add('drag');
+    glide = requestAnimationFrame(function step() {
+      var p = Math.min(1, ms ? (performance.now() - t0) / ms : 1);
+      row.scrollLeft = p < 1 ? from + (to - from) * (1 - Math.pow(1 - p, 3)) : to;
+      if (p < 1) glide = requestAnimationFrame(step); else stop();
     });
-    dots.forEach(function (dot, i) {
-      var active = i === index;
-      dot.classList.toggle('on', active);
-      dot.setAttribute('aria-current', active ? 'true' : 'false');
-    });
+  }
+  /* the card nearest the left edge; the last one stops short of it */
+  function nearest() {
+    if (row.scrollLeft >= row.scrollWidth - row.clientWidth - 2) return slides.length - 1;
+    return slides.reduce(function (b, s, i) { return Math.abs(left(i) - row.scrollLeft) < Math.abs(left(b) - row.scrollLeft) ? i : b; }, 0);
   }
   function schedule() {
     window.clearTimeout(timer);
-    timer = window.setTimeout(advance, 5000);
+    timer = window.setTimeout(function () { go((index + 1) % slides.length); schedule(); }, 5000);
   }
-  function advance() {
-    index = (index + 1) % slides.length;
-    paint();
-    schedule();
+  function settle() {
+    if (held || document.querySelector('.story')) return;
+    index = nearest(); schedule();
   }
-  dots.forEach(function (dot) {
-    dot.onclick = function () {
-      index = Math.min(slides.length - 1, +dot.dataset.promoIndex);
-      paint();
-      schedule();
-    };
-  });
+  row.addEventListener('scroll', function () { window.clearTimeout(still); still = window.setTimeout(settle, 160); }, { passive: true });
+  /* it waits while a finger is on it */
+  row.addEventListener('touchstart', function () { held = true; stop(); window.clearTimeout(timer); }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function (n) { row.addEventListener(n, function () { held = false; window.clearTimeout(still); still = window.setTimeout(settle, 160); }); });
+
   /* Fingers swipe the row natively; this lets a mouse drag it too. */
-  var row = document.querySelector('.promo-row'), x0 = null, s0 = 0, moved = false;
-  row.addEventListener('pointerdown', function (e) { moved = false; if (e.pointerType === 'mouse') { x0 = e.clientX; s0 = row.scrollLeft; } });
+  row.addEventListener('pointerdown', function (e) { moved = false; if (e.pointerType === 'mouse') { stop(); x0 = e.clientX; s0 = row.scrollLeft; index = nearest(); held = true; window.clearTimeout(timer); } });
   window.addEventListener('pointermove', function (e) {
     if (x0 === null || (!moved && Math.abs(e.clientX - x0) < 6)) return;
     moved = true; row.classList.add('drag'); row.scrollLeft = s0 - (e.clientX - x0);
   });
   function release(e) {
     if (x0 === null) return;
-    var dx = e.clientX - x0; x0 = null;
+    var dx = e.clientX - x0; x0 = null; held = false; schedule();
     if (!moved) return;
-    row.scrollTo({ left: Math.abs(dx) > 45 ? (dx < 0 ? row.scrollWidth : 0) : s0, behavior: 'smooth' });
-    setTimeout(function () { row.classList.remove('drag'); }, 400);
+    go(Math.max(0, Math.min(slides.length - 1, index + (Math.abs(dx) > 45 ? (dx < 0 ? 1 : -1) : 0))));
   }
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
@@ -881,8 +876,50 @@ body.sheet-open .phone-scroll{overflow:hidden}
   row.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   row.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
-  paint();
-  schedule();
+  /* The Genna video, opened over the page like a story ad: it grows out of the
+     banner, hold it to pause, and close it at the top right. */
+  var genna = document.getElementById('gennaPromo');
+  genna.onclick = function () {
+    var was = [], box = document.createElement('div');
+    box.className = 'story'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Genna rewards video');
+    box.innerHTML = '<div class="story-bar"><i></i></div><div class="story-top"><b>Genna rewards</b>' +
+      '<button type="button" data-sound></button>' +
+      '<button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+      '<div class="story-view"><video src="assets/genna/genna-promo.mp4" playsinline></video></div>' +
+      '<button type="button" class="story-go">Hit the ball</button>';
+    document.body.appendChild(box);
+    var v = box.querySelector('video'), bar = box.querySelector('i'), snd = box.querySelector('[data-sound]'), view = box.querySelector('.story-view'), x = box.querySelector('[data-close]'), open = true;
+    var a = genna.getBoundingClientRect(), b = box.offsetParent ? box.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }, w = box.offsetWidth, h = box.offsetHeight;
+    box.style.setProperty('--from', 'translate(' + (a.left - b.left + a.width / 2 - w / 2) + 'px,' + (a.top - b.top + a.height / 2 - h / 2) + 'px) scale(' + a.width / w + ',' + a.height / h + ')');
+    function sound() {
+      snd.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off');
+      snd.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/>' + (v.muted ? '<path d="m16 9.500 5 5M21 9.500l-5 5"/>' : '<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>') + '</svg>';
+    }
+    /* some phones only allow silent autoplay */
+    function play() { v.play().catch(function (e) { if (open && e.name === 'NotAllowedError' && !v.muted) { v.muted = true; sound(); v.play().catch(function () {}); } }); }
+    function close() {
+      if (!open) return; open = false;
+      v.pause(); box.classList.remove('on'); document.removeEventListener('keydown', keys);
+      was.forEach(function (el) { el.inert = false; });
+      setTimeout(function () { box.remove(); settle(); }, 340);
+      genna.focus({ preventScroll: true });
+    }
+    function keys(e) { if (e.key === 'Escape') close(); }
+    (function tick() { if (!open) return; bar.style.transform = 'scaleX(' + (v.duration ? v.currentTime / v.duration : 0) + ')'; requestAnimationFrame(tick); })();
+    snd.onclick = function () { v.muted = !v.muted; sound(); };
+    /* straight to the ball when one is ready, otherwise to the Rewards page */
+    box.querySelector('.story-go').onclick = function () { close(); document.getElementById('giftPromo').click(); };
+    x.onclick = close; document.addEventListener('keydown', keys);
+    view.addEventListener('pointerdown', function () { if (!v.ended) v.pause(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { view.addEventListener(n, function () { if (open && v.paused && (n === 'pointerup' || !v.ended)) play(); }); });
+    view.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    /* the page behind waits */
+    window.clearTimeout(timer);
+    [].forEach.call(document.body.children, function (el) { if (el !== box && !el.inert && el.tagName !== 'SCRIPT') { el.inert = true; was.push(el); } });
+    sound(); play(); box.offsetWidth; box.classList.add('on'); x.focus({ preventScroll: true });
+  };
+
+  settle();
 })();
 </script>
 </body>

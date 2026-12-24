@@ -53,7 +53,7 @@ var GIFT = (function () {
   var SIZE = 'small';   /* the sample shop; in production set from each shop's usual sales */
   var DEFAULTS = PRIZES.map(function (p) { return Object.assign({}, p); });
   function defaults() {
-    var c = { game: 'basket', free: true, goals: { small: [3, 6, 9], medium: [10, 20, 30], large: [20, 40, 60] }, earn: {}, prizes: {} };
+    var c = { game: 'genna', free: true, goals: { small: [3, 6, 9], medium: [10, 20, 30], large: [20, 40, 60] }, earn: {}, prizes: {} };
     DEFAULTS.forEach(function (p) { c.prizes[p.id] = { on: true, amt: p.amt, chance: p.chance.slice() }; });
     SOURCES.forEach(function (x) { c.earn[x.id] = x.steps; });
     return c;
@@ -774,7 +774,7 @@ var GIFT = (function () {
   }
 
   /* ---------- the daily goal ---------- */
-  function gameNow() { var g = Q.get('game') || Q.get('play'); return WORD[g] ? g : WORD[CFG.game] ? CFG.game : 'basket'; }
+  function gameNow() { var g = Q.get('game') || Q.get('play'); return WORD[g] ? g : WORD[CFG.game] ? CFG.game : 'genna'; }
   function word() { return WORD[gameNow()]; }
   function playName(tier) { return TIERS[tier].label + ' ' + word().one; }
   function mini(tier) {

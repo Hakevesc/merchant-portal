@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Genna promo video: live preview</title>
+<style>body{margin:0;background:#16181d;display:flex;flex-direction:column;align-items:center;gap:12px;height:100vh;justify-content:center;font:600 14px sans-serif;color:#fff}canvas{height:calc(100vh - 80px);border-radius:12px}input{width:min(90vw,480px)}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas><input id="s" type="range" min="0" max="19" step=".01" value="0" aria-label="Time">
+<script src="hair.js"></script><script src="rects.js"></script><script src="kids.js"></script><script src="body.js"></script><script src="swing.js"></script><script src="film.js"></script>
+<script>
+var c = document.getElementById('c'), s = document.getElementById('s'), g = c.getContext('2d'), hold = new URLSearchParams(location.search).has('render');
+window.ready = FILM.load('assets/').then(function () {
+  if (hold) return true;
+  var t0 = performance.now(); s.oninput = function () { t0 = performance.now() - s.value * 1000; };
+  (function f(n) { var t = ((n - t0) / 1000) % FILM.DUR; FILM.draw(g, Math.max(0, t)); s.value = t; requestAnimationFrame(f); })(t0);
+});
+</script></body></html>
