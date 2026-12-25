@@ -8,8 +8,8 @@
    The prize is drawn BEFORE the animation (in production: on the server); the
    game only reveals it.
 
-   Use:  GIFT.card({ ref, from }) -> goal progress for a success page
-         GIFT.bind(root)          -> opens the game there when a goal is reached
+   Use:  GIFT.sold(ref, from, page) -> counts a sale; the game pops up over that
+                                     success page when the sale reaches a goal
          GIFT.goal()              -> the goal card's words and bar (home, Rewards)
          GIFT.addSale(ref, from)  -> counts one sale, once per reference
          GIFT.play(ref)           -> opens an earned box or spin
@@ -376,24 +376,6 @@ var GIFT = (function () {
   var SPARK = 'M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z';
   var uid = 0;
 
-  /* ---------- the festive banner ----------
-     Shown on success pages instead of the plain card while a campaign runs.
-     Change the words here for the next holiday; ?campaign=off hides it. */
-  var CAMPAIGN = { on: new URLSearchParams(location.search).get('campaign') !== 'off', am: '\u12e8\u1308\u1293 \u12a0\u1263\u1275', wheel: 'LUCKY SPIN', box: 'LUCKY GIFT', pill: 'Genna gifts \u00b7 Tap to play' };
-  var HAT = '<svg class="gb-hat" viewBox="0 0 60 52"><defs><linearGradient id="gbh" x1="0" x2="1"><stop offset="0" stop-color="#a5121b"/><stop offset=".5" stop-color="#ff4a3d"/><stop offset="1" stop-color="#b3141d"/></linearGradient></defs><path d="M6 40Q16 8 44 4Q56 4 52 18Q44 16 42 40Z" fill="url(#gbh)"/><rect x="2" y="35" width="46" height="13" rx="6.5" fill="#fff"/><circle cx="52" cy="18" r="7.5" fill="#fff"/><path d="M8 38h36" stroke="#e8e2d8" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>';
-  function banner(ref, game) {
-    var bulbs = '', cols = ['#ffe08a', '#7dffb0', '#ff9a8a'];
-    for (var i = 0; i < 13; i++) {
-      var x = 8 + i * 30, y = 12 + Math.sin(i * 1.3) * 3 + (i % 2 ? 6 : 2);
-      bulbs += '<g class="gb-bulb" style="animation-delay:' + (i % 3) * .45 + 's"><circle cx="' + x + '" cy="' + (y + 6) + '" r="7" fill="' + cols[i % 3] + '" opacity=".35"/><circle cx="' + x + '" cy="' + (y + 6) + '" r="3.6" fill="' + cols[i % 3] + '"/></g>';
-    }
-    var wire = '<span class="gb-wire"><svg viewBox="0 0 380 34" preserveAspectRatio="none"><path d="M0 8Q15 22 30 10T60 12T90 10T120 12T150 10T180 12T210 10T240 12T270 10T300 12T330 10T360 12T390 10" fill="none" stroke="#063a1e" stroke-width="1.5" opacity=".6"/>' + bulbs + '</svg></span>';
-    var art = game === 'wheel' ? '<span class="gb-wh">' + wheel() + '</span>' : box2d('common');
-    return '<button type="button" class="gift-ban" data-gift-ref="' + ref + '" data-gift-open aria-label="' + (game === 'wheel' ? CAMPAIGN.wheel : CAMPAIGN.box) + '">' + wire + '<span class="gb-glint"></span>' +
-      '<span class="gb-txt"><span class="gb-am">' + CAMPAIGN.am + '</span><span class="gb-big">' + (game === 'wheel' ? CAMPAIGN.wheel : CAMPAIGN.box) + '</span><span class="gb-pill">' + CAMPAIGN.pill + '</span></span>' +
-      '<span class="gb-art">' + art + (game === 'wheel' ? HAT : '') + '</span></button>';
-  }
-
   /* ---------- the wheel ----------
      Flat colour only, like the box: the rim takes the level's colour. In the
      game it is larger than the phone and sits half below the screen, so only
@@ -677,23 +659,6 @@ var GIFT = (function () {
       '@keyframes gpShine{45%,100%{left:120%}}' +
       '.gp-btn:active{transform:scale(.97)}' +
       '.gp-card:focus{outline:none}.gp-btn:focus-visible{outline:3px solid #0b4f28;outline-offset:3px}' +
-      /* the festive banner on success pages (campaign) */
-      '.gift-ban{position:relative;display:block;width:100%;height:132px;margin:14px 0 0;padding:0;border:none;border-radius:20px;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:#fff;background:#2ea836;box-shadow:0 8px 20px rgba(16,90,44,.25)}' +
-      '.gb-wire{position:absolute;left:-4%;right:-4%;top:-8px;height:34px}' +
-      '.gb-wire svg{width:100%;height:100%}' +
-      '.gb-bulb{animation:gbTw 1.4s ease-in-out infinite}' +
-      '@keyframes gbTw{50%{opacity:.35}}' +
-      '.gb-txt{position:absolute;left:16px;top:28px;right:44%}' +
-      '.gb-am{display:block;font-family:"Noto Sans Ethiopic","Kefa","Nyala","Ebrima",sans-serif;font-size:21px;font-weight:800;line-height:1.1;color:#ffe9a0}' +
-      '.gb-big{display:block;margin-top:2px;font-size:23px;font-weight:900;line-height:1;letter-spacing:.5px;color:#fff}' +
-      '.gb-pill{display:inline-block;margin-top:10px;padding:5px 11px;border-radius:14px;background:#fff;font-size:11px;font-weight:800;color:#237f2a}' +
-      '.gb-art{position:absolute;right:10px;bottom:8px;width:128px;height:118px}' +
-      '.gb-art>.gb-wh,.gb-art>.tb{position:absolute;left:0;bottom:0;width:120px}' +
-      '.gb-wh .wh-disc{animation:gbSpinIdle 12s linear infinite}' +
-      '@keyframes gbSpinIdle{to{transform:rotate(360deg)}}' +
-      '.gb-hat{position:absolute;width:58px;right:0;top:-2px;transform:rotate(18deg);filter:drop-shadow(0 4px 4px rgba(80,0,0,.35))}' +
-      '.gb-glint{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);transform:translateX(-100%);animation:gbGlint 3.6s ease-in-out infinite}' +
-      '@keyframes gbGlint{60%,100%{transform:translateX(100%)}}' +
       /* the Genna game: the canvas is the whole screen */
       '.gift-ov.is-genna{touch-action:none;user-select:none;-webkit-user-select:none}.gn-cv{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}' +
       '.gn-am{font-family:"Noto Sans Ethiopic","Kefa","Nyala","Ebrima",sans-serif;font-size:15px;font-weight:700}.gift-ov.is-genna .gift-head{padding-top:46px}' +
@@ -728,8 +693,6 @@ var GIFT = (function () {
       '.gift-big.gift-wheel{animation:none}' +
       '.gift-wheel:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:50%}' +
       /* the goal: a bar with a box or wheel at each step */
-      '.gl-t{display:block;font-size:16px;letter-spacing:-.1px;font-weight:800;line-height:1.3;color:#16181d}' +
-      '.gl-s{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:#5f6671}' +
       '.gl-bar{position:relative;display:block;height:10px;margin:28px 20px 26px 0;border-radius:5px;background:#e4e9e6}' +
       '.gl-bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#2ea836;transition:width .9s cubic-bezier(.3,.9,.4,1)}' +
       '.gl-m{position:absolute;top:-20px;width:60px;margin-left:-30px;text-align:center}' +
@@ -737,10 +700,6 @@ var GIFT = (function () {
       '.gl-m em{display:block;margin-top:4px;font-style:normal;font-size:12px;font-weight:500;line-height:15px;white-space:nowrap;color:#5f6671}.gl-m em b{font-weight:800;color:#16181d}' +
       '.gl-m.off svg{stroke:none;--b:#b9c3bd!important;--bs:#a5b1aa!important;--r:#eef2f0!important;--w:#dfe4e1;--wd:#a5b1aa}' +
       '.gl-m.hit svg{animation:glHit .6s cubic-bezier(.3,1.6,.5,1) .7s both}@keyframes glHit{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:none}}' +
-      /* on a success page */
-      '.gl-card{display:block;width:100%;margin:14px 0 6px;padding:13px 14px 12px;border-radius:14px;background:#f3f6f4;text-align:left;font:inherit;color:#16181d}' +
-      '.gl-won{display:flex;align-items:center;gap:12px;width:100%;margin-top:32px;padding:12px 0 0;border:0;border-top:1px solid #dde3df;background:none;text-align:left;font:inherit;color:inherit}' +
-      '.gl-won svg{flex:0 0 40px;width:40px;height:40px;overflow:visible}.gl-won b{display:block;font-size:14px;font-weight:800}.gl-won small{display:block;margin-top:1px;font-size:12px;color:#5f6671}' +
       '.gl-go{margin-left:auto;flex-shrink:0;height:36px;padding:0 18px;border:0;border-radius:18px;background:#2ea836;color:#fff;font:inherit;font-size:13.5px;font-weight:800;line-height:36px;cursor:pointer}' +
       '.gl-go{transition:transform .12s}.gl-go:active{transform:scale(.95)}.gl-go:focus-visible{outline:2px solid #2ea836;outline-offset:2px}' +
       /* a payment arrives while the app is open */
@@ -769,7 +728,7 @@ var GIFT = (function () {
       /* confetti */
       '.gift-conf{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;z-index:7;pointer-events:none;animation:gfFall linear forwards}' +
       '@keyframes gfFall{to{transform:translate(var(--dx),900px) rotate(var(--r));opacity:.9}}' +
-      '@media (prefers-reduced-motion:reduce){.tb-cf>g>g,.gp *,.gp,.gb-bulb,.gb-glint,.gb-wh .wh-disc,.wh-btn,.wh-swipe path,.gift-big,.gl-m svg{animation:none!important}}';
+      '@media (prefers-reduced-motion:reduce){.tb-cf>g>g,.gp *,.gp,.wh-btn,.wh-swipe path,.gift-big,.gl-m svg{animation:none!important}}';
     document.head.appendChild(s);
   }
 
@@ -807,38 +766,19 @@ var GIFT = (function () {
   }
 
   /* ---------- success page ----------
-     A sale moves the bar. Nothing pops up unless the sale reached a goal. */
-  function card(o) {
-    css();
-    var x = addSale(o.ref, o.from);
-    return x ? '<div class="gl-card" data-gift-ref="' + o.ref + '">' + cardIn(x) + '</div>' : '';
-  }
-  function cardIn(x) {
-    var s = load(), box = x.box && s.boxes.filter(function (b) { return b.ref === x.box; })[0], h = box && s.history.filter(function (q) { return q.ref === x.box; })[0];
-    return '<span class="gl-t">' + (box ? 'Goal reached: ' + sales(x.after) : nextText(x.after)) + '</span><span class="gl-s">' + (box ? 'You earned a ' + playName(box.tier) + '.' : x.after > GOALS[2] ? 'New goals start tomorrow.' : sales(x.after) + ' today') + '</span>' + bar(x.before, x.after) +
-      (h ? '<div class="gl-won">' + prizeArt(prize(h.id).kind) + '<span><b>You won ' + (prize(h.id).win || h.title) + '</b><small>' + prize(h.id).done + '</small></span></div>'
-        : box && s.shown[x.box] ? '<div class="gl-won">' + mini(box.tier) + '<span><b>' + playName(box.tier) + ' saved</b><small>Use it any time in Rewards.</small></span><button type="button" class="gl-go" data-gift-play>' + word().go + '</button></div>' : '');
-  }
-  /* The success page shows first, then the game opens on top of it. It waits
-     while a receipt QR or sheet is open and never shows after the merchant left. */
+     Nothing is added to the page itself. When the sale reached a goal the page
+     shows first, then the game pops up over it. It waits while a receipt QR or
+     sheet is open and never shows after the merchant left the page. */
   var WAIT = 2000;
-  function bind(root) {
-    (root || document).querySelectorAll('[data-gift-ref]').forEach(function (el) {
-      var x = load().seen[el.dataset.giftRef];
-      /* right under the result, where it is seen without scrolling */
-      var top = (el.closest('.page') || document).querySelector('.result-title');
-      if (top) top.insertAdjacentElement('afterend', el);
-      grow(el);
-      function again() { if (!el.isConnected) return; el.innerHTML = cardIn({ before: x.after, after: x.after, box: x.box }); var b = el.querySelector('[data-gift-play]'); if (b) b.onclick = function () { play(x.box, again); }; }
-      if (!x.box) return;
-      if (load().shown[x.box]) { again(); return; }
-      setTimeout(function show() {
-        if (!el.isConnected || !el.getClientRects().length) return;
-        if (document.hidden || document.body.classList.contains('sheet-open') || document.querySelector('.tx-qr.on,.gift-ov')) { setTimeout(show, 700); return; }
-        var s = load(); s.shown[x.box] = 1; save(s);
-        open({ ref: x.box, auto: true, onClose: again });
-      }, WAIT);
-    });
+  function sold(ref, from, page) {
+    var x = addSale(ref, from);
+    if (!x || !x.box || load().shown[x.box]) return;
+    setTimeout(function show() {
+      if (!page.isConnected || !page.getClientRects().length) return;
+      if (document.hidden || document.body.classList.contains('sheet-open') || document.querySelector('.tx-qr.on,.gift-ov')) { setTimeout(show, 700); return; }
+      var s = load(); s.shown[x.box] = 1; save(s);
+      open({ ref: x.box, auto: true });
+    }, WAIT);
   }
   function play(ref, onClose) { open({ ref: ref, onClose: onClose }); }
   /* a message at the top of the screen, as when a customer pays */
@@ -1091,33 +1031,12 @@ var GIFT = (function () {
   /* Demo links: ?play=basket or ?play=wheel opens that game straight away
      (from the Rewards links in the flow panel) without touching the day. */
   var playNow = Q.get('play');
-  /* ?play=banners: preview both festive banners (as they appear on a success page). */
-  if (playNow === 'banners') {
-    var show = function () {
-      css();
-      var w = document.createElement('div');
-      w.className = 'gift-ov on gift-banprev';
-      w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Banner preview');
-      w.innerHTML = '<button type="button" class="gift-x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
-        '<div class="gift-head"><span class="gift-kick">SUCCESS PAGE BANNERS</span><h2>\u12e8\u1308\u1293 \u12a0\u1263\u1275 campaign</h2><p>Shown after a transaction while the campaign runs.<br>Tap a banner to play.</p></div>' +
-        '<div class="gbp-list"><div class="gbp-k">Lucky Gift</div>' + banner('PREVB' + Date.now(), 'basket') + '<div class="gbp-k">Lucky Spin</div>' + banner('PREVW' + Date.now(), 'wheel') + '</div>';
-      var stl = document.createElement('style');
-      stl.textContent = '.gift-banprev .gbp-list{padding:8px 18px 0;display:flex;flex-direction:column;gap:10px}.gift-banprev .gbp-k{margin-top:8px;font-size:11px;font-weight:800;letter-spacing:1px;color:#6b7280;text-transform:uppercase}';
-      w.appendChild(stl);
-      document.body.appendChild(w);
-      w.querySelector('.gift-x').onclick = function () { w.remove(); };
-      w.querySelectorAll('[data-gift-open]').forEach(function (b) {
-        b.onclick = function () { open({ ref: b.dataset.giftRef, game: b.querySelector('.gb-wh') ? 'wheel' : 'basket' }); };
-      });
-    };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else setTimeout(show, 0);
-  }
   if (WORD[playNow]) {
     var go = function () { open({ ref: 'DEMO' + Date.now(), game: playNow, tier: LEVEL.indexOf(Q.get('tier')) > -1 ? Q.get('tier') : 'common' }); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0);
   }
   return {
-    card: card, bind: bind, play: play, goal: goal, grow: grow, addSale: addSale, notify: notify,
+    sold: sold, play: play, goal: goal, grow: grow, addSale: addSale, notify: notify,
     PRIZES: PRIZES, SOURCES: SOURCES, LEVEL: LEVEL, GOALS: GOALS, SIZE: SIZE, CFG: CFG, config: config, defaults: defaults, saveConfig: saveConfig,
     prize: prize, art: prizeArt, icon: function (kind) { return ICO[kind]; }, mini: function (t) { css(); return mini(t); }, playName: playName, game: gameNow,
     box: function (tier) { css(); return box2d(tier); }, wheel: function (tier) { css(); return wheel(tier); }, rig: boxRig,
