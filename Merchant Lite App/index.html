@@ -214,6 +214,9 @@ body{
 .story-top svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .story-view{flex:1;min-height:0;position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .story-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+/* a ring while the video loads, only when it takes a moment */
+.story-view.wait::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;box-sizing:border-box;border-radius:50%;border:4px solid rgba(255,255,255,.45);border-top-color:#fff;opacity:0;pointer-events:none;animation:storySpin .9s linear infinite,storyWait .2s .5s forwards}
+@keyframes storySpin{to{transform:rotate(1turn)}}@keyframes storyWait{to{opacity:1}}
 .story-go{flex:none;padding:0;border:0;font-family:inherit;cursor:pointer;margin:12px 16px 20px;height:50px;border-radius:25px;background:var(--green);color:#fff;font-size:16px;font-weight:800;line-height:50px;text-align:center}
 .story-top button:focus-visible,.story-go:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 .story-go:focus-visible{outline-offset:3px}
@@ -878,23 +881,36 @@ body.sheet-open .phone-scroll{overflow:hidden}
 
   /* The Genna video, opened over the page like a story ad: it grows out of the
      banner, hold it to pause, and close it at the top right. */
-  var genna = document.getElementById('gennaPromo');
+  var genna = document.getElementById('gennaPromo'), film = document.createElement('video'), net = navigator.connection || {};
+  film.playsInline = true; film.preload = 'none'; film.src = 'assets/genna/genna-promo.mp4?v=2';
+  /* Once the page is ready, get the first picture and then the video, so a tap
+     starts it at once. On a slow or data-saving connection the video waits for
+     the tap, with the first picture showing meanwhile. */
+  function warm() {
+    var pic = new Image();
+    pic.onload = pic.onerror = function () { if (!net.saveData && !/2g/.test(net.effectiveType || '')) { film.preload = 'auto'; } };
+    film.poster = pic.src = 'assets/genna/genna-poster.jpg';
+  }
+  if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm);
   genna.onclick = function () {
     var was = [], box = document.createElement('div');
     box.className = 'story'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Genna rewards video');
     box.innerHTML = '<div class="story-bar"><i></i></div><div class="story-top"><b>Genna rewards</b>' +
       '<button type="button" data-sound></button>' +
       '<button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
-      '<div class="story-view"><video src="assets/genna/genna-promo.mp4" playsinline></video></div>' +
+      '<div class="story-view wait"></div>' +
       '<button type="button" class="story-go">Hit the ball</button>';
     document.body.appendChild(box);
-    var v = box.querySelector('video'), bar = box.querySelector('i'), snd = box.querySelector('[data-sound]'), view = box.querySelector('.story-view'), x = box.querySelector('[data-close]'), open = true;
+    var v = film, bar = box.querySelector('i'), snd = box.querySelector('[data-sound]'), view = box.querySelector('.story-view'), x = box.querySelector('[data-close]'), open = true;
     var a = genna.getBoundingClientRect(), b = box.offsetParent ? box.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }, w = box.offsetWidth, h = box.offsetHeight;
     box.style.setProperty('--from', 'translate(' + (a.left - b.left + a.width / 2 - w / 2) + 'px,' + (a.top - b.top + a.height / 2 - h / 2) + 'px) scale(' + a.width / w + ',' + a.height / h + ')');
     function sound() {
       snd.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off');
       snd.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/>' + (v.muted ? '<path d="m16 9.500 5 5M21 9.500l-5 5"/>' : '<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>') + '</svg>';
     }
+    view.appendChild(v); v.muted = false; if (v.currentTime) v.currentTime = 0;
+    v.onwaiting = function () { view.classList.add('wait'); };
+    v.onplaying = v.onerror = function () { view.classList.remove('wait'); };
     /* some phones only allow silent autoplay */
     function play() { v.play().catch(function (e) { if (open && e.name === 'NotAllowedError' && !v.muted) { v.muted = true; sound(); v.play().catch(function () {}); } }); }
     function close() {

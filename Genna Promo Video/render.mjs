@@ -34,6 +34,8 @@ const BT709 = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc'
 const out = path.join(HERE, '../Merchant Lite App/assets/genna'), ff = a => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a], { stdio: 'inherit' }); fs.mkdirSync(out, { recursive: true });
 execFileSync('python', [path.join(HERE, 'sound.py'), path.join(TMP, 'sound.wav')], { stdio: 'inherit' });
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', FPS, '-i', path.join(TMP, '%05d.jpg'), '-i', path.join(TMP, 'sound.wav'), '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-ar', '48000', '-c:v', 'libx264', '-preset', 'fast', '-crf', '17', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', ...BT709, '-c:a', 'aac', '-b:a', '192k', '-shortest', path.join(HERE, 'genna-promo.mp4')], { stdio: 'inherit' });
-ff(['-i', path.join(HERE, 'genna-promo.mp4'), '-c:v', 'libx264', '-preset', 'fast', '-crf', '25', '-vf', 'fps=30,scale=720:1280', ...BT709, '-c:a', 'aac', '-b:a', '112k', path.join(out, 'genna-promo.mp4')]);
+ff(['-i', path.join(HERE, 'genna-promo.mp4'), '-c:v', 'libx264', '-preset', 'veryslow', '-tune', 'animation', '-crf', '29', '-maxrate', '1100k', '-bufsize', '1100k', '-vf', 'fps=30,scale=720:1280:flags=lanczos', ...BT709, '-c:a', 'aac', '-b:a', '80k', path.join(out, 'genna-promo.mp4')]);
+// the first frame, shown until the video plays
+ff(['-i', path.join(HERE, 'genna-promo.mp4'), '-frames:v', '1', '-vf', 'scale=720:1280', '-q:v', '5', path.join(out, 'genna-poster.jpg')]);
 ff(['-i', path.join(TMP, 'banner.png'), '-vf', 'scale=942:534:flags=lanczos', '-q:v', '3', path.join(out, 'genna-banner.jpg')]);
 try { fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { } console.log('done'); process.exit(0);
