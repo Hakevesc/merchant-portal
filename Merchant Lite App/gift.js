@@ -507,7 +507,7 @@ var GIFT = (function () {
     [.075, .095, .87, .89].forEach(function (t) { var m = mid(t); g.beginPath(); g.moveTo(m[0] - L * .03, m[1]); g.lineTo(m[0] + L * .03, m[1]); g.stroke(); });
   }
   function gennaRig(ov, cv, tier) {
-    var W = ov.clientWidth, H = ov.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), g = cv.getContext('2d'), light = tier === 'common';
+    var W = ov.clientWidth, H = ov.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), g = cv.getContext('2d');
     var col = BALL[tier];
     var R = W * .15, foot = ov.querySelector('.gift-foot').offsetHeight, bx = W * .42, by = Math.min(H * .61, H - foot - R - 26), A0 = .5, BACK = -.04;
     var L = Math.min((by - 158) / Math.cos(A0), W * .47 / Math.sin(A0)) / .97;
@@ -517,13 +517,13 @@ var GIFT = (function () {
     var px = bx - (Math.cos(A0) * HIT[0] - Math.sin(A0) * HIT[1]) * L, py = by - (Math.sin(A0) * HIT[0] + Math.cos(A0) * HIT[1]) * L;
     function ease(u) { return 1 - Math.pow(1 - u, 3); }
     function ground() {
-      g.fillStyle = light ? 'rgba(221,56,58,.09)' : 'rgba(255,255,255,.1)';
+      g.fillStyle = 'rgba(255,255,255,.1)';
       g.beginPath(); g.moveTo(0, by - R * 1.1); g.quadraticCurveTo(W * .3, by - R * 2.5, W * .62, by - R * 1.3); g.quadraticCurveTo(W * .85, by - R * .7, W, by - R * 1.5); g.lineTo(W, H); g.lineTo(0, H); g.fill();
       g.beginPath(); g.moveTo(0, by - R * .1); g.quadraticCurveTo(W * .5, by - R * .9, W, by - R * .1); g.lineTo(W, H); g.lineTo(0, H); g.fill();
     }
     function draw(ang, k, ball, fly) {
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); ground();
-      if (!fly) { g.fillStyle = light ? 'rgba(80,20,20,.16)' : 'rgba(70,0,0,.28)'; g.beginPath(); g.ellipse(bx + R * .12, by + R * .98, R * 1.02, R * .2, 0, 0, 6.29); g.fill(); }
+      if (!fly) { g.fillStyle = 'rgba(70,0,0,.28)'; g.beginPath(); g.ellipse(bx + R * .12, by + R * .98, R * 1.02, R * .2, 0, 0, 6.29); g.fill(); }
       g.save(); g.translate(px, py); g.rotate(ang); g.scale(k, k); drawStick(g, L); g.restore();
       drawBall(g, ball.x, ball.y, ball.r, ball.rx, ball.rz, col);
     }
@@ -609,8 +609,8 @@ var GIFT = (function () {
       '.tb-fx{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}' +
       /* red, with a light corner */
       '.gift-ov.is-box,.gift-ov.is-wheel{background:linear-gradient(35deg,#d12f32 0%,#dd383a 45%,#ee6260 100%);color:#fff}' +
-      /* the red Gift box needs a light page to stand on */
-      '.gift-ov.is-box[data-tier=common],.gift-ov.is-wheel[data-tier=common]{background:linear-gradient(35deg,#fff 0%,#fdeeee 45%,#f9cfcf 100%);color:#16181d}[data-tier=common] .tb-say{background:#2ea836;color:#fff}' +
+      /* the red Gift box needs a light page to stand on; the ball is red at every level */
+      '.gift-ov.is-box[data-tier=common]:not(.is-genna),.gift-ov.is-wheel[data-tier=common]{background:linear-gradient(35deg,#fff 0%,#fdeeee 45%,#f9cfcf 100%);color:#16181d}[data-tier=common]:not(.is-genna) .tb-say{background:#2ea836;color:#fff}' +
       '.is-box .gift-head h2,.is-wheel .gift-head h2{margin:0;font-size:38px;font-weight:900;line-height:1.05;letter-spacing:-.6px;color:inherit}' +
       '.is-box .gift-head p,.is-wheel .gift-head p{margin-top:8px;font-size:15px;font-weight:600;color:inherit}' +
       '.is-box .gift-foot,.is-wheel .gift-foot{color:inherit;font-size:12.5px}' +
