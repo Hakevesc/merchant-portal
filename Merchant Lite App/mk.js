@@ -33,29 +33,23 @@ window.MK = (function () {
   }
   function money(value) { return Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function goBack(fallback) { if (history.length > 1) history.back(); else location.href = fallback; }
-  function demoPanel() {
-    if (document.getElementById('mkDemo') || window.innerWidth <= 900) return;
-    var panel = document.createElement('aside');
-    panel.id = 'mkDemo'; panel.className = 'demo-panel mk-demo';
-    panel.innerHTML = '<div class="dp-title">Mekoya screens</div>' +
-      [['first', '1', 'First activation', 'Start the introduction'], ['empty', '2', 'Activated', 'No advance in use'], ['balance', '3', 'Outstanding balance', '75 ETB to repay'], ['inactive', '4', 'Deactivated', 'Reactivate Mekoya'], ['noteligible', '5', 'Not eligible', 'Merchant is not eligible for Mekoya']].map(function (x) {
-        return '<button class="dp-flow" data-mk-scenario="' + x[0] + '"><span class="dp-num">' + x[1] + '</span><span><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>';
-      }).join('') + '<div class="dp-note">Switch between the screens shown in the design.</div>';
-    document.documentElement.appendChild(panel);
-    panel.querySelectorAll('[data-mk-scenario]').forEach(function (button) {
-      button.onclick = function () {
-        var scenario = button.dataset.mkScenario;
-        if (scenario === 'first') { state = fresh(); save(); location.href = 'mk-intro.html'; return; }
-        if (scenario === 'noteligible') { state = fresh(); state.eligible = false; save(); location.href = 'mk-not-eligible.html'; return; }
-        state.eligible = true;
-        state.onboarded = true;
-        if (scenario === 'empty') { state.active = true; state.outstanding = 0; state.graceUntil = ''; state.dueDate = ''; }
-        if (scenario === 'balance') { state.active = true; state.outstanding = 75; setDates(); }
-        if (scenario === 'inactive') { state.active = false; state.outstanding = 0; state.graceUntil = ''; state.dueDate = ''; }
-        save(); location.href = 'mk-home.html';
-      };
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demoPanel); else demoPanel();
+  var SCENARIOS = {
+    first: fresh,
+    empty: function () { return Object.assign(fresh(), { onboarded: true, active: true }); },
+    balance: function () { return Object.assign(fresh(), { onboarded: true, active: true, outstanding: 75 }); },
+    inactive: function () { return Object.assign(fresh(), { onboarded: true }); },
+    noteligible: function () { return Object.assign(fresh(), { eligible: false }); }
+  };
+  /* a sidebar link starts its flow with the right demo data: ?scene=first */
+  (function () {
+    var q = new URLSearchParams(location.search), name = q.get('scene');
+    if (!/\/mk-/.test(location.pathname) || !Object.prototype.hasOwnProperty.call(SCENARIOS, name)) return;
+    var fresh = SCENARIOS[name]();
+    Object.keys(state).forEach(function (k) { delete state[k]; });
+    Object.assign(state, fresh); save();
+    if (state.outstanding) { setDates(); save(); }
+    q.delete('scene'); q = q.toString();
+    try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '')); } catch (e) {}
+  })();
   return { key: KEY, state: state, save: save, fresh: fresh, activate: activate, useAdvance: useAdvance, formatDate: formatDate, money: money, goBack: goBack };
 })();

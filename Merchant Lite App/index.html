@@ -234,6 +234,13 @@ body{
 .gift-promo .gl-m{top:-15px}
 .gift-promo .gl-m svg{width:28px;height:28px}
 .gift-promo .gl-m em{margin-top:3px}
+/* Weekly goal: the seven days, and the Mega play they lead to */
+.week-promo{background:#fff;color:var(--ink);box-shadow:var(--lift)}
+.week-promo:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.week-promo .week-art{position:absolute;right:14px;top:14px;width:70px}.week-art svg{display:block;width:70px;height:70px;overflow:visible}
+.week-promo .save-title{display:block;margin:0;padding:20px 96px 0 16px;font-size:var(--t-xl)}
+.week-promo .save-copy{display:block;margin:3px 0 0;padding:0 96px 0 16px;font-size:var(--t-m);line-height:16px;color:var(--muted);text-wrap:balance}
+.week-promo .wk{position:absolute;left:14px;right:14px;bottom:14px}
 @keyframes giftNudge{0%,70%,100%{transform:none}76%{transform:rotate(-3deg)}82%{transform:rotate(3deg)}88%{transform:rotate(-2deg)}}
 @media (prefers-reduced-motion:reduce){.gift-promo .gift-photo{animation:none}.story{transition:none}}
 .winner-photo{
@@ -618,6 +625,10 @@ body.sheet-open .phone-scroll{overflow:hidden}
   <span class="gift-photo" data-box></span>
   <div class="save-content"><div class="save-title" data-t></div><div class="save-copy" data-c></div><span class="save-cta" data-b></span></div><span data-g></span>
 </a>
+<a class="winner-banner save-promo week-promo" id="weekPromo" href="rewards.html">
+  <span class="week-art" data-art></span>
+  <span class="save-title" data-wt></span><span class="save-copy" data-wc></span><span data-wd></span>
+</a>
 <div class="winner-banner">
   <div class="winner-photo"></div>
   <div class="winner-tint"></div>
@@ -786,9 +797,10 @@ body.sheet-open .phone-scroll{overflow:hidden}
 
 <div class="gesture-bar"></div>
 
-<script src="tx.js?v=21"></script>
-<script src="gift.js?v=86"></script>
+<script src="tx.js?v=23"></script>
+<script src="gift.js?v=88"></script>
 <script>
+var paid = new URLSearchParams(location.search).get('sim') === 'payment';
 /* The reward banner follows what the merchant can do now: open an earned box,
    open today's free one, or see how far the next goal is. */
 (function () {
@@ -804,6 +816,9 @@ body.sheet-open .phone-scroll{overflow:hidden}
     set('b', next || free ? W.go + ' now' : 'See rewards');
     set('g', g.bar);
     GIFT.grow(ban);
+    var k = GIFT.week(), wp = $('weekPromo');
+    wp.querySelector('[data-art]').innerHTML = GIFT.mini('epic'); wp.querySelector('[data-wt]').textContent = k.title;
+    wp.querySelector('[data-wc]').textContent = k.sub; wp.querySelector('[data-wd]').innerHTML = k.bar;
     $('rwCount').innerHTML = n ? n + '<small class="b-unit">to ' + GO + '</small>' : 'View';
   }
   ban.addEventListener('click', function (e) {
@@ -815,7 +830,7 @@ body.sheet-open .phone-scroll{overflow:hidden}
   window.addEventListener('pageshow', function (e) { if (e.persisted) paint(); });   /* the phone's Back button */
 
   /* Demo: ?sim=payment, a customer pays while the app is open */
-  if (new URLSearchParams(location.search).get('sim') === 'payment') {
+  if (paid) {
     history.replaceState(null, '', 'index.html');
     setTimeout(function () {
       var x = GIFT.addSale('PAY' + Date.now(), 'Customer payment');
@@ -826,6 +841,8 @@ body.sheet-open .phone-scroll{overflow:hidden}
 })();
 </script>
 <script>
+/* the Genna video belongs to the Genna game only */
+if (GIFT.game() !== 'genna') document.getElementById('gennaPromo').remove();
 (function () {
   var row = document.querySelector('.promo-row'), slides = [].slice.call(row.children);
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -891,8 +908,8 @@ body.sheet-open .phone-scroll{overflow:hidden}
     pic.onload = pic.onerror = function () { if (!net.saveData && !/2g/.test(net.effectiveType || '')) { film.preload = 'auto'; } };
     film.poster = pic.src = 'assets/genna/genna-poster.jpg';
   }
-  if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm);
-  genna.onclick = function () {
+  if (genna) { if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm); }
+  if (genna) genna.onclick = function () {
     var was = [], box = document.createElement('div');
     box.className = 'story'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Genna rewards video');
     box.innerHTML = '<div class="story-bar"><i></i></div><div class="story-top"><b>Genna rewards</b>' +
@@ -936,7 +953,12 @@ body.sheet-open .phone-scroll{overflow:hidden}
   };
 
   settle();
+  /* Demo links from the sidebar: show the reward card, or play the video */
+  var q = new URLSearchParams(location.search), card = document.getElementById(GIFT.scene === 'week' ? 'weekPromo' : 'giftPromo');
+  if (GIFT.scene || paid) { row.scrollLeft = left(slides.indexOf(card)); }
+  if (q.get('story')) { history.replaceState(null, '', 'index.html'); if (genna) genna.onclick(); }
 })();
 </script>
+<script src="flows.js?v=1"></script>
 </body>
 </html>

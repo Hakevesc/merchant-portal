@@ -3,6 +3,7 @@
    Each sale moves the merchant towards the next goal; a goal earns a play, and
    a later goal earns a better one (Gift, Lucky, Mega). The play is a gift box
    a spin of the wheel or a hit in the Genna game, whichever the portal's Reward Games page is set to.
+   Selling on 5 days of a week, Monday to Sunday, earns one more Mega play.
    Every play wins, and prizes are paid at once: there is nothing to claim.
 
    The prize is drawn BEFORE the animation (in production: on the server); the
@@ -11,9 +12,11 @@
    Use:  GIFT.sold(ref, from, page) -> counts a sale and shows its pop-up over that
                                      success page: the game, or the way to the next goal
          GIFT.goal()              -> the goal card's words and bar (home, Rewards)
+         GIFT.week()              -> the weekly goal's words and its seven days
          GIFT.addSale(ref, from)  -> counts one sale, once per reference
          GIFT.play(ref)           -> opens an earned box or spin
-   Demo: ?gift=<prize id> forces a prize, ?gift=reset starts the day again,
+   Demo: ?gift=<prize id> forces a prize, ?gift=reset clears everything,
+         ?gift=day|goal|saved|lucky|mega|full|week starts that flow (see SCENE),
          ?use=basket|wheel|genna switches the game, ?play=basket|wheel|genna&tier=common|
          rare|epic opens a game straight away.
    ========================================================================== */
@@ -81,16 +84,38 @@ var GIFT = (function () {
      boxes: every play earned; it is used once its reference is in played.
      seen: every sale counted, so the same sale never counts twice. */
   function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  /* the week: its Monday, and which days had a sale (0 is Monday) */
+  var WEEK = 5;
+  function weekday() { return (new Date().getDay() + 6) % 7; }
+  function monday() { var d = new Date(); d.setDate(d.getDate() - weekday()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function load() {
     var s = null;
     try { s = JSON.parse(DB.getItem(KEY) || 'null'); } catch (e) {}
     if (!s) s = { day: today(), steps: 0, boxes: [], played: {}, history: [], seen: {}, shown: {} };
     if (s.day !== today()) { s.day = today(); s.steps = 0; }
+    if (!s.week || s.week.id !== monday()) s.week = { id: monday(), days: s.steps ? [weekday()] : [] };
     return s;
   }
   function save(s) { try { DB.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
   var demo = Q.get('gift');
   if (demo === 'reset') { try { DB.removeItem(KEY); } catch (e) {} demo = null; }
+
+  /* a flow from the sidebar: [sales today, play waiting, today's free one used] */
+  var SCENE = { day: [0], week: [0], goal: [GOALS[0] - 1, null, 1], saved: [GOALS[0], 'common', 1], lucky: [GOALS[1], 'rare', 1], mega: [GOALS[2], 'epic', 1], full: [GOALS[2], null, 1] };
+  var scene = SCENE.hasOwnProperty(demo) ? demo : null;
+  if (scene) {
+    var ds = load(), sc = SCENE[scene], now = weekday(); demo = null;
+    ds.steps = sc[0]; ds.boxes = []; ds.played = {}; ds.shown = {}; ds.seen = {};
+    if (sc[2]) { addBox(ds, 'FREE-' + ds.day, 'common', 'Free every day'); ds.played['FREE-' + ds.day] = 1; }
+    if (sc[1]) addBox(ds, 'GOAL-' + ds.day + '-' + (LEVEL.indexOf(sc[1]) + 1), sc[1], 'Daily goal, ' + sc[0] + ' sales');
+    ds.week.days = scene === 'week' ? [0, 1, 2, 3, 4, 5, 6].filter(function (d) { return d !== now; }).slice(0, WEEK - 1) : sc[0] ? [now] : [];
+    save(ds);
+  }
+  /* once only: going back or reloading must not start the flow again */
+  if (scene || Q.get('gift') === 'reset' || Q.get('use')) {
+    var rest = new URLSearchParams(location.search); rest.delete('use'); if (!demo) rest.delete('gift'); rest = rest.toString();
+    try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch (e) {}
+  }
 
   function stepsFor(from) {
     var x = SOURCES.filter(function (q) { return q.from.indexOf(from) > -1; })[0];
@@ -109,9 +134,14 @@ var GIFT = (function () {
     GOALS.forEach(function (g, i) {
       if (x.before < g && x.after >= g) { x.box = 'GOAL-' + s.day + '-' + (i + 1); addBox(s, x.box, LEVEL[i], 'Daily goal, ' + g + ' sales'); }
     });
+    if (s.week.days.indexOf(weekday()) < 0) {
+      s.week.days.push(weekday());
+      if (s.week.days.length === WEEK) { x.box = 'WEEK-' + s.week.id; addBox(s, x.box, 'epic', 'Weekly goal, ' + WEEK + ' days'); }
+    }
     save(s); return x;
   }
-  function waiting() { var s = load(); return s.boxes.filter(function (b) { return !s.played[b.ref]; }); }
+  /* the best one last */
+  function waiting() { var s = load(); return s.boxes.filter(function (b) { return !s.played[b.ref]; }).sort(function (a, b) { return LEVEL.indexOf(a.tier) - LEVEL.indexOf(b.tier); }); }
   function freeReady() { return CFG.free && !load().boxes.some(function (b) { return b.ref === 'FREE-' + today(); }); }
   /* one line for a menu row: what is ready, or how far the next goal is */
   function line() {
@@ -134,6 +164,7 @@ var GIFT = (function () {
   /* a day under way, for showing the Rewards page */
   function samples() {
     var s = load(), day = 864e5, now = Date.now();
+    s.week.days = [weekday()]; for (var d = weekday() - 1; d >= 0 && s.week.days.length < 3; d--) s.week.days.push(d);
     s.steps = GOALS[1] + 1; s.day = today(); s.boxes = s.boxes.filter(function (b) { return !/^GOAL|^FREE/.test(b.ref); });
     addBox(s, 'GOAL-' + s.day + '-2', 'rare', 'Daily goal, ' + GOALS[1] + ' sales');
     s.history = s.history.filter(function (h) { return !/^SAMPLE/.test(h.ref); });
@@ -702,6 +733,10 @@ var GIFT = (function () {
       '.gl-m.hit svg{animation:glHit .6s cubic-bezier(.3,1.6,.5,1) .7s both}@keyframes glHit{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:none}}' +
       '.gl-go{margin-left:auto;flex-shrink:0;height:36px;padding:0 18px;border:0;border-radius:18px;background:#2ea836;color:#fff;font:inherit;font-size:13.5px;font-weight:800;line-height:36px;cursor:pointer}' +
       '.gl-go{transition:transform .12s}.gl-go:active{transform:scale(.95)}.gl-go:focus-visible{outline:2px solid #2ea836;outline-offset:2px}' +
+      /* the week: a day with a sale is ticked, today has a ring */
+      '.wk{display:flex;justify-content:space-between}.wk>span{width:34px;text-align:center;font-size:12px;font-weight:600;line-height:15px;color:#5f6671}.wk>.now{font-weight:800;color:#16181d}' +
+      '.wk i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 auto 4px;box-sizing:border-box;border:2px solid #d9dee0;border-radius:50%;background:#fff}.wk .gone i{border-color:#eceff0;background:#eceff0}' +
+      '.wk .now i{border-color:#dd383a}.wk .on i{border-color:#2ea836;background:#2ea836}.wk svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}' +
       /* the small pop-up after a sale */
       '.gu{position:fixed;inset:0;z-index:390;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);opacity:0;transition:opacity .22s;font-family:Switzer,Inter,sans-serif}.gu.on{opacity:1}' +
       '.gu-card{width:100%;max-width:320px;padding:22px 22px 18px;border-radius:28px;background:#fff;text-align:center;color:#16181d;transform:translateY(24px) scale(.94);transition:transform .32s cubic-bezier(.3,1.5,.5,1)}.gu.on .gu-card{transform:none}' +
@@ -774,6 +809,21 @@ var GIFT = (function () {
     return { steps: n, title: nextText(n), sub: n >= GOALS[2] ? 'New goals start tomorrow.' : n ? sales(n) + ' today' : 'Every sale counts.', bar: bar(before === undefined ? n : before, n) };
   }
 
+  /* the weekly goal; when too few days are left it points to the next week */
+  function week() {
+    css();
+    var days = load().week.days, now = weekday(), n = days.length, left = 6 - now + (days.indexOf(now) < 0 ? 1 : 0), more = WEEK - n, mega = playName('epic');
+    return {
+      n: n, of: WEEK, done: more < 1,
+      title: more < 1 ? 'Weekly goal reached' : left < more ? 'New week starts on Monday' : more + ' more ' + (more === 1 ? 'day' : 'days') + ' to your ' + mega,
+      sub: more < 1 ? 'A new week starts on Monday.' : 'Sell on ' + WEEK + ' days in a week to earn ' + (left < more ? 'a ' + mega : 'it') + '.',
+      bar: '<span class="wk" role="img" aria-label="' + n + (n === 1 ? ' day' : ' days') + ' with a sale this week. The goal is ' + WEEK + '.">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function (d, i) {
+        var on = days.indexOf(i) > -1;
+        return '<span class="' + (on ? 'on' : i < now ? 'gone' : '') + (i === now ? ' now' : '') + '"><i>' + (on ? '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>' : '') + '</i>' + d + '</span>';
+      }).join('') + '</span>'
+    };
+  }
+
   /* ---------- success page ----------
      Nothing is added to the page itself. The page shows first, then every sale
      that counts gets a pop-up over it: the game when a goal is reached, else a
@@ -839,7 +889,7 @@ var GIFT = (function () {
     var s = load(), game = o.game || gameNow(), isWheel = game === 'wheel', isGenna = game === 'genna', w = WORD[game];
     var box = s.boxes.filter(function (b) { return b.ref === o.ref; })[0] || { tier: o.tier || 'common', from: 'Preview' };
     if (s.played[o.ref]) return;
-    var sub = /^Daily goal/.test(box.from) ? box.from.replace('Daily goal, ', '') + ' today. Well done!' : box.from === 'Free every day' ? 'Your free one for today.' : 'Every ' + w.one + ' wins.';
+    var sub = /^Daily goal/.test(box.from) ? box.from.replace('Daily goal, ', '') + ' today. Well done!' : /^Weekly goal/.test(box.from) ? WEEK + ' days this week. Well done!' : box.from === 'Free every day' ? 'Your free one for today.' : 'Every ' + w.one + ' wins.';
     var ov = document.createElement('div');
     ov.className = 'gift-ov' + (o.auto ? ' auto' : '') + (isWheel ? ' is-wheel' : ' is-box') + (isGenna ? ' is-genna' : '');
     ov.setAttribute('data-tier', box.tier);
@@ -1070,19 +1120,19 @@ var GIFT = (function () {
   }
 
   /* Demo links: ?play=basket or ?play=wheel opens that game straight away
-     (from the Rewards links in the flow panel) without touching the day. */
+     without touching the day. */
   var playNow = Q.get('play');
   if (WORD[playNow]) {
     var go = function () { open({ ref: 'DEMO' + Date.now(), game: playNow, tier: LEVEL.indexOf(Q.get('tier')) > -1 ? Q.get('tier') : 'common' }); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0);
   }
   return {
-    sold: sold, play: play, goal: goal, grow: grow, addSale: addSale, notify: notify,
+    sold: sold, play: play, goal: goal, week: week, grow: grow, addSale: addSale, notify: notify,
     PRIZES: PRIZES, SOURCES: SOURCES, LEVEL: LEVEL, GOALS: GOALS, SIZE: SIZE, CFG: CFG, config: config, defaults: defaults, saveConfig: saveConfig,
     prize: prize, art: prizeArt, icon: function (kind) { return ICO[kind]; }, mini: function (t) { css(); return mini(t); }, playName: playName, game: gameNow,
     box: function (tier) { css(); return box2d(tier); }, wheel: function (tier) { css(); return wheel(tier); }, rig: boxRig,
     history: function () { return load().history; }, status: status, samples: samples, DB: DB, clear: function () { try { DB.removeItem(KEY); } catch (e) {} },
     word: word, show: function (tier, game) { css(); game = game || gameNow(); return game === 'wheel' ? wheel(tier) : game === 'genna' ? gennaArt(tier) : box2d(tier); },
-    line: line, waiting: waiting, freeReady: freeReady, claimFree: claimFree
+    line: line, waiting: waiting, freeReady: freeReady, claimFree: claimFree, scene: scene
   };
 })();

@@ -38,7 +38,7 @@
 <div class="footer" style="background:transparent;box-shadow:none"><button class="btn btn-primary" id="goBtn">Close</button></div>
 <div class="gesture-bar"></div>
 
-<script src="cm.js?v=13"></script>
+<script src="cm.js?v=15"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search), back = q.get('back') || 'cr-home.html', what = q.get('what');
@@ -47,5 +47,6 @@
   document.getElementById('closeBtn').onclick = document.getElementById('goBtn').onclick = function () { location.href = back; };
 })();
 </script>
+<script src="flows.js?v=1"></script>
 </body>
 </html>

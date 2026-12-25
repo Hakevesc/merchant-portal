@@ -447,28 +447,6 @@ body.sheet-open .sheet-backdrop{opacity:1;pointer-events:auto}
 .banks-card .sum-banks-head{min-height:34px}
 .banks-card .k{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
 
-/* ---------- Prototype flow switcher (desktop only, beside the phone) ---------- */
-.demo-panel{
-  position:fixed;left:28px;top:50%;transform:translateY(-50%);z-index:1000;width:230px;
-  padding:16px;border-radius:18px;background:rgba(255,255,255,.96);
-  box-shadow:0 18px 40px rgba(0,0,0,.25);font-family:'Switzer','Inter',sans-serif;
-}
-.dp-title{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#6b7280;margin-bottom:10px}
-.dp-flow{
-  display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;
-  padding:11px 12px;margin-top:8px;border-radius:12px;background:#f3f4f6;border:1.5px solid transparent;
-}
-.dp-flow.on{background:#fff;border-color:#1fa856}
-.dp-num{
-  width:26px;height:26px;flex-shrink:0;border-radius:50%;background:#e5e7eb;color:#374151;
-  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;
-}
-.dp-flow.on .dp-num{background:#1fa856;color:#fff}
-.dp-flow b{display:block;font-size:13px;font-weight:800;color:#16181d}
-.dp-flow small{display:block;font-size:11px;color:#6b7280;margin-top:1px}
-.dp-note{font-size:10.5px;color:#9aa0a6;margin-top:12px;line-height:1.4}
-@media (max-width:900px){ .demo-panel{display:none} }
-
 /* Bank logo in a white circle. */
 .bank-av.logo{background:#fff;box-shadow:inset 0 0 0 1px #e5e7eb}
 .bank-av.logo img{width:64%;height:64%;object-fit:contain;display:block}

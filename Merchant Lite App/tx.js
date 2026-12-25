@@ -92,48 +92,6 @@ window.TX = (function () {
     document.body.appendChild(el);
   }
 
-  /* ---------- Left-side flow links (desktop only) ---------- */
-  var FLOWS = [
-    ['Sign in', [['on-welcome.html', 'Welcome'], ['on-info.html', 'Get started'], ['on-info.html?demo=exists', 'Get started: has account'], ['on-info.html?mode=signin', 'Sign in (active / pending)'], ['on-pin.html', 'Multi-operator PIN']]],
-    ['Transact', [['tx.html?type=airtime', 'Sell Airtime'], ['tx.html?type=package', 'Sell Package'], ['tx.html?type=deposit', 'Pay to mobile number'],
-      ['tx.html?type=owner', 'Withdraw to Owner'], ['tx.html?type=agent', 'Withdraw from Agent'], ['tx.html?type=bank', 'Send to Bank'],
-      ['dstv.html', 'Pay DStv'], ['df-form.html', 'Distribute Float']]],
-    ['Rewards', [['index.html?gift=reset', 'Home: start of the day'], ['index.html?sim=payment', 'Home: a customer pays'], ['tx.html?type=airtime', 'Sell airtime: reward pop-up'], ['rewards.html', 'Rewards page'], ['rewards.html?demo=1', 'Rewards: sample data'], ['index.html?use=basket', 'Use the gift box'], ['index.html?use=wheel', 'Use the wheel'], ['index.html?use=genna', 'Use the Genna game']]],
-    ['Mekoya', [['mk-not-eligible.html', 'Not eligible']]],
-    ['Account', [['op-list.html', 'Operators'], ['pin.html?mode=change', 'Change PIN'], ['pin.html?mode=forgot', 'Forgot PIN'], ['pin.html?mode=unlock', 'Unlock PIN']]]
-  ];
-  function flowPanel() {
-    if (document.getElementById('txFlows') || /\/(cr|co)-[^/]*$/.test(location.pathname)) return;   /* credit and CICO pages have their own panels */
-    var here = location.pathname.split('/').pop() + location.search;
-    var el = document.createElement('aside');
-    el.id = 'txFlows';
-    el.innerHTML = '<div class="tf-title">Phase 2 flows</div>' + FLOWS.map(function (g) {
-      return '<div class="tf-group">' + g[0] + '</div>' + g[1].map(function (f) {
-        return '<a class="tf-link' + (here === f[0] ? ' on' : '') + '" href="' + f[0] + '">' + f[1] + '</a>';
-      }).join('');
-    }).join('') + '<button class="tf-reset" type="button">Reset demo data</button>';
-    document.documentElement.appendChild(el);
-    el.querySelector('.tf-reset').onclick = function () { sessionStorage.removeItem(KEY); localStorage.removeItem('gift_state_v2'); location.reload(); };
-    var mekoyaDenied = el.querySelector('a[href="mk-not-eligible.html"]');
-    if (mekoyaDenied) mekoyaDenied.onclick = function () {
-      var mekoya = {};
-      try { mekoya = JSON.parse(sessionStorage.getItem('mekoya_state_v1') || '{}') || {}; } catch (e) {}
-      mekoya.eligible = false;
-      try { sessionStorage.setItem('mekoya_state_v1', JSON.stringify(mekoya)); } catch (e) {}
-    };
-    var css = document.createElement('style');
-    css.textContent = '#txFlows{position:fixed;left:28px;top:50%;transform:translateY(-50%);z-index:1000;width:220px;max-height:92vh;overflow:auto;padding:14px;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 18px 40px rgba(0,0,0,.25);font-family:Switzer,Inter,sans-serif}' +
-      '#txFlows .tf-title{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#6b7280}' +
-      '#txFlows .tf-group{font-size:10.5px;font-weight:800;color:#1b7341;text-transform:uppercase;letter-spacing:.4px;margin:12px 0 4px}' +
-      '#txFlows .tf-link{display:block;padding:7px 10px;border-radius:10px;font-size:12.5px;font-weight:600;color:#16181d;text-decoration:none}' +
-      '#txFlows .tf-link:hover{background:#f3f4f6}#txFlows .tf-link.on{background:#e8f7ee;color:#1b7341}' +
-      '#txFlows .tf-reset{margin-top:12px;width:100%;padding:8px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;font-size:11.5px;font-weight:700;color:#6b7280;cursor:pointer}' +
-      '@media (max-width:900px){#txFlows{display:none}}';
-    document.head.appendChild(css);
-    var cur = el.querySelector('.tf-link.on');
-    if (cur) el.scrollTop = cur.offsetTop - el.clientHeight / 2;
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', flowPanel); else flowPanel();
   /* PIN / OTP boxes need a blank placeholder so CSS can tell empty from filled. */
   function pinPlaceholders() { document.querySelectorAll('.pin-boxes input:not([placeholder])').forEach(function (x) { x.placeholder = ' '; }); }
   new MutationObserver(pinPlaceholders).observe(document.documentElement, { childList: true, subtree: true });

@@ -57,7 +57,7 @@ window.CR = (function () {
   var LIMIT = 50000, SCORE = 712;
 
   /* Whose offers the prototype shows: one bank, or 'all'. Awash unless changed
-     in the panel beside the phone or with ?banks=all in the address. */
+     in the sidebar or with ?banks=all in the address. */
   var BANK = (function () {
     var valid = function (b) { return b === 'all' || !!LENDERS[b]; };
     try {
@@ -119,6 +119,16 @@ window.CR = (function () {
   function load() { try { var s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s) return s; } catch (e) {} return SCENARIOS.first(); }
   var state = load();
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  /* a sidebar link starts its flow with the right demo data: ?scene=first */
+  (function () {
+    var q = new URLSearchParams(location.search), name = q.get('scene');
+    if (!/\/cr-/.test(location.pathname) || !Object.prototype.hasOwnProperty.call(SCENARIOS, name)) return;
+    var fresh = SCENARIOS[name]();
+    Object.keys(state).forEach(function (k) { delete state[k]; });
+    Object.assign(state, fresh); save();
+    q.delete('scene'); q = q.toString();
+    try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '')); } catch (e) {}
+  })();
 
   /* Credit score (Lehulum flow). null = no score yet. Uploading a bank
      statement queues a review; the new score lands a few seconds later. */
@@ -547,34 +557,6 @@ window.CR = (function () {
     el.onclick = openHelp;
   }
 
-  /* Prototype flows beside the phone (desktop only). */
-  function scenario(name) {
-    try { sessionStorage.setItem(KEY, JSON.stringify(SCENARIOS[name]())); } catch (e) {}
-    location.href = 'cr-menu.html';
-  }
-  function demoPanel() {
-    if (document.getElementById('crDemo')) return;
-    /* Only on the credit screens, not on pages that borrow cr.js (receipts). */
-    if (!/\/cr-[^/]*$/.test(location.pathname)) return;
-    var cur = state.noScore ? 'noscore' : state.loans.length ? 'active' : 'first';
-    var el = document.createElement('aside');
-    el.id = 'crDemo'; el.className = 'demo-panel';
-    el.innerHTML = '<div class="dp-title">Credit flows</div>' +
-      [['first', '1', 'First time', 'Credit not activated yet'], ['active', '2', 'Active with a loan', 'One Working Capital loan to repay'], ['noscore', '3', 'No credit score', 'Too little activity to score yet']].map(function (f) {
-        return '<button class="dp-flow' + (cur === f[0] ? ' on' : '') + '" data-crflow="' + f[0] + '"><span class="dp-num">' + f[1] + '</span><span><b>' + f[2] + '</b><small>' + f[3] + '</small></span></button>';
-      }).join('') + '<div class="dp-title" style="margin:16px 0 8px">Bank offers</div><select id="crBank" style="width:100%;height:40px;padding:0 10px;border-radius:12px;border:1.5px solid #e5e7eb;background:#fff;font-family:inherit;font-size:13px;font-weight:700;color:#16181d;cursor:pointer" aria-label="Bank offers">' +
-      ['awash', 'dashen', 'cbe', 'coop'].map(function (k) { return [k, LENDERS[k].bank]; }).concat([['all', 'All banks']]).map(function (b) {
-        return '<option value="' + b[0] + '"' + (b[0] === BANK ? ' selected' : '') + '>' + b[1] + '</option>';
-      }).join('') + '</select><div class="dp-note">Wrong PIN to test: 0000. Switching resets the demo data.</div>';
-    document.documentElement.appendChild(el);
-    el.querySelector('#crBank').onchange = function () {
-      BANK = this.value;
-      try { sessionStorage.setItem(BANK_KEY, BANK); } catch (e) {}
-      scenario(cur);
-    };
-    el.querySelectorAll('[data-crflow]').forEach(function (b) { b.onclick = function () { scenario(b.dataset.crflow); }; });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demoPanel); else demoPanel();
 
   return {
     state: state, save: save, LENDERS: LENDERS, PRODUCTS: PRODUCTS, COMPANIES: COMPANIES, OFFERS: OFFERS, penaltyOf: penaltyOf, interestLabel: interestLabel, BANK_KEY: BANK_KEY,

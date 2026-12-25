@@ -434,45 +434,23 @@ var CM = (function () {
   }
 
   /* ---------- Prototype flows ----------
-     A panel beside the phone (desktop only) switches the demo between the
-     journeys: a merchant with no bank account linked yet, one setting up
-     Cash Sweep for the first time, and one whose sweep is already active. */
+     The merchant for each flow in the sidebar (flows.js). */
   var SCENARIOS = {
     nobank: function () { return { banks: [], config: null, history: [] }; },
     first: function () { return { banks: clone(SEED_BANKS), config: null, history: [] }; },
     active: function () { return { banks: clone(SEED_BANKS), config: clone(SEED_CONFIG), history: clone(SEED_HISTORY) }; },
     noteligible: function () { return { banks: [], config: null, history: [], notEligible: true }; }
   };
-  function scenario(name) {
-    try { sessionStorage.setItem(KEY, JSON.stringify(SCENARIOS[name]())); } catch (e) {}
-    clearDraft();
-    location.href = name === 'nobank' ? 'cm-banks.html' : name === 'noteligible' ? 'cm-not-eligible.html' : 'cm-home.html';
-  }
-  function demoPanel() {
-    if (document.getElementById('demoPanel')) return;
-    /* Pages outside the phone frame (the PDF receipt) opt out. */
-    if (document.documentElement.hasAttribute('data-no-demo')) return;
-    var cur = state.notEligible ? 'noteligible' : !activeBanks().length ? 'nobank' : state.config ? 'active' : 'first';
-    var el = document.createElement('aside');
-    el.id = 'demoPanel';
-    el.className = 'demo-panel';
-    el.innerHTML = '<div class="dp-title">Prototype flows</div>' +
-      [['nobank', '1', 'No bank linked', 'No bank account linked yet'],
-       ['first', '2', 'First time', 'No cash sweep set up yet'],
-       ['active', '3', 'Active sweep', 'Sweep running, with history'],
-       ['noteligible', '4', 'Not eligible', 'Merchant or agent not whitelisted']].map(function (f) {
-        return '<button class="dp-flow' + (cur === f[0] ? ' on' : '') + '" data-flow="' + f[0] + '">' +
-          '<span class="dp-num">' + f[1] + '</span><span><b>' + f[2] + '</b><small>' + f[3] + '</small></span></button>';
-      }).join('') +
-      '<div class="dp-note">Switching resets the demo data and opens Cash Management.</div>';
-    /* On <html>, not <body>: body is the phone frame and clips its children. */
-    document.documentElement.appendChild(el);
-    el.querySelectorAll('[data-flow]').forEach(function (b) {
-      b.onclick = function () { scenario(b.dataset.flow); };
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demoPanel);
-  else demoPanel();
+  /* a sidebar link starts its flow with the right demo data: ?scene=first */
+  (function () {
+    var q = new URLSearchParams(location.search), name = q.get('scene');
+    if (!/\/cm-/.test(location.pathname) || !Object.prototype.hasOwnProperty.call(SCENARIOS, name)) return;
+    var fresh = SCENARIOS[name]();
+    Object.keys(state).forEach(function (k) { delete state[k]; });
+    Object.assign(state, fresh); save(); clearDraft();
+    q.delete('scene'); q = q.toString();
+    try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '')); } catch (e) {}
+  })();
 
   /* Local only: an "Export flow" button that opens the Flow Export page on the
      flow containing this screen. Not shown on the live site or inside iframes. */
@@ -498,7 +476,6 @@ var CM = (function () {
   else flowExportButton();
 
   return {
-    scenario: scenario,
     MERCHANT: MERCHANT, WORKING_BALANCE: WORKING_BALANCE, MAX_ACCOUNTS: MAX_ACCOUNTS,
     WEEKDAYS: WEEKDAYS, MONTHS: MONTHS, ICON: ICON, STATUS: STATUS,
     state: state, save: save, bank: bank, activeBanks: activeBanks, batch: batch,

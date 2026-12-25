@@ -40,7 +40,7 @@
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
 <div class="sheet" id="detSheet"><div id="detBody"></div></div>
 
-<script src="cm.js?v=13"></script>
+<script src="cm.js?v=15"></script>
 <script>
 (function () {
   var I = CM.ICON, c = CM.state.config;
@@ -85,5 +85,6 @@
   if (location.hash) { var id = location.hash.slice(1); if (CM.bank(id)) setTimeout(function () { detail(id); }, 150); }
 })();
 </script>
+<script src="flows.js?v=1"></script>
 </body>
 </html>

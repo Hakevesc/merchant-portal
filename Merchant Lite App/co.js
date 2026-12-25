@@ -98,39 +98,6 @@ window.CO = (function () {
   }
   var CASH_IC = '<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>';
 
-  /* Left-side flow links (desktop only), with the demo values. */
-  var FLOWS = [
-    ['Start', [['co-home.html', 'Cash In / Cash Out menu'], ['co-home.html?agent=off', 'Agent not authorized']]],
-    ['Cash In', [['co-flow.html?f=ci-qr', 'Scan QR · amount in QR'], ['co-flow.html?f=ci-qr&qr=open', 'Scan QR · agent enters amount'], ['co-flow.html?f=ci-qr&qr=invalid', 'Scan QR · invalid QR'],
-      ['co-flow.html?f=ci-msisdn', 'Mobile number'], ['co-flow.html?f=ci-voucher', 'Customer voucher']]],
-    ['Cash Out', [['co-qr.html', 'Show my QR (customer scans)'], ['co-flow.html?f=co-voucher', 'Customer voucher'], ['co-flow.html?f=co-nonreg', 'Non-registered voucher']]]
-  ];
-  function flowPanel() {
-    if (document.getElementById('coFlows') || window.frameElement) return;
-    var here = location.pathname.split('/').pop() + location.search;
-    var el = document.createElement('aside');
-    el.id = 'coFlows';
-    el.innerHTML = '<div class="tf-title">CICO flows</div>' + FLOWS.map(function (g) {
-      return '<div class="tf-group">' + g[0] + '</div>' + g[1].map(function (f) {
-        return '<a class="tf-link' + (here === f[0] ? ' on' : '') + '" href="' + f[0] + '">' + f[1] + '</a>';
-      }).join('');
-    }).join('') +
-      '<div class="tf-note"><b>Demo values</b>Vouchers: 6 digits. 000000 invalid · 111111 expired · 222222 used · 333333 customer short (withdraw).<br>Cash Out voucher: last 3 digits = last 3 of the code.<br>Amount over 50,000: limit · 777: service down · 999: failed.</div>' +
-      '<button class="tf-reset" type="button">Reset demo data</button>';
-    document.documentElement.appendChild(el);
-    el.querySelector('.tf-reset').onclick = function () { sessionStorage.removeItem(KEY); sessionStorage.removeItem('tx_state_v1'); location.reload(); };
-    var css = document.createElement('style');
-    css.textContent = '#coFlows{position:fixed;left:28px;top:50%;transform:translateY(-50%);z-index:1000;width:230px;max-height:92vh;overflow:auto;padding:14px;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 18px 40px rgba(0,0,0,.25);font-family:Switzer,Inter,sans-serif}' +
-      '#coFlows .tf-title{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#6b7280}' +
-      '#coFlows .tf-group{font-size:10.5px;font-weight:800;color:#1b7341;text-transform:uppercase;letter-spacing:.4px;margin:12px 0 4px}' +
-      '#coFlows .tf-link{display:block;padding:7px 10px;border-radius:10px;font-size:12.5px;font-weight:600;color:#16181d;text-decoration:none}' +
-      '#coFlows .tf-link:hover{background:#f3f4f6}#coFlows .tf-link.on{background:#e8f7ee;color:#1b7341}' +
-      '#coFlows .tf-note{margin-top:12px;padding:10px;border-radius:10px;background:#f7f8fa;font-size:10.5px;line-height:1.5;color:#4b5563}#coFlows .tf-note b{display:block;color:#16181d;margin-bottom:2px}' +
-      '#coFlows .tf-reset{margin-top:10px;width:100%;padding:8px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;font-size:11.5px;font-weight:700;color:#6b7280;cursor:pointer}' +
-      '@media (max-width:900px){#coFlows{display:none}}';
-    document.head.appendChild(css);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', flowPanel); else flowPanel();
 
   return {
     state: state, save: save, MERCHANT: MERCHANT, LIMIT: LIMIT, MSG: MSG, voucher: voucher, masked: masked, hero: hero,

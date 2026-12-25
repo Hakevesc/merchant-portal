@@ -26,6 +26,11 @@
   .goal .gl-m svg{width:32px;height:32px;padding:6px;border-radius:50%;background:#fff;overflow:visible}
   .goal .gl-m.off svg{background:#f8d0cf}
   .goal .gl-m em{color:#fff}.goal .gl-m em b{color:#fff}
+  /* the weekly goal */
+  .week{padding:14px;border-radius:16px;background:#fff;box-shadow:var(--lift)}
+  .week-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .week-top b{display:block;font-size:16px;font-weight:800;line-height:1.25}.week-top small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--muted)}
+  .week-top svg{flex:0 0 48px;width:48px;height:48px;overflow:visible}
   /* wide, short cards: one in full and the next one showing at the edge, so it is clear the row swipes */
   .rc-row{display:flex;gap:10px;margin:0 -16px;padding:4px 16px 18px;margin-bottom:-18px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none}
   .rc-row::-webkit-scrollbar{display:none}
@@ -96,6 +101,8 @@
   <div class="page">
     <section class="goal" id="goal" aria-label="Daily goal" aria-live="polite"></section>
     <div id="readyWrap"><div class="section-label" id="readyT"></div><div class="rc-row" id="ready"></div></div>
+    <div class="section-label">This week</div>
+    <section class="week" id="week" aria-label="Weekly goal"></section>
     <div class="section-label"><span>Your wins</span><button type="button" class="gb-more" id="more" hidden>See all</button></div>
     <div class="gb-card" id="list"></div>
     <div class="section-label">Ways to earn</div>
@@ -116,9 +123,9 @@
 </div>
 <div class="sheet" id="winSheet" role="dialog" aria-label="Reward"></div>
 
-<script src="cm.js?v=13"></script>
-<script src="tx.js?v=21"></script>
-<script src="gift.js?v=86"></script>
+<script src="cm.js?v=15"></script>
+<script src="tx.js?v=23"></script>
+<script src="gift.js?v=88"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, all = false, W = GIFT.word(), one = W.one;
@@ -136,13 +143,13 @@
       title: 'How it works', ok: 'Got it', sales: ' sales', level: ['Gift ' + one, 'Lucky ' + one, 'Mega ' + one],
       steps: [['Sell as usual and receive payment', 'Each one moves you closer to a goal.'], ['Reach a goal', 'Each goal earns a better ' + one + '.'],
         [(one === 'ball' ? 'Hit the ball' : W.go) + ' and win', 'Every ' + one + ' wins. The prize is paid at once.']],
-      free: 'You also get one free ' + one + ' every day. ', note: 'Sales start from zero each day, but unused ' + W.many + ' stay.'
+      free: 'You also get one free ' + one + ' every day. ', week: 'Sell on 5 days in a week to earn a Mega ' + one + '. ', note: 'Sales start from zero each day, but unused ' + W.many + ' stay.'
     },
     am: {
       title: 'እንዴት እንደሚሠራ', ok: 'ገባኝ', sales: ' ሽያጭ', level: ['የስጦታ ' + AM[0], 'የዕድል ' + AM[0], 'ሜጋ ' + AM[0]],
       steps: [['እንደተለመደው ይሽጡ፣ ክፍያ ይቀበሉ', 'እያንዳንዱ ወደ ግብዎ ያቀርብዎታል።'], ['ግብዎ ላይ ይድረሱ', 'እያንዳንዱ ግብ የተሻለ ' + AM[0] + ' ያስገኛል።'],
         [AM[2], 'ሁሉም ' + AM[0] + ' ያሸንፋል። ሽልማቱ ወዲያውኑ ይከፈላል።']],
-      free: 'በየቀኑ አንድ ነፃ ' + AM[0] + ' ያገኛሉ። ', note: 'ሽያጭ በየቀኑ ከዜሮ ይጀምራል፤ ያልተጠቀሙባቸው ' + AM[1] + ' ግን ይቆያሉ።'
+      free: 'በየቀኑ አንድ ነፃ ' + AM[0] + ' ያገኛሉ። ', week: 'በሳምንት ውስጥ በ5 ቀናት ከሸጡ ሜጋ ' + AM[0] + ' ያገኛሉ። ', note: 'ሽያጭ በየቀኑ ከዜሮ ይጀምራል፤ ያልተጠቀሙባቸው ' + AM[1] + ' ግን ይቆያሉ።'
     }
   };
   function how(lang) {
@@ -153,7 +160,7 @@
     document.querySelectorAll('.hw-tab button').forEach(function (b) { var on = b.dataset.lang === lang; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     $('rules').innerHTML = '<div class="hw-lv">' + GIFT.LEVEL.map(function (t, i) { return '<div>' + GIFT.mini(t) + '<b>' + GIFT.GOALS[i] + h.sales + '</b><span>' + h.level[i] + '</span></div>'; }).join('') + '</div>' +
       '<ol class="hw-st">' + h.steps.map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('') + '</ol>' +
-      '<p class="hw-note">' + (GIFT.CFG.free ? h.free : '') + h.note + '</p>';
+      '<p class="hw-note">' + (GIFT.CFG.free ? h.free : '') + h.week + h.note + '</p>';
   }
   document.querySelector('.hw-tab').onclick = function (e) {
     var b = e.target.closest('[data-lang]'); if (!b) return;
@@ -167,6 +174,8 @@
     var at = GIFT.GOALS.filter(function (x) { return x <= g.steps; }).length, done = at > 2;
     $('goal').innerHTML = '<div class="goal-top"><div><span class="goal-k">Today</span><span class="goal-n"><b>' + g.steps + '</b>' + (done ? 'sales' : 'of ' + GIFT.GOALS[at] + ' sales') + '</span></div>' +
       '<span class="goal-next">' + GIFT.mini(GIFT.LEVEL[at] || 'epic') + '</span></div><span class="goal-t">' + g.title + (done ? '. New goals start tomorrow.' : '') + '</span>' + g.bar;
+    var k = GIFT.week();
+    $('week').innerHTML = '<div class="week-top"><span><b>' + k.title + '</b><small>' + k.sub + '</small></span>' + GIFT.mini('epic') + '</div>' + k.bar;
     var cards = w.map(function (b) { return [b.ref, b.tier, GIFT.playName(b.tier), b.from]; });
     if (free) cards.push(['', 'common', 'Free ' + one, 'One every day']);
     $('readyWrap').hidden = !cards.length;
@@ -213,5 +222,6 @@
   if (row) { row.classList.add('won'); row.scrollIntoView({ block: 'nearest' }); }
 })();
 </script>
+<script src="flows.js?v=1"></script>
 </body>
 </html>

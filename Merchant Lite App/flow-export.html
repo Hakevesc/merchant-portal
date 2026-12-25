@@ -58,8 +58,8 @@
 <iframe class="phone" id="frame" title="Screen preview"></iframe>
 <div class="phone check" id="check" hidden><div class="check-tag">Design preview</div><div id="checkHost"></div></div>
 
-<script src="cm.js?v=13"></script>
-<script src="cr.js?v=9"></script>
+<script src="cm.js?v=15"></script>
+<script src="cr.js?v=10"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 (function () {
@@ -107,6 +107,9 @@
     var s = { day: day, steps: o.steps || 0, boxes: [], played: {}, history: [], seen: {}, shown: {} };
     if (o.used) { s.boxes.push({ ref: 'FREE-' + day, tier: 'common', from: 'Free every day', at: noon }); s.played['FREE-' + day] = 1; }
     (o.boxes || []).forEach(function (t) { s.boxes.push({ ref: 'GOAL-' + day + '-' + G[t][0], tier: t, from: 'Daily goal, ' + G[t][1] + ' sales', at: noon }); });
+    /* week: this many days with a sale, today not among them */
+    var wd = (new Date().getDay() + 6) % 7, mon = new Date(); mon.setDate(mon.getDate() - wd);
+    if (o.week) s.week = { id: mon.getFullYear() + '-' + (mon.getMonth() + 1) + '-' + mon.getDate(), days: [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return i !== wd; }).slice(0, o.week) };
     if (o.wins) s.history = [['air10', '10 ETB airtime', 'common', .1, 'GB7K2MX9QD'], ['cash20', '20 ETB cashback', 'epic', 1.1, 'GBH4TR8WNC'], ['ticket', 'Monday draw ticket', 'rare', 1.3, 'GBP6VZ3JLA'], ['data', '100 MB data bundle', 'rare', 2.1, 'GBX9CE5RUM'],
       ['points', '50 loyalty points', 'common', 2.4, 'GBN2WB7HKS'], ['fee', 'Free next transaction', 'epic', 3.2, 'GBQ8LD4YTF'], ['cash100', '100 ETB cashback', 'epic', 4.1, 'GBE5JG6PVX']].filter(function (x) { return o.wins === 1 || x[0] === o.wins; }).map(function (x, i) {   /* wins: 1 for all, or the one just won */
       var h = { ref: 'WIN' + i, id: x[0], title: x[1], tier: x[2], at: o.wins === 1 ? noon - x[3] * DAY : noon, from: 'Daily goal, ' + G[x[2]][1] + ' sales', game: o.game || 'basket', rwd: x[4] };
@@ -252,6 +255,10 @@
       { title: 'Every prize pop-up', only: true, steps: [['Airtime, small', 'air10'], ['Airtime, large', 'air25'], ['Data bundle', 'data'], ['Cashback, small', 'cash20'], ['Cashback, large', 'cash100'], ['Monday draw ticket', 'ticket'], ['Loyalty points', 'points'], ['Free next transaction', 'fee']].map(function (x) {
         return [x[0], 'index.html?gift=' + x[1], 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:7000']), rw({})];
       }) },
+      { title: 'Weekly goal', steps: [
+        ['Home — one day to go', 'index.html', 'active', null, 0, ['slide:weekPromo', 'wait:200'], rw({ game: 'genna', used: 1, week: 4 })],
+        ['Rewards — one day to go', 'rewards.html', 'active', null, 0, null, rw({ game: 'genna', used: 1, week: 4 })],
+        ['Airtime sold — Mega ball pops up', 'tx.html?type=airtime', 'active', null, 0, SOLD.concat(['play:3300']), rw({ game: 'genna', used: 1, week: 4 })] ] },
       { title: 'Rewards page', steps: [
         ['Home', 'index.html', 'active', null, 0, BANNER, rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })],
         ['Rewards', 'rewards.html', 'active', null, 0, null, rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })],
