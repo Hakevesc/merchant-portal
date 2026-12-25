@@ -108,8 +108,8 @@
     if (o.used) { s.boxes.push({ ref: 'FREE-' + day, tier: 'common', from: 'Free every day', at: noon }); s.played['FREE-' + day] = 1; }
     (o.boxes || []).forEach(function (t) { s.boxes.push({ ref: 'GOAL-' + day + '-' + G[t][0], tier: t, from: 'Daily goal, ' + G[t][1] + ' sales', at: noon }); });
     if (o.wins) s.history = [['air10', '10 ETB airtime', 'common', .1, 'GB7K2MX9QD'], ['cash20', '20 ETB cashback', 'epic', 1.1, 'GBH4TR8WNC'], ['ticket', 'Monday draw ticket', 'rare', 1.3, 'GBP6VZ3JLA'], ['data', '100 MB data bundle', 'rare', 2.1, 'GBX9CE5RUM'],
-      ['points', '50 loyalty points', 'common', 2.4, 'GBN2WB7HKS'], ['fee', 'Free next transaction', 'epic', 3.2, 'GBQ8LD4YTF'], ['cash100', '100 ETB cashback', 'epic', 4.1, 'GBE5JG6PVX']].map(function (x, i) {
-      var h = { ref: 'WIN' + i, id: x[0], title: x[1], tier: x[2], at: noon - x[3] * DAY, from: 'Daily goal, ' + G[x[2]][1] + ' sales', game: o.game || 'basket', rwd: x[4] };
+      ['points', '50 loyalty points', 'common', 2.4, 'GBN2WB7HKS'], ['fee', 'Free next transaction', 'epic', 3.2, 'GBQ8LD4YTF'], ['cash100', '100 ETB cashback', 'epic', 4.1, 'GBE5JG6PVX']].filter(function (x) { return o.wins === 1 || x[0] === o.wins; }).map(function (x, i) {   /* wins: 1 for all, or the one just won */
+      var h = { ref: 'WIN' + i, id: x[0], title: x[1], tier: x[2], at: o.wins === 1 ? noon - x[3] * DAY : noon, from: 'Daily goal, ' + G[x[2]][1] + ' sales', game: o.game || 'basket', rwd: x[4] };
       if (x[0] === 'ticket') h.code = 'MW-48215';
       return h;
     });
@@ -204,11 +204,12 @@
         ['Number and amount entered', 'tx.html?type=airtime', 'active', null, 0, SELL, rw({ steps: 2, used: 1 })],
         ['Confirm', 'tx.html?type=airtime', 'active', null, 0, SELL.concat(['click:goBtn', 'wait:400']), rw({ steps: 2, used: 1 })],
         ['Enter PIN', 'tx.html?type=airtime', 'active', null, 0, SELL_PIN, rw({ steps: 2, used: 1 })],
-        ['Airtime sold', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:1600']), rw({ steps: 2, used: 1 })],
+        ['Airtime sold', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:600']), rw({ steps: 2, used: 1 })],
         ['Gift box pops up by itself', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:3300']), rw({ steps: 2, used: 1 })],
         ['Box opening', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:3300', 'sel:.gift-big', 'play:1100']), rw({ steps: 2, used: 1 })],
         ['Prize won', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:3300', 'sel:.gift-big', 'play:7000']), rw({ steps: 2, used: 1 })] ] },
       { title: 'A sale moves the goal', only: true, steps: [
+        ['Airtime sold — next reward pop-up', 'tx.html?type=airtime', 'active', null, 0, SOLD.concat(['play:3000']), rw({ steps: 0, used: 1 })],
         ['Home — one sale done', 'index.html', 'active', null, 0, BANNER, rw({ steps: 1, used: 1 })],
         ['Home — box saved for later', 'index.html', 'active', null, 0, BANNER, rw({ steps: 3, used: 1, boxes: ['common'] })],
         ['Customer payment received', 'index.html?sim=payment', 'active', null, 0, ['clock:', 'slide:giftPromo', 'play:1900'], rw({ steps: 1, used: 1 })],
@@ -219,7 +220,8 @@
         ['Lid lets go', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:640']), rw({})],
         ['Prize jumps out', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1200']), rw({})],
         ['Prize won', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:7000']), rw({})],
-        ['Home — next goal', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:7000', 'sel:.gp-btn', 'play:900']), rw({})] ] },
+        ['Rewards — prize listed', 'rewards.html?won=WIN0', 'active', null, 0, null, rw({ used: 1, wins: 'cash20' })],
+        ['Home — next goal', 'index.html', 'active', null, 0, BANNER, rw({ used: 1 })] ] },
       { title: 'Gift box — Lucky and Mega', steps: [
         ['Home — Lucky box ready', 'index.html', 'active', null, 0, BANNER, rw({ steps: 6, used: 1, boxes: ['rare'] })],
         ['Lucky box', 'index.html', 'active', null, 0, OPEN, rw({ steps: 6, used: 1, boxes: ['rare'] })],

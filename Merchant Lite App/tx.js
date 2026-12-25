@@ -38,7 +38,9 @@ window.TX = (function () {
 
   var NAMES = ['Selam Haile', 'Tigist Worku', 'Biruk Tadesse', 'Liya Mekonnen', 'Kalkidan Abebe', 'Natnael Getachew', 'Hana Tesfaye', 'Dawit Alemu'];
   function hash(s) { var n = 0; for (var i = 0; i < s.length; i++) n += s.charCodeAt(i) * (i + 7); return n; }
-  function personName(m) { return m === '0700000000' ? null : NAMES[hash(m) % NAMES.length]; }
+  /* the sample phone contacts; the name lookup gives the same names back */
+  var CONTACTS = [{ name: 'Meron Assefa', phone: '0799145783' }, { name: 'Yonas Bekele', phone: '0712839940' }, { name: 'Tigist Worku', phone: '0913284567' }];
+  function personName(m) { var c = CONTACTS.filter(function (x) { return x.phone === m; })[0]; if (c) return c.name; return m === '0700000000' ? null : NAMES[hash(m) % NAMES.length]; }
   var AGENTS = ['Bole Atlas Agent Shop', 'Piassa Mobile Point', 'Megenagna Agent', 'Kazanchis Express'];
   var BANKS = ['Commercial Bank of Ethiopia', 'Awash Bank', 'Bank of Abyssinia', 'Dashen Bank', 'Hibret Bank', 'Cooperative Bank of Oromia', 'Wegagen Bank', 'Zemen Bank', 'Nib International Bank', 'Amhara Bank', 'Oromia International Bank'];
   var PACKAGES = [
@@ -96,7 +98,7 @@ window.TX = (function () {
     ['Transact', [['tx.html?type=airtime', 'Sell Airtime'], ['tx.html?type=package', 'Sell Package'], ['tx.html?type=deposit', 'Pay to mobile number'],
       ['tx.html?type=owner', 'Withdraw to Owner'], ['tx.html?type=agent', 'Withdraw from Agent'], ['tx.html?type=bank', 'Send to Bank'],
       ['dstv.html', 'Pay DStv'], ['df-form.html', 'Distribute Float']]],
-    ['Rewards', [['index.html?gift=reset', 'Home: start of the day'], ['index.html?sim=payment', 'Home: a customer pays'], ['tx.html?type=airtime', 'Sell airtime: game pops up at a goal'], ['rewards.html', 'Rewards page'], ['rewards.html?demo=1', 'Rewards: sample data'], ['index.html?use=basket', 'Use the gift box'], ['index.html?use=wheel', 'Use the wheel'], ['index.html?use=genna', 'Use the Genna game']]],
+    ['Rewards', [['index.html?gift=reset', 'Home: start of the day'], ['index.html?sim=payment', 'Home: a customer pays'], ['tx.html?type=airtime', 'Sell airtime: reward pop-up'], ['rewards.html', 'Rewards page'], ['rewards.html?demo=1', 'Rewards: sample data'], ['index.html?use=basket', 'Use the gift box'], ['index.html?use=wheel', 'Use the wheel'], ['index.html?use=genna', 'Use the Genna game']]],
     ['Mekoya', [['mk-not-eligible.html', 'Not eligible']]],
     ['Account', [['op-list.html', 'Operators'], ['pin.html?mode=change', 'Change PIN'], ['pin.html?mode=forgot', 'Forgot PIN'], ['pin.html?mode=unlock', 'Unlock PIN']]]
   ];
@@ -182,14 +184,14 @@ window.TX = (function () {
     el.querySelector('[data-qr]').onclick = function () { qb.classList.add('on'); };
     /* QR folded away until asked for. */
     el.querySelector('[data-qrtoggle]').onclick = function () { var f = this.parentElement, open = f.classList.toggle('open'); this.setAttribute('aria-expanded', open); };
-    /* the game pops up here when this sale reaches a goal (gift.js) */
+    /* the reward pop-up for this sale (gift.js) */
     if (window.GIFT && o.gift !== false) GIFT.sold(o.ref, o.done, el.querySelector('.sum-card'));
     el.querySelector('[data-qrclose]').onclick = qb.onclick = function (e) { if (e.target === qb || e.target.hasAttribute('data-qrclose')) qb.classList.remove('on'); };
   }
 
   return {
     state: state, save: save, OWNER: OWNER, BIZ: BIZ, ROLES: ROLES, LANGS: LANGS, TYPES: TYPES, BANKS: BANKS, PACKAGES: PACKAGES, DSTV: DSTV, AGENTS: AGENTS,
-    personName: personName, agentName: function (n) { return n === '000000' ? null : AGENTS[hash(n) % AGENTS.length]; },
+    CONTACTS: CONTACTS, personName: personName, agentName: function (n) { return n === '000000' ? null : AGENTS[hash(n) % AGENTS.length]; },
     accountName: function (n) { return NAMES[hash(n) % NAMES.length].toUpperCase(); },
     cardHolder: function (n) { return n === '0000000000' ? null : NAMES[hash(n) % NAMES.length]; },
     fmtMsisdn: fmtMsisdn, initials: initials, confirmPage: confirmPage, successPage: successPage, ref: ref, stamp: stamp, dateLabel: dateLabel, addTx: addTx, nav: nav,

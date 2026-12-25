@@ -248,6 +248,8 @@
 .tx-clear{width:26px;height:26px;flex-shrink:0;padding:0;border:none;border-radius:50%;background:#e7e9ec;color:#5f646b;display:none;align-items:center;justify-content:center;cursor:pointer}
 .tx-clear svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
 .tx-clear.show{display:flex}
+.tx-contact{width:44px;height:44px;margin-right:-11px;flex-shrink:0;padding:0;border:none;border-radius:50%;background:none;color:var(--tx-red-d);display:flex;align-items:center;justify-content:center;cursor:pointer}.tx-contact[hidden]{display:none}
+.tx-contact svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tx-contact:focus-visible{outline:2px solid var(--tx-red);outline-offset:-4px}
 .tx-select{width:100%;cursor:pointer;font-family:inherit;text-align:left}
 .tx-bankval{flex:1;min-width:0;display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--ink)}
 .tx-bankval .bank-av{width:30px;height:30px}

@@ -6,7 +6,7 @@
 <title>Transact</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=13">
+<link rel="stylesheet" href="tx.css?v=14">
 </head>
 <body class="txf">
 <div class="phone-scroll">
@@ -29,8 +29,8 @@
 
 <script src="cm.js?v=13"></script>
 <script src="cr.js?v=9"></script>
-<script src="tx.js?v=19"></script>
-<script src="gift.js?v=82"></script>
+<script src="tx.js?v=21"></script>
+<script src="gift.js?v=85"></script>
 <script>
 (function () {
   var I = CM.ICON, S = TX.state, $ = function (id) { return document.getElementById(id); };
@@ -70,7 +70,9 @@
   displayFields.forEach(function (f) {
     if (isAirtimePackage && (f === 'amount' || f === 'package')) html += apTabs();
     if (f === 'phone') {
-      var phoneControl = '<div class="tx-field" id="phoneField"><span class="tx-prefix">+251</span><input id="phone" inputmode="numeric" autocomplete="off" placeholder="' + (isAirtimePackage ? '712 131 415' : '9XX XXX XXX') + '" maxlength="11"><button type="button" class="tx-clear" id="phoneClear" aria-label="Clear number">' + CLEAR + '</button></div>';
+      var phoneControl = '<div class="tx-field" id="phoneField"><span class="tx-prefix">+251</span><input id="phone" inputmode="numeric" autocomplete="off" placeholder="' + (isAirtimePackage ? '712 131 415' : '9XX XXX XXX') + '" maxlength="11"><button type="button" class="tx-clear" id="phoneClear" aria-label="Clear number">' + CLEAR + '</button>' +
+        /* contacts, until there is a number to clear; the home page has its own button */
+        (isAirtimePackage ? '' : '<button type="button" class="tx-contact" id="contactBtn" aria-label="Choose from contacts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 6.5a3 3 0 0 1 0 5.8M17 15a4.5 4.5 0 0 1 3.5 4"/></svg></button>') + '</div>';
       html += isAirtimePackage
         ? '<div class="tx-label ap-phone-title">Mobile number</div><div class="ap-phone-row">' + phoneControl + '<button type="button" class="ap-other" id="otherContact"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 6.5a3 3 0 0 1 0 5.8M17 15a4.5 4.5 0 0 1 3.5 4"/></svg>Other</button></div><div id="phoneInfo"></div>'
       : '<div class="tx-label">' + T.phoneLabel + '</div>' + phoneControl + '<div id="phoneInfo"></div>';
@@ -105,6 +107,23 @@
       '<span class="pr">' + CM.money(p.price).replace('.00', '') + '<small>ETB</small></span><span class="tx-radio"></span></button>';
   }
 
+  function pickContact() {
+    $('pickTitle').textContent = 'Choose a contact';
+    $('pickList').innerHTML = TX.CONTACTS.map(function (contact) {
+      return '<button type="button" class="opt ap-contact" data-ap-phone="' + contact.phone + '"><span class="av">' + TX.initials(contact.name) + '</span><span class="opt-title" style="flex:1">' + CM.esc(contact.name) + '<small>' + TX.fmtMsisdn(contact.phone) + '</small></span></button>';
+    }).join('');
+    document.querySelectorAll('[data-ap-phone]').forEach(function (button) {
+      button.onclick = function () {
+        $('phone').value = button.dataset.apPhone;
+        $('phone').dispatchEvent(new Event('input', { bubbles: true }));
+        CM.closeSheet();
+        $('phoneInfo').scrollIntoView({ block: 'center' });
+      };
+    });
+    CM.openSheet('pickSheet');
+  }
+  if ($('contactBtn')) $('contactBtn').onclick = pickContact;
+
   if (isAirtimePackage) {
     function paintOperators() {
       document.querySelectorAll('[data-operator]').forEach(function (button) {
@@ -128,25 +147,7 @@
         location.href = 'tx.html?type=' + button.dataset.apTab + '&from=home';
       };
     });
-    $('otherContact').onclick = function () {
-      var contacts = [
-        { name: 'Meron Assefa', phone: '0799145783' },
-        { name: 'Yonas Bekele', phone: '0712839940' },
-        { name: 'Tigist Worku', phone: '0913284567' }
-      ];
-      $('pickTitle').textContent = 'Choose a contact';
-      $('pickList').innerHTML = contacts.map(function (contact) {
-        return '<button type="button" class="opt ap-contact" data-ap-phone="' + contact.phone + '"><span class="av">' + TX.initials(contact.name) + '</span><span class="opt-title" style="flex:1">' + CM.esc(contact.name) + '<small>' + TX.fmtMsisdn(contact.phone) + '</small></span></button>';
-      }).join('');
-      document.querySelectorAll('[data-ap-phone]').forEach(function (button) {
-        button.onclick = function () {
-          $('phone').value = button.dataset.apPhone;
-          $('phone').dispatchEvent(new Event('input', { bubbles: true }));
-          CM.closeSheet();
-        };
-      });
-      CM.openSheet('pickSheet');
-    };
+    $('otherContact').onclick = pickContact;
     paintOperators();
   }
 
@@ -242,6 +243,7 @@
       var b = $(id + 'Clear'), input = $(id);
       if (b && input) b.classList.toggle('show', input.value.length > 0);
     });
+    if ($('contactBtn')) $('contactBtn').hidden = $('phone').value.length > 0;
     var p = amountProblem();
     if (has('amount')) {
       var bad = v.amount > 0 && p;

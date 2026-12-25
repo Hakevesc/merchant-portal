@@ -8,8 +8,8 @@
    The prize is drawn BEFORE the animation (in production: on the server); the
    game only reveals it.
 
-   Use:  GIFT.sold(ref, from, page) -> counts a sale; the game pops up over that
-                                     success page when the sale reaches a goal
+   Use:  GIFT.sold(ref, from, page) -> counts a sale and shows its pop-up over that
+                                     success page: the game, or the way to the next goal
          GIFT.goal()              -> the goal card's words and bar (home, Rewards)
          GIFT.addSale(ref, from)  -> counts one sale, once per reference
          GIFT.play(ref)           -> opens an earned box or spin
@@ -29,12 +29,12 @@ var GIFT = (function () {
   var PRIZES = [
     { id: 'air10', amt: '10', unit: 'ETB', label: 'Airtime', kind: 'airtime', chance: [25, 25, 10], title: '10 ETB airtime', done: 'Added to your M-PESA line.' },
     { id: 'air25', amt: '25', unit: 'ETB', label: 'Airtime', kind: 'airtime', chance: [0, 8, 20], title: '25 ETB airtime', done: 'Added to your M-PESA line.' },
-    { id: 'data', amt: '100', unit: 'MB', label: 'Data bundle', kind: 'data', chance: [15, 18, 20], title: '100 MB data bundle', win: 'a 100 MB data bundle', done: 'Active on your M-PESA line for 7 days.' },
+    { id: 'data', amt: '100', unit: 'MB', label: 'Data bundle', kind: 'data', chance: [15, 18, 20], title: '100 MB data bundle', win: 'a 100 MB data bundle', done: 'Active on your line for 7 days.' },
     { id: 'cash20', amt: '20', unit: 'ETB', label: 'Cashback', kind: 'cash', chance: [3, 7, 15], title: '20 ETB cashback', done: 'Paid into your working account.' },
     { id: 'cash100', amt: '100', unit: 'ETB', label: 'Cashback', kind: 'cash', chance: [0, 1, 4], title: '100 ETB cashback', done: 'Paid into your working account.' },
-    { id: 'ticket', amt: '1', unit: 'TICKET', label: 'Monday 100,000 ETB draw', kind: 'ticket', chance: [20, 16, 15], title: 'Monday draw ticket', win: 'a Monday draw ticket', done: 'You are in Monday\u2019s 100,000 ETB draw.' },
+    { id: 'ticket', amt: '1', unit: 'TICKET', label: 'Monday 100,000 ETB draw', kind: 'ticket', chance: [20, 16, 15], title: 'Monday draw ticket', win: 'a Monday draw ticket', done: 'You are in Monday\u2019s draw.' },
     { id: 'points', amt: '50', unit: 'PTS', label: 'Loyalty points', kind: 'points', chance: [35, 20, 6], title: '50 loyalty points', done: 'Added to your loyalty balance.' },
-    { id: 'fee', amt: 'FREE', unit: '', label: 'Next transaction fee', kind: 'fee', chance: [2, 5, 10], title: 'Free next transaction', win: 'a free next transaction', done: 'The fee is removed from your next transaction.' }
+    { id: 'fee', amt: 'FREE', unit: '', label: 'Next transaction fee', kind: 'fee', chance: [2, 5, 10], title: 'Free next transaction', win: 'a free next transaction', done: 'Your next transaction is free.' }
   ];
 
   /* ---------- settings from the portal's Reward Games page ----------
@@ -651,7 +651,7 @@ var GIFT = (function () {
       '.gp-amt{margin-top:4px;font-size:76px;line-height:1;font-weight:900;color:#dd383a;letter-spacing:-2.5px;font-variant-numeric:tabular-nums}' +
       '.gp-amt small{margin-left:6px;font-size:21px;font-weight:900;letter-spacing:0}' +
       '.gp.green .gp-amt{color:#2ea836}' +
-      '.gp-sub{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;padding:10px 12px;border-radius:12px;background:#e9f6ea;font-size:13px;font-weight:600;line-height:17px;text-align:left;color:#16181d}.gp-sub svg{flex:0 0 18px;height:18px;border-radius:50%;background:#2ea836;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}' +
+      '.gp-sub{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;padding:10px 12px;border-radius:12px;background:#e9f6ea;font-size:13px;font-weight:600;line-height:17px;text-align:left;color:#16181d}.gp-sub span{text-wrap:balance}.gp-sub svg{flex:0 0 18px;height:18px;border-radius:50%;background:#2ea836;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}' +
       '.gp-next{display:block;width:100%;height:44px;margin:6px 0 -12px;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#2ea836;cursor:pointer}.gp-next:focus-visible{outline:2px solid #2ea836}' +
       '.gp-code{display:inline-block;margin-top:12px;padding:7px 16px;border:1.5px dashed #2ea836;border-radius:10px;font-size:15px;font-weight:800;letter-spacing:1px;color:#237f2a;background:#fff}' +
       '.gp-btn{position:relative;display:block;width:100%;height:54px;margin:20px 0 0;border:none;border-radius:28px;overflow:hidden;background:#2ea836;color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer}' +
@@ -702,6 +702,15 @@ var GIFT = (function () {
       '.gl-m.hit svg{animation:glHit .6s cubic-bezier(.3,1.6,.5,1) .7s both}@keyframes glHit{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:none}}' +
       '.gl-go{margin-left:auto;flex-shrink:0;height:36px;padding:0 18px;border:0;border-radius:18px;background:#2ea836;color:#fff;font:inherit;font-size:13.5px;font-weight:800;line-height:36px;cursor:pointer}' +
       '.gl-go{transition:transform .12s}.gl-go:active{transform:scale(.95)}.gl-go:focus-visible{outline:2px solid #2ea836;outline-offset:2px}' +
+      /* the small pop-up after a sale */
+      '.gu{position:fixed;inset:0;z-index:390;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);opacity:0;transition:opacity .22s;font-family:Switzer,Inter,sans-serif}.gu.on{opacity:1}' +
+      '.gu-card{width:100%;max-width:320px;padding:22px 22px 18px;border-radius:28px;background:#fff;text-align:center;color:#16181d;transform:translateY(24px) scale(.94);transition:transform .32s cubic-bezier(.3,1.5,.5,1)}.gu.on .gu-card{transform:none}' +
+      '.gu-art svg{display:block;width:84px;height:84px;margin:0 auto 10px;overflow:visible}' +
+      '.gu-t{display:block;font-size:20px;font-weight:900;line-height:1.25;letter-spacing:-.3px}.gu-s{display:block;margin-top:5px;font-size:14px;line-height:1.35;color:#5f6671}' +
+      '.gu .gl-bar{margin:38px 22px 44px 4px}' +
+      '.gu-go{display:block;width:100%;height:50px;padding:0;border:0;border-radius:25px;background:#2ea836;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}.gu-go:active{transform:scale(.97)}' +
+      '.gu-no{display:block;width:100%;height:44px;margin:4px 0 -8px;padding:0;border:0;background:none;color:#5f6671;font:inherit;font-size:15px;font-weight:700;cursor:pointer}' +
+      '.gu button:focus-visible{outline:2px solid #0b4f28;outline-offset:2px}' +
       /* a payment arrives while the app is open */
       '.gl-note{position:fixed;left:12px;right:12px;top:14px;z-index:390;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;background:#16181d;color:#fff;transform:translateY(-140%);transition:transform .4s cubic-bezier(.3,1.2,.5,1)}' +
       '.gl-note.on{transform:none}.gl-note svg{flex:0 0 34px;width:34px;height:34px}.gl-note b{display:block;font-size:14px;font-weight:800}.gl-note small{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:#d9dcdf}' +
@@ -766,19 +775,47 @@ var GIFT = (function () {
   }
 
   /* ---------- success page ----------
-     Nothing is added to the page itself. When the sale reached a goal the page
-     shows first, then the game pops up over it. It waits while a receipt QR or
-     sheet is open and never shows after the merchant left the page. */
-  var WAIT = 2000;
+     Nothing is added to the page itself. The page shows first, then every sale
+     that counts gets a pop-up over it: the game when a goal is reached, else a
+     small one with the way to the next goal. It waits while a receipt QR or sheet
+     is open, and never shows after the merchant left the page. */
+  var WAIT = 1200;
   function sold(ref, from, page) {
-    var x = addSale(ref, from);
-    if (!x || !x.box || load().shown[x.box]) return;
+    var x = addSale(ref, from), key = x && (x.box || ref);
+    /* once all goals are reached there is nothing more to earn today */
+    if (!x || load().shown[key] || (!x.box && x.after > GOALS[2])) return;
     setTimeout(function show() {
       if (!page.isConnected || !page.getClientRects().length) return;
-      if (document.hidden || document.body.classList.contains('sheet-open') || document.querySelector('.tx-qr.on,.gift-ov')) { setTimeout(show, 700); return; }
-      var s = load(); s.shown[x.box] = 1; save(s);
-      open({ ref: x.box, auto: true });
+      if (document.hidden || document.body.classList.contains('sheet-open') || document.querySelector('.tx-qr.on,.gift-ov,.gu')) { setTimeout(show, 700); return; }
+      var s = load(); s.shown[key] = 1; save(s);
+      if (x.box) open({ ref: x.box, auto: true }); else progress(x);
     }, WAIT);
+  }
+  /* the small pop-up: a play that is ready can be used from here */
+  function progress(x) {
+    css();
+    var w = waiting(), next = w[w.length - 1], free = !next && freeReady(), can = next || free, back = document.activeElement;
+    var tier = next ? next.tier : free ? 'common' : LEVEL[GOALS.filter(function (g) { return g <= x.after; }).length];
+    var ov = document.createElement('div'); ov.className = 'gu';
+    ov.innerHTML = '<div class="gu-card" role="dialog" aria-modal="true" aria-label="Your rewards today"><span class="gu-art">' + mini(tier) + '</span><b class="gu-t">' + nextText(x.after) + '</b>' +
+      '<span class="gu-s">' + (next ? 'Your ' + playName(tier) + ' is ready.' : free ? 'Your free ' + word().one + ' for today is ready.' : sales(x.after) + ' today') + '</span>' + bar(x.before, x.after) +
+      '<button type="button" class="gu-go">' + (can ? word().go + ' now' : 'OK') + '</button>' + (can ? '<button type="button" class="gu-no">Later</button>' : '') + '</div>';
+    document.body.appendChild(ov); void ov.offsetWidth; ov.classList.add('on'); grow(ov);
+    var go = ov.querySelector('.gu-go'), no = ov.querySelector('.gu-no');
+    function keys(e) {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Tab') { e.preventDefault(); (no && document.activeElement === go ? no : go).focus(); }
+    }
+    function close() {
+      document.removeEventListener('keydown', keys); ov.classList.remove('on');
+      setTimeout(function () { ov.remove(); }, 250);
+      if (back && back.isConnected) back.focus({ preventScroll: true });
+    }
+    document.addEventListener('keydown', keys);
+    ov.onclick = function (e) { if (e.target === ov) close(); };
+    if (no) no.onclick = close;
+    go.onclick = function () { close(); if (can) play(next ? next.ref : claimFree()); };
+    go.focus({ preventScroll: true });
   }
   function play(ref, onClose) { open({ ref: ref, onClose: onClose }); }
   /* a message at the top of the screen, as when a customer pays */
@@ -938,7 +975,11 @@ var GIFT = (function () {
           if (t < 1) requestAnimationFrame(up);
         })(performance.now());
       }
-      gp.querySelector('.gp-btn').onclick = close;
+      /* on to the prize in the Rewards page; there, or in a preview, just close */
+      gp.querySelector('.gp-btn').onclick = function () {
+        if (box.from === 'Preview' || /rewards(\.html)?$/.test(location.pathname)) close();
+        else location.href = 'rewards.html?won=' + encodeURIComponent(o.ref);
+      };
       /* the best one first, as on the home page */
       if (more) gp.querySelector('.gp-next').onclick = function () { var back = o.onClose; o.onClose = function () { open({ ref: left[more - 1].ref, onClose: back }); }; close(); };
       gp.querySelector('.gp-card').focus({ preventScroll: true });

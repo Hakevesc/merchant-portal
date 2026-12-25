@@ -40,7 +40,7 @@
 </div>
 <script src="cm.js?v=13"></script>
 <script src="cr.js?v=9"></script>
-<script src="gift.js?v=82"></script>
+<script src="gift.js?v=85"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
@@ -74,7 +74,7 @@
       '<div class="qr-body"><button type="button" class="qr-box" id="qrBtn" aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div></div>';
   /* Tap the QR to show it large, easy to scan from another phone. */
   $('qrRef').textContent = (paid || tx).ref;
-  /* the game pops up here when this sale reaches a goal (gift.js) */
+  /* the reward pop-up, when loan payments count (gift.js) */
   GIFT.sold((paid || tx).ref, 'Credit payment', $('summary'));
   $('qrBtn').onclick = function () { CM.openSheet('qrSheet'); };
   $('qrToggle').onclick = function () { var f = this.parentElement, open = f.classList.toggle('open'); this.setAttribute('aria-expanded', open); };

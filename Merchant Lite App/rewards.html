@@ -39,6 +39,7 @@
   .gb-sum{display:flex;align-items:baseline;justify-content:space-between;padding:14px 14px 4px;font-size:13px;color:var(--muted)}
   .gb-sum b{font-size:24px;font-weight:800;letter-spacing:-.4px;color:var(--ink)}.gb-sum small{margin-left:4px;font-size:13px;font-weight:700}
   .gb-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;background:#fff;text-align:left;color:inherit;cursor:pointer;font-family:inherit}
+  .gb-row.won{border-radius:14px;background:#e9f6ea;box-shadow:inset 0 0 0 2px var(--green)}
   .gb-row:active{background:#f7f8f8}
   .gb-row:focus-visible,.gb-more:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
   .win-art{flex:0 0 38px;height:38px}.win-art svg{display:block;width:38px;height:38px;overflow:visible}
@@ -116,8 +117,8 @@
 <div class="sheet" id="winSheet" role="dialog" aria-label="Reward"></div>
 
 <script src="cm.js?v=13"></script>
-<script src="tx.js?v=19"></script>
-<script src="gift.js?v=82"></script>
+<script src="tx.js?v=21"></script>
+<script src="gift.js?v=85"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, all = false, W = GIFT.word(), one = W.one;
@@ -207,6 +208,9 @@
     return l[1] ? '<a href="' + l[1] + '">' + in_ + '</a>' : '<div>' + in_ + '</div>';
   }).join('');
   render();
+  /* straight from a win: show that prize in the list */
+  var won = new URLSearchParams(location.search).get('won'), row = won && [].filter.call(document.querySelectorAll('[data-win]'), function (b) { return b.dataset.win === won; })[0];
+  if (row) { row.classList.add('won'); row.scrollIntoView({ block: 'nearest' }); }
 })();
 </script>
 </body>
