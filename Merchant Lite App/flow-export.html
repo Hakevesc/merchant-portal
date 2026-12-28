@@ -224,7 +224,7 @@
         ['Description entered', PAY, 'active', null, 0, PAY_DES],
         ['Confirm', PAY, 'active', null, 0, PAY_DES.concat(['click:goBtn', 'wait:400'])],
         ['Enter PIN', PAY, 'active', null, 0, PAY_DES.concat(TX_PIN)],
-        ['Transaction submitted', PAY, 'active', null, 0, PAY_DES.concat(TX_SENT)] ] },
+        ['Transaction successful', PAY, 'active', null, 0, PAY_DES.concat(TX_SENT)] ] },
       { title: 'Send to Bank', steps: [
         ['Home', 'index.html', 'active'],
         service('tx.html?type=bank'),
@@ -237,7 +237,7 @@
         ['Description entered', BANK, 'active', null, 0, BANK_DES],
         ['Confirm', BANK, 'active', null, 0, BANK_DES.concat(['click:goBtn', 'wait:400'])],
         ['Enter PIN', BANK, 'active', null, 0, BANK_DES.concat(TX_PIN)],
-        ['Sent to bank', BANK, 'active', null, 0, BANK_DES.concat(TX_SENT)] ] },
+        ['Transaction successful', BANK, 'active', null, 0, BANK_DES.concat(TX_SENT)] ] },
       { title: 'Distribute Float', steps: [
         ['Home', 'index.html', 'active'],
         service('df-store.html'),

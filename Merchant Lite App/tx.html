@@ -6,7 +6,7 @@
 <title>Transact</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=27">
+<link rel="stylesheet" href="tx.css?v=28">
 </head>
 <body class="txf">
 <div class="phone-scroll">
@@ -24,7 +24,7 @@
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
 <script src="cm.js?v=15"></script>
 <script src="cr.js?v=10"></script>
-<script src="tx.js?v=30"></script>
+<script src="tx.js?v=32"></script>
 <script src="contacts.js?v=1"></script>
 <script src="gift.js?v=89"></script>
 <script>
@@ -301,7 +301,7 @@
           TX.addTx(t);
           if (type === 'deposit') {
             TX.receiptPage({
-              theme: 'red', title: T.title, done: T.done, message: 'Your transaction is submitted', av: avatar(),
+              theme: 'red', title: T.title, done: T.done, message: 'Transaction successful', av: avatar(),
               rows: [['Customer name', v.name], ['Phone number', '+251 ' + String(v.phone).replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3')]]
                 .concat(v.note ? [['Description', CM.esc(v.note)]] : [])
                 .concat([['Amount', CM.money(v.amount) + ' ETB'], ['Fee', CM.money(fee) + ' ETB'], ['Transaction ID', t.ref, 'copy']]),
@@ -311,7 +311,7 @@
             return;
           }
           TX.successPage({
-            theme: 'red', done: T.done,
+            theme: 'red', done: T.done, title: type === 'bank' ? T.title.toUpperCase() : '', message: type === 'bank' ? 'Transaction successful' : '',
             rows: [['Amount', CM.money(v.amount) + ' ETB']].concat(detail).concat([['Fee', CM.money(fee) + ' ETB'], ['Transaction ID', t.ref, 'copy'], ['Date and time', t.at]]),
             ref: t.ref,
             onDone: function () { location.href = back; }
