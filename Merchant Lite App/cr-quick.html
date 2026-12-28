@@ -85,8 +85,6 @@
   .days .custom-date.editing.on input::placeholder{color:rgba(255,255,255,.85)}
   .days .custom-date:focus-within{outline:2px solid var(--red);outline-offset:2px}
   /* Red action buttons on this page. */
-  .btn-red{background:linear-gradient(135deg,#e8343e 0%,#c41e2a 100%);color:#fff;box-shadow:0 8px 18px rgba(196,30,42,.28)}
-  .btn-red:disabled{opacity:.5;box-shadow:none}
 </style>
 </head>
 <body>
@@ -126,7 +124,7 @@
     <div id="result"></div>
   </div>
 </div>
-<div class="footer" id="foot"><button class="btn btn-red" disabled>Continue</button></div>
+<div class="footer" id="foot"><button class="btn btn-primary" disabled>Continue</button></div>
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=15"></script>
@@ -164,7 +162,7 @@
       clearTimeout(timer); seq++;
       $('periods').innerHTML = '';
       $('result').innerHTML = '<div class="card quote-empty" style="margin-top:12px">No offers here right now.</div>';
-      $('foot').innerHTML = '<button class="btn btn-red" disabled>Continue</button>';
+      $('foot').innerHTML = '<button class="btn btn-primary" disabled>Continue</button>';
       render();
       return;
     }
@@ -259,7 +257,7 @@
   /* Any change fetches the offer by itself; Continue unlocks when it's back. */
   var timer, seq = 0;
   function reset() {
-    $('result').innerHTML = ''; $('foot').innerHTML = '<button class="btn btn-red" disabled>Continue</button>'; render();
+    $('result').innerHTML = ''; $('foot').innerHTML = '<button class="btn btn-primary" disabled>Continue</button>'; render();
     clearTimeout(timer); timer = setTimeout(check, 600);
   }
 
@@ -290,16 +288,16 @@
     if (!(a > 0)) return;
     if (tab === 'wc' && customActive && (!customDays || +customDays < 10 || +customDays > maxDays)) {
       $('result').innerHTML = '<div class="notice warn" style="margin-top:14px">Enter a custom repayment period from 10 to ' + maxDays + ' days.</div>';
-      $('foot').innerHTML = '<button class="btn btn-red" disabled>Continue</button>';
+      $('foot').innerHTML = '<button class="btn btn-primary" disabled>Continue</button>';
       return;
     }
     if (tab === 'fmcg' && !stockCompanyKey) {
       $('result').innerHTML = '<div class="card quote-empty" style="margin-top:12px">Choose a supplier to see your Stock offer.</div>';
-      $('foot').innerHTML = '<button class="btn btn-red" disabled>Continue</button>';
+      $('foot').innerHTML = '<button class="btn btn-primary" disabled>Continue</button>';
       return;
     }
     $('result').innerHTML = '<div class="card" style="text-align:center;margin-top:14px;padding:22px"><div class="spin" style="width:38px;height:38px;border-width:3px"></div><div class="muted" style="font-size:12.5px;margin-top:12px">Checking your score, limit and offers…</div></div>';
-    $('foot').innerHTML = '<button class="btn btn-red" disabled>Checking…</button>';
+    $('foot').innerHTML = '<button class="btn btn-primary" disabled>Checking…</button>';
     setTimeout(function () {
       if (me !== seq) return;
       /* Keep offers in descending credit-limit order; break ties by lower total cost. */
@@ -326,7 +324,7 @@
             card.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } };
           });
           var canContinue = tab !== 'fmcg' || stockTillMatches();
-          $('foot').innerHTML = '<button class="btn btn-red" id="goBtn"' + (canContinue ? '' : ' disabled') + '>Continue</button>';
+          $('foot').innerHTML = '<button class="btn btn-primary" id="goBtn"' + (canContinue ? '' : ' disabled') + '>Continue</button>';
           if (canContinue) $('goBtn').onclick = function () { go(selected, a); };
         }
         renderFits();
@@ -340,7 +338,7 @@
       if (alt) {
         $('result').innerHTML = '<div class="notice warn" style="margin-top:14px">' + I.alert + '<span>We can’t offer ' + CM.money(a) + ' ETB over ' + days + ' days. The nearest you qualify for is <b>' + CM.money(alt.a) + ' ETB</b>.</span></div>' + offerCard(alt.o, alt.a);
         var canAccept = tab !== 'fmcg' || stockTillMatches();
-        $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="chgBtn">Change request</button><button class="btn btn-red" id="accBtn"' + (canAccept ? '' : ' disabled') + '>Accept</button></div>';
+        $('foot').innerHTML = '<div class="btn-row"><button class="btn btn-ghost" id="chgBtn">Change request</button><button class="btn btn-primary" id="accBtn"' + (canAccept ? '' : ' disabled') + '>Accept</button></div>';
         if (canAccept) $('accBtn').onclick = function () { go(alt.o, alt.a); };
         $('chgBtn').onclick = function () { $('amount').value = CR.fmtNum(alt.a); $('slider').value = alt.a; reset(); };
         return;
@@ -359,6 +357,6 @@
   setTab('fmcg');
 })();
 </script>
-<script src="flows.js?v=2"></script>
+<script src="flows.js?v=7"></script>
 </body>
 </html>

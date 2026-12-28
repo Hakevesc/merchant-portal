@@ -1,7 +1,7 @@
 /* ==========================================================================
    Payment Notifications — M-PESA red brand theme.
    Loaded after cm.css + cr.css and reuses their buttons, sheets and fields.
-   The four screens share one red gradient header, white cards and red
+   The screens share white cards and red
    accents; green stays reserved for "verified / on" states.
    ========================================================================== */
 
@@ -12,42 +12,11 @@
   --pn-shadow:0 11px 26px rgba(168,21,32,.24);
 }
 
-/* ---------- Red brand header ---------- */
-.pn-head{
-  position:relative;z-index:1;
-  background:var(--pn-grad);
-  border-radius:0 0 26px 26px;
-  padding:10px 16px 30px;
-  box-shadow:0 10px 26px rgba(168,21,32,.16);
-  overflow:hidden;
-}
-.pn-head::before{
-  content:"";position:absolute;right:-74px;top:-102px;width:196px;height:196px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,.18) 0%,rgba(255,255,255,0) 70%);
-  pointer-events:none;
-}
-.pn-head::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:url('assets/mpesa-pattern.png') no-repeat right -34px bottom -44px;
-  background-size:auto 215%;opacity:.55;
-  -webkit-mask-image:linear-gradient(100deg,transparent 30%,rgba(0,0,0,.35) 58%,#000 96%);
-  mask-image:linear-gradient(100deg,transparent 30%,rgba(0,0,0,.35) 58%,#000 96%);
-}
-.pn-head .icon-btn{position:relative;z-index:2}
-.pn-head .icon-btn svg{stroke:#fff;stroke-width:2.1}
-.pn-head .icon-btn:active{background:rgba(255,255,255,.16)}
-.pn-head .header-title{
-  position:relative;z-index:2;color:#fff;font-size:20px;font-weight:600;
-  letter-spacing:.9px;margin-top:12px;text-shadow:0 1px 2px rgba(0,0,0,.10);
-}
-.pn-sub{
-  position:relative;z-index:2;grid-column:1/-1;grid-row:3;text-align:center;
-  margin-top:5px;font-size:11.5px;line-height:1.45;color:rgba(255,255,255,.84);letter-spacing:.1px;
-}
+/* Title: the clean white header of cm.css; the red one is kept in red-titles.css. */
 
 /* ---------- Page rhythm ---------- */
 .page{padding-bottom:124px}
-.pn-home .page{margin-top:-6px;position:relative;z-index:2}
+.pn-home .page{position:relative}
 .pn-add .page,.pn-emp .page,.pn-act .page,.pn-prev .page{padding-top:18px}
 
 /* ---------- Cards ---------- */
@@ -349,10 +318,5 @@
 .tag2.plain{background:#f1f2f4;color:#5f646b}
 .sms{position:relative;padding:12px 13px;border-radius:4px 14px 14px 14px;background:#f4f5f7;font-size:11.5px;line-height:1.55;color:var(--ink-2)}
 
-/* ---------- Footer CTA: red brand gradient ---------- */
-.pn-home .btn-primary,.pn-add .btn-primary,.pn-emp .btn-primary,.pn-prev .btn-primary{
-  background:var(--pn-grad);box-shadow:0 8px 20px rgba(196,30,42,.28);
-}
+/* ---------- Footer: buttons are the app's green ones (cm.css); only Remove is red ---------- */
 .pn-emp .btn-danger{color:var(--pn-red-d);border-color:#f3c9cd}
-.pn-add .btn-ghost,.pn-emp .btn-ghost,.pn-prev .btn-ghost{color:var(--pn-red-d);border-color:var(--pn-red-line)}
-.pn-add .btn-ghost:active,.pn-emp .btn-ghost:active,.pn-prev .btn-ghost:active{background:#fff7f8}

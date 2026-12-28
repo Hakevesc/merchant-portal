@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-no-demo>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Distribute Float</title>
+<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="tx.css?v=23">
+<style>
+  .field-label{margin-top:18px}
+  .field input::placeholder{color:var(--faint);font-weight:500}
+  /* The business behind a number, shown once it's recognised. */
+  .acct-card{
+    margin-top:12px;padding:14px 16px;border-radius:14px;background:#f6f7f9;
+    border:1px solid #eef0f3;box-shadow:0 6px 16px rgba(15,23,42,.06);
+  }
+  .acct-card b{display:block;font-size:14px;font-weight:800;letter-spacing:.2px;margin-bottom:8px}
+  .acct-card div{display:flex;justify-content:space-between;gap:10px;font-size:10.5px}
+  .acct-card span{font-weight:800;letter-spacing:.3px;color:var(--tx-red-d)}
+  .acct-card em{font-style:normal;color:var(--muted)}
+</style>
+</head>
+<!-- Option 2 of Distribute Float: the store number and the amount. The float
+     comes from the merchant's own business, so there is no sender to choose. -->
+<body class="txf">
+<div class="phone-scroll">
+  <div class="header tx-head">
+    <button class="icon-btn" onclick="location.href='self-service.html'" aria-label="Close" id="closeBtn"></button>
+    <div class="header-title">DISTRIBUTE FLOAT</div>
+    <div class="tx-sub">Move float to another store</div>
+  </div>
+  <div class="page">
+    <label class="tx-label" for="receiver" style="margin-top:4px">Store number</label>
+    <div class="field" id="receiverField"><input id="receiver" inputmode="numeric" autocomplete="off" placeholder="Enter store number"></div>
+    <div id="receiverInfo" aria-live="polite"></div>
+
+    <label class="tx-label" for="amount">Amount</label>
+    <div class="field" id="amountField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Enter amount"><span class="suffix">ETB</span></div>
+    <div id="amountInfo" aria-live="polite"></div>
+
+    <label class="tx-label" for="description" style="justify-content:flex-start;gap:5px">Description <small class="tx-opt">(optional)</small></label>
+    <div class="field"><input id="description" autocomplete="off" maxlength="60" placeholder="Add note or purpose of request"></div>
+  </div>
+</div>
+
+<div class="footer">
+  <button class="btn btn-primary" id="confirmBtn" disabled>Confirm</button>
+</div>
+<div class="gesture-bar"></div>
+
+<script src="cm.js?v=15"></script>
+<script src="df.js?v=2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, d = DF.getDraft(DF.STORE);
+  $('closeBtn').innerHTML = CM.ICON.close;
+  d.sender = DF.HOME;
+  $('receiver').value = DF.spaced(d.receiver);
+  $('amount').value = d.amount || '';
+  $('description').value = d.description || '';
+
+  function card(acct) {
+    return '<div class="acct-card"><b>' + CM.esc(acct.name) + '</b><div><span>WORKING ACCOUNT BALANCE</span><em>' + CM.money(acct.balance) + ' ETB</em></div></div>';
+  }
+  function note(msg, bad) { return '<div class="field-note' + (bad ? ' error' : '') + '">' + msg + '</div>'; }
+
+  /* The store shows as soon as its number is complete. */
+  function render() {
+    d.receiver = DF.digits($('receiver').value);
+    d.amount = $('amount').value;
+    d.description = $('description').value.trim();
+    DF.saveDraft(d);
+    var p = DF.problems(d), r = DF.lookup(d.receiver);
+    var badStore = d.receiver.length === 9 && p.receiver, badAmount = +d.amount > 0 && p.amount;
+    $('receiverInfo').innerHTML = badStore ? note(p.receiver, true) : r ? card(r) : '';
+    $('amountInfo').innerHTML = badAmount ? note(p.amount, true) : note('Minimum amount is 1 ETB');
+    $('receiverField').classList.toggle('error', !!badStore);
+    $('amountField').classList.toggle('error', !!badAmount);
+    $('confirmBtn').disabled = Object.keys(p).length > 0;
+  }
+  $('receiver').oninput = function () { this.value = DF.spaced(DF.digits(this.value).slice(0, 9)); render(); };
+  $('amount').oninput = function () {
+    var v = this.value.replace(/[^\d.]/g, '').replace(/\.(?=.*\.)/g, '').replace(/(\.\d{2})\d+$/, '$1');
+    if (v !== this.value) this.value = v;
+    render();
+  };
+  $('description').oninput = render;
+  $('confirmBtn').onclick = function () { location.href = 'df-confirm.html'; };
+  render();
+
+  /* Coming back from the confirm screen to change one value. */
+  var focus = new URLSearchParams(location.search).get('focus');
+  if (focus && $(focus)) setTimeout(function () { $(focus).focus(); }, 150);
+})();
+</script>
+<script src="flows.js?v=7"></script>
+</body>
+</html>

@@ -6,7 +6,7 @@
 <title>Transact</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=8">
+<link rel="stylesheet" href="tx.css?v=23">
 </head>
 <body class="tr">
 <div class="phone-scroll">
@@ -41,7 +41,7 @@
 
 <script src="cm.js?v=15"></script>
 <script src="cr.js?v=10"></script>
-<script src="tx.js?v=23"></script>
+<script src="tx.js?v=26"></script>
 <script src="gift.js?v=89"></script>
 <script>
 (function () {
@@ -87,7 +87,7 @@
     row('tx.html?type=owner', 'up', 'Withdraw to Owner', 'Move money to the owner', 'move') +
     row('tx.html?type=agent', 'store', 'Withdraw from Agent', 'Cash out at an agent', 'move') +
     row('tx.html?type=bank', 'ethiopay', 'Send to Bank', 'To any bank account', 'move') +
-    row('df-form.html', 'float', 'Distribute Float', 'To your stores', 'move');
+    row('df-store.html', 'float', 'Distribute Float', 'To your stores', 'move');
   $('pay').innerHTML = row('dstv.html', 'tv', 'Pay DStv', 'Renew, change package or add-ons', 'pay');
   $('rew').innerHTML = row('rewards.html?from=transact', 'gift', 'My Rewards', GIFT.line(), 'pay');
 
@@ -106,6 +106,6 @@
   TX.nav('transact');
 })();
 </script>
-<script src="flows.js?v=2"></script>
+<script src="flows.js?v=7"></script>
 </body>
 </html>

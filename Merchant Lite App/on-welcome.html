@@ -6,7 +6,7 @@
 <title>Welcome</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=8">
+<link rel="stylesheet" href="tx.css?v=23">
 <style>
   body{background:#f4f5f7}
   .langs{display:flex;gap:16px;align-items:center;padding:18px 18px 0;overflow-x:auto;scrollbar-width:none}
@@ -47,13 +47,12 @@
 <div class="wfoot">
   <label class="tc"><input type="checkbox" id="agree"><span>I agree to the <a href="#" onclick="CM.toast('Terms & Conditions');return false;">Terms &amp; Conditions</a> and <a href="#" onclick="CM.toast('Privacy Policy');return false;">Privacy Policy</a></span></label>
   <button class="btn btn-primary" id="startBtn" disabled>Get Started</button>
-  <button class="btn btn-soft" id="signBtn" style="margin-top:10px">Sign In</button>
 </div>
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=15"></script>
 <script src="cr.js?v=10"></script>
-<script src="tx.js?v=23"></script>
+<script src="tx.js?v=26"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -73,9 +72,8 @@
   document.querySelectorAll('#dots i').forEach(function (d, k) { d.onclick = function () { show(k); }; });
   $('agree').onchange = function () { $('startBtn').disabled = !this.checked; };
   $('startBtn').onclick = function () { location.href = 'on-info.html'; };
-  $('signBtn').onclick = function () { location.href = 'on-info.html?mode=signin'; };
 })();
 </script>
-<script src="flows.js?v=2"></script>
+<script src="flows.js?v=7"></script>
 </body>
 </html>

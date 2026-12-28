@@ -30,7 +30,7 @@
     ].concat(game === 'genna' ? [['index.html?story=1', 'Genna video']] : []).concat([['../reward-games.html', 'Reward settings (web portal)', 1]])],
     ['Sign in', /^on-/, [
       ['on-welcome.html', 'Welcome'], ['on-info.html', 'Get started'], ['on-info.html?demo=exists', 'Get started: has account'],
-      ['on-info.html?mode=signin', 'Sign in (active / pending)'], ['on-pin.html?mode=create', 'Create PIN'], ['on-pin.html', 'Multi-operator PIN'], ['on-bio.html', 'Fingerprint login']]],
+      ['on-info.html?mode=signin', 'Sign in (active / pending)'], ['on-pin.html?mode=create', 'Create PIN'], ['on-pin.html', 'Multi-operator PIN'], ['on-bio.html', 'Fingerprint setup'], ['on-bio.html?prompt=1', 'Fingerprint prompt']]],
     ['Home and menus', /^(self-service|tr-menu|ac-menu|consumer-promo|[2-7])\./, [
       ['index.html', 'Home'], ['tr-menu.html', 'Transact menu'], ['ac-menu.html', 'Account menu'], ['self-service.html', 'Self Service'],
       ['consumer-promo.html', 'Be a Millionaire'], ['2.html', 'Draw codes']]],
@@ -55,7 +55,7 @@
     ['Cash Sweep', /^cm-/, [
       ['cm-banks.html?scene=nobank', 'No bank linked'], ['cm-home.html?scene=first', 'First time'], ['cm-home.html?scene=active', 'Active sweep'], ['cm-setup.html?scene=active', 'Change the sweep'],
       ['cm-history.html?scene=active', 'Sweep history'], ['cm-banks.html?scene=active', 'Bank accounts'], ['cm-not-eligible.html?scene=noteligible', 'Not eligible']]],
-    ['Distribute Float', /^df-/, [['df-form.html', 'Distribute Float']]],
+    ['Distribute Float', /^df-/, [['df-store.html', 'Option 2: store number (default)'], ['df-form.html', 'Option 1: sender and business number']]],
     ['Payment Notifications', /^pn-/, [
       ['pn-home.html', 'Employees'], ['pn-add.html', 'Add employee'], ['pn-preview.html', 'What each person receives'], ['pn-activity.html', 'Activity log'], ['pn-help.html', 'Help and support']]],
     ['Loyalty points', /^([89]|1[4-9](_1)?|2\d)\./, [['8.html', 'Points and rewards'], ['9.html', 'Redeem rewards'], ['20.html', 'Points history']]],
@@ -130,5 +130,40 @@
     var cur = el.querySelector('a.on') || el.querySelector('details[open]');
     if (cur) el.scrollTop = cur.offsetTop - el.clientHeight / 2;
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
+  /* Floating info button, bottom right: the demo values of the page (.demo-note).
+     Beside the phone on a computer, just above the page's buttons on a phone. */
+  function info() {
+    var css = document.createElement('style'), el = document.createElement('div'), seen = null;
+    css.textContent = '#demoInfo{position:fixed;right:8px;bottom:24px;z-index:1001;font-family:Switzer,Inter,system-ui,sans-serif}#demoInfo[hidden]{display:none}' +
+      '#demoInfo *{box-sizing:border-box;font-family:inherit}' +
+      '#demoInfo button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#fff;color:#dd383a;box-shadow:0 6px 20px rgba(15,23,42,.24);cursor:pointer}' +
+      '#demoInfo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}' +
+      '#demoInfo button:focus-visible{outline:3px solid #2ea836;outline-offset:2px}' +
+      '#demoInfo .di-p{position:absolute;right:0;bottom:54px;width:250px;padding:13px 15px;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.26);font-size:13px;line-height:1.5;color:#3d434c}#demoInfo .di-p[hidden]{display:none}' +
+      '#demoInfo b{display:block;margin-bottom:4px;color:#16181d}#demoInfo p{margin:0}#demoInfo p+p{margin-top:6px}' +
+      '@media (min-width:700px){#demoInfo{right:24px}}@media (max-width:500px){#demoInfo{right:16px}}';
+    document.head.appendChild(css);
+    el.id = 'demoInfo'; el.hidden = true;
+    el.innerHTML = '<div class="di-p" id="demoInfoP" role="status" hidden></div><button type="button" aria-label="Demo values" aria-expanded="false" aria-controls="demoInfoP"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>';
+    document.documentElement.appendChild(el);
+    var p = el.firstChild, b = el.lastChild;
+    function open(on) { p.hidden = !on; b.setAttribute('aria-expanded', on); }
+    function read() {
+      var notes = [].map.call(document.querySelectorAll('.demo-note'), function (n) { return n.textContent; }), foot = document.querySelector('.footer');
+      el.style.bottom = innerWidth <= 500 && foot && foot.offsetHeight ? Math.round(innerHeight - foot.getBoundingClientRect().top + 12) + 'px' : '';
+      if (notes.join() === seen) return;
+      seen = notes.join(); el.hidden = !notes.length; open(false);
+      p.innerHTML = '<b>Demo values</b>'; notes.forEach(function (t) { p.appendChild(document.createElement('p')).textContent = t; });
+    }
+    b.onclick = function () { open(p.hidden); };
+    document.addEventListener('click', function (e) { if (!el.contains(e.target)) open(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
+    var due = 0;
+    function later() { if (!due) due = requestAnimationFrame(function () { due = 0; read(); }); }
+    addEventListener('resize', later);
+    new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'hidden'] });
+    read();
+  }
+  function start() { show(); info(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

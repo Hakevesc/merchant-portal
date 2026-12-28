@@ -6,7 +6,7 @@
 <title>PIN</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=8">
+<link rel="stylesheet" href="tx.css?v=23">
 </head>
 <body>
 <div class="phone-scroll">
@@ -22,7 +22,7 @@
 
 <script src="cm.js?v=15"></script>
 <script src="cr.js?v=10"></script>
-<script src="tx.js?v=23"></script>
+<script src="tx.js?v=26"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
@@ -61,7 +61,7 @@
 
   function paint() {
     var s = STEPS[i]; val = ''; $('goBtn').textContent = 'Continue'; $('goBtn').disabled = true;
-    var pinStep = { current: ['Enter current PIN', ''], new: ['Enter new PIN', ''], confirm: ['Confirm new PIN', ''], temp: ['Enter temporary PIN', 'We sent a temporary PIN by SMS to ' + TX.fmtMsisdn(TX.OWNER.msisdn) + '. (Demo: ' + TEMP + ')'] }[s];
+    var pinStep = { current: ['Enter current PIN', ''], new: ['Enter new PIN', ''], confirm: ['Confirm new PIN', ''], temp: ['Enter temporary PIN', 'We sent a temporary PIN by SMS to ' + TX.fmtMsisdn(TX.OWNER.msisdn) + '.<span class="demo-note">Temporary PIN: ' + TEMP + '</span>'] }[s];
     if (pinStep) {
       $('body').innerHTML = '<div class="pattern-bg"></div><div class="on-h1">' + pinStep[0] + '</div><p class="on-sub">' + pinStep[1] + '</p>' + boxes('pb') + '<div class="field-note error" id="err" style="text-align:center"></div>';
       wireBoxes('pb', function (v) { $('goBtn').disabled = v.length < 4; });
@@ -75,7 +75,7 @@
       return;
     }
     if (s === 'yob') {
-      $('body').innerHTML = '<div class="pattern-bg"></div><div class="on-h1">Enter year of birth</div><p class="on-sub">To confirm it’s you. (Demo: ' + YOB + ')</p>' +
+      $('body').innerHTML = '<div class="pattern-bg"></div><div class="on-h1">Enter year of birth</div><p class="on-sub">To confirm it’s you.<span class="demo-note">Year of birth: ' + YOB + '</span></p>' +
         '<div class="field" id="yobField"><input id="yob" inputmode="numeric" maxlength="4" placeholder="e.g. 1990" autocomplete="off"></div><div class="field-note error" id="err"></div>';
       $('yob').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); $('yobField').classList.remove('error'); $('err').textContent = ''; $('goBtn').disabled = this.value.length < 4; };
       $('goBtn').onclick = function () {
@@ -109,6 +109,6 @@
   paint();
 })();
 </script>
-<script src="flows.js?v=2"></script>
+<script src="flows.js?v=7"></script>
 </body>
 </html>

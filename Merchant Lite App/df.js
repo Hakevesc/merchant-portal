@@ -28,19 +28,28 @@ window.DF = (function () {
   function read(key) { try { return JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) { return null; } }
   function write(key, v) { try { sessionStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
 
-  function getDraft() { return read(DRAFT_KEY) || { sender: '', receiver: '', amount: '', description: '' }; }
+  /* Two versions of the form (the menus open df-store.html): df-form.html (sender and business number) and
+     df-store.html (store number only, sent from the merchant's own business).
+     A draft belongs to the form it was started on. */
+  var STORE = 'df-store.html';
+  function getDraft(form) {
+    var d = read(DRAFT_KEY);
+    if (d && (!form || (d.form || 'df-form.html') === form)) return d;
+    return { form: form, sender: '', receiver: '', amount: '', description: '' };
+  }
   function saveDraft(d) { write(DRAFT_KEY, d); }
 
   /* What's wrong with a draft, by field; empty when it can be sent. */
   function problems(d) {
-    var p = {}, s = lookup(d.sender), r = lookup(d.receiver), amt = +d.amount;
+    var store = d.form === STORE, p = {}, s = lookup(d.sender), r = lookup(d.receiver), amt = +d.amount;
     if (!digits(d.sender)) p.sender = 'required';
     else if (!s) p.sender = 'This business number is not in your organisation.';
     if (!digits(d.receiver)) p.receiver = 'required';
-    else if (!r) p.receiver = 'This business number is not in your organisation.';
-    else if (s && r.number === s.number) p.receiver = 'Choose a different business number from the sender.';
+    else if (!r) p.receiver = store ? 'No store found with this number.' : 'This business number is not in your organisation.';
+    else if (s && r.number === s.number) p.receiver = store ? 'This is your own store. Enter another store number.' : 'Choose a different business number from the sender.';
     if (!(amt > 0)) p.amount = 'required';
-    else if (s && amt > s.balance) p.amount = 'Amount is more than the sender’s working account balance.';
+    else if (store && amt < 1) p.amount = 'Minimum amount is 1 ETB.';
+    else if (s && amt > s.balance) p.amount = store ? 'Amount is more than your working account balance.' : 'Amount is more than the sender’s working account balance.';
     return p;
   }
 
@@ -52,6 +61,7 @@ window.DF = (function () {
     for (var i = 0; i < 8; i++) id += chars[Math.floor(Math.random() * chars.length)];
     var s = lookup(d.sender), r = lookup(d.receiver);
     var last = {
+      form: d.form,
       sender: s, receiver: r, amount: +d.amount, description: d.description || 'DISTRIBUTE FLOAT',
       ref: '2' + id.slice(1), date: now.getDate() + ' ' + M[now.getMonth()] + ' ' + now.getFullYear(),
       time: (h % 12 || 12) + ':' + String(now.getMinutes()).padStart(2, '0') + ' ' + (h >= 12 ? 'PM' : 'AM')
@@ -65,6 +75,6 @@ window.DF = (function () {
   /* The merchant's own business, the default sender. */
   var HOME = '701457843';
 
-  return { ORG: ORG, HOME: HOME, digits: digits, lookup: lookup, spaced: spaced, initials: initials,
+  return { ORG: ORG, HOME: HOME, STORE: STORE, digits: digits, lookup: lookup, spaced: spaced, initials: initials,
     getDraft: getDraft, saveDraft: saveDraft, problems: problems, complete: complete, last: last };
 })();

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Distribute Float</title>
 <link rel="stylesheet" href="cm.css?v=6">
-<link rel="stylesheet" href="tx.css?v=8">
+<link rel="stylesheet" href="tx.css?v=23">
 <style>
   .page{position:relative;z-index:0;padding-bottom:120px}
   .footer .btn{height:48px}
@@ -33,12 +33,12 @@
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=15"></script>
-<script src="df.js"></script>
+<script src="df.js?v=2"></script>
 <script>
 (function () {
   var I = CM.ICON, t = DF.last();
   document.getElementById('backBtn').innerHTML = I.back;
-  if (!t) { location.replace('df-form.html'); return; }
+  if (!t) { location.replace('df-store.html'); return; }
   document.getElementById('dlBtn').innerHTML = I.download + 'Download';
   document.getElementById('shareBtn').innerHTML = I.share + 'Share';
 
@@ -52,8 +52,8 @@
     '<div class="sum-av">' + DF.initials(t.sender.name) + '</div>' +
     item('Sender name', CM.esc(t.sender.name)) +
     item('Sender business number', DF.spaced(t.sender.number)) +
-    item('Receiver name', CM.esc(t.receiver.name)) +
-    item('Business number', t.receiver.number) +
+    item(t.form === DF.STORE ? 'Store name' : 'Receiver name', CM.esc(t.receiver.name)) +
+    (t.form === DF.STORE ? item('Store number', DF.spaced(t.receiver.number)) : item('Business number', t.receiver.number)) +
     item('Amount', CM.money(t.amount) + ' ETB') +
     item('Description', CM.esc(t.description.toUpperCase())) +
     item('Transaction or RTP ID', t.ref, true);
@@ -71,6 +71,6 @@
   };
 })();
 </script>
-<script src="flows.js?v=2"></script>
+<script src="flows.js?v=7"></script>
 </body>
 </html>

@@ -109,8 +109,12 @@
 
 /* Sign-in screens. */
 .on-page{padding:0 20px 150px;position:relative}
-.on-h1{text-align:center;font-size:21px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin:6px 0 18px;line-height:1.25}
-.on-sub{text-align:center;font-size:13px;color:var(--ink-2);margin:-8px 0 22px;line-height:1.5}
+.on-h1{text-align:center;font-size:21px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin:6px 0 60px;line-height:1.25}
+.on-h1:has(+ .on-sub:not(:empty)),.on-h1:has(+ .owner){margin-bottom:18px}
+.on-sub:empty{display:none}
+/* Values to try in the demo: read by the info button (flows.js), never on the page. */
+.demo-note{display:none}
+.on-sub{text-align:center;font-size:13px;color:var(--ink-2);margin:-8px 0 56px;line-height:1.5}
 .pin-boxes{display:flex;justify-content:center;gap:14px;margin:22px 0 10px}
 .pin-boxes input{width:58px;height:64px;border:1.5px solid #e2e5e9;border-radius:16px;background:#f6f7f9;text-align:center;
   font-family:inherit;font-size:26px;font-weight:800;color:var(--ink);caret-color:var(--green);outline:none;
@@ -166,31 +170,12 @@
   --tx-grad:linear-gradient(135deg,#ef3c45 0%,#d21d28 48%,#a81520 100%);
 }
 
-/* Red brand header */
-.tx-head{
-  position:relative;z-index:1;overflow:hidden;padding:10px 16px 28px;
-  background:var(--tx-grad);border-radius:0 0 26px 26px;
-  box-shadow:0 10px 26px rgba(168,21,32,.16);
-}
-.tx-head::before{
-  content:"";position:absolute;right:-74px;top:-102px;width:196px;height:196px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,.18) 0%,rgba(255,255,255,0) 70%);pointer-events:none;
-}
-.tx-head::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:url('assets/mpesa-pattern.png') no-repeat right -34px bottom -44px;
-  background-size:auto 215%;opacity:.55;
-  -webkit-mask-image:linear-gradient(100deg,transparent 30%,rgba(0,0,0,.35) 58%,#000 96%);
-  mask-image:linear-gradient(100deg,transparent 30%,rgba(0,0,0,.35) 58%,#000 96%);
-}
-.tx-head .icon-btn{position:relative;z-index:2}
-.tx-head .icon-btn svg{stroke:#fff;stroke-width:2.1}
-.tx-head .icon-btn:active{background:rgba(255,255,255,.16)}
-.tx-head .header-title{position:relative;z-index:2;color:#fff;font-size:20px;font-weight:600;letter-spacing:.9px;margin-top:12px;text-shadow:0 1px 2px rgba(0,0,0,.10)}
-.tx-sub{position:relative;z-index:2;grid-column:1/-1;grid-row:3;text-align:center;margin-top:5px;font-size:11.5px;line-height:1.45;color:rgba(255,255,255,.84)}
+/* Title: the clean white header of cm.css, with the title only. The red one is
+   kept in red-titles.css. */
+.tx-sub{display:none}
 
 /* Hub */
-.tr .page{margin-top:-18px;position:relative;z-index:2}
+.tr .page{position:relative}
 .tx-balance{
   position:relative;isolation:isolate;overflow:hidden;padding:16px 16px 13px;
   background:#fff;border:1px solid #f1e2e3;border-radius:20px;
@@ -248,8 +233,12 @@
 .tx-clear{width:26px;height:26px;flex-shrink:0;padding:0;border:none;border-radius:50%;background:#e7e9ec;color:#5f646b;display:none;align-items:center;justify-content:center;cursor:pointer}
 .tx-clear svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
 .tx-clear.show{display:flex}
-.tx-contact{width:44px;height:44px;margin-right:-11px;flex-shrink:0;padding:0;border:none;border-radius:50%;background:none;color:var(--tx-red-d);display:flex;align-items:center;justify-content:center;cursor:pointer}.tx-contact[hidden]{display:none}
-.tx-contact svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tx-contact:focus-visible{outline:2px solid var(--tx-red);outline-offset:-4px}
+/* contacts: a red box inside the field; the area around it can be tapped too */
+.tx-contact{position:relative;width:36px;height:36px;margin-right:-9px;flex-shrink:0;padding:0;border:none;border-radius:9px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}.tx-contact:after{content:"";position:absolute;inset:-5px}.tx-contact:active{background:var(--red-d)}.tx-contact[hidden]{display:none}
+.tx-contact svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tx-contact:focus-visible{outline:2px solid var(--tx-red);outline-offset:2px}
+.tx-bal{margin:9px 2px 0;font-size:12.5px;font-weight:600;color:var(--ink)}.tx-bal b{margin-left:4px;font-weight:800;color:var(--green)}
+.txf .header-title{text-wrap:balance}
+.tx-opt{font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
 .tx-select{width:100%;cursor:pointer;font-family:inherit;text-align:left}
 .tx-bankval{flex:1;min-width:0;display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--ink)}
 .tx-bankval .bank-av{width:30px;height:30px}
@@ -270,9 +259,6 @@
 .tx-owner small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .tx-owner .pill{margin-left:auto}
 
-.txf .btn-primary{background:var(--tx-grad);box-shadow:0 8px 20px rgba(196,30,42,.28)}
-.txf .btn-ghost{color:var(--tx-red-d);border-color:var(--tx-red-line)}
-.txf .btn-ghost:active{background:#fff7f8}
 .txf .footer{box-shadow:0 -10px 18px -14px rgba(120,10,18,.22)}
 
 /* Field polish for the float form (it uses the shared .field component). */
@@ -285,23 +271,8 @@
 .txf .field .edit-in svg{stroke:var(--tx-red-d)}
 .txf .field.editing{border-color:#f19aa1;background:#fff}
 
-/* Red variant of the full-page Confirm / Success layer (Transact only). */
+/* Red accents of the full-page Confirm / Success layer (Transact only). Buttons stay green. */
 .tx-page.red{--tx-red:#e8343e;--tx-red-l:#fdeef0;--tx-grad:linear-gradient(135deg,#ef3c45 0%,#d21d28 48%,#a81520 100%)}
-.tx-page.red .header{position:relative;overflow:hidden;background:var(--tx-grad);border-radius:0 0 24px 24px;box-shadow:0 10px 24px rgba(168,21,32,.16)}
-.tx-page.red .header::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:url('assets/mpesa-pattern.png') no-repeat right -30px bottom -46px;background-size:auto 220%;opacity:.55;
-  -webkit-mask-image:linear-gradient(100deg,transparent 32%,rgba(0,0,0,.35) 60%,#000 96%);
-  mask-image:linear-gradient(100deg,transparent 32%,rgba(0,0,0,.35) 60%,#000 96%);
-}
-.tx-page.red .header .icon-btn{position:relative;z-index:2}
-.tx-page.red .header .icon-btn svg{stroke:#fff!important}
-.tx-page.red .header-title{position:relative;z-index:2;color:#fff}
-.tx-page.red .footer .btn-primary{background:var(--tx-grad);box-shadow:0 8px 20px rgba(196,30,42,.28)}
-.tx-page.red .act-links{background:var(--tx-red-l)}
-.tx-page.red .act-links button{color:var(--tx-red-d)}
-.tx-page.red .act-links-row button + button{border-left-color:rgba(184,18,28,.2)}
-.tx-page.red .act-links .act-links-other{border-top-color:rgba(184,18,28,.2)}
 .sum-av.bank{background:#f5f6f8}
 
 /* Labels and fields match the other form pages (not the home Airtime / Packages screen). */
@@ -313,7 +284,6 @@
 /* Send to Bank: the bank list under its field */
 .bank-dd{width:100%;max-width:none;overflow-y:auto;scrollbar-width:none}
 .bank-dd::-webkit-scrollbar{display:none}
-.bank-dd-title{padding:8px 10px 7px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
 .bank-dd .dd-item{height:42px;padding:0 10px}
 .bank-dd .dd-item .bank-av{width:28px;height:28px;flex-shrink:0}
 #bankBtn[aria-expanded="true"]{border-color:#dd383a!important}

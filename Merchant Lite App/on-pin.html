@@ -6,7 +6,7 @@
 <title>Enter Operator PIN</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=8">
+<link rel="stylesheet" href="tx.css?v=23">
 <style>
   /* Who is signing in: a green business card with the M-PESA pattern. */
   .who-card{position:relative;display:flex;align-items:center;gap:14px;margin:4px 2px 8px;padding:18px 18px 16px;border-radius:22px;
@@ -52,7 +52,7 @@
 
 <script src="cm.js?v=15"></script>
 <script src="cr.js?v=10"></script>
-<script src="tx.js?v=23"></script>
+<script src="tx.js?v=26"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
@@ -80,7 +80,7 @@
     $('body').innerHTML = '<div class="on-h1" style="margin-top:20px">' + T[0] + '</div><p class="on-sub">' + T[1] + '</p>' + card +
       (step === 'login' ? '' : '<p class="pin-label">Enter M-PESA PIN:</p>') + '<div class="pin-boxes" id="pb"><input type="password" inputmode="numeric" maxlength="1"><input type="password" inputmode="numeric" maxlength="1"><input type="password" inputmode="numeric" maxlength="1"><input type="password" inputmode="numeric" maxlength="1"></div>' +
       '<div class="field-note error" id="err" style="text-align:center"></div>' +
-      (step === 'login' ? '<p class="field-note" style="text-align:center">Demo: any PIN except 0000.</p>' + recent() : '');
+      (step === 'login' ? '<p class="demo-note">PIN: any PIN except 0000.</p>' + recent() : '');
     $('links').innerHTML = step !== 'login' ? '' : '<a href="#" id="addAcc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add Account</a>' +
         '<a href="pin.html?mode=change&from=signin">Change PIN</a><a href="pin.html?mode=forgot&from=signin">Forget PIN?</a>';
     var ins = document.querySelectorAll('#pb input');
@@ -114,6 +114,6 @@
   paint();
 })();
 </script>
-<script src="flows.js?v=2"></script>
+<script src="flows.js?v=7"></script>
 </body>
 </html>

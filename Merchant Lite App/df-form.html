@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Distribute Float</title>
 <link rel="stylesheet" href="cm.css?v=6">
-<link rel="stylesheet" href="tx.css?v=8">
+<link rel="stylesheet" href="tx.css?v=23">
 <style>
   .field-label{margin-top:18px}
   .field input::placeholder{color:var(--faint);font-weight:500}
@@ -65,10 +65,10 @@
 <div class="gesture-bar"></div>
 
 <script src="cm.js?v=15"></script>
-<script src="df.js"></script>
+<script src="df.js?v=2"></script>
 <script>
 (function () {
-  var I = CM.ICON, d = DF.getDraft();
+  var I = CM.ICON, d = DF.getDraft('df-form.html');
   document.getElementById('closeBtn').innerHTML = I.close;
   var $ = function (id) { return document.getElementById(id); };
   var RESET = '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>';
@@ -150,6 +150,6 @@
   else if (focus && $(focus)) setTimeout(function () { $(focus).focus(); }, 150);
 })();
 </script>
-<script src="flows.js?v=2"></script>
+<script src="flows.js?v=7"></script>
 </body>
 </html>

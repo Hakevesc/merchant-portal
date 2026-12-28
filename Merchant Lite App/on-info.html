@@ -6,7 +6,7 @@
 <title>Enter Your Information</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=8">
+<link rel="stylesheet" href="tx.css?v=23">
 </head>
 <body>
 <div class="pattern-bg"></div>
@@ -14,13 +14,13 @@
   <div class="header"><button class="icon-btn" onclick="location.href='on-welcome.html'" aria-label="Back" id="backBtn"></button><span></span><span></span></div>
   <div class="on-page" id="body">
     <div class="on-h1">Enter your<br>information</div>
-    <div class="field-label">Phone number</div>
-    <div class="field" id="phoneField"><span class="prefix">+251</span><input id="phone" inputmode="numeric" autocomplete="off" placeholder="712 345 678"></div>
-    <div id="phoneInfo"></div>
     <div class="field-label">Business number</div>
     <div class="field" id="bizField"><input id="biz" inputmode="numeric" autocomplete="off" placeholder="Enter Business number" maxlength="7"></div>
     <div id="bizInfo"></div>
-    <p class="field-note" style="margin-top:18px">Demo: business 779087 already has an account; 000000 fails activation.</p>
+    <div class="field-label">Phone number</div>
+    <div class="field" id="phoneField"><span class="prefix">+251</span><input id="phone" inputmode="numeric" autocomplete="off" placeholder="712 345 678"></div>
+    <div id="phoneInfo"></div>
+    <p class="demo-note">Business 779087 already has an account; 000000 fails activation.</p>
   </div>
 </div>
 <div class="footer" id="foot" style="background:transparent;box-shadow:none">
@@ -39,7 +39,7 @@
 
 <script src="cm.js?v=15"></script>
 <script src="cr.js?v=10"></script>
-<script src="tx.js?v=23"></script>
+<script src="tx.js?v=26"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
@@ -63,6 +63,11 @@
     this.value = d.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*$/, function (_, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
     phone = d; check();
   };
+  /* The phone's own number is picked up from the network (header enrichment) and
+     filled in; it can be edited. Back from the OTP page keeps an edited number. */
+  var SIM = '712305685', prev = {};
+  if (/on-otp\.html/.test(document.referrer)) try { prev = JSON.parse(sessionStorage.getItem('on_signup') || '{}'); } catch (e) {}
+  $('phone').value = String(prev.phone || SIM); $('phone').oninput.call($('phone'));
   /* Activation can fail (manual slide 4): offer Retry. */
   $('loginBtn').onclick = function () { flow = 'active'; go(this, 'Login'); };
   $('upBtn').onclick = function () { flow = 'pending'; go(this, signin ? 'Sign up' : 'Continue'); };
@@ -82,6 +87,6 @@
   }
 })();
 </script>
-<script src="flows.js?v=2"></script>
+<script src="flows.js?v=7"></script>
 </body>
 </html>

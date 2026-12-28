@@ -66,10 +66,10 @@ window.TX = (function () {
       fields: ['phone', 'amount'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Airtime sold' },
     package: { title: 'Sell Package', blurb: 'Data, voice and combo bundles', verb: 'Sell', icon: 'box', fields: ['package', 'phone'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Package sold' },
     deposit: { title: 'Pay to mobile number', blurb: 'Load cash into a customer wallet', verb: 'Deposit', icon: 'down', min: 10, max: 50000, presets: [100, 500, 1000, 5000],
-      fields: ['phone', 'amount'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Deposit successful' },
+      fields: ['phone', 'amount', 'note'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Deposit successful' },
     owner: { title: 'Withdraw to Owner', blurb: 'Move money to the business owner', verb: 'Withdraw', icon: 'up', min: 50, max: 100000, fields: ['owner', 'amount'], fee: tierFee, done: 'Withdrawal successful' },
     agent: { title: 'Withdraw from Agent', blurb: 'Cash out at an M-PESA agent', verb: 'Withdraw', icon: 'store', min: 50, max: 50000, fields: ['agent', 'amount'], fee: tierFee, done: 'Withdrawal successful' },
-    bank: { title: 'Send to Bank', blurb: 'Send money to any bank account', verb: 'Send', icon: 'bank', min: 100, max: 300000, fields: ['bank', 'account', 'amount'], fee: function (a) { return Math.max(10, Math.round(a * 0.005 * 100) / 100); }, done: 'Sent to bank' },
+    bank: { title: 'Send to Bank', blurb: 'Send money to any bank account', verb: 'Send', icon: 'bank', min: 100, max: 300000, fields: ['bank', 'account', 'amount', 'note'], showBalance: true, fee: function (a) { return Math.max(10, Math.round(a * 0.005 * 100) / 100); }, done: 'Sent to bank' },
     dstv: { title: 'Pay DStv', blurb: 'Renew or change a DStv package', verb: 'Pay', icon: 'tv', min: 100, max: 10000, fields: ['card', 'amount'], fee: function () { return 0; }, done: 'Payment successful' }
   };
 

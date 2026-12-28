@@ -6,7 +6,7 @@
 <title>Enter OTP</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=8">
+<link rel="stylesheet" href="tx.css?v=23">
 </head>
 <body>
 <div class="pattern-bg"></div>
@@ -19,7 +19,7 @@
     <div class="pin-boxes otp" id="pb"><input inputmode="numeric" maxlength="1" autocomplete="one-time-code"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"></div>
     <div class="field-note error" id="err" style="text-align:center"></div>
     <p style="text-align:center;font-size:11px;font-weight:700;color:var(--muted);margin-top:14px">DIDN'T RECEIVE CODE? <span id="resend"></span></p>
-    <p class="field-note" style="text-align:center">Demo: any code except 0000.</p>
+    <p class="demo-note">OTP: any code except 0000.</p>
   </div>
 </div>
 <div class="footer" style="background:transparent;box-shadow:none"><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
@@ -27,7 +27,7 @@
 
 <script src="cm.js?v=15"></script>
 <script src="cr.js?v=10"></script>
-<script src="tx.js?v=23"></script>
+<script src="tx.js?v=26"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -54,6 +54,6 @@
   };
 })();
 </script>
-<script src="flows.js?v=2"></script>
+<script src="flows.js?v=7"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
 <title>Transact</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=16">
+<link rel="stylesheet" href="tx.css?v=23">
 </head>
 <body class="txf">
 <div class="phone-scroll">
@@ -29,7 +29,7 @@
 
 <script src="cm.js?v=15"></script>
 <script src="cr.js?v=10"></script>
-<script src="tx.js?v=23"></script>
+<script src="tx.js?v=26"></script>
 <script src="gift.js?v=89"></script>
 <script>
 (function () {
@@ -48,7 +48,7 @@
 
   var AP_SWITCH_KEY = 'tx_airtime_package_switch_v1', apSaved = null;
   if (isAirtimePackage) { try { apSaved = JSON.parse(sessionStorage.getItem(AP_SWITCH_KEY) || 'null'); } catch (e) {} }
-  var v = { phone: '', name: null, amount: 0, pkg: null, bank: null, account: '', acctName: null, agent: '', agentName: null, card: '', cardName: null, bouquet: null, operator: type === 'package' || !apSaved || apSaved.operator !== 'EthioTele' ? 'Safaricom' : 'EthioTele' };
+  var v = { phone: '', name: null, amount: 0, pkg: null, bank: null, account: '', acctName: null, note: '', agent: '', agentName: null, card: '', cardName: null, bouquet: null, operator: type === 'package' || !apSaved || apSaved.operator !== 'EthioTele' ? 'Safaricom' : 'EthioTele' };
   var has = function (f) { return T.fields.indexOf(f) >= 0; };
   var html = showOperatorSelector ? '<div class="ap-operators" role="group" aria-label="Choose mobile operator">' +
     '<button type="button" class="ap-network on" data-operator="Safaricom" aria-pressed="true"><span class="ap-logo safaricom">S</span><span class="ap-network-name">Safaricom</span><span class="ap-radio"></span></button>' +
@@ -86,10 +86,12 @@
         (presetList ? '<div class="presets' + (isAirtimePackage ? ' ap-presets' : '') + '" id="presets">' + presetList.map(function (p) { return '<button type="button" data-p="' + p + '">' + (isAirtimePackage ? '<span>' + p + '<small>ETB</small></span>' : CM.money(p).replace('.00', '')) + '</button>'; }).join('') + '</div>' : '') +
         '<div class="tx-field amt" id="amtField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="' + (isAirtimePackage ? 'Other amount' : '0.00') + '" aria-label="Amount in ETB"><button type="button" class="tx-clear" id="amountClear" aria-label="Clear amount">' + CLEAR + '</button><span class="tx-cur">ETB</span></div><div id="amtNote"></div>';
     }
+    if (f === 'note') html += '<label class="field-label tx-amt-label" for="note" style="display:block">Description <small class="tx-opt">(optional)</small></label>' +
+      '<div class="field"><input id="note" autocomplete="off" maxlength="60" placeholder="Add note or purpose of request"></div>';
     if (f === 'package') html += '<div class="tx-label">Choose package</div><div id="pkgs"></div>';
     if (f === 'owner') html += '<div class="tx-label">Withdraw to</div><div class="tx-owner"><span class="av">' + TX.initials(TX.OWNER.name) + '</span><span class="tx"><b>' + TX.OWNER.name + '</b><small>Business owner \u00b7 ' + TX.fmtMsisdn(TX.OWNER.msisdn) + '</small></span><span class="pill ok">Owner</span></div>';
     if (f === 'agent') html += '<div class="tx-label">Agent number</div><div class="tx-field" id="agentField"><input id="agent" inputmode="numeric" autocomplete="off" placeholder="6-digit agent number" maxlength="6"><button type="button" class="tx-clear" id="agentClear" aria-label="Clear agent number">' + CLEAR + '</button></div><div id="agentInfo"></div>';
-    if (f === 'bank') html += '<div class="tx-label">Bank</div><div class="dd-wrap"><button type="button" class="tx-field tx-select" id="bankBtn" aria-haspopup="listbox" aria-expanded="false"><span class="tx-bankval" id="bankVal"><span class="tx-placeholder">Choose bank</span></span><span class="tx-chev">' + I.down + '<svg class="up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button><div class="dd-menu bank-dd" id="bankMenu" role="listbox" aria-label="EthioPay Transfer"></div></div>';
+    if (f === 'bank') html += '<div class="tx-label">Choose bank</div><div class="dd-wrap"><button type="button" class="tx-field tx-select" id="bankBtn" aria-haspopup="listbox" aria-expanded="false"><span class="tx-bankval" id="bankVal"><span class="tx-placeholder">Select bank</span></span><span class="tx-chev">' + I.down + '<svg class="up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button><div class="dd-menu bank-dd" id="bankMenu" role="listbox" aria-label="EthioPay Transfer"></div></div>';
     if (f === 'account') html += '<div class="tx-label">Account number</div><div class="tx-field" id="acctField"><input id="account" inputmode="numeric" autocomplete="off" placeholder="Bank account number" maxlength="16"><button type="button" class="tx-clear" id="accountClear" aria-label="Clear account number">' + CLEAR + '</button></div><div id="acctInfo"></div>';
     if (f === 'card') html += '<div class="tx-label">Smart card number</div><div class="tx-field" id="cardField"><input id="card" inputmode="numeric" autocomplete="off" placeholder="10-digit smart card number" maxlength="10"><button type="button" class="tx-clear" id="cardClear" aria-label="Clear smart card number">' + CLEAR + '</button></div><div id="cardInfo"></div><div id="bouquets"></div>';
   });
@@ -171,6 +173,7 @@
     $('amount').oninput = function () { this.value = this.value.replace(/[^\d.]/g, ''); v.amount = CR.num(this.value); check(); };
     document.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { $('amount').value = CR.fmtNum(b.dataset.p); v.amount = +b.dataset.p; check(); }; });
   }
+  if (has('note')) $('note').oninput = function () { v.note = this.value.trim(); };
   if (has('package')) {
     var groups = {};
     TX.PACKAGES.forEach(function (p) { (groups[p.group] = groups[p.group] || []).push(p); });
@@ -197,7 +200,6 @@
       lookupAcct(); check();
     });
     if (!menu.classList.contains('open')) return;
-    menu.insertAdjacentHTML('afterbegin', '<div class="bank-dd-title">EthioPay Transfer</div>');
     /* stop above the Continue button; on a short phone the list scrolls */
     menu.style.maxHeight = Math.max(220, $('foot').getBoundingClientRect().top - this.getBoundingClientRect().bottom - 12) + 'px';
     menu.scrollTop = 0;
@@ -262,6 +264,7 @@
       var feeText = fee ? 'Fee <b>' + CM.money(fee) + ' ETB</b>'
         : charges ? 'Fee from <b>' + CM.money(T.fee(T.min)) + ' ETB</b>' : 'No fee';
       $('amtNote').innerHTML = bad ? '<div class="field-note error">' + p + '</div>'
+        : T.showBalance ? '<div class="tx-bal">Working balance <b>' + CM.money(S.balance) + ' ETB</b></div>'
         : isAirtimePackage ? '<div class="tx-fee"><span>' + feeText + '</span><span>Balance <b>' + CM.money(S.balance) + ' ETB</b></span></div>'
         : '<div class="field-note">' + feeText + ' \u00b7 Min ' + CM.money(T.min).replace('.00', '') + ', max ' + CM.money(T.max).replace('.00', '') + ' ETB</div>';
     }
@@ -280,6 +283,7 @@
     if (has('agent')) r.push(['Agent', v.agentName + ' \u00b7 ' + v.agent]);
     if (has('bank')) { r.push(['Bank', v.bank]); r.push(['Account', v.acctName + ' \u00b7 ' + v.account]); }
     if (has('card')) { r.push(['Subscriber', v.cardName + ' \u00b7 ' + v.card]); if (v.bouquet) r.push(['Package', v.bouquet.name]); }
+    if (v.note) r.push(['Description', CM.esc(v.note)]);
     r.push(['Amount', CM.money(v.amount) + ' ETB']);
     r.push(['Fee', CM.money(fee) + ' ETB']);
     r.push(['Total', CM.money(v.amount + fee) + ' ETB', true]);
@@ -316,6 +320,6 @@
   check();
 })();
 </script>
-<script src="flows.js?v=2"></script>
+<script src="flows.js?v=7"></script>
 </body>
 </html>
