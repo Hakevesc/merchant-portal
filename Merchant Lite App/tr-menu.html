@@ -27,7 +27,7 @@
     </div>
 
     <div class="tx-sec">Sell <span>2</span></div><div class="tx-card m-list" id="sell"></div>
-    <div class="tx-sec">Move money <span>5</span></div><div class="tx-card m-list" id="move"></div>
+    <div class="tx-sec">Move money <span>6</span></div><div class="tx-card m-list" id="move"></div>
     <div class="tx-sec">Pay <span>1</span></div><div class="tx-card m-list" id="pay"></div>
     <div class="tx-sec">Rewards <span>1</span></div><div class="tx-card m-list" id="rew"></div>
 
@@ -56,6 +56,7 @@
     down: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
     up: '<svg viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>',
     store: '<svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5V20h16V9.5"/><path d="M9.5 20v-5h5v5"/></svg>',
+    ethiopay: '<img src="assets/banks/ethiopay.png" alt="" style="height:24px;width:auto;display:block">',
     bank: '<svg viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v7M19 10v7M9.5 10v7M14.5 10v7M3 20h18"/></svg>',
     tv: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M9 2.5l3 3.5 3-3.5"/></svg>',
     float: '<svg viewBox="0 0 24 24"><path d="M12 3v6M8 7l4 4 4-4"/><rect x="3" y="13" width="18" height="8" rx="2"/></svg>'
@@ -82,9 +83,10 @@
   $('sell').innerHTML = row('tx.html?type=airtime', 'phone', 'Sell Airtime', 'Top up any Safaricom number', 'sell') +
     row('tx.html?type=package', 'box', 'Sell Package', 'Data, voice and combo bundles', 'sell');
   $('move').innerHTML = row('co-home.html?from=transact', 'down', 'Cash In / Cash Out', 'Deposit for or pay out to a customer', 'move') +
+    row('tx.html?type=deposit', 'phone', 'Pay to mobile number', 'To any M-PESA customer', 'move') +
     row('tx.html?type=owner', 'up', 'Withdraw to Owner', 'Move money to the owner', 'move') +
     row('tx.html?type=agent', 'store', 'Withdraw from Agent', 'Cash out at an agent', 'move') +
-    row('tx.html?type=bank', 'bank', 'Send to Bank', 'To any bank account', 'move') +
+    row('tx.html?type=bank', 'ethiopay', 'Send to Bank', 'To any bank account', 'move') +
     row('df-form.html', 'float', 'Distribute Float', 'To your stores', 'move');
   $('pay').innerHTML = row('dstv.html', 'tv', 'Pay DStv', 'Renew, change package or add-ons', 'pay');
   $('rew').innerHTML = row('rewards.html?from=transact', 'gift', 'My Rewards', GIFT.line(), 'pay');

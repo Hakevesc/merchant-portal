@@ -60,6 +60,7 @@
 
 <script src="cm.js?v=15"></script>
 <script src="cr.js?v=10"></script>
+<script src="df.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 (function () {
@@ -102,6 +103,15 @@
   var SELL_PIN = SELL.concat(['click:goBtn', 'wait:200', 'sel:[data-ok]', 'wait:500']);
   var SOLD = SELL_PIN.concat(['clock:', 'pin:1234', 'play:300']);
   function rw(o) { return { rewards: o }; }
+  /* Money transfers. TX_*: the form filled step by step, then Confirm, PIN, sent. */
+  var TX_PIN = ['click:goBtn', 'wait:300', 'sel:[data-ok]', 'wait:500'], TX_SENT = TX_PIN.concat(['clock:', 'pin:1234', 'play:900']);
+  var PAY = 'tx.html?type=deposit&from=self', PAY_NUM = ['val:phone:712839940', 'wait:200'], PAY_AMT = PAY_NUM.concat(['val:amount:1500', 'wait:200']);
+  var BANK = 'tx.html?type=bank&from=self', BANK_LIST = ['click:bankBtn', 'wait:500'], BANK_ON = BANK_LIST.concat(['sel:[data-pick="Awash Bank"]', 'wait:400']);
+  var BANK_ACC = BANK_ON.concat(['val:account:01320456789100', 'wait:200']), BANK_AMT = BANK_ACC.concat(['val:amount:5000', 'wait:200']);
+  function service(href) { return ['Self Service', 'self-service.html', 'active', null, 0, ['show:.ss-row[href^="' + href + '"]']]; }
+  /* fl(): the float form as far as that screen has it; sent: after the PIN. */
+  function fl(receiver, amount, note, sent) { return { float: { sender: '701457843', receiver: receiver || '', amount: amount || '', description: note || '' }, sent: sent }; }
+  var FLOAT_PIN = ['click:confirmBtn', 'wait:500'];
   function setRewards(o) {
     var d = new Date(), day = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), noon = d.setHours(12, 0, 0, 0), DAY = 864e5, G = { common: [1, 3], rare: [2, 6], epic: [3, 9] };
     var s = { day: day, steps: o.steps || 0, boxes: [], played: {}, history: [], seen: {}, shown: {} };
@@ -197,6 +207,46 @@
         ['Home', 'index.html', 'first'],
         ['Mekoya — Not eligible', 'mk-not-eligible.html', 'first', null, 0, null, 'mekoyaNotEligible'],
         ['Cash Sweep — Not eligible', 'cm-not-eligible.html', 'first', null, 0, null, 'cashSweepNotEligible'] ] }
+    ],
+    'Money Transfer': [
+      { title: 'Pay to mobile number', steps: [
+        ['Home', 'index.html', 'active'],
+        service('tx.html?type=deposit'),
+        ['Pay to mobile number', PAY, 'active'],
+        ['Choose a contact', PAY, 'active', null, 0, ['click:contactBtn', 'wait:500']],
+        ['Number entered, name shown', PAY, 'active', null, 0, PAY_NUM],
+        ['Amount entered', PAY, 'active', null, 0, PAY_AMT],
+        ['Confirm', PAY, 'active', null, 0, PAY_AMT.concat(['click:goBtn', 'wait:400'])],
+        ['Enter PIN', PAY, 'active', null, 0, PAY_AMT.concat(TX_PIN)],
+        ['Deposit successful', PAY, 'active', null, 0, PAY_AMT.concat(TX_SENT)] ] },
+      { title: 'Send to Bank', steps: [
+        ['Home', 'index.html', 'active'],
+        service('tx.html?type=bank'),
+        ['Send to Bank', BANK, 'active'],
+        ['EthioPay Transfer, bank list', BANK, 'active', null, 0, BANK_LIST],
+        ['Bank chosen', BANK, 'active', null, 0, BANK_ON],
+        ['Account entered, name shown', BANK, 'active', null, 0, BANK_ACC],
+        ['Amount entered', BANK, 'active', null, 0, BANK_AMT],
+        ['Confirm', BANK, 'active', null, 0, BANK_AMT.concat(['click:goBtn', 'wait:400'])],
+        ['Enter PIN', BANK, 'active', null, 0, BANK_AMT.concat(TX_PIN)],
+        ['Sent to bank', BANK, 'active', null, 0, BANK_AMT.concat(TX_SENT)] ] },
+      { title: 'Distribute Float', steps: [
+        ['Home', 'index.html', 'active'],
+        service('df-form.html'),
+        ['Distribute Float', 'df-form.html', 'active', null, 0, null, fl()],
+        ['Store entered, name shown', 'df-form.html', 'active', null, 0, null, fl('125216634')],
+        ['Amount entered', 'df-form.html', 'active', null, 0, null, fl('125216634', '5000', 'Weekend float')],
+        ['Confirm', 'df-confirm.html', 'active', null, 0, null, fl('125216634', '5000', 'Weekend float')],
+        ['Enter PIN', 'df-confirm.html', 'active', null, 0, FLOAT_PIN, fl('125216634', '5000', 'Weekend float')],
+        ['Float sent', 'df-success.html', 'active', null, 0, null, fl('125216634', '5000', 'Weekend float', true)] ] },
+      { title: 'Transfer errors', only: true, steps: [
+        ['Pay, number not on M-PESA', PAY, 'active', null, 0, ['val:phone:700000000', 'wait:200']],
+        ['Pay, not enough balance', PAY, 'active', null, 0, PAY_NUM.concat(['val:amount:30000', 'wait:200'])],
+        ['Bank, account before bank', BANK, 'active', null, 0, ['val:account:01320456789100', 'wait:200']],
+        ['Bank, not enough balance', BANK, 'active', null, 0, BANK_ACC.concat(['val:amount:30000', 'wait:200'])],
+        ['Float, store not found', 'df-form.html', 'active', null, 0, null, fl('111222333')],
+        ['Float, not enough balance', 'df-form.html', 'active', null, 0, null, fl('125216634', '90000')],
+        ['Float, incorrect PIN', 'df-confirm.html', 'active', null, 0, FLOAT_PIN.concat(['sel:#keypad [data-k="0"]', 'sel:#keypad [data-k="0"]', 'sel:#keypad [data-k="0"]', 'sel:#keypad [data-k="0"]', 'wait:300']), fl('125216634', '5000', 'Weekend float')] ] }
     ],
     /* The whole rewards feature. rw(): the merchant's day for that screen. */
     'Merchant Rewards': [
@@ -313,6 +363,12 @@
     sessionStorage.setItem(CR.STATE_KEY, JSON.stringify(st));
     if (step[3]) sessionStorage.setItem('cr_req', JSON.stringify(step[3])); else sessionStorage.removeItem('cr_req');
     setRewards(step[6] && step[6].rewards || { game: 'genna' });
+    /* the same opening balance on every screen, whatever was sold or sent before it */
+    ['tx_state_v1', 'tx_airtime_package_switch_v1', 'df_draft_v1', 'df_last_v1'].forEach(function (k) { sessionStorage.removeItem(k); });
+    if (step[6] && step[6].float) {
+      DF.saveDraft(step[6].float);
+      if (step[6].sent) DF.complete(step[6].float);
+    }
     if (step[6] === 'mekoyaNotEligible') {
       sessionStorage.setItem('mekoya_state_v1', JSON.stringify({ eligible: false, onboarded: false, active: false, outstanding: 0, graceUntil: '', dueDate: '' }));
     } else if (step[6] === 'cashSweepNotEligible') {
@@ -496,6 +552,16 @@
         el.style.display = 'none'; el.parentNode.insertBefore(d, el);
         undo.push(function () { d.remove(); el.style.display = ''; });
       });
+      /* it draws placeholders in the typed-text colour, so empty fields look filled:
+         show the placeholder as the value, in its own colour, while capturing */
+      [].slice.call(doc.querySelectorAll('input[placeholder],textarea[placeholder]')).forEach(function (el) {
+        if (el.value || !el.placeholder.trim() || el.type === 'password' || el.type === 'number') return;
+        var ps = win.getComputedStyle(el, '::placeholder'), css = el.style.cssText;
+        el.style.setProperty('color', ps.color, 'important'); el.style.setProperty('font-weight', ps.fontWeight, 'important');
+        el.style.setProperty('opacity', ps.opacity, 'important'); el.style.setProperty('transition', 'none', 'important');
+        el.value = el.placeholder;
+        undo.push(function () { el.value = ''; el.style.cssText = css; });
+      });
       /* it also forgets how far a list was scrolled: move the content instead */
       [].slice.call(doc.querySelectorAll('body *')).forEach(function (el) {
         var x = el.scrollLeft, y = el.scrollTop; if (!x && !y) return;
@@ -593,10 +659,12 @@
 
   /* Opened from a screen's "Export flow" button: start on the flow that has it. */
   var from = new URLSearchParams(location.search).get('from'), startStep = 0;
+  /* tx.html is one page for several flows: its ?type= says which one */
+  var txType = from === 'tx.html' && (/[?&]type=(\w+)/.exec(document.referrer) || [])[1];
   if (from) Object.keys(PRODUCTS).some(function (p) {
     return PRODUCTS[p].some(function (f, fi) {
       if (from === 'rewards.html' && f.title !== 'Rewards page') return false;
-      var si = f.steps.findIndex(function (s) { return s[1].split('?')[0] === from; });
+      var si = f.steps.findIndex(function (s) { return s[1].split('?')[0] === from && (!txType || s[1].indexOf('type=' + txType) > 0); });
       if (si < 0) return false;
       product = p; flowIdx = fi; startStep = si; $('product').value = p; return true;
     });

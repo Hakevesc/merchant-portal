@@ -6,7 +6,7 @@
 <title>Transact</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=14">
+<link rel="stylesheet" href="tx.css?v=16">
 </head>
 <body class="txf">
 <div class="phone-scroll">
@@ -89,7 +89,7 @@
     if (f === 'package') html += '<div class="tx-label">Choose package</div><div id="pkgs"></div>';
     if (f === 'owner') html += '<div class="tx-label">Withdraw to</div><div class="tx-owner"><span class="av">' + TX.initials(TX.OWNER.name) + '</span><span class="tx"><b>' + TX.OWNER.name + '</b><small>Business owner \u00b7 ' + TX.fmtMsisdn(TX.OWNER.msisdn) + '</small></span><span class="pill ok">Owner</span></div>';
     if (f === 'agent') html += '<div class="tx-label">Agent number</div><div class="tx-field" id="agentField"><input id="agent" inputmode="numeric" autocomplete="off" placeholder="6-digit agent number" maxlength="6"><button type="button" class="tx-clear" id="agentClear" aria-label="Clear agent number">' + CLEAR + '</button></div><div id="agentInfo"></div>';
-    if (f === 'bank') html += '<div class="tx-label">Bank</div><button type="button" class="tx-field tx-select" id="bankBtn"><span class="tx-bankval" id="bankVal"><span class="tx-placeholder">Choose bank</span></span><span class="tx-chev">' + I.down + '</span></button>';
+    if (f === 'bank') html += '<div class="tx-label">Bank</div><div class="dd-wrap"><button type="button" class="tx-field tx-select" id="bankBtn" aria-haspopup="listbox" aria-expanded="false"><span class="tx-bankval" id="bankVal"><span class="tx-placeholder">Choose bank</span></span><span class="tx-chev">' + I.down + '<svg class="up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button><div class="dd-menu bank-dd" id="bankMenu" role="listbox" aria-label="EthioPay Transfer"></div></div>';
     if (f === 'account') html += '<div class="tx-label">Account number</div><div class="tx-field" id="acctField"><input id="account" inputmode="numeric" autocomplete="off" placeholder="Bank account number" maxlength="16"><button type="button" class="tx-clear" id="accountClear" aria-label="Clear account number">' + CLEAR + '</button></div><div id="acctInfo"></div>';
     if (f === 'card') html += '<div class="tx-label">Smart card number</div><div class="tx-field" id="cardField"><input id="card" inputmode="numeric" autocomplete="off" placeholder="10-digit smart card number" maxlength="10"><button type="button" class="tx-clear" id="cardClear" aria-label="Clear smart card number">' + CLEAR + '</button></div><div id="cardInfo"></div><div id="bouquets"></div>';
   });
@@ -187,11 +187,20 @@
     else $('agentField').classList.remove('error');
     check();
   };
+  function bankLogo(b) { return CM.bankAv({ bank: b, short: b[0], color: '#9aa0a6' }, true); }
+  /* The bank list drops down from its field, with each bank's logo. */
   if (has('bank')) $('bankBtn').onclick = function () {
-    $('pickTitle').textContent = 'Choose bank';
-    $('pickList').innerHTML = TX.BANKS.map(function (b) { return '<button class="opt' + (v.bank === b ? ' on' : '') + '" data-b="' + b + '">' + CM.bankAv({ bank: b, short: b[0], color: '#9aa0a6' }, true) + '<span class="opt-title" style="flex:1;font-size:13.5px">' + b + '</span><span class="radio"></span></button>'; }).join('');
-    document.querySelectorAll('[data-b]').forEach(function (x) { x.onclick = function () { v.bank = x.dataset.b; $('bankVal').innerHTML = CM.bankAv({ bank: v.bank, short: v.bank[0], color: '#9aa0a6' }, true) + '<span>' + v.bank + '</span>'; CM.closeSheet(); lookupAcct(); check(); }; });
-    CM.openSheet('pickSheet');
+    var menu = $('bankMenu');
+    CR.dropdown(this, menu, TX.BANKS.map(function (b) { return { id: b, label: b, av: bankLogo(b) }; }), v.bank, function (b) {
+      v.bank = b;
+      $('bankVal').innerHTML = bankLogo(b) + '<span>' + b + '</span>';
+      lookupAcct(); check();
+    });
+    if (!menu.classList.contains('open')) return;
+    menu.insertAdjacentHTML('afterbegin', '<div class="bank-dd-title">EthioPay Transfer</div>');
+    /* stop above the Continue button; on a short phone the list scrolls */
+    menu.style.maxHeight = Math.max(220, $('foot').getBoundingClientRect().top - this.getBoundingClientRect().bottom - 12) + 'px';
+    menu.scrollTop = 0;
   };
   function lookupAcct() {
     if (!has('account')) return;
