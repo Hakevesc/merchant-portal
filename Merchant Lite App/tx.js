@@ -99,6 +99,7 @@ window.TX = (function () {
   new MutationObserver(pinPlaceholders).observe(document.documentElement, { childList: true, subtree: true });
 
   /* ---------- Full-page Confirm and Success (same as the credit pages) ---------- */
+  var RECEIPT = '<svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg>';
   var X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   function layer() {
     var el = document.getElementById('txPage');
@@ -122,22 +123,20 @@ window.TX = (function () {
     el.querySelector('[data-back]').onclick = function () { el.classList.remove('show'); };
     el.querySelector('[data-ok]').onclick = o.onConfirm;
   }
-  /* opts: title, done (heading), rows, ref, onDone, again (label), onAgain, receipt */
+  /* opts: title, done (heading), rows, ref, onDone (the X at the top). Bottom: Download and Share only. */
   function successPage(o) {
     var el = layer();
     var I = CM.ICON;
     el.className = 'tx-page' + (o.theme ? ' ' + o.theme : '');
     el.innerHTML = '<div class="phone-scroll"><div class="header"><button class="icon-btn" aria-label="Close" data-close>' + X.replace('<svg', '<svg style="width:22px;height:22px;stroke:#1a1a1a;fill:none;stroke-width:2;stroke-linecap:round"') + '</button><span></span><div class="header-title">' + (o.title || 'SUCCESSFUL') + '</div></div>' +
-      '<div class="page"><div class="watermark"></div><div class="sum-card"><div class="result-ico">' + CM.ICON.check + '</div><div class="result-title">' + o.done + '</div>' +
+      '<div class="page rc-page"><div class="watermark"></div><div class="sum-card"><div class="result-ico">' + CM.ICON.check + '</div><div class="result-title">' + o.done + '</div>' +
       items(o.rows) + '<div class="qr-fold"><button type="button" class="qr-head" data-qrtoggle aria-expanded="false">Click to view QR code<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' +
       '<div class="qr-body"><button type="button" class="qr-box" data-qr aria-label="Enlarge receipt QR code"><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"></button></div></div></div></div></div>' +
-      '<div class="footer"><button class="btn btn-primary" data-done>Done</button>' +
-      '<div class="act-links"><div class="act-links-row"><button data-rc>' + I.download + 'Receipt</button><button data-share>' + I.share + 'Share</button></div><button class="act-links-other" data-again>' + (o.again || 'Do another') + '</button></div></div>' +
+      '<div class="footer"><div class="btn-row rc-btns"><button class="btn btn-primary" data-rc>' + RECEIPT + 'Download</button><button class="btn btn-ghost" data-share>' + I.share + 'Share</button></div></div>' +
       '<div class="tx-qr" data-qrbox><div class="tx-qr-card"><div class="sheet-title">Receipt QR code</div><img src="assets/receipt/qr-standard.svg" alt="Receipt QR code"><p>Transaction ID <b>' + o.ref + '</b></p><button class="btn btn-ghost" data-qrclose>Close</button></div></div>';
     el.classList.add('show');
     el.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { CM.copy(b.dataset.copy, 'Transaction ID'); }; });
-    el.querySelector('[data-close]').onclick = el.querySelector('[data-done]').onclick = o.onDone;
-    el.querySelector('[data-again]').onclick = o.onAgain;
+    el.querySelector('[data-close]').onclick = o.onDone;
     el.querySelector('[data-rc]').onclick = function () { CM.toast('Receipt saved to Downloads.'); };
     el.querySelector('[data-share]').onclick = function () { CM.toast('Share sheet opens on the phone.'); };
     var qb = el.querySelector('[data-qrbox]');
