@@ -34,12 +34,12 @@
   /* wide, short cards: one in full and the next one showing at the edge, so it is clear the row swipes */
   .rc-row{display:flex;gap:10px;margin:0 -16px;padding:4px 16px 18px;margin-bottom:-18px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none}
   .rc-row::-webkit-scrollbar{display:none}
-  .rc{flex:0 0 292px;display:grid;grid-template-columns:52px 1fr 78px;align-items:center;gap:12px;scroll-snap-align:start;padding:14px;border-radius:16px;background:#fff;box-shadow:var(--lift)}
+  .rc{flex:0 0 300px;display:grid;grid-template-columns:48px 1fr 70px;align-items:center;gap:11px;scroll-snap-align:start;padding:14px;border-radius:16px;background:#fff;box-shadow:var(--lift)}
   .rc:only-child{flex:1 1 100%}
-  .rc-art svg{display:block;width:52px;height:52px}
+  .rc-art svg{display:block;width:48px;height:48px}
   .rc-t{display:block;font-size:15px;font-weight:700;line-height:1.25}
-  .rc-d{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
-  .rc .gl-go{width:78px;padding:0}
+  .rc-d{display:block;white-space:nowrap;margin-top:2px;font-size:12px;color:var(--muted)}
+  .rc .gl-go{width:70px;padding:0}
   .gb-card{border-radius:16px;overflow:hidden;background:#fff;box-shadow:var(--lift)}
   .gb-sum{display:flex;align-items:baseline;justify-content:space-between;padding:14px 14px 4px;font-size:13px;color:var(--muted)}
   .gb-sum b{font-size:24px;font-weight:800;letter-spacing:-.4px;color:var(--ink)}.gb-sum small{margin-left:4px;font-size:13px;font-weight:700}
@@ -125,7 +125,7 @@
 
 <script src="cm.js?v=15"></script>
 <script src="tx.js?v=23"></script>
-<script src="gift.js?v=88"></script>
+<script src="gift.js?v=89"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, all = false, W = GIFT.word(), one = W.one;
@@ -140,16 +140,16 @@
   var AM = { box: ['ሳጥን', 'ሳጥኖች', 'ከፍተው ያሸንፉ'], spin: ['ዙር', 'ዙሮች', 'አሽከርክረው ያሸንፉ'], ball: ['ኳስ', 'ኳሶች', 'ኳሱን መትተው ያሸንፉ'] }[one];
   var HOW = {
     en: {
-      title: 'How it works', ok: 'Got it', sales: ' sales', level: ['Gift ' + one, 'Lucky ' + one, 'Mega ' + one],
-      steps: [['Sell as usual and receive payment', 'Each one moves you closer to a goal.'], ['Reach a goal', 'Each goal earns a better ' + one + '.'],
+      title: 'How it works', ok: 'Got it', sales: ' payments', level: ['Gift ' + one, 'Lucky ' + one, 'Mega ' + one],
+      steps: [['Receive payments from customers', 'Each one moves you closer to a goal.'], ['Reach a goal', 'Each goal earns a better ' + one + '.'],
         [(one === 'ball' ? 'Hit the ball' : W.go) + ' and win', 'Every ' + one + ' wins. The prize is paid at once.']],
-      free: 'You also get one free ' + one + ' every day. ', week: 'Sell on 5 days in a week to earn a Mega ' + one + '. ', note: 'Sales start from zero each day, but unused ' + W.many + ' stay.'
+      free: 'You also get one free ' + one + ' every day. ', week: 'Get paid on 5 days in a week to earn a Mega ' + one + '. ', note: 'Payments start from zero each day, but unused ' + W.many + ' stay.'
     },
     am: {
-      title: 'እንዴት እንደሚሠራ', ok: 'ገባኝ', sales: ' ሽያጭ', level: ['የስጦታ ' + AM[0], 'የዕድል ' + AM[0], 'ሜጋ ' + AM[0]],
-      steps: [['እንደተለመደው ይሽጡ፣ ክፍያ ይቀበሉ', 'እያንዳንዱ ወደ ግብዎ ያቀርብዎታል።'], ['ግብዎ ላይ ይድረሱ', 'እያንዳንዱ ግብ የተሻለ ' + AM[0] + ' ያስገኛል።'],
+      title: 'እንዴት እንደሚሠራ', ok: 'ገባኝ', sales: ' ክፍያ', level: ['የስጦታ ' + AM[0], 'የዕድል ' + AM[0], 'ሜጋ ' + AM[0]],
+      steps: [['ከደንበኞች ክፍያ ይቀበሉ', 'እያንዳንዱ ወደ ግብዎ ያቀርብዎታል።'], ['ግብዎ ላይ ይድረሱ', 'እያንዳንዱ ግብ የተሻለ ' + AM[0] + ' ያስገኛል።'],
         [AM[2], 'ሁሉም ' + AM[0] + ' ያሸንፋል። ሽልማቱ ወዲያውኑ ይከፈላል።']],
-      free: 'በየቀኑ አንድ ነፃ ' + AM[0] + ' ያገኛሉ። ', week: 'በሳምንት ውስጥ በ5 ቀናት ከሸጡ ሜጋ ' + AM[0] + ' ያገኛሉ። ', note: 'ሽያጭ በየቀኑ ከዜሮ ይጀምራል፤ ያልተጠቀሙባቸው ' + AM[1] + ' ግን ይቆያሉ።'
+      free: 'በየቀኑ አንድ ነፃ ' + AM[0] + ' ያገኛሉ። ', week: 'በሳምንት ውስጥ በ5 ቀናት ክፍያ ከተቀበሉ ሜጋ ' + AM[0] + ' ያገኛሉ። ', note: 'የክፍያ ቆጠራው በየቀኑ ከዜሮ ይጀምራል፤ ያልተጠቀሙባቸው ' + AM[1] + ' ግን ይቆያሉ።'
     }
   };
   function how(lang) {
@@ -172,7 +172,7 @@
   function render() {
     var g = GIFT.goal(), w = GIFT.waiting().reverse(), free = GIFT.freeReady();
     var at = GIFT.GOALS.filter(function (x) { return x <= g.steps; }).length, done = at > 2;
-    $('goal').innerHTML = '<div class="goal-top"><div><span class="goal-k">Today</span><span class="goal-n"><b>' + g.steps + '</b>' + (done ? 'sales' : 'of ' + GIFT.GOALS[at] + ' sales') + '</span></div>' +
+    $('goal').innerHTML = '<div class="goal-top"><div><span class="goal-k">Today</span><span class="goal-n"><b>' + g.steps + '</b>' + (done ? 'payments' : 'of ' + GIFT.GOALS[at] + ' payments') + '</span></div>' +
       '<span class="goal-next">' + GIFT.mini(GIFT.LEVEL[at] || 'epic') + '</span></div><span class="goal-t">' + g.title + (done ? '. New goals start tomorrow.' : '') + '</span>' + g.bar;
     var k = GIFT.week();
     $('week').innerHTML = '<div class="week-top"><span><b>' + k.title + '</b><small>' + k.sub + '</small></span>' + GIFT.mini('epic') + '</div>' + k.bar;
@@ -222,6 +222,6 @@
   if (row) { row.classList.add('won'); row.scrollIntoView({ block: 'nearest' }); }
 })();
 </script>
-<script src="flows.js?v=1"></script>
+<script src="flows.js?v=2"></script>
 </body>
 </html>

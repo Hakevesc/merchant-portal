@@ -99,9 +99,9 @@
      and ball are caught at the same moment on every export. */
   var BANNER = ['slide:giftPromo', 'wait:200'];
   var OPEN = ['clock:', 'slide:giftPromo', 'click:giftPromo', 'play:1000'];
-  var SELL = ['val:phone:712345678', 'val:amount:50', 'wait:200'];
-  var SELL_PIN = SELL.concat(['click:goBtn', 'wait:200', 'sel:[data-ok]', 'wait:500']);
-  var SOLD = SELL_PIN.concat(['clock:', 'pin:1234', 'play:300']);
+  /* a customer pays while Home is open: the message, then the reward pop-up.
+     These steps wait only 100 ms, so the clock is held before the pop-up's timer starts. */
+  var PAID = 'index.html?sim=payment&gift=cash20', PAID_IN = ['clock:', 'wait:1100', 'slide:giftPromo', 'play:900'], PAID_POP = PAID_IN.concat(['play:4500']);
   function rw(o) { return { rewards: o }; }
   /* Money transfers. TX_*: the form filled step by step, then Confirm, PIN, sent. */
   var TX_PIN = ['click:goBtn', 'wait:300', 'sel:[data-ok]', 'wait:500'], TX_SENT = TX_PIN.concat(['clock:', 'pin:1234', 'play:900']);
@@ -116,18 +116,18 @@
     var d = new Date(), day = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), noon = d.setHours(12, 0, 0, 0), DAY = 864e5, G = { common: [1, 3], rare: [2, 6], epic: [3, 9] };
     var s = { day: day, steps: o.steps || 0, boxes: [], played: {}, history: [], seen: {}, shown: {} };
     if (o.used) { s.boxes.push({ ref: 'FREE-' + day, tier: 'common', from: 'Free every day', at: noon }); s.played['FREE-' + day] = 1; }
-    (o.boxes || []).forEach(function (t) { s.boxes.push({ ref: 'GOAL-' + day + '-' + G[t][0], tier: t, from: 'Daily goal, ' + G[t][1] + ' sales', at: noon }); });
+    (o.boxes || []).forEach(function (t) { s.boxes.push({ ref: 'GOAL-' + day + '-' + G[t][0], tier: t, from: 'Daily goal, ' + G[t][1] + ' payments', at: noon }); });
     /* week: this many days with a sale, today not among them */
     var wd = (new Date().getDay() + 6) % 7, mon = new Date(); mon.setDate(mon.getDate() - wd);
     if (o.week) s.week = { id: mon.getFullYear() + '-' + (mon.getMonth() + 1) + '-' + mon.getDate(), days: [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return i !== wd; }).slice(0, o.week) };
     if (o.wins) s.history = [['air10', '10 ETB airtime', 'common', .1, 'GB7K2MX9QD'], ['cash20', '20 ETB cashback', 'epic', 1.1, 'GBH4TR8WNC'], ['ticket', 'Monday draw ticket', 'rare', 1.3, 'GBP6VZ3JLA'], ['data', '100 MB data bundle', 'rare', 2.1, 'GBX9CE5RUM'],
       ['points', '50 loyalty points', 'common', 2.4, 'GBN2WB7HKS'], ['fee', 'Free next transaction', 'epic', 3.2, 'GBQ8LD4YTF'], ['cash100', '100 ETB cashback', 'epic', 4.1, 'GBE5JG6PVX']].filter(function (x) { return o.wins === 1 || x[0] === o.wins; }).map(function (x, i) {   /* wins: 1 for all, or the one just won */
-      var h = { ref: 'WIN' + i, id: x[0], title: x[1], tier: x[2], at: o.wins === 1 ? noon - x[3] * DAY : noon, from: 'Daily goal, ' + G[x[2]][1] + ' sales', game: o.game || 'basket', rwd: x[4] };
+      var h = { ref: 'WIN' + i, id: x[0], title: x[1], tier: x[2], at: o.wins === 1 ? noon - x[3] * DAY : noon, from: 'Daily goal, ' + G[x[2]][1] + ' payments', game: o.game || 'wheel', rwd: x[4] };
       if (x[0] === 'ticket') h.code = 'MW-48215';
       return h;
     });
     sessionStorage.setItem('gift_state_v2', JSON.stringify(s));
-    sessionStorage.setItem('gift_config_v2', JSON.stringify({ game: o.game || 'basket' }));
+    sessionStorage.setItem('gift_config_v2', JSON.stringify({ v: 2, game: o.game || 'wheel' }));
     sessionStorage.removeItem('how_lang');
   }
 
@@ -214,6 +214,7 @@
         service('tx.html?type=deposit'),
         ['Pay to mobile number', PAY, 'active'],
         ['Choose a contact', PAY, 'active', null, 0, ['click:contactBtn', 'wait:500']],
+        ['Number half entered', PAY, 'active', null, 0, ['val:phone:7128', 'wait:200']],
         ['Number entered, name shown', PAY, 'active', null, 0, PAY_NUM],
         ['Amount entered', PAY, 'active', null, 0, PAY_AMT],
         ['Confirm', PAY, 'active', null, 0, PAY_AMT.concat(['click:goBtn', 'wait:400'])],
@@ -225,6 +226,7 @@
         ['Send to Bank', BANK, 'active'],
         ['EthioPay Transfer, bank list', BANK, 'active', null, 0, BANK_LIST],
         ['Bank chosen', BANK, 'active', null, 0, BANK_ON],
+        ['Bank list open, chosen bank ticked', BANK, 'active', null, 0, BANK_ON.concat(['click:bankBtn', 'wait:500'])],
         ['Account entered, name shown', BANK, 'active', null, 0, BANK_ACC],
         ['Amount entered', BANK, 'active', null, 0, BANK_AMT],
         ['Confirm', BANK, 'active', null, 0, BANK_AMT.concat(['click:goBtn', 'wait:400'])],
@@ -239,6 +241,19 @@
         ['Confirm', 'df-confirm.html', 'active', null, 0, null, fl('125216634', '5000', 'Weekend float')],
         ['Enter PIN', 'df-confirm.html', 'active', null, 0, FLOAT_PIN, fl('125216634', '5000', 'Weekend float')],
         ['Float sent', 'df-success.html', 'active', null, 0, null, fl('125216634', '5000', 'Weekend float', true)] ] },
+      /* the name that appears once a number is known, in all three transfers */
+      { title: 'Name shown for a number', only: true, steps: [
+        ['Pay to mobile — no number yet', PAY, 'active'],
+        ['Pay to mobile — number half entered', PAY, 'active', null, 0, ['val:phone:7128', 'wait:200']],
+        ['Pay to mobile — customer name shown', PAY, 'active', null, 0, PAY_NUM],
+        ['Pay to mobile — not on M-PESA', PAY, 'active', null, 0, ['val:phone:700000000', 'wait:200']],
+        ['Send to Bank — bank list open', BANK, 'active', null, 0, BANK_LIST],
+        ['Send to Bank — chosen bank ticked', BANK, 'active', null, 0, BANK_ON.concat(['click:bankBtn', 'wait:500'])],
+        ['Send to Bank — account before bank', BANK, 'active', null, 0, ['val:account:01320456789100', 'wait:200']],
+        ['Send to Bank — account holder shown', BANK, 'active', null, 0, BANK_ACC],
+        ['Distribute Float — sender store shown', 'df-form.html', 'active', null, 0, null, fl()],
+        ['Distribute Float — receiver store shown', 'df-form.html', 'active', null, 0, null, fl('125216634')],
+        ['Distribute Float — store not found', 'df-form.html', 'active', null, 0, null, fl('111222333')] ] },
       { title: 'Transfer errors', only: true, steps: [
         ['Pay, number not on M-PESA', PAY, 'active', null, 0, ['val:phone:700000000', 'wait:200']],
         ['Pay, not enough balance', PAY, 'active', null, 0, PAY_NUM.concat(['val:amount:30000', 'wait:200'])],
@@ -250,39 +265,35 @@
     ],
     /* The whole rewards feature. rw(): the merchant's day for that screen. */
     'Merchant Rewards': [
-      { title: 'Daily goal — sell and win', steps: [
-        ['Home — one sale to go', 'index.html', 'active', null, 0, BANNER, rw({ steps: 2, used: 1 })],
-        ['Transact', 'tr-menu.html', 'active', null, 0, null, rw({ steps: 2, used: 1 })],
-        ['Sell Airtime', 'tx.html?type=airtime', 'active', null, 0, null, rw({ steps: 2, used: 1 })],
-        ['Number and amount entered', 'tx.html?type=airtime', 'active', null, 0, SELL, rw({ steps: 2, used: 1 })],
-        ['Confirm', 'tx.html?type=airtime', 'active', null, 0, SELL.concat(['click:goBtn', 'wait:400']), rw({ steps: 2, used: 1 })],
-        ['Enter PIN', 'tx.html?type=airtime', 'active', null, 0, SELL_PIN, rw({ steps: 2, used: 1 })],
-        ['Airtime sold', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:600']), rw({ steps: 2, used: 1 })],
-        ['Gift box pops up by itself', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:3300']), rw({ steps: 2, used: 1 })],
-        ['Box opening', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:3300', 'sel:.gift-big', 'play:1100']), rw({ steps: 2, used: 1 })],
-        ['Prize won', 'tx.html?type=airtime&gift=air10', 'active', null, 0, SOLD.concat(['play:3300', 'sel:.gift-big', 'play:7000']), rw({ steps: 2, used: 1 })] ] },
-      { title: 'A sale moves the goal', only: true, steps: [
-        ['Airtime sold — next reward pop-up', 'tx.html?type=airtime', 'active', null, 0, SOLD.concat(['play:3000']), rw({ steps: 0, used: 1 })],
-        ['Home — one sale done', 'index.html', 'active', null, 0, BANNER, rw({ steps: 1, used: 1 })],
-        ['Home — box saved for later', 'index.html', 'active', null, 0, BANNER, rw({ steps: 3, used: 1, boxes: ['common'] })],
-        ['Customer payment received', 'index.html?sim=payment', 'active', null, 0, ['clock:', 'slide:giftPromo', 'play:1900'], rw({ steps: 1, used: 1 })],
+      { title: 'Daily goal — get paid and win', steps: [
+        ['Home — one payment to go', 'index.html', 'active', null, 0, BANNER, rw({ steps: 2, used: 1 })],
+        ['Customer payment received', PAID, 'active', null, 100, PAID_IN, rw({ steps: 2, used: 1 })],
+        ['Wheel pops up by itself', PAID, 'active', null, 100, PAID_POP, rw({ steps: 2, used: 1 })],
+        ['Spinning', PAID, 'active', null, 100, PAID_POP.concat(['sel:.gift-big', 'play:1500']), rw({ steps: 2, used: 1 })],
+        ['Wheel stops on the prize', PAID, 'active', null, 100, PAID_POP.concat(['sel:.gift-big', 'until:.wh.won', 'play:640']), rw({ steps: 2, used: 1 })],
+        ['Prize won', PAID, 'active', null, 100, PAID_POP.concat(['sel:.gift-big', 'until:.gp', 'play:5300']), rw({ steps: 2, used: 1 })] ] },
+      { title: 'A payment moves the goal', only: true, steps: [
+        ['Customer payment received', 'index.html?sim=payment', 'active', null, 100, PAID_IN, rw({ steps: 0, used: 1 })],
+        ['Next reward pop-up', 'index.html?sim=payment', 'active', null, 100, PAID_POP, rw({ steps: 0, used: 1 })],
+        ['Home — one payment done', 'index.html', 'active', null, 0, BANNER, rw({ steps: 1, used: 1 })],
+        ['Home — spin saved for later', 'index.html', 'active', null, 0, BANNER, rw({ steps: 3, used: 1, boxes: ['common'] })],
         ['Home — all goals reached', 'index.html', 'active', null, 0, BANNER, rw({ steps: 9, used: 1 })] ] },
       { title: 'Gift box — free every day', steps: [
-        ['Home — free box today', 'index.html', 'active', null, 0, BANNER, rw({})],
-        ['Gift box', 'index.html', 'active', null, 0, OPEN, rw({})],
-        ['Lid lets go', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:640']), rw({})],
-        ['Prize jumps out', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1200']), rw({})],
-        ['Prize won', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:7000']), rw({})],
-        ['Rewards — prize listed', 'rewards.html?won=WIN0', 'active', null, 0, null, rw({ used: 1, wins: 'cash20' })],
-        ['Home — next goal', 'index.html', 'active', null, 0, BANNER, rw({ used: 1 })] ] },
+        ['Home — free box today', 'index.html', 'active', null, 0, BANNER, rw({ game: 'basket' })],
+        ['Gift box', 'index.html', 'active', null, 0, OPEN, rw({ game: 'basket' })],
+        ['Lid lets go', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:640']), rw({ game: 'basket' })],
+        ['Prize jumps out', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1200']), rw({ game: 'basket' })],
+        ['Prize won', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:7000']), rw({ game: 'basket' })],
+        ['Rewards — prize listed', 'rewards.html?won=WIN0', 'active', null, 0, null, rw({ game: 'basket', used: 1, wins: 'cash20' })],
+        ['Home — next goal', 'index.html', 'active', null, 0, BANNER, rw({ game: 'basket', used: 1 })] ] },
       { title: 'Gift box — Lucky and Mega', steps: [
-        ['Home — Lucky box ready', 'index.html', 'active', null, 0, BANNER, rw({ steps: 6, used: 1, boxes: ['rare'] })],
-        ['Lucky box', 'index.html', 'active', null, 0, OPEN, rw({ steps: 6, used: 1, boxes: ['rare'] })],
-        ['Lucky box open', 'index.html?gift=data', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1200']), rw({ steps: 6, used: 1, boxes: ['rare'] })],
-        ['Home — Mega box ready', 'index.html', 'active', null, 0, BANNER, rw({ steps: 9, used: 1, boxes: ['epic'] })],
-        ['Mega box', 'index.html', 'active', null, 0, OPEN, rw({ steps: 9, used: 1, boxes: ['epic'] })],
-        ['Mega box open', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1200']), rw({ steps: 9, used: 1, boxes: ['epic'] })],
-        ['Prize won — one more box waiting', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:7000']), rw({ steps: 9, used: 1, boxes: ['rare', 'epic'] })] ] },
+        ['Home — Lucky box ready', 'index.html', 'active', null, 0, BANNER, rw({ game: 'basket', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Lucky box', 'index.html', 'active', null, 0, OPEN, rw({ game: 'basket', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Lucky box open', 'index.html?gift=data', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1200']), rw({ game: 'basket', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Home — Mega box ready', 'index.html', 'active', null, 0, BANNER, rw({ game: 'basket', steps: 9, used: 1, boxes: ['epic'] })],
+        ['Mega box', 'index.html', 'active', null, 0, OPEN, rw({ game: 'basket', steps: 9, used: 1, boxes: ['epic'] })],
+        ['Mega box open', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1200']), rw({ game: 'basket', steps: 9, used: 1, boxes: ['epic'] })],
+        ['Prize won — one more box waiting', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:7000']), rw({ game: 'basket', steps: 9, used: 1, boxes: ['rare', 'epic'] })] ] },
       { title: 'Spin wheel', steps: [
         ['Home — free spin today', 'index.html', 'active', null, 0, BANNER, rw({ game: 'wheel' })],
         ['Spin wheel', 'index.html', 'active', null, 0, OPEN, rw({ game: 'wheel' })],
@@ -303,28 +314,28 @@
         ['Mega ball', 'index.html', 'active', null, 0, OPEN, rw({ game: 'genna', steps: 9, used: 1, boxes: ['epic'] })],
         ['Rewards — balls ready', 'rewards.html', 'active', null, 0, null, rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })] ] },
       { title: 'Every prize pop-up', only: true, steps: [['Airtime, small', 'air10'], ['Airtime, large', 'air25'], ['Data bundle', 'data'], ['Cashback, small', 'cash20'], ['Cashback, large', 'cash100'], ['Monday draw ticket', 'ticket'], ['Loyalty points', 'points'], ['Free next transaction', 'fee']].map(function (x) {
-        return [x[0], 'index.html?gift=' + x[1], 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:7000']), rw({})];
+        return [x[0], 'index.html?gift=' + x[1], 'active', null, 0, OPEN.concat(['sel:.gift-big', 'until:.gp', 'play:5300']), rw({})];
       }) },
       { title: 'Weekly goal', steps: [
-        ['Home — one day to go', 'index.html', 'active', null, 0, ['slide:weekPromo', 'wait:200'], rw({ game: 'genna', used: 1, week: 4 })],
-        ['Rewards — one day to go', 'rewards.html', 'active', null, 0, null, rw({ game: 'genna', used: 1, week: 4 })],
-        ['Airtime sold — Mega ball pops up', 'tx.html?type=airtime', 'active', null, 0, SOLD.concat(['play:3300']), rw({ game: 'genna', used: 1, week: 4 })] ] },
+        ['Home — one day to go', 'index.html', 'active', null, 0, ['slide:weekPromo', 'wait:200'], rw({ used: 1, week: 4 })],
+        ['Rewards — one day to go', 'rewards.html', 'active', null, 0, null, rw({ used: 1, week: 4 })],
+        ['Payment received — Mega spin pops up', 'index.html?sim=payment', 'active', null, 100, PAID_POP, rw({ used: 1, week: 4 })] ] },
       { title: 'Rewards page', steps: [
-        ['Home', 'index.html', 'active', null, 0, BANNER, rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })],
-        ['Rewards', 'rewards.html', 'active', null, 0, null, rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })],
-        ['Rewards — lower part', 'rewards.html', 'active', null, 0, ['down:.phone-scroll'], rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })],
-        ['All wins', 'rewards.html', 'active', null, 0, ['click:more', 'show:#list'], rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })],
-        ['A win — paid', 'rewards.html', 'active', null, 0, ['sel:[data-win]', 'wait:400'], rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })],
-        ['A win — in the draw', 'rewards.html', 'active', null, 0, ['sel:[data-win="WIN2"]', 'wait:400'], rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })],
-        ['How it works — English', 'rewards.html', 'active', null, 0, ['click:infoBtn', 'wait:400'], rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })],
-        ['How it works — Amharic', 'rewards.html', 'active', null, 0, ['click:infoBtn', 'click:hw-am', 'wait:400'], rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })],
-        ['Start of the day, no wins yet', 'rewards.html', 'active', null, 0, null, rw({ game: 'genna' })],
-        ['All goals reached', 'rewards.html', 'active', null, 0, null, rw({ game: 'genna', steps: 9, used: 1, wins: 1 })] ] },
+        ['Home', 'index.html', 'active', null, 0, BANNER, rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['Rewards', 'rewards.html', 'active', null, 0, null, rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['Rewards — lower part', 'rewards.html', 'active', null, 0, ['down:.phone-scroll'], rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['All wins', 'rewards.html', 'active', null, 0, ['click:more', 'show:#list'], rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['A win — paid', 'rewards.html', 'active', null, 0, ['sel:[data-win]', 'wait:400'], rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['A win — in the draw', 'rewards.html', 'active', null, 0, ['sel:[data-win="WIN2"]', 'wait:400'], rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['How it works — English', 'rewards.html', 'active', null, 0, ['click:infoBtn', 'wait:400'], rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['How it works — Amharic', 'rewards.html', 'active', null, 0, ['click:infoBtn', 'click:hw-am', 'wait:400'], rw({ steps: 7, boxes: ['rare'], wins: 1 })],
+        ['Start of the day, no wins yet', 'rewards.html', 'active', null, 0, null, rw({  })],
+        ['All goals reached', 'rewards.html', 'active', null, 0, null, rw({ steps: 9, used: 1, wins: 1 })] ] },
       { title: 'Ways to Rewards', steps: [
-        ['Home — reward banner', 'index.html', 'active', null, 0, BANNER, rw({ game: 'genna', steps: 1, used: 1 })],
-        ['Transact', 'tr-menu.html', 'active', null, 0, ['show:a[href^="rewards.html"]'], rw({ game: 'genna', steps: 7, boxes: ['rare'] })],
-        ['Account', 'ac-menu.html', 'active', null, 0, ['show:a[href^="rewards.html"]'], rw({ game: 'genna', steps: 7, boxes: ['rare'] })],
-        ['Rewards', 'rewards.html?from=account', 'active', null, 0, null, rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })] ] }
+        ['Home — reward banner', 'index.html', 'active', null, 0, BANNER, rw({ steps: 1, used: 1 })],
+        ['Transact', 'tr-menu.html', 'active', null, 0, ['show:a[href^="rewards.html"]'], rw({ steps: 7, boxes: ['rare'] })],
+        ['Account', 'ac-menu.html', 'active', null, 0, ['show:a[href^="rewards.html"]'], rw({ steps: 7, boxes: ['rare'] })],
+        ['Rewards', 'rewards.html?from=account', 'active', null, 0, null, rw({ steps: 7, boxes: ['rare'], wins: 1 })] ] }
     ],
     /* Web pages: captured at laptop width, the full length of the page. */
     'Rewards Portal': [
@@ -362,7 +373,7 @@
     sessionStorage.removeItem(CR.BANK_KEY);
     sessionStorage.setItem(CR.STATE_KEY, JSON.stringify(st));
     if (step[3]) sessionStorage.setItem('cr_req', JSON.stringify(step[3])); else sessionStorage.removeItem('cr_req');
-    setRewards(step[6] && step[6].rewards || { game: 'genna' });
+    setRewards(step[6] && step[6].rewards || {});
     /* the same opening balance on every screen, whatever was sold or sent before it */
     ['tx_state_v1', 'tx_airtime_package_switch_v1', 'df_draft_v1', 'df_last_v1'].forEach(function (k) { sessionStorage.removeItem(k); });
     if (step[6] && step[6].float) {

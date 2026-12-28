@@ -42,11 +42,12 @@ var GIFT = (function () {
 
   /* ---------- settings from the portal's Reward Games page ----------
      Kept in this browser (localStorage) for the prototype.
-     steps: how far one transaction moves the goal; 0 does not count. */
+     steps: how far one transaction moves the goal; 0 does not count.
+     Only payments received from customers count, unless the portal adds more. */
   var SOURCES = [
     { id: 'payment', label: 'Customer payment', steps: 1, from: ['Customer payment'] },
-    { id: 'airtime', label: 'Airtime sale', steps: 1, from: ['Airtime sold'] },
-    { id: 'package', label: 'Package sale', steps: 1, from: ['Package sold'] },
+    { id: 'airtime', label: 'Airtime sale', steps: 0, from: ['Airtime sold'] },
+    { id: 'package', label: 'Package sale', steps: 0, from: ['Package sold'] },
     { id: 'deposit', label: 'Pay to mobile number', steps: 0, from: ['Deposit successful'] },
     { id: 'withdraw', label: 'Withdrawal', steps: 0, from: ['Withdrawal successful'] },
     { id: 'bank', label: 'Send to bank', steps: 0, from: ['Sent to bank'] },
@@ -56,13 +57,18 @@ var GIFT = (function () {
   var SIZE = 'small';   /* the sample shop; in production set from each shop's usual sales */
   var DEFAULTS = PRIZES.map(function (p) { return Object.assign({}, p); });
   function defaults() {
-    var c = { game: 'genna', free: true, goals: { small: [3, 6, 9], medium: [10, 20, 30], large: [20, 40, 60] }, earn: {}, prizes: {} };
+    var c = { v: 2, game: 'wheel', free: true, goals: { small: [3, 6, 9], medium: [10, 20, 30], large: [20, 40, 60] }, earn: {}, prizes: {} };
     DEFAULTS.forEach(function (p) { c.prizes[p.id] = { on: true, amt: p.amt, chance: p.chance.slice() }; });
     SOURCES.forEach(function (x) { c.earn[x.id] = x.steps; });
     return c;
   }
   function config() {
-    try { return Object.assign(defaults(), JSON.parse(DB.getItem(CKEY) || '{}')); } catch (e) { return defaults(); }
+    try {
+      var old = JSON.parse(DB.getItem(CKEY) || 'null'), c = Object.assign(defaults(), old);
+      /* settings saved before the wheel and payments-only became the default */
+      if (old && old.v !== 2) { var d = defaults(); c.v = 2; c.game = d.game; c.earn = d.earn; saveConfig(c); }
+      return c;
+    } catch (e) { return defaults(); }
   }
   function saveConfig(c) { try { DB.setItem(CKEY, JSON.stringify(c)); } catch (e) {} }
   var CFG = config();
@@ -107,7 +113,7 @@ var GIFT = (function () {
     var ds = load(), sc = SCENE[scene], now = weekday(); demo = null;
     ds.steps = sc[0]; ds.boxes = []; ds.played = {}; ds.shown = {}; ds.seen = {};
     if (sc[2]) { addBox(ds, 'FREE-' + ds.day, 'common', 'Free every day'); ds.played['FREE-' + ds.day] = 1; }
-    if (sc[1]) addBox(ds, 'GOAL-' + ds.day + '-' + (LEVEL.indexOf(sc[1]) + 1), sc[1], 'Daily goal, ' + sc[0] + ' sales');
+    if (sc[1]) addBox(ds, 'GOAL-' + ds.day + '-' + (LEVEL.indexOf(sc[1]) + 1), sc[1], 'Daily goal, ' + sc[0] + ' payments');
     ds.week.days = scene === 'week' ? [0, 1, 2, 3, 4, 5, 6].filter(function (d) { return d !== now; }).slice(0, WEEK - 1) : sc[0] ? [now] : [];
     save(ds);
   }
@@ -132,7 +138,7 @@ var GIFT = (function () {
     var x = s.seen[ref] = { before: s.steps, after: s.steps + n, day: s.day };
     s.steps = x.after;
     GOALS.forEach(function (g, i) {
-      if (x.before < g && x.after >= g) { x.box = 'GOAL-' + s.day + '-' + (i + 1); addBox(s, x.box, LEVEL[i], 'Daily goal, ' + g + ' sales'); }
+      if (x.before < g && x.after >= g) { x.box = 'GOAL-' + s.day + '-' + (i + 1); addBox(s, x.box, LEVEL[i], 'Daily goal, ' + g + ' payments'); }
     });
     if (s.week.days.indexOf(weekday()) < 0) {
       s.week.days.push(weekday());
@@ -166,10 +172,10 @@ var GIFT = (function () {
     var s = load(), day = 864e5, now = Date.now();
     s.week.days = [weekday()]; for (var d = weekday() - 1; d >= 0 && s.week.days.length < 3; d--) s.week.days.push(d);
     s.steps = GOALS[1] + 1; s.day = today(); s.boxes = s.boxes.filter(function (b) { return !/^GOAL|^FREE/.test(b.ref); });
-    addBox(s, 'GOAL-' + s.day + '-2', 'rare', 'Daily goal, ' + GOALS[1] + ' sales');
+    addBox(s, 'GOAL-' + s.day + '-2', 'rare', 'Daily goal, ' + GOALS[1] + ' payments');
     s.history = s.history.filter(function (h) { return !/^SAMPLE/.test(h.ref); });
     [['air10', .1, 0], ['cash20', 1.1, 2], ['ticket', 1.3, 1], ['data', 2.1, 1], ['points', 2.4, 0], ['fee', 3.2, 2], ['cash100', 4.1, 2]].forEach(function (x, i) {
-      var p = prize(x[0]), h = { ref: 'SAMPLE' + i, id: p.id, at: now - x[1] * day, tier: LEVEL[x[2]], from: 'Daily goal, ' + GOALS[x[2]] + ' sales', game: CFG.game, rwd: rewardRef(), title: p.title };
+      var p = prize(x[0]), h = { ref: 'SAMPLE' + i, id: p.id, at: now - x[1] * day, tier: LEVEL[x[2]], from: 'Daily goal, ' + GOALS[x[2]] + ' payments', game: CFG.game, rwd: rewardRef(), title: p.title };
       if (p.kind === 'ticket') h.code = ticketCode();
       s.history.push(h);
     });
@@ -741,7 +747,7 @@ var GIFT = (function () {
       '.gu{position:fixed;inset:0;z-index:390;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);opacity:0;transition:opacity .22s;font-family:Switzer,Inter,sans-serif}.gu.on{opacity:1}' +
       '.gu-card{width:100%;max-width:320px;padding:22px 22px 18px;border-radius:28px;background:#fff;text-align:center;color:#16181d;transform:translateY(24px) scale(.94);transition:transform .32s cubic-bezier(.3,1.5,.5,1)}.gu.on .gu-card{transform:none}' +
       '.gu-art svg{display:block;width:84px;height:84px;margin:0 auto 10px;overflow:visible}' +
-      '.gu-t{display:block;font-size:20px;font-weight:900;line-height:1.25;letter-spacing:-.3px}.gu-s{display:block;margin-top:5px;font-size:14px;line-height:1.35;color:#5f6671}' +
+      '.gu-t{display:block;margin:0 -10px;font-size:17.5px;text-wrap:balance;font-weight:900;line-height:1.25;letter-spacing:-.3px}.gu-s{display:block;margin-top:5px;font-size:14px;line-height:1.35;color:#5f6671}' +
       '.gu .gl-bar{margin:38px 22px 44px 4px}' +
       '.gu-go{display:block;width:100%;height:50px;padding:0;border:0;border-radius:25px;background:#2ea836;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}.gu-go:active{transform:scale(.97)}' +
       '.gu-no{display:block;width:100%;height:44px;margin:4px 0 -8px;padding:0;border:0;background:none;color:#5f6671;font:inherit;font-size:15px;font-weight:700;cursor:pointer}' +
@@ -777,7 +783,7 @@ var GIFT = (function () {
   }
 
   /* ---------- the daily goal ---------- */
-  function gameNow() { var g = Q.get('game') || Q.get('play'); return WORD[g] ? g : WORD[CFG.game] ? CFG.game : 'genna'; }
+  function gameNow() { var g = Q.get('game') || Q.get('play'); return WORD[g] ? g : WORD[CFG.game] ? CFG.game : 'wheel'; }
   function word() { return WORD[gameNow()]; }
   function playName(tier) { return TIERS[tier].label + ' ' + word().one; }
   function mini(tier) {
@@ -792,21 +798,21 @@ var GIFT = (function () {
     return 100;
   }
   function bar(before, after) {
-    return '<span class="gl-bar" role="img" aria-label="' + after + ' of ' + GOALS[2] + ' sales"><i style="width:' + fill(before).toFixed(1) + '%" data-to="' + fill(after).toFixed(1) + '"></i>' + GOALS.map(function (g, i) {
+    return '<span class="gl-bar" role="img" aria-label="' + after + ' of ' + GOALS[2] + ' payments"><i style="width:' + fill(before).toFixed(1) + '%" data-to="' + fill(after).toFixed(1) + '"></i>' + GOALS.map(function (g, i) {
       return '<span class="gl-m' + (after < g ? ' off' : before < g ? ' hit' : '') + '" style="left:' + ((i + 1) * 100 / 3).toFixed(2) + '%">' + mini(LEVEL[i]) + '<em><b>' + g + '</b> ' + TIERS[LEVEL[i]].label + '</em></span>';
     }).join('') + '</span>';
   }
   function grow(root) { root.querySelectorAll('.gl-bar>i').forEach(function (e) { void e.offsetWidth; setTimeout(function () { e.style.width = e.dataset.to + '%'; }, 60); }); }
-  function sales(n) { return n + (n === 1 ? ' sale' : ' sales'); }
+  function sales(n) { return n + (n === 1 ? ' payment' : ' payments'); }
   function nextText(n) {
-    for (var i = 0; i < 3; i++) if (n < GOALS[i]) return (GOALS[i] - n) + ' more ' + (GOALS[i] - n === 1 ? 'sale' : 'sales') + ' to your ' + playName(LEVEL[i]);
+    for (var i = 0; i < 3; i++) if (n < GOALS[i]) return (GOALS[i] - n) + ' more ' + (GOALS[i] - n === 1 ? 'payment' : 'payments') + ' to your ' + playName(LEVEL[i]);
     return 'All 3 goals reached today';
   }
   /* before: where the bar starts from, to show it growing */
   function goal(before) {
     css();
     var n = load().steps;
-    return { steps: n, title: nextText(n), sub: n >= GOALS[2] ? 'New goals start tomorrow.' : n ? sales(n) + ' today' : 'Every sale counts.', bar: bar(before === undefined ? n : before, n) };
+    return { steps: n, title: nextText(n), sub: n >= GOALS[2] ? 'New goals start tomorrow.' : n ? sales(n) + ' today' : 'Every payment counts.', bar: bar(before === undefined ? n : before, n) };
   }
 
   /* the weekly goal; when too few days are left it points to the next week */
@@ -816,8 +822,8 @@ var GIFT = (function () {
     return {
       n: n, of: WEEK, done: more < 1,
       title: more < 1 ? 'Weekly goal reached' : left < more ? 'New week starts on Monday' : more + ' more ' + (more === 1 ? 'day' : 'days') + ' to your ' + mega,
-      sub: more < 1 ? 'A new week starts on Monday.' : 'Sell on ' + WEEK + ' days in a week to earn ' + (left < more ? 'a ' + mega : 'it') + '.',
-      bar: '<span class="wk" role="img" aria-label="' + n + (n === 1 ? ' day' : ' days') + ' with a sale this week. The goal is ' + WEEK + '.">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function (d, i) {
+      sub: more < 1 ? 'A new week starts on Monday.' : 'Get paid on ' + WEEK + ' days in a week to earn ' + (left < more ? 'a ' + mega : 'it') + '.',
+      bar: '<span class="wk" role="img" aria-label="' + n + (n === 1 ? ' day' : ' days') + ' with a payment this week. The goal is ' + WEEK + '.">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function (d, i) {
         var on = days.indexOf(i) > -1;
         return '<span class="' + (on ? 'on' : i < now ? 'gone' : '') + (i === now ? ' now' : '') + '"><i>' + (on ? '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>' : '') + '</i>' + d + '</span>';
       }).join('') + '</span>'
@@ -830,7 +836,7 @@ var GIFT = (function () {
      small one with the way to the next goal. It waits while a receipt QR or sheet
      is open, and never shows after the merchant left the page. */
   var WAIT = 1200;
-  function sold(ref, from, page) {
+  function sold(ref, from, page, onClose) {
     var x = addSale(ref, from), key = x && (x.box || ref);
     /* once all goals are reached there is nothing more to earn today */
     if (!x || load().shown[key] || (!x.box && x.after > GOALS[2])) return;
@@ -838,11 +844,11 @@ var GIFT = (function () {
       if (!page.isConnected || !page.getClientRects().length) return;
       if (document.hidden || document.body.classList.contains('sheet-open') || document.querySelector('.tx-qr.on,.gift-ov,.gu')) { setTimeout(show, 700); return; }
       var s = load(); s.shown[key] = 1; save(s);
-      if (x.box) open({ ref: x.box, auto: true }); else progress(x);
+      if (x.box) open({ ref: x.box, auto: true, onClose: onClose }); else progress(x, onClose);
     }, WAIT);
   }
   /* the small pop-up: a play that is ready can be used from here */
-  function progress(x) {
+  function progress(x, onClose) {
     css();
     var w = waiting(), next = w[w.length - 1], free = !next && freeReady(), can = next || free, back = document.activeElement;
     var tier = next ? next.tier : free ? 'common' : LEVEL[GOALS.filter(function (g) { return g <= x.after; }).length];
@@ -864,7 +870,7 @@ var GIFT = (function () {
     document.addEventListener('keydown', keys);
     ov.onclick = function (e) { if (e.target === ov) close(); };
     if (no) no.onclick = close;
-    go.onclick = function () { close(); if (can) play(next ? next.ref : claimFree()); };
+    go.onclick = function () { close(); if (can) play(next ? next.ref : claimFree(), onClose); };
     go.focus({ preventScroll: true });
   }
   function play(ref, onClose) { open({ ref: ref, onClose: onClose }); }

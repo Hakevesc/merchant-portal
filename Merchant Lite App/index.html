@@ -238,7 +238,7 @@ body{
 .gift-promo .gift-photo{position:absolute;left:8px;top:16px;z-index:2;width:88px;transform-origin:50% 90%;animation:giftNudge 3.6s ease-in-out infinite}   /* on the left, so the gift is what shows at the screen edge */
 .gift-promo .save-content{width:auto;padding:14px 14px 0 110px}
 .gift-promo .save-title{margin:0;font-size:var(--t-xl)}
-.gift-promo .save-copy{margin:2px 0 0;font-size:var(--t-m);line-height:16px;color:var(--muted)}
+.gift-promo .save-copy{margin:2px 0 0;font-size:var(--t-m);line-height:16px;color:var(--muted);text-wrap:balance}
 .gift-promo .save-cta{height:30px;margin-top:7px;padding:0 18px;font-size:var(--t-m);letter-spacing:0;background:var(--green);color:#fff}
 .gift-promo[data-tier=epic] .tb{--b:#dfe7e3!important;--bs:#bccac3!important;--l:#eaf0ed!important;--ls:#cbd6d0!important}   /* the white box needs an edge on white */
 .gift-promo .gl-bar{position:absolute;left:16px;right:16px;top:135px;height:8px;margin:0 22px 0 0}
@@ -809,7 +809,7 @@ body.sheet-open .phone-scroll{overflow:hidden}
 <div class="gesture-bar"></div>
 
 <script src="tx.js?v=23"></script>
-<script src="gift.js?v=88"></script>
+<script src="gift.js?v=89"></script>
 <script>
 var paid = new URLSearchParams(location.search).get('sim') === 'payment';
 /* The reward banner follows what the merchant can do now: open an earned box,
@@ -844,8 +844,9 @@ var paid = new URLSearchParams(location.search).get('sim') === 'payment';
   if (paid) {
     history.replaceState(null, '', 'index.html');
     setTimeout(function () {
-      var x = GIFT.addSale('PAY' + Date.now(), 'Customer payment');
+      var ref = 'PAY' + Date.now(), x = GIFT.addSale(ref, 'Customer payment');
       if (x) paint(x.before);
+      if (x) GIFT.sold(ref, 'Customer payment', ban, function () { paint(); });
       GIFT.notify('250 ETB received', x ? (x.box ? 'Goal reached. ' : '') + GIFT.goal().title + '.' : 'Paid into your working account.');
     }, 900);
   }
@@ -970,6 +971,6 @@ if (GIFT.game() !== 'genna') document.getElementById('gennaPromo').remove();
   if (q.get('story')) { history.replaceState(null, '', 'index.html'); if (genna) genna.onclick(); }
 })();
 </script>
-<script src="flows.js?v=1"></script>
+<script src="flows.js?v=2"></script>
 </body>
 </html>

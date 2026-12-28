@@ -10,17 +10,16 @@
   if (window.self !== window.top || document.getElementById('flowBar')) return;
 
   function read(store, key) { try { return JSON.parse(store.getItem(key) || 'null') || {}; } catch (e) { return {}; } }
-  var GAMES = { genna: ['Genna ball', 'ball'], basket: ['Gift box', 'box'], wheel: ['Spin wheel', 'spin'] };
-  var saved = read(localStorage, 'gift_config_v2').game, game = GAMES[saved] ? saved : 'genna', one = GAMES[game][1];
+  var GAMES = { wheel: ['Spin wheel', 'spin'], basket: ['Gift box', 'box'], genna: ['Genna ball', 'ball'] };
+  var saved = read(localStorage, 'gift_config_v2'), game = saved.v === 2 && GAMES[saved.game] ? saved.game : 'wheel', one = GAMES[game][1];
 
   /* group: name, the pages that belong to it, its links, a note */
   var FLOWS = [
     ['Rewards', /^(rewards|index)\./, [
       ['index.html?gift=day', 'Home: start of the day'],
-      ['index.html?sim=payment', 'Home: a customer pays'],
-      ['tx.html?type=airtime&gift=day', 'Sell airtime: goal moves'],
-      ['tx.html?type=airtime&gift=goal', 'Sell airtime: win a Gift ' + one],
-      ['tx.html?type=airtime&gift=week', 'Sell airtime: win the weekly goal'],
+      ['index.html?sim=payment', 'Receive a payment: goal moves'],
+      ['index.html?sim=payment&gift=goal', 'Receive a payment: win a Gift ' + one],
+      ['index.html?sim=payment&gift=week', 'Receive a payment: win the weekly goal'],
       ['index.html?gift=saved', 'Home: Gift ' + one + ' ready'],
       ['index.html?gift=lucky', 'Home: Lucky ' + one + ' ready'],
       ['index.html?gift=mega', 'Home: Mega ' + one + ' ready'],

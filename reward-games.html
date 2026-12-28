@@ -163,15 +163,15 @@
       </div>
       <div class="el-card">
         <h2 class="card-title">Daily goals</h2>
-        <p class="card-subtitle lead">How many sales in a day earn each level. A shop&rsquo;s size comes from its usual daily sales. The sample shop in the app is small.</p>
+        <p class="card-subtitle lead">How many customer payments in a day earn each level. A shop&rsquo;s size comes from its usual daily payments. The sample shop in the app is small.</p>
         <div class="table-responsive"><table class="premium-table"><thead><tr id="goalHeads"></tr></thead><tbody id="goals"></tbody></table></div>
       </div>
     </section>
 
     <section class="tab-panel" id="p-counts">
       <div class="el-card">
-        <h2 class="card-title">What counts as a sale</h2>
-        <p class="card-subtitle lead">How many sales one transaction counts for. Set airtime to 2 to make it count double, or 0 to leave a type out.</p>
+        <h2 class="card-title">What counts</h2>
+        <p class="card-subtitle lead">Only customer payments count by default. Set a type to 1 to add it, 2 to make it count double, or 0 to leave it out.</p>
         <div id="earn"></div>
       </div>
     </section>
@@ -192,11 +192,11 @@
       <button class="b" type="button" id="reset">Restore defaults</button><a class="b" id="try" href="#" target="_blank" rel="noopener">Try the game</a><button class="submit-btn" type="button" id="save">Save changes</button></div>
 
     <dialog id="ask" aria-labelledby="askT"><h2 id="askT">Reset demo data?</h2>
-      <p>This clears the sales, boxes and prizes from the app on this browser, and puts the sample rewards back as they were. Your prize, goal and game settings stay.</p>
+      <p>This clears the payments, boxes and prizes from the app on this browser, and puts the sample rewards back as they were. Your prize, goal and game settings stay.</p>
       <form method="dialog"><button class="b" value="no">Cancel</button><button class="b red" value="yes">Reset</button></form></dialog>
   </div>
 
-  <script src="Merchant%20Lite%20App/gift.js?v=88"></script>
+  <script src="Merchant%20Lite%20App/gift.js?v=89"></script>
   <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, cfg = GIFT.config(), saved = JSON.stringify(cfg), list = GIFT.PRIZES;
@@ -226,11 +226,11 @@
     document.querySelectorAll('[name=game]').forEach(function (r) { r.checked = r.value === cfg.game; });
     $('free').checked = cfg.free;
     $('goals').innerHTML = SIZES.map(function (z) {
-      return '<tr><td><div class="pz">' + z[1] + '</div></td>' + cfg.goals[z[0]].map(function (g, i) { return '<td><label class="in"><input data-z="' + z[0] + '" data-l="' + i + '" inputmode="numeric" maxlength="4" aria-label="' + z[1] + ', sales for ' + LEVELS[i] + '" value="' + g + '"><span>sales</span></label></td>'; }).join('') + '</tr>';
+      return '<tr><td><div class="pz">' + z[1] + '</div></td>' + cfg.goals[z[0]].map(function (g, i) { return '<td><label class="in"><input data-z="' + z[0] + '" data-l="' + i + '" inputmode="numeric" maxlength="4" aria-label="' + z[1] + ', payments for ' + LEVELS[i] + '" value="' + g + '"><span>payments</span></label></td>'; }).join('') + '</tr>';
     }).join('');
     $('earn').innerHTML = GIFT.SOURCES.map(function (x) {
       var n = cfg.earn[x.id];
-      return '<div class="set' + (n ? '' : ' zero') + '"><div><b>' + x.label + '</b><small>' + (n ? 'Counts as ' + n + (n > 1 ? ' sales' : ' sale') : 'Does not count') + '</small></div><div class="step" data-e="' + x.id + '"><button type="button" aria-label="' + x.label + ', less"' + (n < 1 ? ' disabled' : '') + '>&minus;</button><output>' + n + '</output><button type="button" aria-label="' + x.label + ', more"' + (n > 4 ? ' disabled' : '') + '>+</button></div></div>';
+      return '<div class="set' + (n ? '' : ' zero') + '"><div><b>' + x.label + '</b><small>' + (n ? 'Counts as ' + n + (n > 1 ? ' payments' : ' payment') : 'Does not count') + '</small></div><div class="step" data-e="' + x.id + '"><button type="button" aria-label="' + x.label + ', less"' + (n < 1 ? ' disabled' : '') + '>&minus;</button><output>' + n + '</output><button type="button" aria-label="' + x.label + ', more"' + (n > 4 ? ' disabled' : '') + '>+</button></div></div>';
     }).join('');
   }
   $('artBox').innerHTML = GIFT.box('common'); $('artWheel').innerHTML = GIFT.wheel('common'); $('artGenna').innerHTML = GIFT.show('common', 'genna');
@@ -256,7 +256,7 @@
       for (k = 0; k < 8; k++) ref += 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(rnd() * 32)];
       var at = mid - Math.floor(i / 3) * day + (8 + rnd() * 11) * 36e5;
       if (at > Date.now()) at -= 29 * day;   /* not later than now */
-      out.push({ shop: SHOPS[s][0], code: 344210 + s * 37, id: p.id, title: p.title.replace(p.amt, def.prizes[p.id].amt), at: at, tier: GIFT.LEVEL[lv], from: free ? 'Free every day' : 'Daily goal, ' + def.goals[SHOPS[s][1]][lv] + ' sales', rwd: ref });
+      out.push({ shop: SHOPS[s][0], code: 344210 + s * 37, id: p.id, title: p.title.replace(p.amt, def.prizes[p.id].amt), at: at, tier: GIFT.LEVEL[lv], from: free ? 'Free every day' : 'Daily goal, ' + def.goals[SHOPS[s][1]][lv] + ' payments', rwd: ref });
     }
     return out;
   }
@@ -302,7 +302,7 @@
       '<tr><td colspan="2">Average cost of one play<small>Airtime and cashback only</small></td>' + cost.map(function (n) { return '<td>' + n.toFixed(2) + ' ETB</td>'; }).join('') + '<td></td></tr>';
     t.forEach(function (n, i) { if (n !== 100 && !bad) bad = LEVELS[i] + ' adds up to ' + n + '%. Make it 100%.'; });
     SIZES.forEach(function (z) { var g = cfg.goals[z[0]]; if (!(g[0] > 0 && g[1] > g[0] && g[2] > g[1]) && !bad) bad = z[1] + ': each goal must be higher than the one before.'; });
-    if (!bad && !GIFT.SOURCES.some(function (x) { return cfg.earn[x.id]; })) bad = 'Choose at least one transaction that counts as a sale.';
+    if (!bad && !GIFT.SOURCES.some(function (x) { return cfg.earn[x.id]; })) bad = 'Choose at least one transaction that counts.';
     var dirty = JSON.stringify(cfg) !== saved;
     $('save').disabled = !!bad || !dirty;
     $('msg').className = 'msg' + (bad ? ' bad' : note ? ' ok' : '');
