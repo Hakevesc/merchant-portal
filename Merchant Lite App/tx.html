@@ -39,7 +39,8 @@
   var showOperatorSelector = isAirtimePackage && type === 'airtime';
   var back = from === 'home' ? 'index.html' : from === 'self' ? 'self-service.html' : 'tr-menu.html';
   $('backBtn').innerHTML = I.back; $('backBtn').onclick = function () { location.href = back; };
-  CR.helpButton($('helpBtn'));
+  /* no info icon on Send to Bank and Pay to mobile number */
+  if (type === 'bank' || type === 'deposit') $('helpBtn').remove(); else CR.helpButton($('helpBtn'));
   $('title').textContent = isAirtimePackage ? 'AIRTIME & PACKAGES' : T.title.toUpperCase();
   $('sub').textContent = isAirtimePackage ? 'Sell airtime or choose a data package' : T.blurb;
   document.title = isAirtimePackage ? 'Airtime & Packages' : T.title;
