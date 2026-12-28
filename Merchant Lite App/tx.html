@@ -6,7 +6,7 @@
 <title>Transact</title>
 <link rel="stylesheet" href="cm.css?v=6">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=26">
+<link rel="stylesheet" href="tx.css?v=27">
 </head>
 <body class="txf">
 <div class="phone-scroll">
@@ -24,7 +24,7 @@
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
 <script src="cm.js?v=15"></script>
 <script src="cr.js?v=10"></script>
-<script src="tx.js?v=29"></script>
+<script src="tx.js?v=30"></script>
 <script src="contacts.js?v=1"></script>
 <script src="gift.js?v=89"></script>
 <script>
@@ -299,6 +299,17 @@
           if (isAirtimePackage) { try { sessionStorage.removeItem(AP_SWITCH_KEY); } catch (e) {} }
           var detail = rows().filter(function (x) { return ['Amount', 'Fee', 'Total'].indexOf(x[0]) < 0; });
           TX.addTx(t);
+          if (type === 'deposit') {
+            TX.receiptPage({
+              theme: 'red', title: T.title, done: T.done, message: 'Your transaction is submitted', av: avatar(),
+              rows: [['Customer name', v.name], ['Phone number', '+251 ' + String(v.phone).replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3')]]
+                .concat(v.note ? [['Description', CM.esc(v.note)]] : [])
+                .concat([['Amount', CM.money(v.amount) + ' ETB'], ['Fee', CM.money(fee) + ' ETB'], ['Transaction ID', t.ref, 'copy']]),
+              ref: t.ref,
+              onDone: function () { location.href = back; }
+            });
+            return;
+          }
           TX.successPage({
             theme: 'red', done: T.done,
             rows: [['Amount', CM.money(v.amount) + ' ETB']].concat(detail).concat([['Fee', CM.money(fee) + ' ETB'], ['Transaction ID', t.ref, 'copy'], ['Date and time', t.at]]),

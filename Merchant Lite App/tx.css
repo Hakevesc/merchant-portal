@@ -287,3 +287,23 @@
 /* two arrows, not one turned round: the Figma copy drops the turn */
 #bankBtn .tx-chev .up,#bankBtn[aria-expanded="true"] .tx-chev svg{display:none}
 #bankBtn[aria-expanded="true"] .tx-chev .up{display:block}
+
+/* ---------- Receipt: "Your transaction is submitted" (Pay to mobile number) ---------- */
+.rcp .phone-scroll{position:relative;z-index:1}
+.rcp>.watermark{right:-60px;bottom:-50px;z-index:0;opacity:.18;background-image:url('assets/mpesa-pattern-red.png')}
+.rcp .header-title{font-size:clamp(20px,6.4vw,25px);font-weight:500;white-space:nowrap;text-transform:uppercase;letter-spacing:0}
+.rcp .page{padding-bottom:104px}
+.rcp .sum-card{padding:26px 24px 20px;border:0;border-radius:14px;box-shadow:0 10px 34px rgba(15,23,42,.13)}
+.rcp-ring{display:block;width:60px;height:60px;margin:0 auto}
+.rcp-msg{margin-top:12px;text-align:center;font-size:15px;font-weight:500;color:#2EC16B}
+.rcp-av{margin:26px -24px 24px;height:66px;position:relative}.rcp-fade{position:absolute;left:0;right:0;top:0;height:37px;background:linear-gradient(180deg,#fff 0%,#f6f6f7 100%)}
+.rcp-av .sum-av{position:relative;width:66px;height:66px;margin:0 auto;background:#e3f8eb;color:#2EC16B;font-size:20px;font-weight:700}
+.rcp .sum-item{padding:0;margin-top:19px}
+.rcp .sum-item+.sum-item::before{display:none}
+.rcp .sum-item .k{font-size:11.5px;font-weight:500;color:#9a9a9e;letter-spacing:0}
+.rcp .sum-item .v{margin-top:4px;font-size:15px;color:#111;text-transform:uppercase;overflow-wrap:anywhere}
+.rcp .copy-btn{width:40px;height:40px;margin:-4px 0}.rcp .copy-btn svg{width:22px;height:22px;stroke-width:1.3}
+.rcp .footer{z-index:2;background:none;box-shadow:none;border:0}
+.rcp .footer::before{display:none}
+.rcp .rc-btns .btn{height:56px}
+.rcp .rc-btns .btn-ghost{background:#fff}

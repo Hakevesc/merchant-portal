@@ -143,7 +143,7 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var CACHE = 'icon_library_v4', NAMES = 'icon_library_names_v1';
+  var CACHE = 'icon_library_v5', NAMES = 'icon_library_names_v1';
 
   /* ---------- What to scan ---------- */
   /* [page, demo state]: credit pages need a credit state or they redirect. */
@@ -168,6 +168,8 @@
   ];
   var FILES = ['assets/mpesa-logo.svg', 'assets/gift-box.svg', 'assets/collect-balance-features.svg', 'assets/companies/coca-cola.svg', 'assets/companies/unilever.svg',
     'assets/receipt/M-PESA-red-logo.svg', 'assets/receipt/M-PESA-white-logo.svg', 'assets/receipt/qr-placeholder.svg', 'assets/receipt/qr-standard.svg'];
+  /* icons the app shows as pictures: [file, service, page] */
+  var APP_FILES = [['assets/banks/ethiopay-send-to-bank.svg', 'Self Service', 'self-service.html'], ['assets/banks/ethiopay-send-to-bank.svg', 'Transact', 'tr-menu.html']];
   /* Named icon sets in the scripts: global → service. */
   var SETS = { CM: 'Shared', CR: 'Saving & Credit', CO: 'Cash In / Out', DF: 'Distribute Float', MK: 'Mekoya', PN: 'Payment Notifications', TX: 'Transact' };
 
@@ -433,7 +435,7 @@
     });
     return chain.then(function () {
       $('status').textContent = 'Reading SVG files…';
-      var files = FILES.map(function (f) { return [f, null, null]; }).concat(fileQueue);
+      var files = FILES.map(function (f) { return [f, null, null]; }).concat(APP_FILES, fileQueue);
       return Promise.all(files.map(function (f) { return addFile(f[0], f[1], f[2]); }));
     }).then(function () {
       $('scan').src = 'about:blank';

@@ -123,6 +123,23 @@ window.TX = (function () {
     el.querySelector('[data-back]').onclick = function () { el.classList.remove('show'); };
     el.querySelector('[data-ok]').onclick = o.onConfirm;
   }
+  /* Receipt from the "Your transaction is submitted" design: back arrow, check ring,
+     avatar, one plain field per row. opts: as successPage, plus av and message. */
+  var RING = '<svg class="rcp-ring" viewBox="0 0 60 60" aria-hidden="true"><path d="M44.8 8.8A25.8 25.8 0 1 0 55.8 30" fill="none" stroke="#2EC16B" stroke-width="2.4" stroke-linecap="round"/><path d="m20.5 30.5 7 7 13.5-14.5" fill="none" stroke="#2EC16B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var PAGES_ICON = '<svg viewBox="0 0 24 24"><path d="M9 3.5h6.5L20 8v8.5a1.5 1.5 0 0 1-1.5 1.5H9a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 9 3.5z"/><path d="M15 3.5V8h5"/><path d="M7.5 6.5H6A1.5 1.5 0 0 0 4.5 8v11.5A1.5 1.5 0 0 0 6 21h8.5a1.5 1.5 0 0 0 1.5-1.5V18"/></svg>';
+  function receiptPage(o) {
+    var el = layer();
+    el.className = 'tx-page rcp' + (o.theme ? ' ' + o.theme : '');
+    el.innerHTML = '<div class="watermark"></div><div class="phone-scroll"><div class="header"><button class="icon-btn" aria-label="Back" data-close>' + CM.ICON.back + '</button><span></span><div class="header-title">' + o.title + '</div></div>' +
+      '<div class="page"><div class="sum-card">' + RING + '<div class="rcp-msg">' + o.message + '</div><div class="rcp-av"><div class="rcp-fade"></div><div class="sum-av">' + o.av + '</div></div>' + items(o.rows) + '</div></div></div>' +
+      '<div class="footer"><div class="btn-row rc-btns"><button class="btn btn-primary" data-rc>' + RECEIPT + 'Download</button><button class="btn btn-ghost" data-share>' + CM.ICON.share + 'Share</button></div></div>';
+    el.classList.add('show');
+    el.querySelectorAll('[data-copy]').forEach(function (b) { b.innerHTML = PAGES_ICON; b.onclick = function () { CM.copy(b.dataset.copy, 'Transaction ID'); }; });
+    el.querySelector('[data-close]').onclick = o.onDone;
+    el.querySelector('[data-rc]').onclick = function () { CM.toast('Receipt saved to Downloads.'); };
+    el.querySelector('[data-share]').onclick = function () { CM.toast('Share sheet opens on the phone.'); };
+    if (window.GIFT && o.gift !== false) GIFT.sold(o.ref, o.done, el.querySelector('.sum-card'));
+  }
   /* opts: title, done (heading), rows, ref, onDone (the X at the top). Bottom: Download and Share only. */
   function successPage(o) {
     var el = layer();
@@ -153,7 +170,7 @@ window.TX = (function () {
     CONTACTS: CONTACTS, personName: personName, agentName: function (n) { return n === '000000' ? null : AGENTS[hash(n) % AGENTS.length]; },
     accountName: function (n) { return NAMES[hash(n) % NAMES.length].toUpperCase(); },
     cardHolder: function (n) { return n === '0000000000' ? null : NAMES[hash(n) % NAMES.length]; },
-    fmtMsisdn: fmtMsisdn, initials: initials, confirmPage: confirmPage, successPage: successPage, ref: ref, stamp: stamp, dateLabel: dateLabel, addTx: addTx, nav: nav,
+    fmtMsisdn: fmtMsisdn, initials: initials, confirmPage: confirmPage, successPage: successPage, receiptPage: receiptPage, ref: ref, stamp: stamp, dateLabel: dateLabel, addTx: addTx, nav: nav,
     reset: function () { sessionStorage.removeItem(KEY); }
   };
 })();
