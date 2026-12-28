@@ -45,7 +45,7 @@
   }
   .balance-cards::-webkit-scrollbar{display:none}
   .balance-card{
-    flex:0 0 336px;width:336px;background:#fff;border-radius:16px;padding:15px 16px 14px;
+    flex:0 0 calc(100% - 20px);min-width:0;background:#fff;border-radius:16px;padding:15px 16px 14px;
     scroll-snap-align:start;box-shadow:0 8px 22px rgba(15,23,42,.10);border:1px solid rgba(0,0,0,.04);
     cursor:pointer;text-align:left;font-family:inherit;
   }
@@ -90,6 +90,13 @@
   .bc-score span{display:block;font-size:11px;color:#6b7280;margin-bottom:2px}
   .bc-score .gauge{display:block;width:112px;height:75px}
   .bc-foot{font-size:11px;color:#6b7280;line-height:1.35}
+  /* small phones (or large display size): the score must clear the amounts */
+  @media (max-width:345px){
+    .bc-val{font-size:20px}
+    .bc-score{width:88px} .bc-score .gauge{width:88px;height:59px}
+    .balance-card .bc-head{padding-right:90px}
+    .pill-row .pill-btn{min-width:0;padding-left:9px;padding-right:9px;gap:8px}
+  }
 
   .dots{display:flex;justify-content:center;gap:6px;margin:4px 0 12px}
   .dots i{width:6px;height:6px;border-radius:3px;background:#d1d5db;transition:width .2s}

@@ -111,9 +111,10 @@ body{
   scrollbar-width:none;
 }
 .balance-cards::-webkit-scrollbar{display:none}
+/* the first card always fits the screen and 24px of the next one shows */
 .balance-card{
-  flex:0 0 334px;
-  width:334px;
+  flex:0 0 calc(100% - 20px);
+  min-width:0;
   background:#fff;
   border-radius:14px;
   padding:12px 15px 13px;
@@ -122,7 +123,7 @@ body{
 }
 .b-grid{display:flex}
 .b-col{flex:1;min-width:0}
-.balance-card .b-grid>.b-col:last-child{flex:0 0 94px;padding-right:10px}
+.balance-card .b-grid>.b-col:last-child{flex:0 0 100px;padding-right:4px}
 .b-label{
   font-size:11px;
   color:#9b9b9b;
@@ -132,7 +133,7 @@ body{
   white-space:nowrap;
 }
 .b-value{
-  font-size:23.5px;
+  font-size:20px;
   font-weight:700;
   color:#1b1b1b;
   letter-spacing:-.5px;
@@ -143,7 +144,7 @@ body{
   white-space:nowrap;
 }
 .b-value .eye{width:18px;height:18px;flex-shrink:0;cursor:pointer}
-.b-value.small{font-size:17.5px;letter-spacing:-.2px}
+.b-value.small{font-size:16px;letter-spacing:-.2px}
 /* The unit trails the figure small and on its baseline, so the amount reads first. */
 .b-amt{white-space:nowrap}
 .b-unit{font-size:.56em;font-weight:700;color:#6b6b6b;letter-spacing:0;margin-left:3px}
@@ -156,6 +157,16 @@ body{
 }
 .reward .chev{width:9px;height:15px;flex-shrink:0;margin-right:1px}
 .b-divider{height:1px;background:#eeeeee;margin:11px 0 10px}
+/* small phones (or large display size): keep a gap between the two columns */
+@media (max-width:345px){
+  .balance-card{padding:12px 13px 13px}
+  .b-label{font-size:11px}
+  .b-value{font-size:18px}
+  .b-value.small{font-size:15px}
+  .b-unit{font-size:10px}
+  .b-value .eye{width:16px;height:16px}
+  .balance-card .b-grid>.b-col:last-child{flex-basis:92px;padding-right:0}
+}
 
 /* ---------- Winner banner ---------- */
 .winner-banner{
