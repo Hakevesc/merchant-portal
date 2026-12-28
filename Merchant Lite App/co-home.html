@@ -77,7 +77,8 @@
 
 <script src="cm.js?v=15"></script>
 <script src="cr.js?v=10"></script>
-<script src="tx.js?v=26"></script>
+<script src="tx.js?v=28"></script>
+<script src="contacts.js?v=1"></script>
 <script src="co.js?v=6"></script>
 <script>
 (function () {
@@ -176,7 +177,7 @@
         this.value = d.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*$/, function (_, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
         s.phone = d.length === 9 ? '0' + d : ''; check();
       };
-      el('contacts').onclick = function () { el('phone').value = '711 223 344'; el('phone').oninput.call(el('phone')); };
+      el('contacts').onclick = function () { PhoneContacts.pick(function (p) { el('phone').value = p; el('phone').oninput.call(el('phone')); el('amount').focus(); }); };
       el('amount').oninput = function () { this.value = this.value.replace(/[^\d.]/g, ''); s.amount = CR.num(this.value); check(); };
     }
     if (el('code')) {

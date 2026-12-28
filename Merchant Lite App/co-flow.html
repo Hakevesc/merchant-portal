@@ -15,7 +15,8 @@
 
 <script src="cm.js?v=15"></script>
 <script src="cr.js?v=10"></script>
-<script src="tx.js?v=26"></script>
+<script src="tx.js?v=28"></script>
+<script src="contacts.js?v=1"></script>
 <script src="co.js?v=6"></script>
 <script>
 (function () {
@@ -53,7 +54,7 @@
         this.value = d.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*$/, function (_, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
         v.phone = d.length === 9 ? '0' + d : ''; v.name = v.phone ? TX.personName(v.phone) : null; check();
       };
-      $('contacts').onclick = function () { $('phone').value = '911 223 344'; $('phone').oninput.call($('phone')); };
+      $('contacts').onclick = function () { PhoneContacts.pick(function (p) { $('phone').value = p; $('phone').oninput.call($('phone')); if ($('amount')) $('amount').focus(); }); };
     }
     if ($('amount')) {
       $('amount').value = v.amount ? CR.fmtNum(v.amount) : '';

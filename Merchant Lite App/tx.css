@@ -92,8 +92,6 @@
 .ap-package-grid .pkg .pr small{font-size:8px}
 .ap-package-grid .pkg .tx-radio{width:16px;height:16px;flex:0 0 16px}
 .ap-package-grid .pkg.on .tx-radio::after{inset:3px}
-.ap-contact .av{width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex:0 0 34px;border-radius:50%;background:var(--tx-red-l);color:var(--tx-red-d);font-size:11px;font-weight:800}
-.ap-contact .opt-title small{display:block;margin-top:3px;color:var(--muted);font-size:11px;font-weight:500}
 .owner-card{display:flex;align-items:center;gap:12px}
 .owner-card .av{width:44px;height:44px;border-radius:50%;background:var(--green-l);color:var(--green-d);font-weight:800;display:flex;align-items:center;justify-content:center}
 .owner-card b{display:block;font-size:14px} .owner-card small{font-size:11.5px;color:var(--muted)}
@@ -236,6 +234,9 @@
 /* contacts: a red box inside the field; the area around it can be tapped too */
 .tx-contact{position:relative;width:36px;height:36px;margin-right:-9px;flex-shrink:0;padding:0;border:none;border-radius:9px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}.tx-contact:after{content:"";position:absolute;inset:-5px}.tx-contact:active{background:var(--red-d)}.tx-contact[hidden]{display:none}
 .tx-contact svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tx-contact:focus-visible{outline:2px solid var(--tx-red);outline-offset:2px}
+.tx-phone{position:relative;overflow:hidden;padding-right:60px}.tx-phone .tx-clear{display:none}
+.tx-phone .tx-contact{position:absolute;top:0;right:0;bottom:0;width:52px;height:auto;margin:0;border-radius:0}.tx-phone .tx-contact:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+.tx-name{margin:10px 2px 0;font-size:13px;line-height:1.4;font-weight:500;text-transform:uppercase;color:#5f646b;overflow-wrap:anywhere}.tx-name b{font-weight:800;color:var(--green)}
 .tx-bal{margin:9px 2px 0;font-size:12.5px;font-weight:600;color:var(--ink)}.tx-bal b{margin-left:4px;font-weight:800;color:var(--green)}
 .txf .header-title{text-wrap:balance}
 .tx-opt{font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}

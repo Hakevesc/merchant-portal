@@ -39,7 +39,9 @@ window.TX = (function () {
   var NAMES = ['Selam Haile', 'Tigist Worku', 'Biruk Tadesse', 'Liya Mekonnen', 'Kalkidan Abebe', 'Natnael Getachew', 'Hana Tesfaye', 'Dawit Alemu'];
   function hash(s) { var n = 0; for (var i = 0; i < s.length; i++) n += s.charCodeAt(i) * (i + 7); return n; }
   /* the sample phone contacts; the name lookup gives the same names back */
-  var CONTACTS = [{ name: 'Meron Assefa', phone: '0799145783' }, { name: 'Yonas Bekele', phone: '0712839940' }, { name: 'Tigist Worku', phone: '0913284567' }];
+  var CONTACTS = [{ name: 'Meron Assefa', phone: '0799145783' }, { name: 'Yonas Bekele', phone: '0712839940' }, { name: 'Tigist Worku', phone: '0913284567' },
+    { name: 'Abebe Kebede', phone: '0911223344' }, { name: 'Bethlehem Assefa', phone: '0714552010' }, { name: 'Dawit Alemu', phone: '0922104466' }, { name: 'Hana Tesfaye', phone: '0703318820' },
+    { name: 'Kalkidan Abebe', phone: '0911670325' }, { name: 'Liya Mekonnen', phone: '0715902214' }, { name: 'Natnael Getachew', phone: '0931457788' }, { name: 'Selam Haile', phone: '0711223344' }];
   function personName(m) { var c = CONTACTS.filter(function (x) { return x.phone === m; })[0]; if (c) return c.name; return m === '0700000000' ? null : NAMES[hash(m) % NAMES.length]; }
   var AGENTS = ['Bole Atlas Agent Shop', 'Piassa Mobile Point', 'Megenagna Agent', 'Kazanchis Express'];
   var BANKS = ['Commercial Bank of Ethiopia', 'Awash Bank', 'Bank of Abyssinia', 'Dashen Bank', 'Hibret Bank', 'Cooperative Bank of Oromia', 'Wegagen Bank', 'Zemen Bank', 'Nib International Bank', 'Amhara Bank', 'Oromia International Bank'];
@@ -66,7 +68,7 @@ window.TX = (function () {
       fields: ['phone', 'amount'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Airtime sold' },
     package: { title: 'Sell Package', blurb: 'Data, voice and combo bundles', verb: 'Sell', icon: 'box', fields: ['package', 'phone'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Package sold' },
     deposit: { title: 'Pay to mobile number', blurb: 'Load cash into a customer wallet', verb: 'Deposit', icon: 'down', min: 10, max: 50000, presets: [100, 500, 1000, 5000],
-      fields: ['phone', 'amount', 'note'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Deposit successful' },
+      fields: ['phone', 'amount', 'note'], phoneLabel: 'Phone number', fee: function () { return 0; }, done: 'Deposit successful' },
     owner: { title: 'Withdraw to Owner', blurb: 'Move money to the business owner', verb: 'Withdraw', icon: 'up', min: 50, max: 100000, fields: ['owner', 'amount'], fee: tierFee, done: 'Withdrawal successful' },
     agent: { title: 'Withdraw from Agent', blurb: 'Cash out at an M-PESA agent', verb: 'Withdraw', icon: 'store', min: 50, max: 50000, fields: ['agent', 'amount'], fee: tierFee, done: 'Withdrawal successful' },
     bank: { title: 'Send to Bank', blurb: 'Send money to any bank account', verb: 'Send', icon: 'bank', min: 100, max: 300000, fields: ['bank', 'account', 'amount', 'note'], showBalance: true, fee: function (a) { return Math.max(10, Math.round(a * 0.005 * 100) / 100); }, done: 'Sent to bank' },
