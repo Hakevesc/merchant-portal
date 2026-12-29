@@ -1,6 +1,6 @@
 // M-PESA Flow Import: places exported screen PNGs as one row per flow.
 // Row = title card (blue, status pill, product, flow title) + steps in order.
-figma.showUI(__html__, { width: 380, height: 560 });
+figma.showUI(__html__, { width: 380, height: 620 });
 
 var W = 390, H = 844, GAP = 48, ROW_GAP = 240;
 var BLUE = { r: 0.118, g: 0.486, b: 0.957 };   // #1E7CF4

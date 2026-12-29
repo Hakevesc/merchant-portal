@@ -13,6 +13,10 @@
   .flows label{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}
   .flows label + label{border-top:1px solid #f0f1f3}
   .flows small{margin-left:auto;color:#9aa0a6}
+  .flows{min-height:90px}
+  .fhead{display:flex;align-items:center;gap:8px}.fhead .k{margin:0 auto 0 0}
+  .fhead button{height:28px;padding:0 13px;border:1px solid #d7dbe0;border-radius:14px;background:#fff;color:#16181d;font-size:11.5px}
+  .fhead .clear{color:#c41e2a}
   .empty{padding:14px;color:#9aa0a6;text-align:center}
   .opt{display:flex;align-items:center;gap:8px;color:#4b5563}
   button{height:38px;border:none;border-radius:19px;background:#1e7cf4;color:#fff;font:inherit;font-weight:700;cursor:pointer}
@@ -27,7 +31,7 @@
   <div><label class="k" for="product">Product</label><input type="text" id="product" value="Merchant Term Loan"></div>
   <div style="flex:0 0 110px"><label class="k" for="status">Status pill</label><input type="text" id="status" value="Review"></div>
 </div>
-<div><label class="k">Flows</label></div>
+<div class="fhead"><label class="k">Flows</label><button type="button" id="all" disabled>Deselect all</button><button type="button" id="clear" class="clear" disabled>Clear list</button></div>
 <div class="flows" id="flows"><div class="empty">No screens yet.</div></div>
 <label class="opt"><input type="checkbox" id="section"> Put each flow in a section</label>
 <button id="go" disabled>Import</button>
@@ -41,11 +45,24 @@
 
   function say(t, err) { $('msg').textContent = t; $('msg').className = 'status' + (err ? ' err' : ''); }
   function nice(name) { return name.replace(/\.png$/i, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim(); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  var working = false;   // Figma is placing screens
+  function ticked() { return flows.filter(function (f) { return !f.off; }); }
+  // Buttons follow the ticks. A flow keeps its tick when another .zip is added.
+  function sync() {
+    var n = ticked().length;
+    document.querySelectorAll('#flows input').forEach(function (c) { c.checked = !flows[+c.dataset.i].off; c.disabled = working; });
+    $('all').textContent = n < flows.length ? 'Select all' : 'Deselect all';
+    $('all').disabled = $('clear').disabled = working || !flows.length;
+    $('go').textContent = n ? 'Import selected (' + n + ')' : 'Import';
+    $('go').disabled = working || !n;
+  }
   function render() {
     $('flows').innerHTML = flows.length ? flows.map(function (f, i) {
-      return '<label><input type="checkbox" data-i="' + i + '" checked> ' + f.title + '<small>' + f.steps.length + (mode === 'design' ? ' editable' : '') + ' screens</small></label>';
+      return '<label><input type="checkbox" data-i="' + i + '"> ' + esc(f.title) + '<small>' + f.steps.length + (mode === 'design' ? ' editable' : '') + ' screens</small></label>';
     }).join('') : '<div class="empty">No screens yet.</div>';
-    $('go').disabled = !flows.length;
+    document.querySelectorAll('#flows input').forEach(function (c) { c.onchange = function () { flows[+c.dataset.i].off = !c.checked; sync(); }; });
+    sync();
   }
 
   async function readZip(file) {
@@ -95,6 +112,7 @@
     flows.push({ title: 'New flow', steps: st });
   }
   async function take(list) {
+    if (working) return say('Wait for the import to finish.', true);
     var files = Array.prototype.slice.call(list), pngs = files.filter(function (f) { return /\.png$/i.test(f.name); });
     try {
       say('Reading…');
@@ -110,16 +128,18 @@
   ['dragleave', 'drop'].forEach(function (t) { $('drop').addEventListener(t, function (e) { e.preventDefault(); $('drop').classList.remove('on'); }); });
   $('drop').addEventListener('drop', function (e) { take(e.dataTransfer.files); });
 
+  $('all').onclick = function () { var off = ticked().length === flows.length; flows.forEach(function (f) { f.off = off; }); sync(); };
+  $('clear').onclick = function () { flows = []; assets = {}; mode = 'png'; render(); say('List cleared.'); };
   $('go').onclick = function () {
-    var pick = Array.prototype.slice.call(document.querySelectorAll('#flows input:checked')).map(function (c) { return flows[+c.dataset.i]; });
+    var pick = ticked();
     if (!pick.length) return say('Tick at least one flow.', true);
-    $('go').disabled = true; say('Placing screens…');
+    working = true; sync(); say('Placing screens…');
     parent.postMessage({ pluginMessage: { type: 'import', mode: mode, assets: mode === 'design' ? assets : null, product: $('product').value.trim() || 'Flows', status: $('status').value.trim(), section: $('section').checked, flows: pick } }, '*');
   };
   onmessage = function (e) {
     var m = e.data.pluginMessage; if (!m) return;
-    $('go').disabled = false;
-    if (m.type === 'progress') { $('go').disabled = true; return say(m.text); }
+    if (m.type === 'progress') return say(m.text);
+    if (m.type === 'done' || m.type === 'error') { working = false; sync(); }
     if (m.type === 'done') say('Done: ' + m.flows + ' flow(s), ' + m.screens + ' screens.');
     if (m.type === 'error') say('Import failed: ' + m.message, true);
   };

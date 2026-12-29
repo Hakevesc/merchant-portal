@@ -15,7 +15,7 @@
   .lead{font-size:13px;color:#6b7280;line-height:1.5}
   label.k{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#4b5563}
   select{width:100%;height:46px;margin-top:6px;padding:0 12px;border:1px solid #e3e5e9;border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:600}
-  ol{list-style:none;background:#fff;border-radius:16px;border:1px solid #eceef2;max-height:calc(100vh - 625px);min-height:170px;overflow:auto}
+  ol{list-style:none;background:#fff;border-radius:16px;border:1px solid #eceef2;max-height:calc(100vh - 600px);min-height:170px;overflow:auto}
   li button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:none;background:none;text-align:left;font:inherit;font-size:13px;cursor:pointer}
   li + li button{border-top:1px solid #f0f1f3}
   li button:hover{background:#f7f8fa}
@@ -23,6 +23,25 @@
   li .n{width:22px;height:22px;border-radius:50%;background:#f1f2f4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
   li button.on .n{background:#1b7341;color:#fff}
   li .ok{margin-left:auto;color:#1b7341;font-weight:800}
+  /* flows: a drop-down with a tick for each flow to export */
+  .fp{position:relative;margin-top:6px}
+  .fp-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:46px;padding:0 14px;border:1px solid #e3e5e9;border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#16181d;text-align:left;cursor:pointer}
+  .fp-btn[aria-expanded=true]{border:2px solid #16181d;padding:0 13px}
+  .fp-btn svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:#4b5563;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .fp-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+  .fp-pop{position:absolute;z-index:20;left:0;right:0;top:52px;max-height:min(440px,calc(100vh - 330px));min-height:150px;overflow:auto;background:#fff;border:1px solid #e3e5e9;border-radius:14px;box-shadow:0 18px 44px rgba(15,23,42,.18)}
+  .fp-pop[hidden]{display:none}
+  .fp-head{position:sticky;top:0;z-index:1;display:flex;gap:8px;padding:8px;background:#fff;border-bottom:1px solid #eceef2}
+  .fp-head button{flex:1;height:32px;border:1px solid #e3e5e9;border-radius:9px;background:#f7f8fa;font:inherit;font-size:12.5px;font-weight:700;color:#16181d;cursor:pointer}
+  .fp-row{display:flex;align-items:center}
+  .fp-row + .fp-row{border-top:1px solid #f0f1f3}
+  .fp-row label{display:flex;padding:10px 10px 10px 12px;cursor:pointer}
+  .fp-row input{width:18px;height:18px;accent-color:#1c9b52;cursor:pointer}
+  .fp-name{flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 14px 10px 0;border:none;background:none;font:inherit;font-size:13.5px;font-weight:600;color:#16181d;text-align:left;cursor:pointer}
+  .fp-name small{margin-left:auto;font-size:12.5px;font-weight:500;color:#9aa0a6}
+  .fp-row:hover{background:#f7f8fa}
+  .fp-row.on .fp-name{color:#1b7341;font-weight:700}
+  .fp-of{font-size:12px;color:#4b5563;margin-bottom:-6px}.fp-of b{color:#16181d}
   .btns{display:flex;gap:10px}
   .btn{flex:1;height:46px;border:none;border-radius:23px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
   .btn.main{background:linear-gradient(135deg,#1c9b52,#2ec56d);color:#fff}
@@ -43,15 +62,17 @@
 </head>
 <body>
 <aside>
-  <div><h1>Flow Export</h1><p class="lead">Pick a flow, check its screens, then export one screen, one flow or all flows. Flows come as a <b>.zip</b> to import into Figma: PNG screens, or editable design layers with every icon and image included. One screen as an image is a plain <b>.png</b>.</p></div>
+  <div><h1>Flow Export</h1><p class="lead">Tick the flows you want, check their screens, then export. Flows come as one <b>.zip</b> to import into Figma: PNG screens, or editable design layers with every icon and image included. One screen as an image is a plain <b>.png</b>.</p></div>
   <div><label class="k" for="product">Product</label><select id="product"></select></div>
-  <div><label class="k" for="flow">Flow</label><select id="flow"></select></div>
+  <div><label class="k" for="flowBtn">Flows</label>
+    <div class="fp" id="flow"><button type="button" class="fp-btn" id="flowBtn" aria-expanded="false" aria-controls="flowPop"><span id="flowSum"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="fp-pop" id="flowPop" hidden><div class="fp-head"><button type="button" id="flowAll">Select all</button><button type="button" id="flowNone">Clear</button></div><div id="flowRows"></div></div></div></div>
   <div><label class="k">Format</label>
     <div class="seg" id="fmt"><button type="button" class="on" data-v="png">Images (PNG)</button><button type="button" data-v="design">Design (editable)</button></div></div>
+  <div class="fp-of">Screens of <b id="flowOf"></b></div>
   <ol id="list"></ol>
   <button class="btn ghost" id="checkBtn" style="flex:none;height:40px">Check design of this screen</button>
-  <div class="btns"><button class="btn ghost" id="expOne">Export this screen</button><button class="btn main" id="exp">Export this flow</button></div>
-  <button class="btn ghost" id="expAll" style="flex:none;height:40px">Export all flows</button>
+  <div class="btns"><button class="btn ghost" id="expOne">Export this screen</button><button class="btn main" id="exp">Export selected</button></div>
   <div class="bar"><i id="bar"></i></div>
   <div class="status" id="status"></div>
   <div class="steps"><b>In Figma:</b> Plugins → Development → Import plugin from manifest → <code>figma-flow-plugin/manifest.json</code>. Run <b>M-PESA Flow Import</b> and drop the .zip. Each flow becomes a row: title card, then the steps.</div>
@@ -438,13 +459,39 @@
     }
   }
 
-  var frame = $('frame'), product = Object.keys(PRODUCTS)[0], flowIdx = 0, stepIdx = 0, busy = false;
+  var frame = $('frame'), product = Object.keys(PRODUCTS)[0], flowIdx = 0, stepIdx = 0, busy = false, noExport = false, picked = flows0();
   $('product').innerHTML = Object.keys(PRODUCTS).map(function (p) { return '<option>' + p + '</option>'; }).join('');
   function flows() { return PRODUCTS[product]; }
   function renderFlows() {
-    $('flow').innerHTML = flows().map(function (f, i) { return '<option value="' + i + '">' + (i + 1) + '. ' + f.title + ' (' + f.steps.length + ' screens)</option>'; }).join('');
-    $('flow').value = flowIdx; renderSteps();
+    $('flowRows').innerHTML = flows().map(function (f, i) {
+      return '<div class="fp-row" data-i="' + i + '"><label><input type="checkbox" aria-label="Export ' + f.title.replace(/"/g, '') + '"></label><button type="button" class="fp-name">' + (i + 1) + '. ' + f.title + '<small>' + f.steps.length + '</small></button></div>';
+    }).join('');
+    [].forEach.call($('flowRows').children, function (row) {
+      var i = +row.dataset.i;
+      row.querySelector('input').onchange = function () { picked[i] = this.checked; syncPick(); };
+      /* the name shows that flow's screens; the tick decides what is exported */
+      row.querySelector('.fp-name').onclick = function () { if (busy) return; openPick(false); flowIdx = i; syncPick(); renderSteps(); preview(0); };
+    });
+    syncPick(); renderSteps();
   }
+  /* ---------- which flows to export ---------- */
+  function flows0() { return PRODUCTS[product].map(function () { return true; }); }
+  function chosen() { return flows().filter(function (f, i) { return picked[i]; }); }
+  function syncPick() {
+    var c = chosen(), n = c.reduce(function (t, f) { return t + f.steps.length; }, 0), all = flows().length;
+    [].forEach.call($('flowRows').children, function (row) { var i = +row.dataset.i; row.classList.toggle('on', i === flowIdx); row.querySelector('input').checked = picked[i]; });
+    $('flowSum').textContent = c.length ? c.length + ' of ' + all + (all > 1 ? ' flows' : ' flow') + ' selected · ' + n + ' screens' : 'No flow selected';
+    $('flowOf').textContent = flows()[flowIdx].title;
+    $('exp').textContent = 'Export selected (' + c.length + ')';
+    $('exp').disabled = busy || noExport || !c.length;
+  }
+  function openPick(on) { $('flowPop').hidden = !on; $('flowBtn').setAttribute('aria-expanded', on); }
+  $('flowBtn').onclick = function () { openPick($('flowPop').hidden); };
+  $('flowAll').onclick = function () { picked = flows0(); syncPick(); };
+  $('flowNone').onclick = function () { picked = flows0().map(function () { return false; }); syncPick(); };
+  document.addEventListener('mousedown', function (e) { if (!$('flow').contains(e.target)) openPick(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('flowPop').hidden) { openPick(false); $('flowBtn').focus(); } });
+  window.addEventListener('blur', function () { if (document.activeElement === frame) openPick(false); });
   function renderSteps(done) {
     var f = flows()[flowIdx];
     $('list').innerHTML = f.steps.map(function (s, i) {
@@ -563,8 +610,7 @@
     }, Promise.resolve());
   }
   function preview(i) { $('check').hidden = true; mark(i); load(flows()[flowIdx].steps[i]).catch(function (e) { $('status').textContent = 'Preview failed: ' + e.message; }); }
-  $('product').onchange = function () { product = this.value; flowIdx = 0; renderFlows(); preview(0); };
-  $('flow').onchange = function () { flowIdx = +this.value; renderSteps(); preview(0); };
+  $('product').onchange = function () { product = this.value; flowIdx = 0; picked = flows0(); renderFlows(); preview(0); };
 
   /* ---------- Capture ---------- */
   function ensureLib(win) {
@@ -668,7 +714,11 @@
   function slug(t) { return t.replace(/[^\w]+/g, '-').replace(/^-|-$/g, ''); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  function lock(on) { busy = on; ['exp', 'expAll', 'expOne'].forEach(function (id) { $(id).disabled = on; }); }
+  function lock(on) {
+    busy = on; openPick(false);
+    ['expOne', 'product', 'flowBtn', 'checkBtn'].forEach(function (id) { $(id).disabled = on; });
+    syncPick();
+  }
   function save(blob, name) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
@@ -713,7 +763,7 @@
     list.forEach(function (f, fi) {
       var folder = pad(fi + 1) + '-' + slug(f.title), entry = { title: f.title, folder: folder, steps: [] };
       manifest.flows.push(entry);
-      chain = chain.then(function () { flowIdx = flows().indexOf(f); $('flow').value = flowIdx; renderSteps(); });
+      chain = chain.then(function () { flowIdx = flows().indexOf(f); syncPick(); renderSteps(); });
       f.steps.forEach(function (s, si) {
         chain = chain.then(function () {
           mark(si); $('status').textContent = f.title + ' · ' + (si + 1) + '/' + f.steps.length + ' · ' + s[0];
@@ -736,15 +786,14 @@
       $('status').textContent = 'Building zip…';
       return zip.generateAsync({ type: 'blob' });
     }).then(function (blob) {
-      save(blob, slug(product) + (list.length === 1 ? '-' + slug(list[0].title) : '-all-flows') + (mode === 'design' ? '-design' : '') + '.zip');
+      save(blob, slug(product) + (list.length === 1 ? '-' + slug(list[0].title) : list.length === flows().length ? '-all-flows' : '-' + list.length + '-flows') + (mode === 'design' ? '-design' : '') + '.zip');
       $('status').textContent = 'Done: ' + n + ' screens in ' + list.length + ' flow' + (list.length > 1 ? 's' : '') + '.';
     }).catch(function (e) {
       $('status').textContent = 'Export failed: ' + (e && e.message || e);
     }).then(function () { lock(false); });
   }
   $('expOne').onclick = exportScreen;
-  $('exp').onclick = function () { exportFlows([flows()[flowIdx]]); };
-  $('expAll').onclick = function () { exportFlows(flows().slice()); };
+  $('exp').onclick = function () { var c = chosen(); if (c.length) exportFlows(c); };
 
   /* Opened from a screen's "Export flow" button: start on the flow that has it. */
   var from = new URLSearchParams(location.search).get('from'), startStep = 0;
@@ -755,13 +804,13 @@
       if (from === 'rewards.html' && f.title !== 'Rewards page') return false;
       var si = f.steps.findIndex(function (s) { return s[1].split('?')[0] === from && (!txType || s[1].indexOf('type=' + txType) > 0); });
       if (si < 0) return false;
-      product = p; flowIdx = fi; startStep = si; $('product').value = p; return true;
+      product = p; flowIdx = fi; startStep = si; $('product').value = p; picked = flows0().map(function (x, i) { return i === fi; }); return true;
     });
   });
   /* Opened from disk (file://): the browser blocks reading the screen frame,
      so exporting can't work. Say how to open it through a local server. */
   if (location.protocol === 'file:') {
-    lock(true);
+    noExport = true; $('expOne').disabled = true;
     $('status').innerHTML = '<b style="color:#c41e2a">Export needs a local server.</b> In PowerShell, in the <code>M-PESA Por</code> folder, run ' +
       '<code>python -m http.server 5500</code>, then open ' +
       '<a href="http://localhost:5500/Merchant%20Lite%20App/flow-export.html">localhost:5500/Merchant Lite App/flow-export.html</a>';
@@ -776,7 +825,7 @@
       b.textContent = 'Check design of this screen';
     }).catch(function (e) { b.textContent = 'Check failed: ' + e.message; }).then(function () { b.disabled = false; });
   };
-  window.__flowExport = { captureDesign: captureDesign, capture: capture, load: load, flows: flows, all: PRODUCTS, pick: function (p) { product = p; } };   /* for checking in the console */
+  window.__flowExport = { captureDesign: captureDesign, capture: capture, load: load, flows: flows, all: PRODUCTS, pick: function (p) { product = p; flowIdx = 0; picked = flows0(); } };   /* for checking in the console */
   renderFlows(); preview(startStep);
 })();
 </script>
