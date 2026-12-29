@@ -8,9 +8,6 @@
 <link rel="stylesheet" href="cr.css?v=8">
 <link rel="stylesheet" href="tx.css?v=32">
 <style>
-  .from{display:flex;gap:8px;margin:44px 0 30px}
-  .from button{height:37px;padding:0 16px;border:1px solid #b5e5c7;border-radius:19px;background:#eefaf2;font-family:inherit;font-size:13px;font-weight:500;color:#4a4a4a;cursor:pointer}
-  .from button.on{border-color:#1fa856;background:#22a558;color:#fff}
   .min{margin:10px 0 0;font-size:14.5px;font-weight:500;color:#000}.min b{font-weight:700;color:#2ec56d}
   /* the store behind the number */
   .store{display:flex;align-items:center;gap:9px;margin-top:15px;min-height:78px;padding:7px 16px 7px 14px;border-radius:22px;background:#f0f4f9;box-shadow:5px 6px 12px rgba(148,176,208,.45)}
@@ -28,14 +25,9 @@
     <div class="header-title">COLLECT BALANCE</div>
   </div>
   <div class="page">
-    <div class="from" role="group" aria-label="Collect from">
-      <button type="button" data-from="one">From One Store</button><button type="button" data-from="all">From All Stores</button>
-    </div>
-    <div id="oneStore">
-      <label class="field-label" for="store" style="display:block">Store number</label>
-      <div class="field" id="storeField"><input id="store" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Enter store number"></div>
-      <div id="storeInfo" aria-live="polite"></div>
-    </div>
+    <label class="field-label" for="store" style="display:block">Store number</label>
+    <div class="field" id="storeField"><input id="store" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Enter store number"></div>
+    <div id="storeInfo" aria-live="polite"></div>
     <label class="field-label" for="amount" style="display:block">Amount</label>
     <div class="field" id="amountField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Enter Amount"><span class="suffix">ETB</span></div>
     <div id="amountInfo" aria-live="polite"></div>
@@ -59,36 +51,32 @@
     '779091': { name: 'Beti Cosmo Shop Bole', balance: 18240.5 },
     '779095': { name: 'London Cafe Piassa', balance: 9310 }
   };
-  var ALL = Object.keys(STORES).reduce(function (sum, n) { return sum + STORES[n].balance; }, 0), MIN = 1;
-  var from = 'one', store = null, amount = 0;
+  var MIN = 1, store = null, amount = 0;
   $('closeBtn').innerHTML = CM.ICON.close;
 
   function etb(n) { return CM.money(n) + ' ETB'; }
   function note(msg) { return '<div class="field-note error">' + msg + '</div>'; }
   function check() {
-    var number = $('store').value, one = from === 'one';
+    var number = $('store').value;
     store = STORES[number] || null; amount = CR.num($('amount').value);
-    document.querySelectorAll('[data-from]').forEach(function (b) { b.classList.toggle('on', b.dataset.from === from); b.setAttribute('aria-pressed', b.dataset.from === from); });
-    $('oneStore').hidden = !one;
     var noStore = number.length === 6 && !store;
     $('storeField').classList.toggle('error', noStore);
     $('storeInfo').innerHTML = noStore ? note('No store found with this number.') : store
       ? '<div class="store"><i>' + store.name[0] + '</i><div><b>' + CM.esc(store.name) + '</b><p><span>Current available balance</span><em>' + CM.money(store.balance) + ' Birr</em></p></div></div>' : '';
-    var most = one ? (store ? store.balance : Infinity) : ALL, typed = $('amount').value !== '';
+    var most = store ? store.balance : Infinity, typed = $('amount').value !== '';
     var bad = !typed ? '' : amount < MIN ? 'Minimum amount is ' + etb(MIN) + '.' : amount > most ? 'Amount is more than the available balance (' + etb(most) + ').' : '';
     $('amountField').classList.toggle('error', !!bad);
     $('amountInfo').innerHTML = bad ? note(bad) : '<p class="min">Minimum Amount: <b>' + etb(MIN) + '</b></p>';
-    $('goBtn').disabled = !typed || !!bad || (one && !store);
+    $('goBtn').disabled = !typed || !!bad || !store;
   }
   $('store').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); check(); };
   $('amount').oninput = function () { this.value = this.value.replace(/[^\d.]/g, '').replace(/\.(?=.*\.)/g, '').replace(/(\.\d{2})\d+$/, '$1'); check(); };
-  document.querySelectorAll('[data-from]').forEach(function (b) { b.onclick = function () { from = b.dataset.from; check(); }; });
 
   $('goBtn').onclick = function () {
-    var one = from === 'one', name = one ? store.name : TX.BIZ.name, sum = '<b>' + etb(amount) + '</b>';
+    var name = store.name, number = $('store').value, sum = '<b>' + etb(amount) + '</b>';
     TX.confirmPage({
       theme: 'red plain', title: 'Collect Balance', close: true, av: TX.initials(name), button: 'Confirm',
-      rows: (one ? [['Store name', name], ['Store number', $('store').value, 'store']] : [['Owner name', name]]).concat([['Amount', sum, 'amount']]),
+      rows: [['Store name', name], ['Store number', number, 'store'], ['Amount', sum, 'amount']],
       onEdit: function (id) { $(id).focus(); },
       onConfirm: function () {
         DF.askPin(function () {
@@ -97,7 +85,7 @@
           CM.closeSheet();
           TX.receiptPage({
             theme: 'red', title: 'Collect Balance', message: 'Transaction successful', av: TX.initials(name), ref: ref, gift: false,
-            rows: [['Store name', name]].concat(one ? [['Store number', $('store').value]] : []).concat([['Amount', sum], ['Transaction ID', ref, 'copy']]),
+            rows: [['Store name', name], ['Store number', number], ['Amount', sum], ['Transaction ID', ref, 'copy']],
             onDone: function () { location.href = 'self-service.html'; }
           });
         });

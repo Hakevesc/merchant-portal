@@ -17,6 +17,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 256  # a screen asks for many files at once; the default of 5 drops some
+
+
 def running():
     try:
         with urllib.request.urlopen(URL, timeout=2) as r:
@@ -28,6 +32,6 @@ def running():
 if running():
     webbrowser.open(URL)
 else:
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), functools.partial(Handler, directory=ROOT))
+    server = Server(('127.0.0.1', PORT), functools.partial(Handler, directory=ROOT))
     webbrowser.open(URL)
     server.serve_forever()

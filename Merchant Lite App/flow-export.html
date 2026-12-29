@@ -141,7 +141,7 @@
   function fs() { var o = fl.apply(null, arguments); o.float.form = 'df-store.html'; return o; }
   /* one digit in each box of the sign-in OTP and PIN */
   function boxes(code) { return code.split('').map(function (d, i) { return 'type:#pb input:nth-child(' + (i + 1) + '):' + d; }); }
-  var CB = 'collect.html', CB_ONE = ['val:store:779088', 'val:amount:100'], CB_ALL = ['sel:[data-from="all"]', 'val:amount:100', 'wait:200'],
+  var CB = 'collect.html', CB_FILL = ['val:store:779088', 'val:amount:100'],
     CB_PIN = ['click:goBtn', 'wait:300', 'sel:[data-ok]', 'wait:500'], CB_OK = ['1', '2', '3', '4'].map(function (k) { return 'sel:#keypad [data-k="' + k + '"]'; }).concat(['wait:500']);
   var FLOAT_PIN = ['click:confirmBtn', 'wait:500'];
   function setRewards(o) {
@@ -273,14 +273,10 @@
         ['Collect Balance', CB, 'active'],
         ['Store number entered, store shown', CB, 'active', null, 0, ['val:store:779088']],
         ['Store not found', CB, 'active', null, 0, ['val:store:111222']],
-        ['Amount entered', CB, 'active', null, 0, CB_ONE],
-        ['Confirm', CB, 'active', null, 0, CB_ONE.concat(['click:goBtn', 'wait:400'])],
-        ['Enter PIN', CB, 'active', null, 0, CB_ONE.concat(CB_PIN)],
-        ['Transaction successful', CB, 'active', null, 0, CB_ONE.concat(CB_PIN, CB_OK)],
-        ['From all stores', CB, 'active', null, 0, ['sel:[data-from="all"]', 'wait:200']],
-        ['From all stores, amount entered', CB, 'active', null, 0, CB_ALL],
-        ['From all stores, confirm', CB, 'active', null, 0, CB_ALL.concat(['click:goBtn', 'wait:400'])],
-        ['From all stores, transaction successful', CB, 'active', null, 0, CB_ALL.concat(CB_PIN, CB_OK)] ] },
+        ['Amount entered', CB, 'active', null, 0, CB_FILL],
+        ['Confirm', CB, 'active', null, 0, CB_FILL.concat(['click:goBtn', 'wait:400'])],
+        ['Enter PIN', CB, 'active', null, 0, CB_FILL.concat(CB_PIN)],
+        ['Transaction successful', CB, 'active', null, 0, CB_FILL.concat(CB_PIN, CB_OK)] ] },
       { title: 'Distribute Float', steps: [
         ['Home', 'index.html', 'active'],
         service('df-store.html'),
