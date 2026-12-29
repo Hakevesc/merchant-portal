@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#fff">
 <title>Be a Millionaire</title>
-<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cm.css?v=8">
 <style>
   .promo-page{padding:0 16px 128px}
   .promo-heading{margin:0 2px 6px;font-size:23px;line-height:1.16;font-weight:800;letter-spacing:-.45px;color:var(--ink)}
@@ -22,15 +22,12 @@
   .promo-consent input{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:var(--green);cursor:pointer}
   .promo-consent a{color:var(--red-d);font-weight:700;text-decoration:none}
   .promo-field-wrap{margin-top:21px}
-  .promo-field-wrap .field{height:56px;border-radius:16px;background:#f5f6f8;border:1.5px solid transparent}
   .promo-field-wrap .field:focus-within{border-color:#f19aa1;background:#fff;box-shadow:0 0 0 4px rgba(232,52,62,.08)}
-  .promo-field-wrap .field input{font-size:16px;font-weight:700}
-  .promo-field-wrap .field input::placeholder{font-size:14px;font-weight:500;color:#a8adb5}
   .promo-field-wrap .field .suffix{min-width:55px}
   .promo-field-wrap .field select{flex:1;min-width:0;width:100%;height:100%;box-sizing:border-box;padding:0 42px 0 14px;border:0;outline:0;background:transparent;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;appearance:none;cursor:pointer}
   .promo-field-wrap .field select:invalid{color:#a8adb5}
   .promo-select-field{position:relative}
-  .promo-select-field::after{content:"";position:absolute;right:17px;top:21px;width:8px;height:8px;border-right:1.7px solid #5f6670;border-bottom:1.7px solid #5f6670;transform:rotate(45deg);pointer-events:none}
+  .promo-select-field::after{content:"";position:absolute;right:17px;top:16px;width:8px;height:8px;border-right:1.7px solid #5f6670;border-bottom:1.7px solid #5f6670;transform:rotate(45deg);pointer-events:none}
   .promo-status{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:99px;background:#fff4e5;color:#9a5b0a;font-size:11px;font-weight:800;letter-spacing:.25px;text-transform:uppercase}
   .promo-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#e8912a}
   .promo-result-card{margin-top:6px;padding:24px 20px 20px;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.1)}
@@ -158,7 +155,7 @@
   <button type="button" class="btn btn-primary" id="infoDone">Got it</button>
 </div>
 
-<script src="cm.js?v=15"></script>
+<script src="cm.js?v=16"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -273,6 +270,6 @@
   setStep(0);
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

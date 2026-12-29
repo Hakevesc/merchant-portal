@@ -23,7 +23,7 @@
 .m-row .chev{width:16px;height:16px;stroke:#9aa0a6;fill:none;stroke-width:2;flex-shrink:0}
 
 /* Form bits. */
-.prefix{display:flex;align-items:center;padding:0 0 0 14px;font-size:15px;font-weight:700;color:var(--muted)}
+.prefix{display:flex;align-items:center;padding:0 0 0 12px;font-size:16px;font-weight:500;color:var(--ink-2)}
 .who{
   display:flex;align-items:center;gap:12px;margin-top:12px;padding:11px 13px;border-radius:15px;
   background:linear-gradient(160deg,#f6fdf9 0%,#eefaf3 100%);border:1.5px solid #b9e6ca;
@@ -63,10 +63,7 @@
 .ap-network.on .ap-radio:after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--tx-red)}
 .txf .ap-phone-title{margin:0 2px 8px}
 .ap-phone-row{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:8px;align-items:center}
-.ap-phone-row .tx-field{height:54px;padding:0 12px;border:1.5px solid transparent;border-radius:16px;background:#f5f6f8;gap:9px}
-.ap-phone-row .tx-field:focus-within{border-color:#f19aa1;background:#fff;box-shadow:0 0 0 4px rgba(232,52,62,.08)}
-.ap-phone-row .tx-prefix{padding-right:9px;font-size:14px}
-.ap-phone-row .tx-field input{font-size:15px;font-weight:600}
+.ap-phone-row .tx-field,.ap-mode .tx-field.amt{height:54px}
 .ap-other{display:flex;align-items:center;justify-content:center;gap:5px;height:54px;padding:0 7px;border:1.5px solid transparent;border-radius:16px;background:#f5f6f8;color:#5e6168;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
 .ap-other svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ap-tabs{display:flex;gap:4px;margin:17px 0 12px;padding:4px;border-radius:14px;background:linear-gradient(110deg,#ef3844,#d51f2d)}
@@ -74,9 +71,7 @@
 .ap-tab.on{background:#fff;color:var(--tx-red);box-shadow:0 2px 6px rgba(125,17,29,.12)}
 .ap-tab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ap-mode .tx-label{margin-top:15px}
-.ap-mode .tx-field.amt{height:54px;margin-top:11px;background:#f5f6f8;border:1.5px solid transparent;border-radius:16px}
-.ap-mode .tx-field.amt:focus-within{border-color:#f19aa1;background:#fff;box-shadow:0 0 0 4px rgba(232,52,62,.08)}
-.ap-mode .tx-field.amt input{font-size:15px;font-weight:600;letter-spacing:0}
+.ap-mode .tx-field.amt{margin-top:11px}
 .ap-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .ap-presets button{display:flex;align-items:center;justify-content:center;height:54px;padding:4px;border:1px solid #e5e6e9;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 3px 8px rgba(15,23,42,.04);font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
 .ap-presets button span{display:flex;flex-direction:column;align-items:center;line-height:1.05}
@@ -107,24 +102,22 @@
 
 /* Sign-in screens. */
 .on-page{padding:0 20px 150px;position:relative}
-.on-h1{text-align:center;font-size:21px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin:6px 0 60px;line-height:1.25}
+.on-h1{text-align:center;font-size:clamp(20px,6.5vw,25px);font-weight:500;letter-spacing:0;text-transform:uppercase;margin:6px 0 60px;line-height:1.25}
 .on-h1:has(+ .on-sub:not(:empty)),.on-h1:has(+ .owner){margin-bottom:18px}
 .on-sub:empty{display:none}
 /* Values to try in the demo: read by the info button (flows.js), never on the page. */
 .demo-note{display:none}
 .on-sub{text-align:center;font-size:13px;color:var(--ink-2);margin:-8px 0 56px;line-height:1.5}
-.pin-boxes{display:flex;justify-content:center;gap:14px;margin:22px 0 10px}
-.pin-boxes input{width:58px;height:64px;border:1.5px solid #e2e5e9;border-radius:16px;background:#f6f7f9;text-align:center;
+.pin-boxes{display:flex;justify-content:center;gap:9px;margin:22px 0 10px}
+.pin-boxes input{width:55px;height:55px;padding:0;border:1px solid #6f7075;border-radius:4px;background:#fff;text-align:center;
   font-family:inherit;font-size:26px;font-weight:800;color:var(--ink);caret-color:var(--green);outline:none;
-  box-shadow:inset 0 1px 2px rgba(15,23,42,.04);transition:border-color .15s,background .15s,box-shadow .15s,transform .15s}
+  transition:border-color .15s,background .15s,box-shadow .15s,transform .15s}
 .pin-boxes input[type=password]{font-size:30px;letter-spacing:0}
-.pin-boxes input:focus{border-color:var(--green);background:#fff;box-shadow:0 0 0 4px rgba(31,168,86,.14);transform:translateY(-1px)}
-.pin-boxes input:not(:placeholder-shown){border-color:#9ee0b8;background:#effaf3}
+.pin-boxes input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(31,168,86,.14)}
 .pin-boxes.err input{border-color:var(--red);background:#fff5f5;animation:pinshake .35s}
-.pin-boxes:not(:has(input:placeholder-shown)) input{border-color:var(--green);background:#e8f7ee}
 @keyframes pinshake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .btn-soft{background:#d9f5e3;color:var(--green-d);border:1.5px solid #9ee0b8}
-.pattern-bg{position:absolute;right:-120px;bottom:-60px;width:420px;height:420px;background:url('assets/mpesa-pattern.png') no-repeat center/contain;opacity:.08;pointer-events:none;z-index:0}
+.pattern-bg{position:absolute;right:-78px;bottom:0;width:390px;height:314px;background:url('assets/signin/pattern.png') no-repeat 0 0/100% 100%;opacity:.11;pointer-events:none;z-index:0}
 
 /* OTP shows the digits; PIN label above the create/confirm boxes. */
 .pin-boxes.otp input{font-size:28px}
@@ -214,10 +207,8 @@
 .tx-field.error{border-color:var(--tx-red);background:#fff8f8}
 .tx-field input{flex:1;min-width:0;border:none;outline:none;background:none;font-family:inherit;font-size:15px;font-weight:600;color:var(--ink)}
 .tx-field input::placeholder{color:#a8adb5;font-weight:500}
-.tx-field.amt{height:66px}
-.tx-field.amt input{font-size:24px;font-weight:800;letter-spacing:-.3px}
 .tx-prefix{display:flex;align-items:center;flex-shrink:0;padding-right:11px;border-right:1px solid #e3e5e9;font-size:14px;font-weight:700;color:var(--ink-2)}
-.tx-cur{flex-shrink:0;font-size:10.5px;font-weight:800;letter-spacing:.4px;color:var(--muted)}
+.tx-cur{flex-shrink:0;padding-right:12px;font-size:10.5px;font-weight:800;letter-spacing:.4px;color:var(--muted)}
 .tx-clear{width:26px;height:26px;flex-shrink:0;padding:0;border:none;border-radius:50%;background:#e7e9ec;color:#5f646b;display:none;align-items:center;justify-content:center;cursor:pointer}
 .tx-clear svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
 .tx-clear.show{display:flex}
@@ -252,52 +243,87 @@
 
 .txf .footer{box-shadow:0 -10px 18px -14px rgba(120,10,18,.22)}
 
-/* Field polish for the float form (it uses the shared .field component). */
-.txf .field{height:52px;border-radius:14px;background:#f5f6f8;border:1.5px solid transparent}
-.txf .field:focus-within{border-color:#f19aa1;background:#fff;box-shadow:0 0 0 4px rgba(232,52,62,.08)}
-.txf .field.error{border-color:var(--tx-red);background:#fff8f8}
-.txf .field input{font-size:14px;font-weight:600}
-.txf .field .suffix{border-left-color:#e3e5e9}
-.txf .field .edit-in{color:var(--tx-red-d)}
-.txf .field .edit-in svg{stroke:var(--tx-red-d)}
-.txf .field.editing{border-color:#f19aa1;background:#fff}
-
 /* Red accents of the full-page Confirm / Success layer (Transact only). Buttons stay green. */
 .tx-page.red{--tx-red:#e8343e;--tx-red-l:#fdeef0;--tx-grad:linear-gradient(135deg,#ef3c45 0%,#d21d28 48%,#a81520 100%)}
 .sum-av.bank{background:#f5f6f8}
 
-/* Labels and fields match the other form pages (not the home Airtime / Packages screen). */
-.tx-amt-label{margin:20px 0 8px}
-#body:not(.ap-mode) .tx-label{font-size:12.5px;letter-spacing:.3px;text-transform:uppercase;margin:20px 0 8px}
-#body:not(.ap-mode) .tx-label:first-child{margin-top:4px}
-#body:not(.ap-mode) .tx-field{height:46px;border-radius:12px;border:1px solid var(--field-line);background:var(--field)}
+/* ---------- Every form, as in the approved Send to Bank picture ---------- */
+.txf .header-title{margin-top:18px;font-size:clamp(20px,6.5vw,25px)}
+.txf .header .icon-btn:not(.right) svg{stroke:#4a4a4a}
+.txf .page:not(.ap-mode){padding:20px 19px 130px}
+.txf .field-label,.txf :not(.ap-mode)>.tx-label{margin:22px 0 11px;font-size:14.5px;font-weight:700;letter-spacing:0;text-transform:uppercase;color:#000}
+.txf .page>.field-label:first-child,.txf .page:not(.ap-mode)>.tx-label:first-child{margin-top:0!important}
+.tx-field{height:46px;gap:0;padding:0;border:1px solid #e3e3e3;border-radius:10px;background:#f0f0f0;overflow:hidden}
+.tx-field input,.tx-bankval{padding:0 12px;font-size:16px;font-weight:500}
+.tx-field input::placeholder,.tx-placeholder{font-size:16px;font-weight:400;color:#a6a6a6;opacity:1}
+.tx-prefix{padding:0 11px 0 12px;border-right-color:#d2d2d2;font-size:16px;font-weight:500}
+.tx-clear{margin-right:10px}
+.tx-field.tx-phone{padding-right:52px}
+.txf .field:focus-within,.txf .field.editing,.tx-field:focus-within{border-color:#f19aa1;background:#fff;box-shadow:none}
+.txf .field.error,.tx-field.error{border-color:var(--tx-red);background:#fff8f8}
+.txf .field .edit-in{color:var(--tx-red-d)}.txf .field .edit-in svg{stroke:var(--tx-red-d)}
+.txf .field:has(#note),.txf .field:has(#description){height:60px}
+.tx-chev,.tx-select .tx-chev{align-self:stretch;display:flex;align-items:center;justify-content:center;width:39px;height:auto;flex:none;border-left:1px solid #d2d2d2}
+.tx-chev svg{width:22px;height:22px;stroke:#000;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tx-bal{margin:10px 0 0;font-size:14.5px;font-weight:500;color:#000}.tx-bal b{margin:0;font-weight:700;color:#2ec56d}
 
-/* Send to Bank: the bank list under its field */
-.bank-dd{width:100%;max-width:none;overflow-y:auto;scrollbar-width:none}
-.bank-dd::-webkit-scrollbar{display:none}
-.bank-dd .dd-item{height:42px;padding:0 10px}
-.bank-dd .dd-item .bank-av{width:28px;height:28px;flex-shrink:0}
-#bankBtn[aria-expanded="true"]{border-color:#dd383a!important}
-/* two arrows, not one turned round: the Figma copy drops the turn */
-#bankBtn .tx-chev .up,#bankBtn[aria-expanded="true"] .tx-chev svg{display:none}
-#bankBtn[aria-expanded="true"] .tx-chev .up{display:block}
+/* Select bank: a panel from the bottom, with search */
+.bank-sheet{display:flex;flex-direction:column;height:85%;padding:20px 0 24px}
+.bank-sheet::before{flex:none;width:30px;background:#73717c;margin-bottom:25px}
+.bs-title{padding:0 16px;font-size:18.5px;font-weight:600;color:#111}
+.bs-search{display:flex;align-items:center;flex:none;height:46px;margin:15px 16px 8px;padding:0 14px;border-radius:10px;background:#f0f0f0}
+.bs-search svg{width:24px;height:24px;flex:none;fill:none;stroke:#5c5c62;stroke-width:2;stroke-linecap:round}
+.bs-search input{flex:1;min-width:0;height:100%;padding:0 0 0 14px;border:0;outline:0;background:none;font-family:inherit;font-size:16px;font-weight:500;color:var(--ink);caret-color:#2ec56d}
+.bs-search input::placeholder{font-weight:400;color:#77777d;opacity:1}
+.bs-search:focus-within{box-shadow:inset 0 0 0 1.5px #9ee0b8}
+.bs-list{flex:1;min-height:0;overflow-y:auto;padding-bottom:24px;scrollbar-width:none}.bs-list::-webkit-scrollbar{display:none}
+.bs-item{display:flex;align-items:center;gap:15px;width:100%;height:57px;padding:0 17px;border:0;background:none;font-family:inherit;font-size:15.5px;font-weight:600;color:#111;text-align:left;cursor:pointer}
+.bs-item:active,.bs-item:focus-visible{background:#f6f6f7;outline:0}
+.bs-item span:not(.bank-av){flex:1;min-width:0}
+.bs-item .bank-av{width:40px;height:40px;flex:none;border:0;box-shadow:none;background:#fff}.bs-item .bank-av img{width:100%;height:100%;padding:0;object-fit:contain}
+.bs-item>svg{width:22px;height:22px;flex:none;fill:none;stroke:#2ec56d;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bs-none{margin:28px 16px;text-align:center;font-size:14px;color:var(--muted)}
 
-/* ---------- Receipt: "Your transaction is submitted" (Pay to mobile number) ---------- */
+/* ---------- Confirm and success pages, as in the approved pictures ---------- */
 .rcp .phone-scroll{position:relative;z-index:1}
-.rcp>.watermark{right:-60px;bottom:-50px;z-index:0;opacity:.18;background-image:url('assets/mpesa-pattern-red.png')}
+.rcp>.watermark{right:-78px;bottom:0;width:390px;height:314px;z-index:0;opacity:.13;background:url('assets/signin/pattern.png') no-repeat 0 0/100% 100%}
 .rcp .header-title{font-size:clamp(20px,6.4vw,25px);font-weight:500;white-space:nowrap;text-transform:uppercase;letter-spacing:0}
 .rcp .page{padding-bottom:104px}
 .rcp .sum-card{padding:26px 24px 20px;border:0;border-radius:14px;box-shadow:0 10px 34px rgba(15,23,42,.13)}
 .rcp-ring{display:block;width:60px;height:60px;margin:0 auto}
 .rcp-msg{margin-top:12px;text-align:center;font-size:15px;font-weight:500;color:#2EC16B}
-.rcp-av{margin:26px -24px 24px;height:66px;position:relative}.rcp-fade{position:absolute;left:0;right:0;top:0;height:37px;background:linear-gradient(180deg,#fff 0%,#f6f6f7 100%)}
+.rcp-av{margin:26px -24px 24px;height:66px;position:relative}.rcp-fade{position:absolute;left:22px;right:22px;top:0;height:37px;background:linear-gradient(180deg,#fff 0%,#f6f6f7 100%)}
 .rcp-av .sum-av{position:relative;width:66px;height:66px;margin:0 auto;background:#e3f8eb;color:#2EC16B;font-size:20px;font-weight:700}
 .rcp .sum-item{padding:0;margin-top:19px}
 .rcp .sum-item+.sum-item::before{display:none}
 .rcp .sum-item .k{font-size:11.5px;font-weight:500;color:#9a9a9e;letter-spacing:0}
-.rcp .sum-item .v{margin-top:4px;font-size:15px;color:#111;text-transform:uppercase;overflow-wrap:anywhere}
+.rcp .sum-item .v{margin-top:4px;font-size:15px;font-weight:500;color:#3f3f42;text-transform:uppercase;overflow-wrap:anywhere}
 .rcp .copy-btn{width:40px;height:40px;margin:-4px 0}.rcp .copy-btn svg{width:22px;height:22px;stroke-width:1.3}
 .rcp .footer{z-index:2;background:none;box-shadow:none;border:0}
 .rcp .footer::before{display:none}
 .rcp .rc-btns .btn{height:56px}
 .rcp .rc-btns .btn-ghost{background:#fff}
+.rcp .edit-btn{width:40px;height:40px;margin:-4px 0;background:#f0f0f0}.rcp .edit-btn svg{width:20px;height:20px;stroke:#4a4a4a;stroke-width:1.3}
+.cfm .sum-item{margin-top:26px}.cfm .rcp-av{margin-top:0}
+.rcp .footer .btn{height:54px}
+body.rcp{position:relative}body.rcp>.watermark{position:fixed}
+.noslip .page{padding-bottom:40px!important}
+/* under a phone number the app could not read */
+.data-off{display:flex;align-items:flex-start;gap:7px;margin-top:10px;font-size:13.5px;font-weight:500;line-height:1.4;color:#d97706}
+.data-off svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plain .rcp-fade{display:none}.rcp .sum-item .v b{font-weight:600;color:#111}
+.ap-mode .tx-field{background:#f7f7f8}
+
+/* Enter PIN: the keypad panel (Distribute Float, Collect Balance) */
+.pin-sheet{padding:12px 20px 40px;border-radius:32px 32px 0 0;text-align:center}
+.pin-sheet::before{width:50px;margin-bottom:18px}
+.ps-title{font-size:17px;font-weight:600;color:#1a1a1a}
+.ps-sub{margin:12px 0 18px;font-size:13px;color:#a3a3a8}
+.pin-sheet .pin-dots{gap:30px;margin:0 0 6px}
+.pin-sheet .pin-dots i{width:19px;height:19px;border:0;background:#dcdcde}.pin-sheet .pin-dots i.fill{background:var(--ink)}
+.pin-sheet .pin-error{min-height:20px;margin:0 0 6px}
+.pin-sheet .keypad{gap:12px}
+.pin-sheet .keypad button{height:42px;border:1px solid #f0f0f2;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.14);font-size:17px;font-weight:500}
+.pin-sheet .keypad button:active{background:#f3f4f6}
+.pin-sheet .keypad .bio svg{stroke:#2ec56d}
+.on-page .pattern-bg{position:fixed}

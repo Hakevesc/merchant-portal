@@ -44,7 +44,8 @@ window.TX = (function () {
     { name: 'Kalkidan Abebe', phone: '0911670325' }, { name: 'Liya Mekonnen', phone: '0715902214' }, { name: 'Natnael Getachew', phone: '0931457788' }, { name: 'Selam Haile', phone: '0711223344' }];
   function personName(m) { var c = CONTACTS.filter(function (x) { return x.phone === m; })[0]; if (c) return c.name; return m === '0700000000' ? null : NAMES[hash(m) % NAMES.length]; }
   var AGENTS = ['Bole Atlas Agent Shop', 'Piassa Mobile Point', 'Megenagna Agent', 'Kazanchis Express'];
-  var BANKS = ['Commercial Bank of Ethiopia', 'Awash Bank', 'Bank of Abyssinia', 'Dashen Bank', 'Hibret Bank', 'Cooperative Bank of Oromia', 'Wegagen Bank', 'Zemen Bank', 'Nib International Bank', 'Amhara Bank', 'Oromia International Bank'];
+  var BANKS = ['Commercial Bank of Ethiopia', 'Awash Bank', 'ZamZam Bank', 'Dashen Bank', 'Hibret Bank', 'Bunna Bank', 'Enat Bank', 'Zemen Bank', 'Tsehay Bank', 'Berhan Bank',
+    'Bank of Abyssinia', 'Cooperative Bank of Oromia', 'Wegagen Bank', 'Nib International Bank', 'Amhara Bank', 'Oromia International Bank'];
   var PACKAGES = [
     { id: 'd1', group: 'Data', name: 'Daily 1 GB', note: '24 hours', price: 25 },
     { id: 'w3', group: 'Data', name: 'Weekly 3 GB', note: '7 days', price: 99 },
@@ -65,13 +66,13 @@ window.TX = (function () {
   /* ---------- Transaction types (one config each) ---------- */
   var TYPES = {
     airtime: { title: 'Sell Airtime', blurb: 'Top up any Safaricom number', verb: 'Sell', icon: 'phone', min: 5, max: 1000, presets: [10, 25, 50, 100, 200, 500],
-      fields: ['phone', 'amount'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Airtime sold' },
-    package: { title: 'Sell Package', blurb: 'Data, voice and combo bundles', verb: 'Sell', icon: 'box', fields: ['package', 'phone'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Package sold' },
+      fields: ['phone', 'amount'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Airtime sold', sent: 'Airtime has been successfully sent.' },
+    package: { title: 'Sell Package', blurb: 'Data, voice and combo bundles', verb: 'Sell', icon: 'box', fields: ['package', 'phone'], phoneLabel: 'Customer number', fee: function () { return 0; }, done: 'Package sold', sent: 'The package has been successfully sent.' },
     deposit: { title: 'Pay to mobile number', blurb: 'Load cash into a customer wallet', verb: 'Deposit', icon: 'down', min: 10, max: 50000, presets: [100, 500, 1000, 5000],
-      fields: ['phone', 'amount', 'note'], phoneLabel: 'Phone number', fee: function () { return 0; }, done: 'Deposit successful' },
+      fields: ['phone', 'amount', 'note'], phoneLabel: 'Phone number', fee: function () { return 0; }, done: 'Deposit successful', noSlip: true },
     owner: { title: 'Withdraw to Owner', blurb: 'Move money to the business owner', verb: 'Withdraw', icon: 'up', min: 50, max: 100000, fields: ['owner', 'amount'], fee: tierFee, done: 'Withdrawal successful' },
     agent: { title: 'Withdraw from Agent', blurb: 'Cash out at an M-PESA agent', verb: 'Withdraw', icon: 'store', min: 50, max: 50000, fields: ['agent', 'amount'], fee: tierFee, done: 'Withdrawal successful' },
-    bank: { title: 'Send to Bank', blurb: 'Send money to any bank account', verb: 'Send', icon: 'bank', min: 100, max: 300000, fields: ['bank', 'account', 'amount', 'note'], showBalance: true, fee: function (a) { return Math.max(10, Math.round(a * 0.005 * 100) / 100); }, done: 'Sent to bank' },
+    bank: { title: 'Send to Bank', blurb: 'Send money to any bank account', verb: 'Send', icon: 'bank', min: 100, max: 300000, fields: ['bank', 'account', 'amount', 'note'], fee: function (a) { return Math.max(10, Math.round(a * 0.005 * 100) / 100); }, done: 'Sent to bank', noSlip: true },
     dstv: { title: 'Pay DStv', blurb: 'Renew or change a DStv package', verb: 'Pay', icon: 'tv', min: 100, max: 10000, fields: ['card', 'amount'], fee: function () { return 0; }, done: 'Payment successful' }
   };
 
@@ -100,70 +101,62 @@ window.TX = (function () {
 
   /* ---------- Full-page Confirm and Success (same as the credit pages) ---------- */
   var RECEIPT = '<svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg>';
-  var X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   function layer() {
     var el = document.getElementById('txPage');
     if (!el) { el = document.createElement('div'); el.id = 'txPage'; el.className = 'tx-page'; document.body.appendChild(el); }
     return el;
   }
+  var PENCIL = '<svg viewBox="0 0 24 24"><path d="M4.5 19.5l1-4L16.8 4.2a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3L8.5 18.5z"/><path d="m14.8 6.2 3 3"/></svg>';
+  /* The person's initials on the soft grey band, on Confirm and the receipt. */
+  function face(av) { return '<div class="rcp-av"><div class="rcp-fade"></div><div class="sum-av">' + av + '</div></div>'; }
   function items(rows) {
     return rows.map(function (r) {
       return '<div class="sum-item"><div class="grow"><div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div></div>' +
+        (r[2] && r[2] !== 'copy' ? '<button class="edit-btn" type="button" data-edit="' + r[2] + '" aria-label="Edit ' + r[0] + '">' + PENCIL + '</button>' : '') +
         (r[2] === 'copy' ? '<button class="copy-btn" data-copy="' + r[1] + '" aria-label="Copy ' + r[0] + '">' + CM.ICON.copy + '</button>' : '') + '</div>';
     }).join('');
   }
-  /* opts: title, av (html), name, rows [[k, v]], button, onConfirm */
+  /* opts: title, av (html), rows [[k, v, field to edit]], button, close (X, not an arrow), onEdit(field), onConfirm.
+     The loan pages pass name and head (their title) instead of title, and keep the older card. */
   function confirmPage(o) {
-    var el = layer();
-    el.className = 'tx-page' + (o.theme ? ' ' + o.theme : '');
-    el.innerHTML = '<div class="phone-scroll"><div class="header"><button class="icon-btn" aria-label="Back" data-back>' + CM.ICON.back + '</button><span></span><div class="header-title">CONFIRM</div></div>' +
-      '<div class="page"><div class="watermark"></div><div class="sum-card">' + (o.av ? '<div class="sum-av' + (/bank-av/.test(String(o.av)) ? ' bank' : '') + '">' + o.av + '</div>' : '') + '<div class="sum-name">' + o.name + '</div>' + items(o.rows) + '</div></div></div>' +
+    var el = layer(), look = !!o.title;
+    el.className = 'tx-page' + (look ? ' rcp cfm' : '') + (o.theme ? ' ' + o.theme : '');
+    el.innerHTML = (look ? '<div class="watermark"></div>' : '') +
+      '<div class="phone-scroll"><div class="header"><button class="icon-btn" aria-label="' + (o.close ? 'Close' : 'Back') + '" data-back>' + (o.close ? CM.ICON.close : CM.ICON.back) + '</button><span></span><div class="header-title">' + (o.title || o.head) + '</div></div>' +
+      '<div class="page">' + (look ? '' : '<div class="watermark"></div>') + '<div class="sum-card">' +
+      (look ? face(o.av) : (o.av ? '<div class="sum-av' + (/bank-av/.test(String(o.av)) ? ' bank' : '') + '">' + o.av + '</div>' : '') + '<div class="sum-name">' + o.name + '</div>') + items(o.rows) + '</div></div></div>' +
       '<div class="footer"><button class="btn btn-primary" data-ok>' + (o.button || 'Confirm') + '</button></div>';
     el.classList.add('show');
     el.querySelector('[data-back]').onclick = function () { el.classList.remove('show'); };
+    el.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { el.classList.remove('show'); o.onEdit(b.dataset.edit); }; });
     el.querySelector('[data-ok]').onclick = o.onConfirm;
   }
-  /* Receipt from the "Your transaction is submitted" design: back arrow, check ring,
-     avatar, one plain field per row. opts: as successPage, plus av and message. */
+  /* The success page of every flow: back arrow, check ring, message, initials, one plain field per row.
+     opts: title, message, done (what the reward counts), av, rows, ref, onDone (the arrow),
+     noSlip (no Download and Share: Send to Bank, Pay to mobile number, Distribute Float). */
   var RING = '<svg class="rcp-ring" viewBox="0 0 60 60" aria-hidden="true"><path d="M44.8 8.8A25.8 25.8 0 1 0 55.8 30" fill="none" stroke="#2EC16B" stroke-width="2.4" stroke-linecap="round"/><path d="m20.5 30.5 7 7 13.5-14.5" fill="none" stroke="#2EC16B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var PAGES_ICON = '<svg viewBox="0 0 24 24"><path d="M9 3.5h6.5L20 8v8.5a1.5 1.5 0 0 1-1.5 1.5H9a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 9 3.5z"/><path d="M15 3.5V8h5"/><path d="M7.5 6.5H6A1.5 1.5 0 0 0 4.5 8v11.5A1.5 1.5 0 0 0 6 21h8.5a1.5 1.5 0 0 0 1.5-1.5V18"/></svg>';
   function receiptPage(o) {
     var el = layer();
-    el.className = 'tx-page rcp' + (o.theme ? ' ' + o.theme : '');
+    el.className = 'tx-page rcp' + (o.noSlip ? ' noslip' : '') + (o.theme ? ' ' + o.theme : '');
     el.innerHTML = '<div class="watermark"></div><div class="phone-scroll"><div class="header"><button class="icon-btn" aria-label="Back" data-close>' + CM.ICON.back + '</button><span></span><div class="header-title">' + o.title + '</div></div>' +
-      '<div class="page"><div class="sum-card">' + RING + '<div class="rcp-msg">' + o.message + '</div><div class="rcp-av"><div class="rcp-fade"></div><div class="sum-av">' + o.av + '</div></div>' + items(o.rows) + '</div></div></div>' +
-      '<div class="footer"><div class="btn-row rc-btns"><button class="btn btn-primary" data-rc>' + RECEIPT + 'Download</button><button class="btn btn-ghost" data-share>' + CM.ICON.share + 'Share</button></div></div>';
+      '<div class="page"><div class="sum-card">' + RING + '<div class="rcp-msg">' + (o.message || 'Your funds have been successfully transferred.') + '</div>' + face(o.av) + items(o.rows) + '</div></div></div>' +
+      (o.noSlip ? '' : '<div class="footer"><div class="btn-row rc-btns"><button class="btn btn-primary" data-rc>' + RECEIPT + 'Download</button><button class="btn btn-ghost" data-share>' + CM.ICON.share + 'Share</button></div></div>');
     el.classList.add('show');
     el.querySelectorAll('[data-copy]').forEach(function (b) { b.innerHTML = PAGES_ICON; b.onclick = function () { CM.copy(b.dataset.copy, 'Transaction ID'); }; });
     el.querySelector('[data-close]').onclick = o.onDone;
-    el.querySelector('[data-rc]').onclick = function () { CM.toast('Receipt saved to Downloads.'); };
-    el.querySelector('[data-share]').onclick = function () { CM.toast('Share sheet opens on the phone.'); };
+    if (!o.noSlip) {
+      el.querySelector('[data-rc]').onclick = function () { CM.toast('Receipt saved to Downloads.'); };
+      el.querySelector('[data-share]').onclick = function () { CM.toast('Share sheet opens on the phone.'); };
+    }
     if (window.GIFT && o.gift !== false) GIFT.sold(o.ref, o.done, el.querySelector('.sum-card'));
   }
-  /* opts: title, message (heading, else done), done (what the reward counts), rows, ref, onDone (the X at the top). Bottom: Download and Share only. */
-  function successPage(o) {
-    var el = layer();
-    var I = CM.ICON;
-    el.className = 'tx-page' + (o.theme ? ' ' + o.theme : '');
-    el.innerHTML = '<div class="phone-scroll"><div class="header"><button class="icon-btn" aria-label="Close" data-close>' + X.replace('<svg', '<svg style="width:22px;height:22px;stroke:#1a1a1a;fill:none;stroke-width:2;stroke-linecap:round"') + '</button><span></span><div class="header-title">' + (o.title || 'SUCCESSFUL') + '</div></div>' +
-      '<div class="page rc-page"><div class="watermark"></div><div class="sum-card"><div class="result-ico">' + CM.ICON.check + '</div><div class="result-title">' + (o.message || o.done) + '</div>' +
-      items(o.rows) + '</div></div></div>' +
-      '<div class="footer"><div class="btn-row rc-btns"><button class="btn btn-primary" data-rc>' + RECEIPT + 'Download</button><button class="btn btn-ghost" data-share>' + I.share + 'Share</button></div></div>';
-    el.classList.add('show');
-    el.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { CM.copy(b.dataset.copy, 'Transaction ID'); }; });
-    el.querySelector('[data-close]').onclick = o.onDone;
-    el.querySelector('[data-rc]').onclick = function () { CM.toast('Receipt saved to Downloads.'); };
-    el.querySelector('[data-share]').onclick = function () { CM.toast('Share sheet opens on the phone.'); };
-    /* the reward pop-up for this sale (gift.js) */
-    if (window.GIFT && o.gift !== false) GIFT.sold(o.ref, o.done, el.querySelector('.sum-card'));
-  }
-
   return {
     state: state, save: save, OWNER: OWNER, BIZ: BIZ, ROLES: ROLES, LANGS: LANGS, TYPES: TYPES, BANKS: BANKS, PACKAGES: PACKAGES, DSTV: DSTV, AGENTS: AGENTS,
     CONTACTS: CONTACTS, personName: personName, agentName: function (n) { return n === '000000' ? null : AGENTS[hash(n) % AGENTS.length]; },
     accountName: function (n) { return NAMES[hash(n) % NAMES.length].toUpperCase(); },
     cardHolder: function (n) { return n === '0000000000' ? null : NAMES[hash(n) % NAMES.length]; },
-    fmtMsisdn: fmtMsisdn, initials: initials, confirmPage: confirmPage, successPage: successPage, receiptPage: receiptPage, ref: ref, stamp: stamp, dateLabel: dateLabel, addTx: addTx, nav: nav,
+    fmtMsisdn: fmtMsisdn, initials: initials, confirmPage: confirmPage, receiptPage: receiptPage, ref: ref, stamp: stamp, dateLabel: dateLabel, addTx: addTx, nav: nav,
     reset: function () { sessionStorage.removeItem(KEY); }
   };
 })();

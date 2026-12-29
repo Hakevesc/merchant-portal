@@ -132,62 +132,17 @@
     padding:0;
   }
 
-  /* ---------- Fields ---------- */
-  .field{
-    background:#fff;
-    border:1px solid #e6e8ec;
-    border-radius:12px;
-    padding:9px 13px 11px;
-    margin-bottom:10px;
-    transition:border-color .15s ease;
-  }
-  .field:focus-within{border-color:#b9c0c8}
-
-  .field label{
-    display:block;
-    font-size:10.5px;
-    font-weight:500;
-    color:#8a9099;
-    margin-bottom:2px;
-  }
-
-  .field input{
-    width:100%;
-    border:none;
-    outline:none;
-    background:transparent;
-    font-family:inherit;
-    font-size:13.5px;
-    font-weight:700;
-    color:#16181d;
-    letter-spacing:-.1px;
-  }
-  .field input::placeholder{color:#c2c6cc;font-weight:600}
+  /* ---------- Fields, the same as every other form ---------- */
+  .field{margin-bottom:22px}
+  .field label{display:block;margin-bottom:11px;font-size:14.5px;font-weight:700;text-transform:uppercase;color:#000}
+  .field input,.notes{width:100%;border:1px solid #e3e3e3;border-radius:10px;background:#f0f0f0;transition:border-color .15s ease}
+  .field input{height:46px;padding:0 12px;outline:none;font-family:inherit;font-size:16px;font-weight:500;color:#16181d}
+  .field input:focus,.notes:focus-within{border-color:#f19aa1;background:#fff}
+  .field input::placeholder,.notes textarea::placeholder{font-weight:400;color:#a6a6a6;opacity:1}
 
   /* ---------- Notes ---------- */
-  .notes{
-    background:#fff;
-    border:1px solid #e6e8ec;
-    border-radius:12px;
-    padding:12px 13px 8px;
-    transition:border-color .15s ease;
-  }
-  .notes:focus-within{border-color:#b9c0c8}
-
-  .notes textarea{
-    width:100%;
-    height:54px;
-    border:none;
-    outline:none;
-    resize:none;
-    background:transparent;
-    font-family:inherit;
-    font-size:13px;
-    font-weight:500;
-    color:#16181d;
-    line-height:1.5;
-  }
-  .notes textarea::placeholder{color:#b6bbc2;font-weight:400}
+  .notes{padding:12px 12px 8px}
+  .notes textarea{width:100%;height:54px;border:none;outline:none;resize:none;background:transparent;font-family:inherit;font-size:16px;font-weight:500;color:#16181d;line-height:1.4}
 
   .counter{
     text-align:right;
@@ -434,6 +389,6 @@ function goBack(f){if(history.length>1){history.back()}else{window.location.href
 
 <div class="gesture-bar"></div>
 
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

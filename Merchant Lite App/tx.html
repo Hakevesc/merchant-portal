@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Transact</title>
-<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cm.css?v=8">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=28">
+<link rel="stylesheet" href="tx.css?v=32">
 </head>
 <body class="txf">
 <div class="phone-scroll">
@@ -22,11 +22,16 @@
 <div class="gesture-bar"></div>
 
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
-<script src="cm.js?v=15"></script>
-<script src="cr.js?v=10"></script>
-<script src="tx.js?v=32"></script>
+<div class="sheet bank-sheet" id="bankSheet" role="dialog" aria-labelledby="bankTitle">
+  <div class="bs-title" id="bankTitle">Select bank</div>
+  <label class="bs-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.6 14.6 5.4 5.4"/></svg><input id="bankSearch" autocomplete="off" placeholder="Search bank" aria-label="Search bank"></label>
+  <div class="bs-list" id="bankList" role="listbox" aria-label="Banks"></div>
+</div>
+<script src="cm.js?v=16"></script>
+<script src="cr.js?v=11"></script>
+<script src="tx.js?v=34"></script>
 <script src="contacts.js?v=1"></script>
-<script src="gift.js?v=89"></script>
+<script src="gift.js?v=90"></script>
 <script>
 (function () {
   var I = CM.ICON, S = TX.state, $ = function (id) { return document.getElementById(id); };
@@ -38,7 +43,8 @@
   var payMobile = type === 'deposit';
   var showOperatorSelector = isAirtimePackage && type === 'airtime';
   var back = from === 'home' ? 'index.html' : from === 'self' ? 'self-service.html' : 'tr-menu.html';
-  $('backBtn').innerHTML = I.back; $('backBtn').onclick = function () { location.href = back; };
+  $('backBtn').setAttribute('aria-label', 'Close');
+  $('backBtn').innerHTML = I.close; $('backBtn').onclick = function () { location.href = back; };
   /* no info icon on Send to Bank and Pay to mobile number */
   if (type === 'bank' || type === 'deposit') $('helpBtn').remove(); else CR.helpButton($('helpBtn'));
   $('title').textContent = isAirtimePackage ? 'AIRTIME & PACKAGES' : T.title.toUpperCase();
@@ -57,6 +63,7 @@
     return '<span class="tx-limit">Min ' + CM.money(T.min).replace('.00', '') + ' \u00b7 Max ' + CM.money(T.max).replace('.00', '') + ' ETB</span>';
   }
   var CLEAR = '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+  var CHEV = '<span class="tx-chev">' + I.down + '</span>';
   function apTabs() {
     return '<div class="ap-tabs" role="tablist" aria-label="Airtime or packages">' +
       '<button type="button" class="ap-tab' + (type === 'airtime' ? ' on' : '') + '" role="tab" aria-selected="' + (type === 'airtime') + '" data-ap-tab="airtime"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10 5.5h4M11 18h2"/></svg>Airtime</button>' +
@@ -85,23 +92,20 @@
         (presetList ? '<div class="presets' + (isAirtimePackage ? ' ap-presets' : '') + '" id="presets">' + presetList.map(function (p) { return '<button type="button" data-p="' + p + '">' + (isAirtimePackage ? '<span>' + p + '<small>ETB</small></span>' : CM.money(p).replace('.00', '')) + '</button>'; }).join('') + '</div>' : '') +
         '<div class="tx-field amt" id="amtField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="' + (isAirtimePackage ? 'Other amount' : '0.00') + '" aria-label="Amount in ETB"><button type="button" class="tx-clear" id="amountClear" aria-label="Clear amount">' + CLEAR + '</button><span class="tx-cur">ETB</span></div><div id="amtNote"></div>';
     }
-    if (f === 'note') html += '<label class="field-label tx-amt-label" for="note" style="display:block">Description <small class="tx-opt">(optional)</small></label>' +
-      '<div class="field"><input id="note" autocomplete="off" maxlength="60" placeholder="Add note or purpose of request"></div>';
+    if (f === 'note') html += '<label class="field-label tx-amt-label" for="note" style="display:block">Description</label>' +
+      '<div class="field"><input id="note" autocomplete="off" maxlength="60" placeholder="Add note purpose to request"></div>';
     if (f === 'package') html += '<div class="tx-label">Choose package</div><div id="pkgs"></div>';
     if (f === 'owner') html += '<div class="tx-label">Withdraw to</div><div class="tx-owner"><span class="av">' + TX.initials(TX.OWNER.name) + '</span><span class="tx"><b>' + TX.OWNER.name + '</b><small>Business owner \u00b7 ' + TX.fmtMsisdn(TX.OWNER.msisdn) + '</small></span><span class="pill ok">Owner</span></div>';
     if (f === 'agent') html += '<div class="tx-label">Agent number</div><div class="tx-field" id="agentField"><input id="agent" inputmode="numeric" autocomplete="off" placeholder="6-digit agent number" maxlength="6"><button type="button" class="tx-clear" id="agentClear" aria-label="Clear agent number">' + CLEAR + '</button></div><div id="agentInfo"></div>';
-    if (f === 'bank') html += '<div class="tx-label">Choose bank</div><div class="dd-wrap"><button type="button" class="tx-field tx-select" id="bankBtn" aria-haspopup="listbox" aria-expanded="false"><span class="tx-bankval" id="bankVal"><span class="tx-placeholder">Select bank</span></span><span class="tx-chev">' + I.down + '<svg class="up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button><div class="dd-menu bank-dd" id="bankMenu" role="listbox" aria-label="EthioPay Transfer"></div></div>';
-    if (f === 'account') html += '<div class="tx-label">Account number</div><div class="tx-field" id="acctField"><input id="account" inputmode="numeric" autocomplete="off" placeholder="Bank account number" maxlength="16"><button type="button" class="tx-clear" id="accountClear" aria-label="Clear account number">' + CLEAR + '</button></div><div id="acctInfo"></div>';
+    if (f === 'bank') html += '<div class="tx-label">Choose bank</div><button type="button" class="tx-field tx-select" id="bankBtn" aria-haspopup="dialog"><span class="tx-bankval" id="bankVal"><span class="tx-placeholder">Select Bank</span></span>' + CHEV + '</button>';
+    if (f === 'account') html += '<div class="tx-label">Bank account</div><div class="tx-field" id="acctField"><input id="account" inputmode="numeric" autocomplete="off" placeholder="Enter Receiver Bank Account" aria-label="Receiver bank account" maxlength="16"><button type="button" class="tx-clear" id="accountClear" aria-label="Clear account number">' + CLEAR + '</button></div><div id="acctInfo"></div>';
     if (f === 'card') html += '<div class="tx-label">Smart card number</div><div class="tx-field" id="cardField"><input id="card" inputmode="numeric" autocomplete="off" placeholder="10-digit smart card number" maxlength="10"><button type="button" class="tx-clear" id="cardClear" aria-label="Clear smart card number">' + CLEAR + '</button></div><div id="cardInfo"></div><div id="bouquets"></div>';
   });
   $('body').innerHTML = html;
   $('body').classList.toggle('ap-mode', isAirtimePackage);
 
-  function whoBox(name, sub) {
-    return '<div class="who"><span class="av">' + TX.initials(name) + '</span><span class="div"></span>' +
-      '<span class="tx"><b>' + CM.esc(name) + '</b><small>' + I.check + ' ' + sub + '</small></span>' +
-      '<span class="ok" aria-hidden="true">' + I.check + '</span></div>';
-  }
+  /* one plain line with the name in green, the same on every form */
+  function nameLine(label, name) { return '<div class="tx-name">' + label + ' : <b>' + CM.esc(name) + '</b></div>'; }
   function err(el, field, msg) { $(field).classList.toggle('error', !!msg); if (msg) $(el).innerHTML = '<div class="field-note error">' + msg + '</div>'; }
   function pkgCard(p, attr, val) {
     return '<button type="button" class="pkg' + (isAirtimePackage ? ' ap-package' : '') + '" ' + attr + '="' + val + '"><span class="tx"><b>' + p.name + '</b><small>' + (p.note || '1 month') + '</small></span>' +
@@ -154,7 +158,7 @@
     if (d.length === 9) {
       var validPrefix = isAirtimePackage ? (type === 'package' || v.operator === 'Safaricom' ? /^7/.test(d) : /^9/.test(d)) : /^[79]/.test(d);
       if (!validPrefix) err('phoneInfo', 'phoneField', isAirtimePackage ? 'Enter a ' + (v.operator === 'Safaricom' ? '7' : '9') + '-series ' + v.operator + ' number.' : 'Must start with 7 or 9.');
-      else { v.name = TX.personName('0' + d); if (!v.name) err('phoneInfo', 'phoneField', 'Not registered on M-PESA.'); else { err('phoneInfo', 'phoneField', ''); $('phoneInfo').innerHTML = payMobile ? '<div class="tx-name">Customer name : <b>' + CM.esc(v.name) + '</b></div>' : whoBox(v.name, 'M-PESA customer'); } }
+      else { v.name = TX.personName('0' + d); if (!v.name) err('phoneInfo', 'phoneField', 'Not registered on M-PESA.'); else { err('phoneInfo', 'phoneField', ''); $('phoneInfo').innerHTML = nameLine('Customer name', v.name); } }
     } else $('phoneField').classList.remove('error');
     check();
   };
@@ -179,28 +183,35 @@
   }
   if (has('agent')) $('agent').oninput = function () {
     this.value = this.value.replace(/\D/g, '').slice(0, 6); v.agent = this.value; v.agentName = null; $('agentInfo').innerHTML = '';
-    if (v.agent.length === 6) { v.agentName = TX.agentName(v.agent); if (!v.agentName) err('agentInfo', 'agentField', 'No agent with this number.'); else { err('agentInfo', 'agentField', ''); $('agentInfo').innerHTML = whoBox(v.agentName, 'Agent ' + v.agent); } }
+    if (v.agent.length === 6) { v.agentName = TX.agentName(v.agent); if (!v.agentName) err('agentInfo', 'agentField', 'No agent with this number.'); else { err('agentInfo', 'agentField', ''); $('agentInfo').innerHTML = nameLine('Agent name', v.agentName); } }
     else $('agentField').classList.remove('error');
     check();
   };
   function bankLogo(b) { return CM.bankAv({ bank: b, short: b[0], color: '#9aa0a6' }, true); }
-  /* The bank list drops down from its field, with each bank's logo. */
-  if (has('bank')) $('bankBtn').onclick = function () {
-    var menu = $('bankMenu');
-    CR.dropdown(this, menu, TX.BANKS.map(function (b) { return { id: b, label: b, av: bankLogo(b) }; }), v.bank, function (b) {
-      v.bank = b;
-      $('bankVal').innerHTML = bankLogo(b) + '<span>' + b + '</span>';
-      lookupAcct(); check();
+  /* Select bank: a panel from the bottom with a search box and each bank's logo. */
+  function listBanks() {
+    var q = $('bankSearch').value.trim().toLowerCase();
+    var found = TX.BANKS.filter(function (b) { return b.toLowerCase().indexOf(q) >= 0; });
+    $('bankList').innerHTML = found.map(function (b) {
+      return '<button type="button" class="bs-item" role="option" aria-selected="' + (b === v.bank) + '" data-pick="' + b + '">' + bankLogo(b) + '<span>' + b + '</span>' + (b === v.bank ? I.check : '') + '</button>';
+    }).join('') || '<p class="bs-none">No bank found.</p>';
+    $('bankList').querySelectorAll('[data-pick]').forEach(function (el) {
+      el.onclick = function () {
+        v.bank = el.dataset.pick;
+        $('bankVal').innerHTML = bankLogo(v.bank) + '<span>' + v.bank + '</span>';
+        CM.closeSheet(); lookupAcct(); check();
+      };
     });
-    if (!menu.classList.contains('open')) return;
-    /* stop above the Continue button; on a short phone the list scrolls */
-    menu.style.maxHeight = Math.max(220, $('foot').getBoundingClientRect().top - this.getBoundingClientRect().bottom - 12) + 'px';
-    menu.scrollTop = 0;
-  };
+  }
+  if (has('bank')) {
+    $('bankSearch').oninput = listBanks;
+    $('bankBtn').onclick = function () { $('bankSearch').value = ''; listBanks(); $('bankList').scrollTop = 0; CM.openSheet('bankSheet'); };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') CM.closeSheet(); });
+  }
   function lookupAcct() {
     if (!has('account')) return;
     v.acctName = null; $('acctInfo').innerHTML = '';
-    if (v.account.length >= 10 && v.bank) { v.acctName = TX.accountName(v.account); $('acctInfo').innerHTML = whoBox(v.acctName, v.bank); }
+    if (v.account.length >= 10 && v.bank) { v.acctName = TX.accountName(v.account); $('acctInfo').innerHTML = nameLine('Customer name', v.acctName); }
     else if (v.account.length >= 10) $('acctInfo').innerHTML = '<div class="tx-hint">Choose the bank to check the account name.</div>';
   }
   if (has('account')) $('account').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 16); v.account = this.value; lookupAcct(); check(); };
@@ -210,7 +221,7 @@
       v.cardName = TX.cardHolder(v.card);
       if (!v.cardName) err('cardInfo', 'cardField', 'Smart card not found.');
       else {
-        err('cardInfo', 'cardField', ''); $('cardInfo').innerHTML = whoBox(v.cardName, 'DStv subscriber');
+        err('cardInfo', 'cardField', ''); $('cardInfo').innerHTML = nameLine('Customer name', v.cardName);
         $('bouquets').innerHTML = '<div class="tx-label">Package</div>' + TX.DSTV.map(function (b) { return pkgCard(b, 'data-bq', b.id); }).join('');
         document.querySelectorAll('[data-bq]').forEach(function (b) { b.onclick = function () { v.bouquet = TX.DSTV.filter(function (x) { return x.id === b.dataset.bq; })[0]; $('amount').value = CR.fmtNum(v.bouquet.price); v.amount = v.bouquet.price; check(); }; });
       }
@@ -257,63 +268,46 @@
       var feeText = fee ? 'Fee <b>' + CM.money(fee) + ' ETB</b>'
         : charges ? 'Fee from <b>' + CM.money(T.fee(T.min)) + ' ETB</b>' : 'No fee';
       $('amtNote').innerHTML = bad ? '<div class="field-note error">' + p + '</div>'
-        : T.showBalance ? '<div class="tx-bal">Working balance <b>' + CM.money(S.balance) + ' ETB</b></div>'
-        : isAirtimePackage ? '<div class="tx-fee"><span>' + feeText + '</span><span>Balance <b>' + CM.money(S.balance) + ' ETB</b></span></div>'
-        : '<div class="field-note">' + feeText + ' \u00b7 Min ' + CM.money(T.min).replace('.00', '') + ', max ' + CM.money(T.max).replace('.00', '') + ' ETB</div>';
+        : !isAirtimePackage ? '<div class="tx-bal">Working Balance : <b>' + CM.money(S.balance) + ' ETB</b></div>' + (charges && type !== 'bank' ? '<div class="field-note">' + feeText + '</div>' : '')
+        : '<div class="tx-fee"><span>' + feeText + '</span><span>Balance <b>' + CM.money(S.balance) + ' ETB</b></span></div>'
     }
     var ready = !p && (!has('phone') || v.name) && (!has('package') || v.pkg) && (!has('agent') || v.agentName) &&
       (!has('bank') || v.bank) && (!has('account') || v.acctName) && (!has('card') || (v.cardName && v.amount > 0));
     $('goBtn').disabled = !ready;
   }
 
-  /* ---- Confirm sheet: who, amount, fee, total ---- */
+  /* ---- Confirm, then PIN, then the success page. Each row: label, value, field to edit ---- */
+  function short(n) { return CM.money(n).replace('.00', '') + ' ETB'; }
   function rows() {
-    var r = [], fee = T.fee(v.amount);
+    var r = [];
     if (isAirtimePackage) r.push(['Network', v.operator]);
-    if (has('phone')) r.push(['To', v.name + ' \u00b7 ' + TX.fmtMsisdn('0' + v.phone)]);
+    if (has('bank')) r.push(['Bank name', v.bank], ['Receiver name', v.acctName], ['Bank account number', v.account, 'account']);
+    if (has('phone')) r.push(['Customer name', v.name], ['Phone number', TX.fmtMsisdn('0' + v.phone), 'phone']);
     if (has('package')) r.push(['Package', v.pkg.name + ' (' + v.pkg.note + ')']);
-    if (has('owner')) r.push(['To', TX.OWNER.name + ' \u00b7 ' + TX.fmtMsisdn(TX.OWNER.msisdn)]);
-    if (has('agent')) r.push(['Agent', v.agentName + ' \u00b7 ' + v.agent]);
-    if (has('bank')) { r.push(['Bank', v.bank]); r.push(['Account', v.acctName + ' \u00b7 ' + v.account]); }
-    if (has('card')) { r.push(['Subscriber', v.cardName + ' \u00b7 ' + v.card]); if (v.bouquet) r.push(['Package', v.bouquet.name]); }
-    if (v.note) r.push(['Description', CM.esc(v.note)]);
-    r.push(['Amount', CM.money(v.amount) + ' ETB']);
-    r.push(['Fee', CM.money(fee) + ' ETB']);
-    r.push(['Total', CM.money(v.amount + fee) + ' ETB', true]);
+    if (has('owner')) r.push(['Receiver name', TX.OWNER.name], ['Phone number', TX.fmtMsisdn(TX.OWNER.msisdn)]);
+    if (has('agent')) r.push(['Agent name', v.agentName], ['Agent number', v.agent, 'agent']);
+    if (has('card')) { r.push(['Subscriber name', v.cardName], ['Smart card number', v.card, 'card']); if (v.bouquet) r.push(['Package', v.bouquet.name]); }
+    r.push(['Amount', short(v.amount), has('amount') ? 'amount' : '']);
+    r.push(['Service fee', CM.money(T.fee(v.amount)) + ' ETB']);
+    if (has('note')) r.push(['Description', CM.esc(v.note || T.title)]);
     return r;
   }
-  /* Full-page Confirm, then PIN, then the Success page (same as every other flow). */
   function avatar() {
-    if (has('bank')) return CM.bankAv({ bank: v.bank, short: v.bank[0], color: '#9aa0a6' });
-    var who = has('phone') ? v.name : has('owner') ? TX.OWNER.name : has('agent') ? v.agentName : T.title;
-    return TX.initials(who);
+    return TX.initials(has('bank') ? v.acctName : has('phone') ? v.name : has('owner') ? TX.OWNER.name : has('agent') ? v.agentName : v.cardName);
   }
   $('goBtn').onclick = function () {
+    var title = isAirtimePackage ? 'Airtime & Packages' : T.title;
     TX.confirmPage({
-      theme: 'red', av: avatar(), name: T.title,
-      rows: rows().map(function (x) { return [x[0], x[2] ? '<span style="color:var(--green-d)">' + x[1] + '</span>' : x[1]]; }),
-      button: T.verb,
+      theme: 'red', title: title, av: avatar(), rows: rows(), button: 'Continue',
+      onEdit: function (id) { $(id).focus(); },
       onConfirm: function () {
         CR.askPin({ title: 'Enter Operator PIN', sub: T.verb + ' ' + CM.money(v.amount) + ' ETB', onOk: function () {
-          var fee = T.fee(v.amount), t = { type: type, amount: v.amount, fee: fee, ref: TX.ref(), at: TX.stamp() };
+          var t = { type: type, amount: v.amount, fee: T.fee(v.amount), ref: TX.ref(), at: TX.stamp() };
           if (isAirtimePackage) { try { sessionStorage.removeItem(AP_SWITCH_KEY); } catch (e) {} }
-          var detail = rows().filter(function (x) { return ['Amount', 'Fee', 'Total'].indexOf(x[0]) < 0; });
           TX.addTx(t);
-          if (type === 'deposit') {
-            TX.receiptPage({
-              theme: 'red', title: T.title, done: T.done, message: 'Transaction successful', av: avatar(),
-              rows: [['Customer name', v.name], ['Phone number', '+251 ' + String(v.phone).replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3')]]
-                .concat(v.note ? [['Description', CM.esc(v.note)]] : [])
-                .concat([['Amount', CM.money(v.amount) + ' ETB'], ['Fee', CM.money(fee) + ' ETB'], ['Transaction ID', t.ref, 'copy']]),
-              ref: t.ref,
-              onDone: function () { location.href = back; }
-            });
-            return;
-          }
-          TX.successPage({
-            theme: 'red', done: T.done, title: type === 'bank' ? T.title.toUpperCase() : '', message: type === 'bank' ? 'Transaction successful' : '',
-            rows: [['Amount', CM.money(v.amount) + ' ETB']].concat(detail).concat([['Fee', CM.money(fee) + ' ETB'], ['Transaction ID', t.ref, 'copy'], ['Date and time', t.at]]),
-            ref: t.ref,
+          TX.receiptPage({
+            theme: 'red', title: title, done: T.done, message: T.sent, av: avatar(), noSlip: T.noSlip, ref: t.ref,
+            rows: rows().map(function (x) { return x.slice(0, 2); }).concat([['Transaction or RTP ID', t.ref, 'copy']]),
             onDone: function () { location.href = back; }
           });
         } });
@@ -323,6 +317,6 @@
   check();
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

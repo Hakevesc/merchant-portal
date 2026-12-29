@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Fingerprint Login</title>
-<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cm.css?v=8">
 <style>
   /* Fingerprint setup, as in the sign-in design (390 x 844 frame). */
   @font-face{font-family:'Barlow';src:url('assets/fonts/barlow-400.woff2') format('woff2');font-weight:400;font-display:swap}
@@ -60,11 +60,11 @@
   <button type="button" id="cancelBtn">Cancel</button>
 </div></div>
 
-<script src="cm.js?v=15"></script>
+<script src="cm.js?v=16"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, ASK = $('hint').textContent, t;
-  var q = new URLSearchParams(location.search), next = q.get('next') || 'index.html';
+  var q = new URLSearchParams(location.search), next = q.get('next') || 'index.html?login=1';
   $('skipBtn').onclick = function () { location.href = next; };
   function ok() {
     clearTimeout(t); $('auth').classList.add('ok'); $('hint').textContent = 'Fingerprint recognised';
@@ -79,6 +79,6 @@
   if (q.get('prompt')) ask();
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

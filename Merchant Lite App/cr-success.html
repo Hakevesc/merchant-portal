@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Loan approved</title>
-<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cm.css?v=8">
 <link rel="stylesheet" href="cr.css?v=7">
 <style>
   .page{padding-bottom:170px}
@@ -18,7 +18,7 @@
   <div class="header">
     <button class="icon-btn" onclick="location.href='cr-home.html'" aria-label="Close" id="closeBtn"></button>
     <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
-    <div class="header-title">LOAN APPROVED</div>
+    <div class="header-title" id="title"></div>
   </div>
   <div class="page">
     <div class="watermark"></div>
@@ -38,9 +38,9 @@
   <div class="qr-ref">Transaction ID <b id="qrRef"></b></div>
   <button class="btn btn-ghost" onclick="CM.closeSheet()">Close</button>
 </div>
-<script src="cm.js?v=15"></script>
-<script src="cr.js?v=10"></script>
-<script src="gift.js?v=89"></script>
+<script src="cm.js?v=16"></script>
+<script src="cr.js?v=11"></script>
+<script src="gift.js?v=90"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
@@ -49,6 +49,9 @@
   var l = CR.loan(new URLSearchParams(location.search).get('id'));
   if (!l) { location.replace('cr-home.html'); return; }
   var lend = CR.lender(l.lender), p = CR.PRODUCTS[l.product], tx = l.history[0];
+  /* same title as the pages before it */
+  var flow = ''; try { flow = sessionStorage.getItem('cr_title') || ''; } catch (e) {}
+  $('title').textContent = flow || (l.company ? CR.COMPANIES[l.company].name : p.title).toUpperCase();
   var paid = l.history.filter(function (h) { return h.type === 'supplier'; })[0];
 
   function item(k, v, copy) {
@@ -97,6 +100,6 @@
   };
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

@@ -26,7 +26,7 @@ body,.phone-scroll{background:#fff}
 .co-pick .tx{flex:1;min-width:0} .co-pick b{display:block;font-size:13.5px} .co-pick small{font-size:11px;color:var(--green-d);font-weight:700}
 .co-contact{flex-shrink:0;width:46px;border:none;background:var(--red);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .co-contact svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.prefix{display:flex;align-items:center;padding:0 0 0 14px;font-size:15px;font-weight:700;color:var(--muted)}
+.prefix{display:flex;align-items:center;padding:0 0 0 12px;font-size:16px;font-weight:500;color:var(--ink-2)}
 .co-code input{letter-spacing:4px;font-size:18px !important}
 
 /* ---- Hub (Cash In / Cash Out menu) ---- */

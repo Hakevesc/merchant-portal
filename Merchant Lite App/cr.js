@@ -479,7 +479,7 @@ window.CR = (function () {
   var TICK = '<svg class="tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>';
   var ALL_AV = '<span class="di"><svg viewBox="0 0 24 24" style="stroke:#6b7280"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>';
   function closeMenus() {
-    document.querySelectorAll('.dd-menu.open').forEach(function (m) { m.classList.remove('open'); m.previousElementSibling.setAttribute('aria-expanded', 'false'); });
+    document.querySelectorAll('.dd-menu.open').forEach(function (m) { var b = m.previousElementSibling; m.classList.remove('open'); (b.querySelector('[aria-haspopup]') || b).setAttribute('aria-expanded', 'false'); });
   }
   function dropdown(btn, menu, items, current, onPick) {
     var open = menu.classList.contains('open');

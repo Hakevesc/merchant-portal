@@ -276,7 +276,8 @@ var CM = (function () {
     'CBE': 'cbe-logo.png', 'Commercial Bank of Ethiopia': 'cbe-logo.png', 'Awash Bank': 'awass-bank.png', 'Dashen Bank': 'dashen-bank.png',
     'Bank of Abyssinia': 'abyssinya-bank.png', 'Cooperative Bank of Oromia': 'coop-bank.png', 'Wegagen Bank': 'wegagen-bank.png',
     'Hibret Bank': 'Hibret-bank.png', 'Nib International Bank': 'nib-bank.png', 'Zemen Bank': 'zemen-bank.png',
-    'Amhara Bank': 'amhara-bank.png', 'Oromia International Bank': 'oromia-i-bank.png'
+    'Amhara Bank': 'amhara-bank.png', 'Oromia International Bank': 'oromia-i-bank.png',
+    'ZamZam Bank': 'zamzam-bank.png', 'Bunna Bank': 'bunna-bank.png', 'Enat Bank': 'enat-bank.png', 'Tsehay Bank': 'tsehay-bank.png', 'Berhan Bank': 'berhan-bank.png'
   };
   function bankAv(b, small) {
     if (!b) return '<span class="bank-av' + (small ? ' sm' : '') + '" style="background:#9aa0a6">?</span>';

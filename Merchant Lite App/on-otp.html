@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Enter OTP</title>
-<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cm.css?v=8">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=28">
+<link rel="stylesheet" href="tx.css?v=32">
 </head>
 <body>
 <div class="pattern-bg"></div>
@@ -25,13 +25,14 @@
 <div class="footer" style="background:transparent;box-shadow:none"><button class="btn btn-primary" id="goBtn" disabled>Continue</button></div>
 <div class="gesture-bar"></div>
 
-<script src="cm.js?v=15"></script>
-<script src="cr.js?v=10"></script>
-<script src="tx.js?v=32"></script>
+<script src="cm.js?v=16"></script>
+<script src="cr.js?v=11"></script>
+<script src="tx.js?v=34"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   $('backBtn').innerHTML = CM.ICON.back;
+  if (/mode=signin/.test(location.search)) $('backBtn').onclick = function () { location.href = 'on-info.html?mode=signin'; };
   var su = {}; try { su = JSON.parse(sessionStorage.getItem('on_signup') || '{}'); } catch (e) {}
   $('to').textContent = TX.fmtMsisdn(su.phone || TX.OWNER.msisdn);
   var ins = document.querySelectorAll('#pb input'), code = '';
@@ -54,6 +55,6 @@
   };
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

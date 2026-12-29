@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Rewards</title>
-<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cm.css?v=8">
 <style>
   /* same style as the home page: grey page, white cards with a soft shadow, no outlines */
   :root{--green:#2ea836;--green-d:#237f2a;--green-l:#e9f6ea;--red:#dd383a;--red-l:#fdeced;--muted:#5f6671;--lift:0 1px 2px rgba(16,24,40,.05),0 4px 12px rgba(16,24,40,.06)}
@@ -123,9 +123,9 @@
 </div>
 <div class="sheet" id="winSheet" role="dialog" aria-label="Reward"></div>
 
-<script src="cm.js?v=15"></script>
-<script src="tx.js?v=32"></script>
-<script src="gift.js?v=89"></script>
+<script src="cm.js?v=16"></script>
+<script src="tx.js?v=34"></script>
+<script src="gift.js?v=90"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, all = false, W = GIFT.word(), one = W.one;
@@ -222,6 +222,6 @@
   if (row) { row.classList.add('won'); row.scrollIntoView({ block: 'nearest' }); }
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

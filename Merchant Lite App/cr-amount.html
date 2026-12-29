@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Loan amount</title>
-<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cm.css?v=8">
 <link rel="stylesheet" href="cr.css?v=6">
 <style>.page{padding-bottom:120px}.header-title{font-size:19px}</style>
 </head>
@@ -13,7 +13,7 @@
   <div class="header">
     <button class="icon-btn" aria-label="Back" id="backBtn"></button>
     <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
-    <div class="header-title">LOAN AMOUNT</div>
+    <div class="header-title" id="title"></div>
   </div>
   <div class="page">
     <div class="offer on" id="offerCard" style="cursor:default"></div>
@@ -32,8 +32,8 @@
 
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
 
-<script src="cm.js?v=15"></script>
-<script src="cr.js?v=10"></script>
+<script src="cm.js?v=16"></script>
+<script src="cr.js?v=11"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
@@ -46,6 +46,7 @@
   $('backBtn').onclick = function () { location.href = listUrl; };
 
   var l = CR.lender(o.lender), p = CR.PRODUCTS[o.product];
+  $('title').textContent = (o.company ? CR.COMPANIES[o.company].name : p.title).toUpperCase();
   $('offerCard').innerHTML = '<div class="offer-top">' + CM.bankAv(l, true) + '<b>' + l.bank +
     '<small class="muted" style="display:block;font-size:11px;font-weight:600">' + p.title + (o.company ? ' · ' + CR.COMPANIES[o.company].name : '') + '</small></b></div>' +
     '<div class="offer-grid"><div>AMOUNT<strong>' + CM.money(o.min).replace('.00', '') + '–' + CM.money(Math.min(o.max, CR.available())).replace('.00', '') + '</strong></div>' +
@@ -81,6 +82,6 @@
   render();
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

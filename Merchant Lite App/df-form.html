@@ -4,11 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Distribute Float</title>
-<link rel="stylesheet" href="cm.css?v=6">
-<link rel="stylesheet" href="tx.css?v=28">
+<link rel="stylesheet" href="cm.css?v=8">
+<link rel="stylesheet" href="tx.css?v=32">
 <style>
-  .field-label{margin-top:18px}
-  .field input::placeholder{color:var(--faint);font-weight:500}
   /* A set number reads as text with a pencil; the pencil makes it editable. */
   .field input[readonly]{cursor:default}
   .field .edit-in{
@@ -55,7 +53,7 @@
     <div id="amountInfo"></div>
 
     <div class="tx-label">Description</div>
-    <div class="field"><input id="description" autocomplete="off" maxlength="60" placeholder="Enter description"></div>
+    <div class="field"><input id="description" autocomplete="off" maxlength="60" placeholder="Add note purpose to request"></div>
   </div>
 </div>
 
@@ -64,8 +62,8 @@
 </div>
 <div class="gesture-bar"></div>
 
-<script src="cm.js?v=15"></script>
-<script src="df.js?v=2"></script>
+<script src="cm.js?v=16"></script>
+<script src="df.js?v=3"></script>
 <script>
 (function () {
   var I = CM.ICON, d = DF.getDraft('df-form.html');
@@ -150,6 +148,6 @@
   else if (focus && $(focus)) setTimeout(function () { $(focus).focus(); }, 150);
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

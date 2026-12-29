@@ -4,11 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Distribute Float</title>
-<link rel="stylesheet" href="cm.css?v=6">
-<link rel="stylesheet" href="tx.css?v=28">
+<link rel="stylesheet" href="cm.css?v=8">
+<link rel="stylesheet" href="cr.css?v=8">
+<link rel="stylesheet" href="tx.css?v=32">
 <style>
-  .field-label{margin-top:18px}
-  .field input::placeholder{color:var(--faint);font-weight:500}
   /* The business behind a number, shown once it's recognised. */
   .acct-card{
     margin-top:12px;padding:14px 16px;border-radius:14px;background:#f6f7f9;
@@ -31,15 +30,15 @@
   </div>
   <div class="page">
     <label class="tx-label" for="receiver" style="margin-top:4px">Store number</label>
-    <div class="field" id="receiverField"><input id="receiver" inputmode="numeric" autocomplete="off" placeholder="Enter store number"></div>
+    <div class="field" id="receiverField"><input id="receiver" inputmode="numeric" autocomplete="off" placeholder="Enter Store Number"></div>
     <div id="receiverInfo" aria-live="polite"></div>
 
     <label class="tx-label" for="amount">Amount</label>
-    <div class="field" id="amountField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Enter amount"><span class="suffix">ETB</span></div>
+    <div class="field" id="amountField"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Enter Amount" aria-label="Amount in ETB"><span class="suffix">ETB</span></div>
     <div id="amountInfo" aria-live="polite"></div>
 
-    <label class="tx-label" for="description" style="justify-content:flex-start;gap:5px">Description <small class="tx-opt">(optional)</small></label>
-    <div class="field"><input id="description" autocomplete="off" maxlength="60" placeholder="Add note or purpose of request"></div>
+    <label class="tx-label" for="description">Description</label>
+    <div class="field"><input id="description" autocomplete="off" maxlength="60" placeholder="Add note purpose to request"></div>
   </div>
 </div>
 
@@ -48,15 +47,16 @@
 </div>
 <div class="gesture-bar"></div>
 
-<script src="cm.js?v=15"></script>
-<script src="df.js?v=2"></script>
+<script src="cm.js?v=16"></script>
+<script src="cr.js?v=11"></script>
+<script src="df.js?v=3"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, d = DF.getDraft(DF.STORE);
   $('closeBtn').innerHTML = CM.ICON.close;
   d.sender = DF.HOME;
   $('receiver').value = DF.spaced(d.receiver);
-  $('amount').value = d.amount || '';
+  $('amount').value = CR.fmtNum(d.amount);
   $('description').value = d.description || '';
 
   function card(acct) {
@@ -67,13 +67,13 @@
   /* The store shows as soon as its number is complete. */
   function render() {
     d.receiver = DF.digits($('receiver').value);
-    d.amount = $('amount').value;
+    d.amount = CR.num($('amount').value) || '';
     d.description = $('description').value.trim();
     DF.saveDraft(d);
     var p = DF.problems(d), r = DF.lookup(d.receiver);
     var badStore = d.receiver.length === 9 && p.receiver, badAmount = +d.amount > 0 && p.amount;
     $('receiverInfo').innerHTML = badStore ? note(p.receiver, true) : r ? card(r) : '';
-    $('amountInfo').innerHTML = badAmount ? note(p.amount, true) : note('Minimum amount is 1 ETB');
+    $('amountInfo').innerHTML = badAmount ? note(p.amount, true) : '<div class="tx-bal">Working Balance : <b>' + CM.money(DF.lookup(DF.HOME).balance) + ' ETB</b></div>';
     $('receiverField').classList.toggle('error', !!badStore);
     $('amountField').classList.toggle('error', !!badAmount);
     $('confirmBtn').disabled = Object.keys(p).length > 0;
@@ -93,6 +93,6 @@
   if (focus && $(focus)) setTimeout(function () { $(focus).focus(); }, 150);
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

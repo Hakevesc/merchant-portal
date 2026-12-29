@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Add Employee</title>
-<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cm.css?v=8">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="pn.css?v=14">
+<link rel="stylesheet" href="pn.css?v=15">
 </head>
 <body class="pn-add">
 <div class="phone-scroll">
@@ -48,8 +48,8 @@
   <div class="btn-row"><button class="btn btn-ghost" onclick="CM.closeSheet()">Cancel</button><button class="btn btn-primary" id="confBtn">Confirm</button></div>
 </div>
 
-<script src="cm.js?v=15"></script>
-<script src="cr.js?v=10"></script>
+<script src="cm.js?v=16"></script>
+<script src="cr.js?v=11"></script>
 <script src="pn.js?v=6"></script>
 <script>
 (function () {
@@ -112,7 +112,6 @@
     setTimeout(function () {
       CR.askPin({ title: 'Enter Operator PIN', sub: 'Add ' + name + ' to payment notifications', onOk: function () {
         var e = PN.add(m, name), live = PN.state.enabled;
-        $('title').textContent = 'EMPLOYEE ADDED';
         $('body').innerHTML = '<div class="pn-done">' +
           '<div class="pn-done-ico">' + I.check + '</div>' +
           '<h2>Employee added</h2>' +
@@ -128,6 +127,6 @@
   check();
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

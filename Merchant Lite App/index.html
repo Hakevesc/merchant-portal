@@ -808,8 +808,8 @@ body.sheet-open .phone-scroll{overflow:hidden}
 
 <div class="gesture-bar"></div>
 
-<script src="tx.js?v=32"></script>
-<script src="gift.js?v=89"></script>
+<script src="tx.js?v=34"></script>
+<script src="gift.js?v=90"></script>
 <script>
 var paid = new URLSearchParams(location.search).get('sim') === 'payment';
 /* The reward banner follows what the merchant can do now: open an earned box,
@@ -840,6 +840,11 @@ var paid = new URLSearchParams(location.search).get('sim') === 'payment';
   paint();
   window.addEventListener('pageshow', function (e) { if (e.persisted) paint(); });   /* the phone's Back button */
 
+  /* ?login=1, straight from signing in: the reward that is ready pops up */
+  if (new URLSearchParams(location.search).get('login')) {
+    history.replaceState(null, '', 'index.html');
+    GIFT.welcome(ban, function () { paint(); });
+  }
   /* Demo: ?sim=payment, a customer pays while the app is open */
   if (paid) {
     history.replaceState(null, '', 'index.html');
@@ -971,6 +976,6 @@ if (GIFT.game() !== 'genna') document.getElementById('gennaPromo').remove();
   if (q.get('story')) { history.replaceState(null, '', 'index.html'); if (genna) genna.onclick(); }
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

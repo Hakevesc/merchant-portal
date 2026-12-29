@@ -80,9 +80,9 @@
 <iframe class="phone" id="frame" title="Screen preview"></iframe>
 <div class="phone check" id="check" hidden><div class="check-tag">Design preview</div><div id="checkHost"></div></div>
 
-<script src="cm.js?v=15"></script>
-<script src="cr.js?v=10"></script>
-<script src="df.js?v=2"></script>
+<script src="cm.js?v=16"></script>
+<script src="cr.js?v=11"></script>
+<script src="df.js?v=3"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 (function () {
@@ -124,7 +124,11 @@
   /* a customer pays while Home is open: the message, then the reward pop-up.
      These steps wait only 100 ms, so the clock is held before the pop-up's timer starts. */
   var PAID = 'index.html?sim=payment&gift=cash20', PAID_IN = ['clock:', 'wait:1100', 'slide:giftPromo', 'play:900'], PAID_POP = PAID_IN.concat(['play:4500']);
+  /* just signed in: the reward that is ready opens over Home */
+  var LOGIN = 'index.html?login=1&gift=cash20', LOGIN_POP = ['clock:', 'wait:1400', 'play:1500'];
   function rw(o) { return { rewards: o }; }
+  /* the Genna video, stopped at this second */
+  function film(name, sec) { return [name, 'index.html?story=1', 'active', null, 0, ['wait:500', 'film:' + sec], rw({ game: 'genna' })]; }
   /* Money transfers. TX_*: the form filled step by step, then Confirm, PIN, sent. */
   var TX_PIN = ['click:goBtn', 'wait:300', 'sel:[data-ok]', 'wait:500'], TX_SENT = TX_PIN.concat(['clock:', 'pin:1234', 'play:900']);
   var PAY = 'tx.html?type=deposit&from=self', PAY_NUM = ['val:phone:712839940', 'wait:200'], PAY_AMT = PAY_NUM.concat(['val:amount:1500', 'wait:200']), PAY_DES = PAY_AMT.concat(['val:note:Cash deposit', 'wait:200']);
@@ -137,15 +141,17 @@
   function fs() { var o = fl.apply(null, arguments); o.float.form = 'df-store.html'; return o; }
   /* one digit in each box of the sign-in OTP and PIN */
   function boxes(code) { return code.split('').map(function (d, i) { return 'type:#pb input:nth-child(' + (i + 1) + '):' + d; }); }
+  var CB = 'collect.html', CB_ONE = ['val:store:779088', 'val:amount:100'], CB_ALL = ['sel:[data-from="all"]', 'val:amount:100', 'wait:200'],
+    CB_PIN = ['click:goBtn', 'wait:300', 'sel:[data-ok]', 'wait:500'], CB_OK = ['1', '2', '3', '4'].map(function (k) { return 'sel:#keypad [data-k="' + k + '"]'; }).concat(['wait:500']);
   var FLOAT_PIN = ['click:confirmBtn', 'wait:500'];
   function setRewards(o) {
     var d = new Date(), day = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), noon = d.setHours(12, 0, 0, 0), DAY = 864e5, G = { common: [1, 3], rare: [2, 6], epic: [3, 9] };
     var s = { day: day, steps: o.steps || 0, boxes: [], played: {}, history: [], seen: {}, shown: {} };
     if (o.used) { s.boxes.push({ ref: 'FREE-' + day, tier: 'common', from: 'Free every day', at: noon }); s.played['FREE-' + day] = 1; }
     (o.boxes || []).forEach(function (t) { s.boxes.push({ ref: 'GOAL-' + day + '-' + G[t][0], tier: t, from: 'Daily goal, ' + G[t][1] + ' payments', at: noon }); });
-    /* week: this many days with a sale, today not among them */
+    /* week: this many days with a sale; today is still open until the goal is reached */
     var wd = (new Date().getDay() + 6) % 7, mon = new Date(); mon.setDate(mon.getDate() - wd);
-    if (o.week) s.week = { id: mon.getFullYear() + '-' + (mon.getMonth() + 1) + '-' + mon.getDate(), days: [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return i !== wd; }).slice(0, o.week) };
+    if (o.week) s.week = { id: mon.getFullYear() + '-' + (mon.getMonth() + 1) + '-' + mon.getDate(), days: [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return i !== wd || o.week > 4; }).slice(0, o.week) };
     if (o.wins) s.history = [['air10', '10 ETB airtime', 'common', .1, 'GB7K2MX9QD'], ['cash20', '20 ETB cashback', 'epic', 1.1, 'GBH4TR8WNC'], ['ticket', 'Monday draw ticket', 'rare', 1.3, 'GBP6VZ3JLA'], ['data', '100 MB data bundle', 'rare', 2.1, 'GBX9CE5RUM'],
       ['points', '50 loyalty points', 'common', 2.4, 'GBN2WB7HKS'], ['fee', 'Free next transaction', 'epic', 3.2, 'GBQ8LD4YTF'], ['cash100', '100 ETB cashback', 'epic', 4.1, 'GBE5JG6PVX']].filter(function (x) { return o.wins === 1 || x[0] === o.wins; }).map(function (x, i) {   /* wins: 1 for all, or the one just won */
       var h = { ref: 'WIN' + i, id: x[0], title: x[1], tier: x[2], at: o.wins === 1 ? noon - x[3] * DAY : noon, from: 'Daily goal, ' + G[x[2]][1] + ' payments', game: o.game || 'wheel', rwd: x[4] };
@@ -254,12 +260,27 @@
         ['Bank list', BANK, 'active', null, 0, BANK_LIST],
         ['Bank chosen', BANK, 'active', null, 0, BANK_ON],
         ['Bank list open, chosen bank ticked', BANK, 'active', null, 0, BANK_ON.concat(['click:bankBtn', 'wait:500'])],
+        ['Bank searched', BANK, 'active', null, 0, BANK_LIST.concat(['val:bankSearch:bank of', 'wait:200'])],
         ['Account entered, name shown', BANK, 'active', null, 0, BANK_ACC],
         ['Amount entered', BANK, 'active', null, 0, BANK_AMT],
         ['Description entered', BANK, 'active', null, 0, BANK_DES],
         ['Confirm', BANK, 'active', null, 0, BANK_DES.concat(['click:goBtn', 'wait:400'])],
         ['Enter PIN', BANK, 'active', null, 0, BANK_DES.concat(TX_PIN)],
         ['Transaction successful', BANK, 'active', null, 0, BANK_DES.concat(TX_SENT)] ] },
+      { title: 'Collect Balance', steps: [
+        ['Home', 'index.html', 'active'],
+        service('collect.html'),
+        ['Collect Balance', CB, 'active'],
+        ['Store number entered, store shown', CB, 'active', null, 0, ['val:store:779088']],
+        ['Store not found', CB, 'active', null, 0, ['val:store:111222']],
+        ['Amount entered', CB, 'active', null, 0, CB_ONE],
+        ['Confirm', CB, 'active', null, 0, CB_ONE.concat(['click:goBtn', 'wait:400'])],
+        ['Enter PIN', CB, 'active', null, 0, CB_ONE.concat(CB_PIN)],
+        ['Transaction successful', CB, 'active', null, 0, CB_ONE.concat(CB_PIN, CB_OK)],
+        ['From all stores', CB, 'active', null, 0, ['sel:[data-from="all"]', 'wait:200']],
+        ['From all stores, amount entered', CB, 'active', null, 0, CB_ALL],
+        ['From all stores, confirm', CB, 'active', null, 0, CB_ALL.concat(['click:goBtn', 'wait:400'])],
+        ['From all stores, transaction successful', CB, 'active', null, 0, CB_ALL.concat(CB_PIN, CB_OK)] ] },
       { title: 'Distribute Float', steps: [
         ['Home', 'index.html', 'active'],
         service('df-store.html'),
@@ -302,16 +323,33 @@
     ],
     /* The whole rewards feature. rw(): the merchant's day for that screen. */
     'Merchant Rewards': [
+      { title: 'Log in — reward pops up', only: true, steps: [
+        ['Enter operator PIN', 'on-pin.html', 'active', null, 0, null, rw({})],
+        ['PIN entered', 'on-pin.html', 'active', null, 0, boxes('2746'), rw({})],
+        ['Home — spin wheel pops up', LOGIN, 'active', null, 100, LOGIN_POP, rw({})],
+        ['Spinning', LOGIN, 'active', null, 100, LOGIN_POP.concat(['sel:.gift-big', 'play:1500']), rw({})],
+        ['Wheel stops on the prize', LOGIN, 'active', null, 100, LOGIN_POP.concat(['sel:.gift-big', 'until:.wh.won', 'play:640']), rw({})],
+        ['Prize won', LOGIN, 'active', null, 100, LOGIN_POP.concat(['sel:.gift-big', 'until:.gp', 'play:5300']), rw({})],
+        ['Rewards — prize listed', 'rewards.html?won=WIN0', 'active', null, 0, null, rw({ used: 1, wins: 'cash20' })],
+        ['Closed — spin saved for later', LOGIN, 'active', null, 100, LOGIN_POP.concat(['sel:.gift-x', 'play:400', 'slide:giftPromo', 'play:900']), rw({})],
+        ['Home — Lucky spin pops up', LOGIN, 'active', null, 100, LOGIN_POP, rw({ steps: 6, used: 1, boxes: ['rare'] })],
+        ['Home — Mega spin pops up', LOGIN, 'active', null, 100, LOGIN_POP, rw({ steps: 9, used: 1, boxes: ['epic'] })],
+        ['Home — gift box pops up', LOGIN, 'active', null, 100, LOGIN_POP, rw({ game: 'basket' })],
+        ['Home — Genna ball pops up', LOGIN, 'active', null, 100, LOGIN_POP, rw({ game: 'genna' })] ] },
       { title: 'Daily goal — get paid and win', steps: [
         ['Home — one payment to go', 'index.html', 'active', null, 0, BANNER, rw({ steps: 2, used: 1 })],
         ['Customer payment received', PAID, 'active', null, 100, PAID_IN, rw({ steps: 2, used: 1 })],
         ['Wheel pops up by itself', PAID, 'active', null, 100, PAID_POP, rw({ steps: 2, used: 1 })],
         ['Spinning', PAID, 'active', null, 100, PAID_POP.concat(['sel:.gift-big', 'play:1500']), rw({ steps: 2, used: 1 })],
         ['Wheel stops on the prize', PAID, 'active', null, 100, PAID_POP.concat(['sel:.gift-big', 'until:.wh.won', 'play:640']), rw({ steps: 2, used: 1 })],
-        ['Prize won', PAID, 'active', null, 100, PAID_POP.concat(['sel:.gift-big', 'until:.gp', 'play:5300']), rw({ steps: 2, used: 1 })] ] },
+        ['Prize won', PAID, 'active', null, 100, PAID_POP.concat(['sel:.gift-big', 'until:.gp', 'play:5300']), rw({ steps: 2, used: 1 })],
+        ['Rewards — prize listed', 'rewards.html?won=WIN0', 'active', null, 0, null, rw({ steps: 3, used: 1, wins: 'cash20' })],
+        ['Gift box pops up by itself', PAID, 'active', null, 100, PAID_POP, rw({ game: 'basket', steps: 2, used: 1 })],
+        ['Genna ball pops up by itself', PAID, 'active', null, 100, PAID_POP, rw({ game: 'genna', steps: 2, used: 1 })] ] },
       { title: 'A payment moves the goal', only: true, steps: [
         ['Customer payment received', 'index.html?sim=payment', 'active', null, 100, PAID_IN, rw({ steps: 0, used: 1 })],
         ['Next reward pop-up', 'index.html?sim=payment', 'active', null, 100, PAID_POP, rw({ steps: 0, used: 1 })],
+        ['Next reward pop-up, spin ready', 'index.html?sim=payment', 'active', null, 100, PAID_POP, rw({ steps: 3, used: 1, boxes: ['common'] })],
         ['Home — one payment done', 'index.html', 'active', null, 0, BANNER, rw({ steps: 1, used: 1 })],
         ['Home — spin saved for later', 'index.html', 'active', null, 0, BANNER, rw({ steps: 3, used: 1, boxes: ['common'] })],
         ['Home — all goals reached', 'index.html', 'active', null, 0, BANNER, rw({ steps: 9, used: 1 })] ] },
@@ -337,8 +375,11 @@
         ['Spinning', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1500']), rw({ game: 'wheel' })],
         ['Wheel stops on the prize', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'until:.wh.won', 'play:640']), rw({ game: 'wheel' })],
         ['Prize won', 'index.html?gift=cash20', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'until:.gp', 'play:5300']), rw({ game: 'wheel' })],
+        ['Home — Lucky spin ready', 'index.html', 'active', null, 0, BANNER, rw({ game: 'wheel', steps: 6, used: 1, boxes: ['rare'] })],
         ['Lucky spin', 'index.html', 'active', null, 0, OPEN, rw({ game: 'wheel', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Home — Mega spin ready', 'index.html', 'active', null, 0, BANNER, rw({ game: 'wheel', steps: 9, used: 1, boxes: ['epic'] })],
         ['Mega spin', 'index.html', 'active', null, 0, OPEN, rw({ game: 'wheel', steps: 9, used: 1, boxes: ['epic'] })],
+        ['Prize won — one more spin waiting', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'until:.gp', 'play:5300']), rw({ game: 'wheel', steps: 9, used: 1, boxes: ['rare', 'epic'] })],
         ['Rewards — spins ready', 'rewards.html', 'active', null, 0, null, rw({ game: 'wheel', steps: 7, boxes: ['rare'], wins: 1 })] ] },
       { title: 'Genna game', steps: [
         ['Home — free Genna game today', 'index.html', 'active', null, 0, BANNER, rw({ game: 'genna' })],
@@ -347,16 +388,24 @@
         ['Ball hit', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:700']), rw({ game: 'genna' })],
         ['Ball comes to the screen', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'play:1160']), rw({ game: 'genna' })],
         ['Prize won', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(['sel:.gift-big', 'until:.gp', 'play:4000']), rw({ game: 'genna' })],
+        ['Home — Lucky ball ready', 'index.html', 'active', null, 0, BANNER, rw({ game: 'genna', steps: 6, used: 1, boxes: ['rare'] })],
         ['Lucky ball', 'index.html', 'active', null, 0, OPEN, rw({ game: 'genna', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Home — Mega ball ready', 'index.html', 'active', null, 0, BANNER, rw({ game: 'genna', steps: 9, used: 1, boxes: ['epic'] })],
         ['Mega ball', 'index.html', 'active', null, 0, OPEN, rw({ game: 'genna', steps: 9, used: 1, boxes: ['epic'] })],
         ['Rewards — balls ready', 'rewards.html', 'active', null, 0, null, rw({ game: 'genna', steps: 7, boxes: ['rare'], wins: 1 })] ] },
+      { title: 'Genna video', steps: [
+        ['Home — video banner', 'index.html', 'active', null, 0, ['slide:gennaPromo', 'wait:300'], rw({ game: 'genna' })],
+        film('Video starts', 1), film('Ball hit', 6.5), film('Prize', 9.5), film('Paid at once', 13.5), film('End of the video', 17.5) ] },
       { title: 'Every prize pop-up', only: true, steps: [['Airtime, small', 'air10'], ['Airtime, large', 'air25'], ['Data bundle', 'data'], ['Cashback, small', 'cash20'], ['Cashback, large', 'cash100'], ['Monday draw ticket', 'ticket'], ['Loyalty points', 'points'], ['Free next transaction', 'fee']].map(function (x) {
         return [x[0], 'index.html?gift=' + x[1], 'active', null, 0, OPEN.concat(['sel:.gift-big', 'until:.gp', 'play:5300']), rw({})];
       }) },
       { title: 'Weekly goal', steps: [
         ['Home — one day to go', 'index.html', 'active', null, 0, ['slide:weekPromo', 'wait:200'], rw({ used: 1, week: 4 })],
         ['Rewards — one day to go', 'rewards.html', 'active', null, 0, null, rw({ used: 1, week: 4 })],
-        ['Payment received — Mega spin pops up', 'index.html?sim=payment', 'active', null, 100, PAID_POP, rw({ used: 1, week: 4 })] ] },
+        ['Payment received — Mega spin pops up', 'index.html?sim=payment', 'active', null, 100, PAID_POP, rw({ used: 1, week: 4 })],
+        ['Wheel stops on the prize', 'index.html?sim=payment&gift=cash100', 'active', null, 100, PAID_POP.concat(['sel:.gift-big', 'until:.wh.won', 'play:640']), rw({ used: 1, week: 4 })],
+        ['Prize won', 'index.html?sim=payment&gift=cash100', 'active', null, 100, PAID_POP.concat(['sel:.gift-big', 'until:.gp', 'play:5300']), rw({ used: 1, week: 4 })],
+        ['Rewards — weekly goal reached', 'rewards.html?won=WIN0', 'active', null, 0, null, rw({ steps: 1, used: 1, week: 5, wins: 'cash100' })] ] },
       { title: 'Rewards page', steps: [
         ['Home', 'index.html', 'active', null, 0, BANNER, rw({ steps: 7, boxes: ['rare'], wins: 1 })],
         ['Rewards', 'rewards.html', 'active', null, 0, null, rw({ steps: 7, boxes: ['rare'], wins: 1 })],
@@ -380,6 +429,7 @@
         ['Welcome', 'on-welcome.html', 'active'],
         ['Terms accepted', 'on-welcome.html', 'active', null, 0, ['tick:agree']],
         ['Your information, phone number filled in', 'on-info.html', 'active'],
+        ['Mobile data off, no phone number', 'on-info.html?data=off', 'active'],
         ['Business number entered', 'on-info.html', 'active', null, 0, ['val:biz:234781']],
         ['Enter OTP', 'on-otp.html', 'active'],
         ['OTP entered', 'on-otp.html', 'active', null, 0, boxes('1089')],
@@ -391,16 +441,18 @@
         ['Confirm PIN', 'on-pin.html?mode=create', 'active', null, 0, boxes('2746').concat(['click:goBtn', 'wait:300'])],
         ['Fingerprint setup', 'on-bio.html', 'active'],
         ['Fingerprint prompt', 'on-bio.html?prompt=1', 'active'],
+        ['Home — reward pops up', LOGIN, 'active', null, 100, LOGIN_POP],
         ['Home', 'index.html', 'active'] ] },
       { title: 'Existing account', steps: [
         ['Welcome', 'on-welcome.html', 'active', null, 0, ['tick:agree']],
-        ['User already has an account', 'on-info.html', 'active', null, 0, ['val:biz:779087', 'click:upBtn', 'wait:1400']],
-        ['Sign in', 'on-info.html?mode=signin', 'active'],
+        ['Sign in, phone number filled in', 'on-info.html?mode=signin', 'active'],
+        ['Mobile data off, no phone number', 'on-info.html?mode=signin&data=off', 'active'],
         ['Business number entered', 'on-info.html?mode=signin', 'active', null, 0, ['val:biz:779087']],
         ['Enter OTP', 'on-otp.html', 'active'],
         ['Operator initial', 'on-initial.html', 'active'],
         ['Fingerprint setup', 'on-bio.html?next=on-pin.html', 'active'],
         ['Enter operator PIN', 'on-pin.html', 'active'],
+        ['Home — reward pops up', LOGIN, 'active', null, 100, LOGIN_POP],
         ['Home', 'index.html', 'active'] ] },
       { title: 'Sign in errors', only: true, steps: [
         ['Phone number not valid', 'on-info.html', 'active', null, 0, ['val:biz:234781', 'val:phone:812345678']],
@@ -526,7 +578,9 @@
   /* Hold every animation where it is now, as plain styles, so both formats draw
      the same moment. */
   function freeze(win) {
-    var doc = win.document, list = doc.getAnimations(), held = [];
+    var doc = win.document, list = doc.getAnimations(), held = [], at = doc.activeElement;
+    /* no focus ring on buttons; a text field keeps its own look */
+    if (at && at !== doc.body && !/INPUT|TEXTAREA|SELECT/.test(at.tagName)) at.blur();
     if (win.__clk) win.__clk.off();
     list.forEach(function (a) {
       var e = a.effect, el = e && e.target;
@@ -538,7 +592,7 @@
     held.forEach(function (el) { el.style.setProperty('animation', 'none', 'important'); el.style.setProperty('transition', 'none', 'important'); });
     list.forEach(function (a) { try { if (!a.effect.pseudoElement) a.cancel(); } catch (x) {} });
     /* a game covers the whole page: leave the page under it out of the design */
-    var ov = doc.querySelector('.gift-ov');
+    var ov = doc.querySelector('.gift-ov,.story');
     if (ov && !ov.classList.contains('reveal')) [].forEach.call(ov.parentNode.children, function (c) { if (c !== ov && !/SCRIPT|STYLE/.test(c.tagName)) c.style.setProperty('visibility', 'hidden', 'important'); });
     /* a browser dialog and its dimmed backdrop, as ordinary layers */
     var dlg = doc.querySelector('dialog[open]');
@@ -597,6 +651,24 @@
         if (k === 'until') { for (var n = 0; n < 200 && !doc.querySelector(v); n++) frame.contentWindow.__clk.play(48); if (n > 199) throw new Error('Never shown: ' + v); }
         if (k === 'left' || k === 'down') { var sc = doc.querySelector(v); sc.style.scrollSnapType = 'none'; if (k === 'left') sc.scrollLeft = 9999; else sc.scrollTop = 9999; }
         if (k === 'slide' && el) { el.parentNode.style.scrollSnapType = 'none'; el.parentNode.scrollLeft = el.offsetLeft - el.parentNode.firstElementChild.offsetLeft; }
+        /* the playing video, as a still picture of that second */
+        if (k === 'film') return new Promise(function (ok, no) {
+          var vd = doc.querySelector('.story video'), still = function () {
+            var c = doc.createElement('canvas'), im = doc.createElement('img'); c.width = vd.videoWidth; c.height = vd.videoHeight;
+            c.getContext('2d').drawImage(vd, 0, 0); im.src = c.toDataURL('image/jpeg', .92); im.alt = '';
+            var cs = frame.contentWindow.getComputedStyle(vd); im.style.cssText = 'display:block;width:' + cs.width + ';height:' + cs.height + ';object-fit:' + cs.objectFit + ';position:' + cs.position + ';left:' + cs.left + ';top:' + cs.top;
+            doc.querySelector('.story-bar i').style.transform = 'scaleX(' + (+v / vd.duration) + ')';
+            vd.replaceWith(im); doc.querySelector('.story-view').classList.remove('wait'); im.decode().then(ok, no);
+          };
+          if (!vd) return no(new Error('No video on the page'));
+          vd.pause();
+          /* the whole file first: a simple local server cannot jump to a second */
+          fetch(vd.src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (file) {
+            vd.onseeked = still; vd.onerror = function () { no(new Error('The video did not load')); };
+            vd.onloadeddata = function () { vd.pause(); vd.currentTime = +v; };
+            vd.preload = 'auto'; vd.autoplay = false; vd.src = frame.contentWindow.URL.createObjectURL(file); vd.load();
+          }).catch(function () { no(new Error('The video did not load')); });
+        });
         if (k === 'show') doc.querySelector(v).scrollIntoView({ block: 'center' });
         if (k === 'type') { var ty = doc.querySelector(v.slice(0, v.lastIndexOf(':'))); ty.value = v.slice(v.lastIndexOf(':') + 1); ty.dispatchEvent(new Event('input', { bubbles: true })); }
         if (k === 'file') {
@@ -802,6 +874,7 @@
   if (from) Object.keys(PRODUCTS).some(function (p) {
     return PRODUCTS[p].some(function (f, fi) {
       if (from === 'rewards.html' && f.title !== 'Rewards page') return false;
+      if (/^on-/.test(from) && p !== 'Sign In') return false;
       var si = f.steps.findIndex(function (s) { return s[1].split('?')[0] === from && (!txType || s[1].indexOf('type=' + txType) > 0); });
       if (si < 0) return false;
       product = p; flowIdx = fi; startStep = si; $('product').value = p; picked = flows0().map(function (x, i) { return i === fi; }); return true;

@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Enter Your Information</title>
-<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cm.css?v=8">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=28">
+<link rel="stylesheet" href="tx.css?v=32">
 </head>
 <body>
 <div class="pattern-bg"></div>
@@ -25,37 +25,30 @@
 </div>
 <div class="footer" id="foot" style="background:transparent;box-shadow:none">
   <button class="btn btn-primary" id="upBtn" disabled>Continue</button>
-  <button class="btn btn-soft" id="loginBtn" style="margin-top:10px;display:none" disabled>Login</button>
 </div>
 <div class="gesture-bar"></div>
 
-<div class="sheet-backdrop"></div>
-<div class="sheet" id="existsSheet" style="text-align:center">
-  <div class="result-ico info" style="margin-top:4px"><svg viewBox="0 0 24 24" style="width:26px;height:26px;stroke:#1d4ed8;fill:none;stroke-width:2.2"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg></div>
-  <div class="result-title info">User already has an account</div>
-  <p class="on-sub" style="margin:6px 0 16px">This business number already has an operator. Sign in instead.</p>
-  <div class="btn-row"><button class="btn btn-ghost" id="exCancel">Cancel</button><button class="btn btn-primary" onclick="location.href='on-info.html?mode=signin'">Sign In</button></div>
-</div>
-
-<script src="cm.js?v=15"></script>
-<script src="cr.js?v=10"></script>
-<script src="tx.js?v=32"></script>
+<script src="cm.js?v=16"></script>
+<script src="cr.js?v=11"></script>
+<script src="tx.js?v=34"></script>
 <script>
 (function () {
   var I = CM.ICON, $ = function (id) { return document.getElementById(id); };
   $('backBtn').innerHTML = I.back;
-  $('exCancel').onclick = function () { CM.closeSheet(); };
   var biz = '', phone = '';
-  /* Get Started: one Continue (new operator, PIN still to create).
-     Sign In: Sign up (pending) or Login (already active). */
-  var signin = new URLSearchParams(location.search).get('mode') === 'signin', flow = 'pending';
-  if (signin) { $('upBtn').textContent = 'Sign up'; $('loginBtn').style.display = ''; $('backBtn').onclick = function () { location.href = 'on-welcome.html'; }; }
-  if (new URLSearchParams(location.search).get('demo') === 'exists') setTimeout(function () { $('phone').value = '712345678'; $('phone').oninput.call($('phone')); $('biz').value = '779087'; $('biz').oninput.call($('biz')); }, 0);
+  /* One button. Get Started: Continue; a business that already has an account goes
+     straight on to sign in with its PIN. ?mode=signin (Add Account): Login. */
+  var q = new URLSearchParams(location.search), signin = q.get('mode') === 'signin', label = signin ? 'Login' : 'Continue';
+  $('upBtn').textContent = label;
+  if (q.get('demo') === 'exists') setTimeout(function () { $('biz').value = '779087'; $('biz').oninput.call($('biz')); }, 0);
+  /* Without mobile data the network can't tell us the number (?data=off to show it). */
+  var noData = q.get('data') === 'off' || navigator.onLine === false;
+  var DATA_OFF = '<div class="data-off" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5M12 17v.1"/></svg><span>Turn on your mobile data to get your phone number.</span></div>';
   function check() {
     var bErr = biz.length && biz.length < 6 ? '' : '', pErr = phone.length === 9 && !/^[79]/.test(phone) ? 'Must start with 7 or 9.' : '';
     $('phoneField').classList.toggle('error', !!pErr);
-    $('phoneInfo').innerHTML = pErr ? '<div class="field-note error">' + pErr + '</div>' : '';
-    $('upBtn').disabled = $('loginBtn').disabled = !(biz.length >= 6 && phone.length === 9 && !pErr);
+    $('phoneInfo').innerHTML = pErr ? '<div class="field-note error">' + pErr + '</div>' : noData && !phone ? DATA_OFF : '';
+    $('upBtn').disabled = !(biz.length >= 6 && phone.length === 9 && !pErr);
   }
   $('biz').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 7); biz = this.value; check(); };
   $('phone').oninput = function () {
@@ -67,14 +60,14 @@
      filled in; it can be edited. Back from the OTP page keeps an edited number. */
   var SIM = '712305685', prev = {};
   if (/on-otp\.html/.test(document.referrer)) try { prev = JSON.parse(sessionStorage.getItem('on_signup') || '{}'); } catch (e) {}
-  $('phone').value = String(prev.phone || SIM); $('phone').oninput.call($('phone'));
+  function fill() { $('phone').value = String(prev.phone || (noData ? '' : SIM)); $('phone').oninput.call($('phone')); }
+  fill();
+  window.addEventListener('online', function () { if (noData && !phone) { noData = false; fill(); } });
   /* Activation can fail (manual slide 4): offer Retry. */
-  $('loginBtn').onclick = function () { flow = 'active'; go(this, 'Login'); };
-  $('upBtn').onclick = function () { flow = 'pending'; go(this, signin ? 'Sign up' : 'Continue'); };
-  function go(btn, label) {
+  $('upBtn').onclick = function () {
+    var btn = this, flow = signin || biz === '779087' ? 'active' : 'pending';
     btn.disabled = true; btn.textContent = 'Checking…';
     setTimeout(function () {
-      if (biz === '779087' && flow === 'pending') { btn.textContent = label; btn.disabled = false; CM.openSheet('existsSheet'); return; }
       if (biz === '000000') {
         $('body').innerHTML = '<div style="text-align:center;margin-top:70px;position:relative"><div class="result-ico bad">' + I.x + '</div><div class="result-title bad">Activation failed</div>' +
           '<p class="on-sub" style="margin-top:6px">We couldn’t verify business ' + biz + '. Check your mobile data and try again.</p></div>';
@@ -82,11 +75,11 @@
         return;
       }
       try { sessionStorage.setItem('on_signup', JSON.stringify({ biz: biz, phone: '0' + phone, flow: flow })); } catch (e) {}
-      location.href = 'on-otp.html';
+      location.href = 'on-otp.html' + (signin ? '?mode=signin' : '');
     }, 900);
-  }
+  };
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

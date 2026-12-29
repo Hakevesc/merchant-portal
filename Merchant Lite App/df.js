@@ -75,6 +75,35 @@ window.DF = (function () {
   /* The merchant's own business, the default sender. */
   var HOME = '701457843';
 
-  return { ORG: ORG, HOME: HOME, STORE: STORE, digits: digits, lookup: lookup, spaced: spaced, initials: initials,
+  /* Enter PIN: the keypad panel (the fingerprint key stands in for biometric approval).
+     Prototype: any four digits except 0000 are accepted. */
+  var FINGER = '<svg viewBox="0 0 24 24"><path d="M12 11v3a6 6 0 0 1-1.2 3.6M8.5 9.5A4 4 0 0 1 16 11v2M6.2 7.5A7 7 0 0 1 19 11v1.5M5 12.5V11a7 7 0 0 1 .4-2.3M9 20.3A9 9 0 0 0 12 14v-3M15.5 19.5c.3-.9.5-1.9.5-3"/></svg>';
+  function askPin(onOk) {
+    var el = document.getElementById('pinSheet'), pin = '';
+    if (!el) { el = document.createElement('div'); el.id = 'pinSheet'; el.className = 'sheet pin-sheet'; document.body.appendChild(el); }
+    el.innerHTML = '<div class="ps-title">Enter PIN</div><div class="ps-sub">Confirm transaction by entering your PIN</div>' +
+      '<div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div><div class="pin-error" id="pinError" aria-live="polite"></div><div class="keypad" id="keypad">' +
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bio', '0', 'del'].map(function (k) {
+        var label = k === 'del' ? 'Delete' : k === 'bio' ? 'Use fingerprint' : k;
+        return '<button type="button" data-k="' + k + '"' + (k === 'bio' ? ' class="bio"' : '') + ' aria-label="' + label + '">' + (k === 'del' ? CM.ICON.del : k === 'bio' ? FINGER : k) + '</button>';
+      }).join('') + '</div>';
+    function dots() { el.querySelectorAll('#pinDots i').forEach(function (x, i) { x.classList.toggle('fill', i < pin.length); }); }
+    el.querySelectorAll('[data-k]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.k;
+        if (pin.length === 4) return;
+        el.querySelector('#pinError').textContent = '';
+        pin = k === 'bio' ? '1111' : k === 'del' ? pin.slice(0, -1) : pin + k;
+        dots();
+        if (pin.length < 4) return;
+        if (pin === '0000') { el.querySelector('#pinError').textContent = 'Incorrect PIN. Try again.'; setTimeout(function () { pin = ''; dots(); }, 250); return; }
+        onOk();
+      };
+    });
+    el.offsetWidth;   /* so the first opening slides up too */
+    CM.openSheet('pinSheet');
+  }
+
+  return { ORG: ORG, askPin: askPin, HOME: HOME, STORE: STORE, digits: digits, lookup: lookup, spaced: spaced, initials: initials,
     getDraft: getDraft, saveDraft: saveDraft, problems: problems, complete: complete, last: last };
 })();

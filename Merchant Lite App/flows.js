@@ -16,6 +16,7 @@
   /* group: name, the pages that belong to it, its links, a note */
   var FLOWS = [
     ['Rewards', /^(rewards|index)\./, [
+      ['on-pin.html?reward=1', 'Log in: reward pops up'],
       ['index.html?gift=day', 'Home: start of the day'],
       ['index.html?sim=payment', 'Receive a payment: goal moves'],
       ['index.html?sim=payment&gift=goal', 'Receive a payment: win a Gift ' + one],
@@ -30,7 +31,7 @@
     ].concat(game === 'genna' ? [['index.html?story=1', 'Genna video']] : []).concat([['../reward-games.html', 'Reward settings (web portal)', 1]])],
     ['Sign in', /^on-/, [
       ['on-welcome.html', 'Welcome'], ['on-info.html', 'Get started'], ['on-info.html?demo=exists', 'Get started: has account'],
-      ['on-info.html?mode=signin', 'Sign in (active / pending)'], ['on-pin.html?mode=create', 'Create PIN'], ['on-pin.html', 'Multi-operator PIN'], ['on-bio.html', 'Fingerprint setup'], ['on-bio.html?prompt=1', 'Fingerprint prompt']]],
+      ['on-info.html?data=off', 'Get started: mobile data off'], ['on-info.html?mode=signin', 'Sign in: existing account'], ['on-info.html?mode=signin&data=off', 'Sign in: mobile data off'], ['on-pin.html?mode=create', 'Create PIN'], ['on-pin.html', 'Enter operator PIN'], ['on-pin.html?multi=1', 'Multi-operator PIN'], ['on-bio.html', 'Fingerprint setup'], ['on-bio.html?prompt=1', 'Fingerprint prompt']]],
     ['Home and menus', /^(self-service|tr-menu|ac-menu|consumer-promo|[2-7])\./, [
       ['index.html', 'Home'], ['tr-menu.html', 'Transact menu'], ['ac-menu.html', 'Account menu'], ['self-service.html', 'Self Service'],
       ['consumer-promo.html', 'Be a Millionaire'], ['2.html', 'Draw codes']]],
@@ -56,6 +57,7 @@
       ['cm-banks.html?scene=nobank', 'No bank linked'], ['cm-home.html?scene=first', 'First time'], ['cm-home.html?scene=active', 'Active sweep'], ['cm-setup.html?scene=active', 'Change the sweep'],
       ['cm-history.html?scene=active', 'Sweep history'], ['cm-banks.html?scene=active', 'Bank accounts'], ['cm-not-eligible.html?scene=noteligible', 'Not eligible']]],
     ['Distribute Float', /^df-/, [['df-store.html', 'Option 2: store number (default)'], ['df-form.html', 'Option 1: sender and business number']]],
+    ['Collect Balance', /^collect\./, [['collect.html', 'Collect Balance']]],
     ['Payment Notifications', /^pn-/, [
       ['pn-home.html', 'Employees'], ['pn-add.html', 'Add employee'], ['pn-preview.html', 'What each person receives'], ['pn-activity.html', 'Activity log'], ['pn-help.html', 'Help and support']]],
     ['Loyalty points', /^([89]|1[4-9](_1)?|2\d)\./, [['8.html', 'Points and rewards'], ['9.html', 'Redeem rewards'], ['20.html', 'Points history']]],
@@ -75,7 +77,7 @@
         if (!exact && f[0] === here) exact = { g: i, f: f };
       });
     });
-    if (last && (last.page === page || (FLOWS[last.g][1].test(page) && !exact))) return last;
+    if (last && (last.page === page || (FLOWS[last.g][1].test(page) && (!exact || /reward=1/.test(used))))) return last;
     return exact || { g: own, f: null };
   }
 
@@ -134,7 +136,7 @@
      Beside the phone on a computer, just above the page's buttons on a phone. */
   function info() {
     var css = document.createElement('style'), el = document.createElement('div'), seen = null;
-    css.textContent = '#demoInfo{position:fixed;right:8px;bottom:24px;z-index:1001;font-family:Switzer,Inter,system-ui,sans-serif}#demoInfo[hidden]{display:none}' +
+    css.textContent = '#demoInfo{position:fixed;right:8px;bottom:24px;z-index:1001;font-family:Switzer,Inter,system-ui,sans-serif}#demoInfo[hidden],body.sheet-open~#demoInfo{display:none}' +
       '#demoInfo *{box-sizing:border-box;font-family:inherit}' +
       '#demoInfo button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#fff;color:#dd383a;box-shadow:0 6px 20px rgba(15,23,42,.24);cursor:pointer}' +
       '#demoInfo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}' +

@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Add New Operator</title>
-<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cm.css?v=8">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="pn.css?v=14">
-<link rel="stylesheet" href="tx.css?v=28">
+<link rel="stylesheet" href="pn.css?v=15">
+<link rel="stylesheet" href="tx.css?v=32">
 </head>
-<body>
+<body class="txf">
 <div class="phone-scroll">
   <div class="header">
     <button class="icon-btn" onclick="location.href='op-list.html'" aria-label="Back" id="backBtn"></button>
@@ -34,9 +34,9 @@
 
 <div class="sheet-backdrop" onclick="CM.closeSheet()"></div>
 
-<script src="cm.js?v=15"></script>
-<script src="cr.js?v=10"></script>
-<script src="tx.js?v=32"></script>
+<script src="cm.js?v=16"></script>
+<script src="cr.js?v=11"></script>
+<script src="tx.js?v=34"></script>
 <script>
 (function () {
   var I = CM.ICON, S = TX.state, $ = function (id) { return document.getElementById(id); };
@@ -62,7 +62,7 @@
       else { v.name = TX.personName('0' + d); if (!v.name) msg = 'Not registered on M-PESA.'; }
     }
     $('phoneField').classList.toggle('error', !!msg);
-    $('phoneInfo').innerHTML = msg ? '<div class="field-note error">' + msg + '</div>' : v.name ? '<div class="who"><span class="av">' + TX.initials(v.name) + '</span><span class="tx"><b>' + v.name + '</b><small>Registered on M-PESA</small></span></div>' : '';
+    $('phoneInfo').innerHTML = msg ? '<div class="field-note error">' + msg + '</div>' : v.name ? '<div class="tx-name">Operator name : <b>' + v.name + '</b></div>' : '';
     check();
   };
   $('yob').oninput = function () {
@@ -80,8 +80,9 @@
   }
   $('goBtn').onclick = function () {
     TX.confirmPage({
-      av: TX.initials(v.name), name: 'Add New Operator', button: 'Add Operator',
-      rows: [['Name', v.name], ['Contact number', TX.fmtMsisdn('0' + v.phone)], ['Year of birth', v.yob], ['Operator role', TX.ROLES[v.role][0]], ['Operator language', v.lang]],
+      theme: 'red', title: 'Add New Operator', av: TX.initials(v.name), button: 'Continue',
+      rows: [['Name', v.name], ['Contact number', TX.fmtMsisdn('0' + v.phone), 'phone'], ['Year of birth', v.yob, 'yob'], ['Operator role', TX.ROLES[v.role][0]], ['Operator language', v.lang]],
+      onEdit: function (id) { $(id).focus(); },
       onConfirm: function () {
         CR.askPin({ title: 'Enter Operator PIN', sub: 'Add ' + v.name + ' as ' + TX.ROLES[v.role][0], onOk: function () {
           S.operators.push({ id: 'O' + Date.now(), name: v.name, msisdn: '0' + v.phone, yob: v.yob, role: v.role, lang: v.lang, added: new Date().toISOString() });
@@ -94,6 +95,6 @@
   check();
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@
 
    Use:  GIFT.sold(ref, from, page) -> counts a sale and shows its pop-up over that
                                      success page: the game, or the way to the next goal
+         GIFT.welcome(page)       -> after signing in: opens the play that is ready, if any
          GIFT.goal()              -> the goal card's words and bar (home, Rewards)
          GIFT.week()              -> the weekly goal's words and its seven days
          GIFT.addSale(ref, from)  -> counts one sale, once per reference
@@ -722,8 +723,8 @@ var GIFT = (function () {
       '.gift-ov.is-wheel .gift-stage{position:absolute;left:0;right:0;top:max(46%,300px);margin:0;height:0}' +
       '.gift-ov.is-wheel .gift-wheel{position:absolute;left:50%;top:0;width:min(540px,138vw);max-width:none;margin-left:max(-270px,-69vw);padding:0;border:none;background:none}' +
       '.gift-ov.is-wheel.reveal .gift-stage{transform:none}' +
-      '.wh-swipe{position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:20px;font-weight:900;pointer-events:none;transition:opacity .2s}' +
-      '.wh-swipe svg{display:block;width:34px;height:44px;margin:0 auto 4px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}' +
+      '.wh-swipe{position:absolute;left:0;right:0;bottom:38px;display:flex;flex-direction:column;align-items:center;font-size:20px;font-weight:900;pointer-events:none;transition:opacity .2s}' +
+      '.wh-swipe svg{display:block;width:34px;height:44px;margin:0 0 4px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}' +
       '.wh-swipe path{animation:whUp 1.3s ease-in-out infinite}.wh-swipe path:nth-child(1){animation-delay:.3s}.wh-swipe path:nth-child(2){animation-delay:.15s}' +
       '@keyframes whUp{0%,100%{opacity:.25;transform:translateY(5px)}45%{opacity:1;transform:translateY(-3px)}}' +
       '.gift-ov.picked .wh-swipe{opacity:0}' +
@@ -845,6 +846,16 @@ var GIFT = (function () {
       if (document.hidden || document.body.classList.contains('sheet-open') || document.querySelector('.tx-qr.on,.gift-ov,.gu')) { setTimeout(show, 700); return; }
       var s = load(); s.shown[key] = 1; save(s);
       if (x.box) open({ ref: x.box, auto: true, onClose: onClose }); else progress(x, onClose);
+    }, WAIT);
+  }
+  /* Just signed in: the best play that is ready opens by itself, an earned one
+     first, else today's free one. Closing it keeps it for later. */
+  function welcome(page, onClose) {
+    setTimeout(function show() {
+      if (!page.isConnected || document.querySelector('.gift-ov,.gu,.story')) return;   /* already playing */
+      if (document.hidden || document.body.classList.contains('sheet-open')) { setTimeout(show, 700); return; }
+      var w = waiting(), ref = w.length ? w[w.length - 1].ref : claimFree();
+      if (ref) open({ ref: ref, auto: true, onClose: onClose });
     }, WAIT);
   }
   /* the small pop-up: a play that is ready can be used from here */
@@ -1133,7 +1144,7 @@ var GIFT = (function () {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0);
   }
   return {
-    sold: sold, play: play, goal: goal, week: week, grow: grow, addSale: addSale, notify: notify,
+    sold: sold, welcome: welcome, play: play, goal: goal, week: week, grow: grow, addSale: addSale, notify: notify,
     PRIZES: PRIZES, SOURCES: SOURCES, LEVEL: LEVEL, GOALS: GOALS, SIZE: SIZE, CFG: CFG, config: config, defaults: defaults, saveConfig: saveConfig,
     prize: prize, art: prizeArt, icon: function (kind) { return ICO[kind]; }, mini: function (t) { css(); return mini(t); }, playName: playName, game: gameNow,
     box: function (tier) { css(); return box2d(tier); }, wheel: function (tier) { css(); return wheel(tier); }, rig: boxRig,

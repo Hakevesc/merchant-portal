@@ -131,10 +131,10 @@
 /* ==========================================================================
    Add employee
    ========================================================================== */
-.pn-label{display:block;font-size:16px;font-weight:800;letter-spacing:-.1px;color:var(--ink);margin:4px 2px 10px}
+.pn-label{display:block;font-size:14.5px;font-weight:700;text-transform:uppercase;color:#000;margin:4px 0 11px}
 .pn-field{
-  display:flex;align-items:center;gap:11px;height:56px;padding:0 15px;
-  border:1.5px solid transparent;border-radius:16px;background:#f5f6f8;
+  display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;
+  border:1px solid #e3e3e3;border-radius:10px;background:#f0f0f0;
   transition:border-color .15s,background .15s,box-shadow .15s;
 }
 .pn-field:focus-within{border-color:#f19aa1;background:#fff;box-shadow:0 0 0 4px rgba(232,52,62,.08)}
@@ -143,9 +143,9 @@
 .pn-field:focus-within .fi{stroke:var(--pn-red)}
 .pn-field input{
   flex:1;min-width:0;border:none;background:none;outline:none;font-family:inherit;
-  font-size:17px;font-weight:700;letter-spacing:.5px;color:var(--ink);
+  font-size:16px;font-weight:500;color:var(--ink);
 }
-.pn-field input::placeholder{color:#a8adb5;font-weight:600;letter-spacing:.4px}
+.pn-field input::placeholder{color:#a6a6a6;font-weight:400;opacity:1}
 .pn-clear{
   width:26px;height:26px;flex-shrink:0;border:none;border-radius:50%;background:#e7e9ec;color:#5f646b;
   display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;

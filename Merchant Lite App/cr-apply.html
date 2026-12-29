@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Apply</title>
-<link rel="stylesheet" href="cm.css?v=6">
+<link rel="stylesheet" href="cm.css?v=8">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=28">
+<link rel="stylesheet" href="tx.css?v=32">
 <style>
   .page{padding-bottom:190px}.header-title{font-size:19px}
   .inst{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#f7f9fa;border:1px solid var(--line)}
@@ -25,7 +25,7 @@
   <div class="header">
     <button class="icon-btn" aria-label="Back" id="backBtn"></button>
     <button class="icon-btn right" id="helpBtn" aria-label="Help"></button>
-    <div class="header-title">APPLY</div>
+    <div class="header-title" id="title"></div>
   </div>
   <div class="page">
     <div class="offer on" id="offerCard" style="cursor:default"></div>
@@ -58,9 +58,9 @@
   <div style="height:14px"></div>
   <div class="btn-row"><button class="btn btn-ghost" onclick="CM.closeSheet()">Cancel</button><button class="btn btn-primary" id="applyBtn">Apply</button></div>
 </div>
-<script src="cm.js?v=15"></script>
-<script src="cr.js?v=10"></script>
-<script src="tx.js?v=32"></script>
+<script src="cm.js?v=16"></script>
+<script src="cr.js?v=11"></script>
+<script src="tx.js?v=34"></script>
 <script>
 (function () {
   var I = CM.ICON, S = CR.state, $ = function (id) { return document.getElementById(id); };
@@ -70,6 +70,7 @@
   CR.helpButton($('helpBtn'));
   if (!S.credit) { location.replace('cr-activate.html'); return; }
   if (!o) { location.replace('cr-home.html'); return; }
+  $('title').textContent = CR.PRODUCTS[o.product].title.toUpperCase();
   $('termsLink').href = 'cr-terms.html?next=apply&offer=' + encodeURIComponent(o.id);
   try { $('agree').checked = sessionStorage.getItem(consentKey) === '1'; } catch (e) {}
   $('backBtn').onclick = function () {
@@ -133,7 +134,7 @@
   $('goBtn').onclick = function () {
     var q = CR.quote(o, amount(), days), dates = q.instalments.map(function (i) { return CR.dateLabel(i.due); }).join(' & ');
     TX.confirmPage({
-      av: CM.bankAv(l), name: 'Apply for loan', button: 'Apply',
+      av: CM.bankAv(l), name: 'Apply for loan', head: $('title').textContent, button: 'Apply',
       rows: [['To', 'Working account · ' + CR.MERCHANT.short], ['Loan amount', CM.money(q.amount) + ' ETB'],
         ['Access fee (' + pct(o.access) + ')', CM.money(q.access) + ' ETB'], ['Daily fee (' + pct(o.daily) + '/day)', CM.money(q.dailyFee) + ' ETB'],
         ['Total repayment', '<span style="color:var(--green-d)">' + CM.money(q.total) + ' ETB</span>'],
@@ -155,6 +156,6 @@
   render();
 })();
 </script>
-<script src="flows.js?v=7"></script>
+<script src="flows.js?v=11"></script>
 </body>
 </html>
