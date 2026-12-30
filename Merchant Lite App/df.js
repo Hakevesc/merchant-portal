@@ -43,13 +43,13 @@ window.DF = (function () {
   function problems(d) {
     var store = d.form === STORE, p = {}, s = lookup(d.sender), r = lookup(d.receiver), amt = +d.amount;
     if (!digits(d.sender)) p.sender = 'required';
-    else if (!s) p.sender = 'This business number is not in your organisation.';
+    else if (!s) p.sender = 'Business number is unavailable';
     if (!digits(d.receiver)) p.receiver = 'required';
-    else if (!r) p.receiver = store ? 'No store found with this number.' : 'This business number is not in your organisation.';
-    else if (s && r.number === s.number) p.receiver = store ? 'This is your own store. Enter another store number.' : 'Choose a different business number from the sender.';
+    else if (!r) p.receiver = 'Child short code is unavailable';
+    else if (s && r.number === s.number) p.receiver = store ? 'This is your own store' : 'Same as the sender';
     if (!(amt > 0)) p.amount = 'required';
-    else if (store && amt < 1) p.amount = 'Minimum amount is 1 ETB.';
-    else if (s && amt > s.balance) p.amount = store ? 'Amount is more than your working account balance.' : 'Amount is more than the sender’s working account balance.';
+    else if (store && amt < 1) p.amount = 'Minimum amount is 1 ETB';
+    else if (s && amt > s.balance) p.amount = 'Amount is more than the working balance';
     return p;
   }
 

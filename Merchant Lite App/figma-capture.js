@@ -607,6 +607,59 @@
              lh: lh, align: align === 'justify' ? 'left' : align, multi: multi, baked: baked, o: px(st.opacity || 1) };
   }
 
+  /* ---------- form fields as groups ----------
+     In a form the title, its field and the message under it follow each other.
+     They become one group with auto layout, named after its title: "Amount" holds
+     AMOUNT, amountField and the message (an error, the balance, a name). */
+  var LABEL = '.field-label,.tx-label', FIELD = '.field,.tx-field', MESSAGE = '.field-note,.tx-hint,.tx-bal,.tx-name,.tx-fee,.min,[id$="Info"],[id$="Note"]';
+  function isShown(el) { return visible(getComputedStyle(el), el.getBoundingClientRect()); }
+  /* a container's kids, with every label and what belongs to it put together */
+  function fieldGroups(list) {
+    var out = [], g = null;
+    list.forEach(function (k) {
+      if (Array.isArray(k)) {
+        if (k.every(function (n) { return n.nodeType === 3 && !n.nodeValue.trim(); })) return;   /* line breaks in the HTML */
+        g = null; out.push(k); return;
+      }
+      if (k.matches(LABEL) && isShown(k)) { out.push(g = { form: [k] }); return; }
+      /* the first thing after the title is its field, whatever it looks like */
+      if (g && (g.form.length === 1 || k.matches(FIELD) || k.matches(MESSAGE))) { if (isShown(k)) g.form.push(k); return; }
+      g = null; out.push(k);
+    });
+    return out.map(function (x) { return x.form && x.form.length === 1 ? x.form[0] : x; });
+  }
+  function bounds(list) {
+    var x = Infinity, y = Infinity, r = -Infinity, b = -Infinity;
+    list.forEach(function (n) { x = Math.min(x, n.x); y = Math.min(y, n.y); r = Math.max(r, n.x + n.w); b = Math.max(b, n.y + n.h); });
+    return { t: 'F', x: x, y: y, w: r - x, h: b - y, fills: [], c: list };
+  }
+  function crossing(list) {   /* do any two of them share a line? */
+    var s = list.slice().sort(function (a, b) { return a.y - b.y; });
+    return s.some(function (n, i) { return i && n.y < s[i - 1].y + s[i - 1].h - 1; });
+  }
+  /* parts: for each element of the group, the layers it became */
+  function formGroup(els, parts) {
+    var items = [];
+    parts.forEach(function (list, i) {
+      if (els[i].matches(MESSAGE)) list.forEach(function (n) { if (n.t === 'T' && (els[i].matches('.error') || els[i].querySelector('.error'))) n.nm = 'Invalid'; });
+      if (list.length > 1 && crossing(list)) { var row = bounds(list); row.n = i ? nameOf(els[i]) : 'Title'; list = [row]; }
+      items = items.concat(list);
+    });
+    items.sort(function (a, b) { return a.y - b.y; });
+    if (items.length < 2) return items;
+    var box = bounds(items), title = els[0].textContent.trim().replace(/\s+/g, ' ');
+    box.n = title.charAt(0).toUpperCase() + title.slice(1);
+    if (crossing(items)) return [box];
+    var gaps = items.slice(1).map(function (n, i) { return n.y - items[i].y - items[i].h; }), gap = Math.max(0, Math.round(Math.min.apply(null, gaps)));
+    /* auto layout has one gap for all: a bigger one is kept as space above that item */
+    items = items.map(function (n, i) {
+      var more = i ? Math.round(gaps[i - 1] - gap) : 0;
+      return more < 2 ? n : { t: 'F', n: n.nm || n.n, x: n.x, y: n.y - more, w: n.w, h: n.h + more, fills: [], c: [n], al: { gap: 0, top: more } };
+    });
+    box.c = items; box.al = { gap: gap, top: 0 };
+    return [box];
+  }
+
   /* ---------- the walk ---------- */
   function hasBox(st) {
     return (color(st.backgroundColor)) || (st.backgroundImage && st.backgroundImage !== 'none') ||
@@ -815,8 +868,13 @@
           })();
           if (inl) { if (!cur) groups.push(cur = []); cur.push(ch); } else { cur = null; if (ch.nodeType === 1) groups.push(ch); }
         });
-        p = groups.reduce(function (acc, g) {
+        p = fieldGroups(groups).reduce(function (acc, g) {
           return acc.then(function (arr) {
+            if (g.form) {
+              return g.form.reduce(function (a2, n) { return a2.then(function (x) { return walk(n).then(function (k) { x.push(k); return x; }); }); }, Promise.resolve([])).then(function (parts) {
+                return arr.concat(formGroup(g.form, parts));
+              });
+            }
             if (!Array.isArray(g)) return walk(g).then(function (k) { return arr.concat(k); });
             if (!g.some(function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) {
               return g.filter(function (n) { return n.nodeType === 1; }).reduce(function (a2, n) { return a2.then(function (x) { return walk(n).then(function (k) { return x.concat(k); }); }); }, Promise.resolve(arr));

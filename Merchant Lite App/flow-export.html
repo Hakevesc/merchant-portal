@@ -82,7 +82,7 @@
 
 <script src="cm.js?v=16"></script>
 <script src="cr.js?v=11"></script>
-<script src="df.js?v=3"></script>
+<script src="df.js?v=4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 (function () {
@@ -807,7 +807,7 @@
   function ensureCapture(win) {
     if (win.FigmaCapture) return Promise.resolve();
     return new Promise(function (res, rej) {
-      var s = win.document.createElement('script'); s.src = new URL('figma-capture.js?v=13', location.href).href; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
+      var s = win.document.createElement('script'); s.src = new URL('figma-capture.js?v=14', location.href).href; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
       win.document.head.appendChild(s);
     });
   }

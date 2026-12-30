@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Enter Your Information</title>
-<link rel="stylesheet" href="cm.css?v=8">
+<link rel="stylesheet" href="cm.css?v=9">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=32">
+<link rel="stylesheet" href="tx.css?v=33">
 </head>
 <body>
 <div class="pattern-bg"></div>
@@ -45,7 +45,7 @@
   var noData = q.get('data') === 'off' || navigator.onLine === false;
   var DATA_OFF = '<div class="data-off" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5M12 17v.1"/></svg><span>Turn on your mobile data to get your phone number.</span></div>';
   function check() {
-    var bErr = biz.length && biz.length < 6 ? '' : '', pErr = phone.length === 9 && !/^[79]/.test(phone) ? 'Must start with 7 or 9.' : '';
+    var bErr = biz.length && biz.length < 6 ? '' : '', pErr = phone.length === 9 && !/^[79]/.test(phone) ? 'Must start with 7 or 9' : '';
     $('phoneField').classList.toggle('error', !!pErr);
     $('phoneInfo').innerHTML = pErr ? '<div class="field-note error">' + pErr + '</div>' : noData && !phone ? DATA_OFF : '';
     $('upBtn').disabled = !(biz.length >= 6 && phone.length === 9 && !pErr);

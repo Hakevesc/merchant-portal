@@ -163,9 +163,10 @@ a.row{text-decoration:none;color:inherit;cursor:pointer}
 .field .suffix svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 button.field{width:100%;text-align:left;cursor:pointer;font-family:inherit;padding:0}
 .field-label{font-size:14.5px;font-weight:700;letter-spacing:0;color:#000;text-transform:uppercase;margin:22px 0 11px}
-.field-note{font-size:11.5px;color:var(--muted);margin-top:7px}
+.field-note{font-size:11.5px;color:var(--muted);margin-top:11px}   /* the same gap as between title and field */
 .field-note b{color:var(--green);font-weight:800}
-.field-note.error{color:var(--red-d);font-weight:600}
+/* an error is plain red text under its field: no box, no icon */
+.field-note.error{font-size:14.5px;font-weight:500;line-height:1.3;color:#dd383a}
 
 /* ---------- Toggle row ---------- */
 .toggle-card{

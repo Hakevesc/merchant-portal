@@ -216,7 +216,7 @@ async function buildText(n, parent, px, py) {
   });
   t.lineHeight = { value: n.lh, unit: 'PIXELS' };
   t.textAlignHorizontal = n.align === 'center' ? 'CENTER' : n.align === 'right' ? 'RIGHT' : 'LEFT';
-  t.name = n.chars.slice(0, 40);
+  t.name = n.nm || n.chars.slice(0, 40);
   if (n.multi && !n.baked) {
     t.textAutoResize = 'HEIGHT';
     t.resize(Math.max(1, n.w + 1), Math.max(1, n.h));
@@ -235,6 +235,21 @@ async function buildText(n, parent, px, py) {
     t.relativeTransform = [[c, -s, cx - c * tw + s * th], [s, c, cy - s * tw - c * th]];
   }
   return t;
+}
+
+// A form field: title, field and message under each other with auto layout. The
+// width stays; the height follows, so a longer message pushes nothing out.
+function stack(f, n) {
+  f.layoutMode = 'VERTICAL';
+  f.itemSpacing = n.al.gap;
+  f.paddingTop = n.al.top || 0;
+  f.paddingBottom = f.paddingLeft = f.paddingRight = 0;
+  f.primaryAxisAlignItems = 'MIN';
+  var mid = n.x + n.w / 2;
+  f.counterAxisAlignItems = n.c.every(function (k) { return k.t === 'T' ? k.align === 'center' : Math.abs(k.x + k.w / 2 - mid) < 1.5; }) ? 'CENTER' : 'MIN';
+  f.counterAxisSizingMode = 'FIXED';
+  f.resize(Math.max(0.01, n.w), Math.max(0.01, n.h));
+  f.primaryAxisSizingMode = 'AUTO';
 }
 
 async function buildNode(n, parent, px, py) {
@@ -260,7 +275,12 @@ async function buildNode(n, parent, px, py) {
   f.fills = paintsOf(n.fills);
   f.clipsContent = !!n.clip;
   decorate(f, n);
-  for (var i = 0; i < (n.c || []).length; i++) await buildNode(n.c[i], f, n.x, n.y);
+  if (n.al) stack(f, n);
+  for (var i = 0; i < (n.c || []).length; i++) {
+    var kid = await buildNode(n.c[i], f, n.x, n.y);
+    // a field as wide as its group follows the group when it is made wider
+    if (n.al && kid && Math.abs(n.c[i].w - n.w) < 1 && (n.c[i].t === 'F' || n.c[i].multi)) kid.layoutAlign = 'STRETCH';
+  }
   return f;
 }
 

@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Add New Operator</title>
-<link rel="stylesheet" href="cm.css?v=8">
+<link rel="stylesheet" href="cm.css?v=9">
 <link rel="stylesheet" href="cr.css?v=6">
 <link rel="stylesheet" href="pn.css?v=15">
-<link rel="stylesheet" href="tx.css?v=32">
+<link rel="stylesheet" href="tx.css?v=33">
 </head>
 <body class="txf">
 <div class="phone-scroll">
@@ -57,9 +57,9 @@
     v.phone = d; v.name = null;
     var msg = '';
     if (d.length === 9) {
-      if (!/^[79]/.test(d)) msg = 'Must start with 7 or 9.';
+      if (!/^[79]/.test(d)) msg = 'Must start with 7 or 9';
       else if (S.operators.some(function (o) { return o.msisdn === '0' + d; })) msg = 'Already an operator.';
-      else { v.name = TX.personName('0' + d); if (!v.name) msg = 'Not registered on M-PESA.'; }
+      else { v.name = TX.personName('0' + d); if (!v.name) msg = 'Not registered on M-PESA'; }
     }
     $('phoneField').classList.toggle('error', !!msg);
     $('phoneInfo').innerHTML = msg ? '<div class="field-note error">' + msg + '</div>' : v.name ? '<div class="tx-name">Operator name : <b>' + v.name + '</b></div>' : '';
@@ -69,7 +69,7 @@
     this.value = this.value.replace(/\D/g, '').slice(0, 4); v.yob = this.value;
     var y = +v.yob, now = new Date().getFullYear(), bad = v.yob.length === 4 && (y < now - 90 || y > now - 18);
     $('yobField').classList.toggle('error', bad);
-    $('yobInfo').innerHTML = bad ? '<div class="field-note error">Operator must be 18 or older.</div>' : '';
+    $('yobInfo').innerHTML = bad ? '<div class="field-note error">Operator must be 18 or older</div>' : '';
     check();
   };
   function yobOk() { var y = +v.yob, now = new Date().getFullYear(); return v.yob.length === 4 && y >= now - 90 && y <= now - 18; }

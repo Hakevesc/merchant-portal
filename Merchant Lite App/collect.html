@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Collect Balance</title>
-<link rel="stylesheet" href="cm.css?v=8">
+<link rel="stylesheet" href="cm.css?v=9">
 <link rel="stylesheet" href="cr.css?v=8">
-<link rel="stylesheet" href="tx.css?v=32">
+<link rel="stylesheet" href="tx.css?v=33">
 <style>
-  .min{margin:10px 0 0;font-size:14.5px;font-weight:500;color:#000}.min b{font-weight:700;color:#2ec56d}
+  .min{margin:11px 0 0;font-size:14.5px;font-weight:500;color:#000}.min b{font-weight:700;color:#2ec56d}
   /* the store behind the number */
-  .store{display:flex;align-items:center;gap:9px;margin-top:15px;min-height:78px;padding:7px 16px 7px 14px;border-radius:22px;background:#f0f4f9;box-shadow:5px 6px 12px rgba(148,176,208,.45)}
+  .store{display:flex;align-items:center;gap:9px;margin-top:11px;min-height:78px;padding:7px 16px 7px 14px;border-radius:22px;background:#f0f4f9;box-shadow:5px 6px 12px rgba(148,176,208,.45)}
   .store i{display:flex;align-items:center;justify-content:center;width:62px;height:62px;flex:none;border-radius:50%;background:#efc3c6;font-style:normal;font-size:21px;font-weight:500;color:#fff}
   .store div{flex:1;min-width:0;text-transform:uppercase}
   .store b{display:block;font-size:14.5px;font-weight:600;letter-spacing:.3px;color:#111;overflow-wrap:anywhere}
@@ -41,7 +41,7 @@
 <script src="cm.js?v=16"></script>
 <script src="cr.js?v=11"></script>
 <script src="tx.js?v=34"></script>
-<script src="df.js?v=3"></script>
+<script src="df.js?v=4"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -61,10 +61,10 @@
     store = STORES[number] || null; amount = CR.num($('amount').value);
     var noStore = number.length === 6 && !store;
     $('storeField').classList.toggle('error', noStore);
-    $('storeInfo').innerHTML = noStore ? note('No store found with this number.') : store
+    $('storeInfo').innerHTML = noStore ? note('Child short code is unavailable') : store
       ? '<div class="store"><i>' + store.name[0] + '</i><div><b>' + CM.esc(store.name) + '</b><p><span>Current available balance</span><em>' + CM.money(store.balance) + ' Birr</em></p></div></div>' : '';
     var most = store ? store.balance : Infinity, typed = $('amount').value !== '';
-    var bad = !typed ? '' : amount < MIN ? 'Minimum amount is ' + etb(MIN) + '.' : amount > most ? 'Amount is more than the available balance (' + etb(most) + ').' : '';
+    var bad = !typed ? '' : amount < MIN ? 'Minimum amount is ' + etb(MIN) : amount > most ? 'Amount is more than the available balance' : '';
     $('amountField').classList.toggle('error', !!bad);
     $('amountInfo').innerHTML = bad ? note(bad) : '<p class="min">Minimum Amount: <b>' + etb(MIN) + '</b></p>';
     $('goBtn').disabled = !typed || !!bad || !store;

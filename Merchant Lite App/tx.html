@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Transact</title>
-<link rel="stylesheet" href="cm.css?v=8">
+<link rel="stylesheet" href="cm.css?v=9">
 <link rel="stylesheet" href="cr.css?v=6">
-<link rel="stylesheet" href="tx.css?v=32">
+<link rel="stylesheet" href="tx.css?v=33">
 </head>
 <body class="txf">
 <div class="phone-scroll">
@@ -157,8 +157,8 @@
     v.phone = d; v.name = null; $('phoneInfo').innerHTML = '';
     if (d.length === 9) {
       var validPrefix = isAirtimePackage ? (type === 'package' || v.operator === 'Safaricom' ? /^7/.test(d) : /^9/.test(d)) : /^[79]/.test(d);
-      if (!validPrefix) err('phoneInfo', 'phoneField', isAirtimePackage ? 'Enter a ' + (v.operator === 'Safaricom' ? '7' : '9') + '-series ' + v.operator + ' number.' : 'Must start with 7 or 9.');
-      else { v.name = TX.personName('0' + d); if (!v.name) err('phoneInfo', 'phoneField', 'Not registered on M-PESA.'); else { err('phoneInfo', 'phoneField', ''); $('phoneInfo').innerHTML = nameLine('Customer name', v.name); } }
+      if (!validPrefix) err('phoneInfo', 'phoneField', isAirtimePackage ? 'Enter a ' + (v.operator === 'Safaricom' ? '7' : '9') + '-series ' + v.operator + ' number' : 'Must start with 7 or 9');
+      else { v.name = TX.personName('0' + d); if (!v.name) err('phoneInfo', 'phoneField', 'Not registered on M-PESA'); else { err('phoneInfo', 'phoneField', ''); $('phoneInfo').innerHTML = nameLine('Customer name', v.name); } }
     } else $('phoneField').classList.remove('error');
     check();
   };
@@ -183,7 +183,7 @@
   }
   if (has('agent')) $('agent').oninput = function () {
     this.value = this.value.replace(/\D/g, '').slice(0, 6); v.agent = this.value; v.agentName = null; $('agentInfo').innerHTML = '';
-    if (v.agent.length === 6) { v.agentName = TX.agentName(v.agent); if (!v.agentName) err('agentInfo', 'agentField', 'No agent with this number.'); else { err('agentInfo', 'agentField', ''); $('agentInfo').innerHTML = nameLine('Agent name', v.agentName); } }
+    if (v.agent.length === 6) { v.agentName = TX.agentName(v.agent); if (!v.agentName) err('agentInfo', 'agentField', 'No agent with this number'); else { err('agentInfo', 'agentField', ''); $('agentInfo').innerHTML = nameLine('Agent name', v.agentName); } }
     else $('agentField').classList.remove('error');
     check();
   };
@@ -219,7 +219,7 @@
     this.value = this.value.replace(/\D/g, '').slice(0, 10); v.card = this.value; v.cardName = null; v.bouquet = null; $('cardInfo').innerHTML = ''; $('bouquets').innerHTML = '';
     if (v.card.length === 10) {
       v.cardName = TX.cardHolder(v.card);
-      if (!v.cardName) err('cardInfo', 'cardField', 'Smart card not found.');
+      if (!v.cardName) err('cardInfo', 'cardField', 'Smart card not found');
       else {
         err('cardInfo', 'cardField', ''); $('cardInfo').innerHTML = nameLine('Customer name', v.cardName);
         $('bouquets').innerHTML = '<div class="tx-label">Package</div>' + TX.DSTV.map(function (b) { return pkgCard(b, 'data-bq', b.id); }).join('');
@@ -245,9 +245,9 @@
   function amountProblem() {
     if (!has('amount')) return '';
     if (!(v.amount > 0)) return 'required';
-    if (v.amount < T.min) return 'Minimum is ' + CM.money(T.min) + ' ETB.';
-    if (v.amount > T.max) return 'Maximum is ' + CM.money(T.max) + ' ETB.';
-    if (v.amount + T.fee(v.amount) > S.balance) return 'Not enough balance (' + CM.money(S.balance) + ' ETB).';
+    if (v.amount < T.min) return 'Minimum is ' + CM.money(T.min) + ' ETB';
+    if (v.amount > T.max) return 'Maximum is ' + CM.money(T.max) + ' ETB';
+    if (v.amount + T.fee(v.amount) > S.balance) return 'Amount is more than the working balance';
     return '';
   }
   function check() {
