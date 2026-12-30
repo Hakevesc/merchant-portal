@@ -240,7 +240,7 @@ body{
 .gift-promo .save-title{margin:0;font-size:var(--t-xl)}
 .gift-promo .save-copy{margin:2px 0 0;font-size:var(--t-m);line-height:16px;color:var(--muted);text-wrap:balance}
 .gift-promo .save-cta{height:30px;margin-top:7px;padding:0 18px;font-size:var(--t-m);letter-spacing:0;background:var(--green);color:#fff}
-.gift-promo[data-tier=epic] .tb{--b:#dfe7e3!important;--bs:#bccac3!important;--l:#eaf0ed!important;--ls:#cbd6d0!important}   /* the white box needs an edge on white */
+.gift-promo[data-tier=epic] .tb:not(.sc-art){--b:#dfe7e3!important;--bs:#bccac3!important;--l:#eaf0ed!important;--ls:#cbd6d0!important}   /* the white box needs an edge on white */
 .gift-promo .gl-bar{position:absolute;left:16px;right:16px;top:135px;height:8px;margin:0 22px 0 0}
 .gift-promo .gl-m{top:-15px}
 .gift-promo .gl-m svg{width:28px;height:28px}
@@ -809,7 +809,7 @@ body.sheet-open .phone-scroll{overflow:hidden}
 <div class="gesture-bar"></div>
 
 <script src="tx.js?v=34"></script>
-<script src="gift.js?v=90"></script>
+<script src="gift.js?v=92"></script>
 <script>
 var paid = new URLSearchParams(location.search).get('sim') === 'payment';
 /* The reward banner follows what the merchant can do now: open an earned box,
@@ -976,6 +976,6 @@ if (GIFT.game() !== 'genna') document.getElementById('gennaPromo').remove();
   if (q.get('story')) { history.replaceState(null, '', 'index.html'); if (genna) genna.onclick(); }
 })();
 </script>
-<script src="flows.js?v=11"></script>
+<script src="flows.js?v=13"></script>
 </body>
 </html>

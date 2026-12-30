@@ -125,7 +125,7 @@
 
 <script src="cm.js?v=16"></script>
 <script src="tx.js?v=34"></script>
-<script src="gift.js?v=90"></script>
+<script src="gift.js?v=92"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, all = false, W = GIFT.word(), one = W.one;
@@ -137,18 +137,20 @@
   $('infoBtn').innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>';
   $('infoBtn').onclick = function () { CM.openSheet('infoSheet'); };
   /* How it works, in English and Amharic. The choice is remembered. */
-  var AM = { box: ['ሳጥን', 'ሳጥኖች', 'ከፍተው ያሸንፉ'], spin: ['ዙር', 'ዙሮች', 'አሽከርክረው ያሸንፉ'], ball: ['ኳስ', 'ኳሶች', 'ኳሱን መትተው ያሸንፉ'] }[one];
+  var AM = { game: ['ጨዋታ', 'ጨዋታዎች', 'ካርዶቹን ያግኙ'], box: ['ሳጥን', 'ሳጥኖች', 'ከፍተው ያሸንፉ'], spin: ['ዙር', 'ዙሮች', 'አሽከርክረው ያሸንፉ'], ball: ['ኳስ', 'ኳሶች', 'ኳሱን መትተው ያሸንፉ'] }[one];
+  /* the card game: how long the cards show, and the one prize of each level */
+  var look = GIFT.CFG.cards.look, won = GIFT.LEVEL.map(function (t) { return GIFT.level(t).prize.title; });
   var HOW = {
     en: {
       title: 'How it works', ok: 'Got it', sales: ' payments', level: ['Gift ' + one, 'Lucky ' + one, 'Mega ' + one],
-      steps: [['Receive payments from customers', 'Each one moves you closer to a goal.'], ['Reach a goal', 'Each goal earns a better ' + one + '.'],
-        [(one === 'ball' ? 'Hit the ball' : W.go) + ' and win', 'Every ' + one + ' wins. The prize is paid at once.']],
+      steps: [['Receive payments from customers', 'Each one moves you closer to a goal.'], ['Reach a goal', one === 'game' ? 'The prizes are ' + won[0] + ', ' + won[1] + ' and ' + won[2] + '.' : 'Each goal earns a better ' + one + '.'],
+        one === 'game' ? ['Find the cards', 'See the cards for ' + look + ' seconds, then tap the ones with the prize. Find them all and it is paid at once.'] : [(one === 'ball' ? 'Hit the ball' : W.go) + ' and win', 'Every ' + one + ' wins. The prize is paid at once.']],
       free: 'You also get one free ' + one + ' every day. ', week: 'Get paid on 5 days in a week to earn a Mega ' + one + '. ', note: 'Payments start from zero each day, but unused ' + W.many + ' stay.'
     },
     am: {
       title: 'እንዴት እንደሚሠራ', ok: 'ገባኝ', sales: ' ክፍያ', level: ['የስጦታ ' + AM[0], 'የዕድል ' + AM[0], 'ሜጋ ' + AM[0]],
       steps: [['ከደንበኞች ክፍያ ይቀበሉ', 'እያንዳንዱ ወደ ግብዎ ያቀርብዎታል።'], ['ግብዎ ላይ ይድረሱ', 'እያንዳንዱ ግብ የተሻለ ' + AM[0] + ' ያስገኛል።'],
-        [AM[2], 'ሁሉም ' + AM[0] + ' ያሸንፋል። ሽልማቱ ወዲያውኑ ይከፈላል።']],
+        [AM[2], one === 'game' ? 'ካርዶቹን ለ' + look + ' ሰከንድ ይመልከቱ፣ ከዚያ ሽልማት ያለባቸውን ይንኩ። ሁሉንም ካገኙ ሽልማቱ ወዲያውኑ ይከፈላል።' : 'ሁሉም ' + AM[0] + ' ያሸንፋል። ሽልማቱ ወዲያውኑ ይከፈላል።']],
       free: 'በየቀኑ አንድ ነፃ ' + AM[0] + ' ያገኛሉ። ', week: 'በሳምንት ውስጥ በ5 ቀናት ክፍያ ከተቀበሉ ሜጋ ' + AM[0] + ' ያገኛሉ። ', note: 'የክፍያ ቆጠራው በየቀኑ ከዜሮ ይጀምራል፤ ያልተጠቀሙባቸው ' + AM[1] + ' ግን ይቆያሉ።'
     }
   };
@@ -222,6 +224,6 @@
   if (row) { row.classList.add('won'); row.scrollIntoView({ block: 'nearest' }); }
 })();
 </script>
-<script src="flows.js?v=11"></script>
+<script src="flows.js?v=13"></script>
 </body>
 </html>

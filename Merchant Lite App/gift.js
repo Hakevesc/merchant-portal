@@ -1,13 +1,16 @@
 /* ==========================================================================
    Merchant rewards: a daily goal with three steps.
    Each sale moves the merchant towards the next goal; a goal earns a play, and
-   a later goal earns a better one (Gift, Lucky, Mega). The play is a gift box
-   a spin of the wheel or a hit in the Genna game, whichever the portal's Reward Games page is set to.
+   a later goal earns a better one (Gift, Lucky, Mega). The play is Find
+   the cards, a gift box, a spin of the wheel or a hit in the Genna game, whichever
+   the portal's Reward Games page is set to.
    Selling on 5 days of a week, Monday to Sunday, earns one more Mega play.
-   Every play wins, and prizes are paid at once: there is nothing to claim.
+   Prizes are paid at once: there is nothing to claim. The box, wheel and ball
+   pick a prize by chance. Find the cards does not: it is a memory game with one
+   known prize for each level, and it is won by finding all the prize cards.
 
-   The prize is drawn BEFORE the animation (in production: on the server); the
-   game only reveals it.
+   In the other three the prize is drawn BEFORE the animation (in production: on
+   the server); the game only reveals it.
 
    Use:  GIFT.sold(ref, from, page) -> counts a sale and shows its pop-up over that
                                      success page: the game, or the way to the next goal
@@ -18,8 +21,9 @@
          GIFT.play(ref)           -> opens an earned box or spin
    Demo: ?gift=<prize id> forces a prize, ?gift=reset clears everything,
          ?gift=day|goal|saved|lucky|mega|full|week starts that flow (see SCENE),
-         ?use=basket|wheel|genna switches the game, ?play=basket|wheel|genna&tier=common|
-         rare|epic opens a game straight away.
+         ?use=cards|basket|wheel|genna switches the game, ?play=<game>&tier=common|
+         rare|epic opens a game straight away. With ?gift=<prize id> the prize cards are
+         always in the same places, 2, 4 and 9 of the nine (see layout).
    ========================================================================== */
 var GIFT = (function () {
   var KEY = 'gift_state_v2', CKEY = 'gift_config_v2', Q = new URLSearchParams(location.search);
@@ -58,7 +62,7 @@ var GIFT = (function () {
   var SIZE = 'small';   /* the sample shop; in production set from each shop's usual sales */
   var DEFAULTS = PRIZES.map(function (p) { return Object.assign({}, p); });
   function defaults() {
-    var c = { v: 2, game: 'wheel', free: true, goals: { small: [3, 6, 9], medium: [10, 20, 30], large: [20, 40, 60] }, earn: {}, prizes: {} };
+    var c = { v: 3, game: 'cards', free: true, cards: { look: 3, levels: [{ grid: 3, find: 3, prize: 'air10' }, { grid: 4, find: 3, prize: 'air25' }, { grid: 4, find: 4, prize: 'cash100' }] }, goals: { small: [3, 6, 9], medium: [10, 20, 30], large: [20, 40, 60] }, earn: {}, prizes: {} };
     DEFAULTS.forEach(function (p) { c.prizes[p.id] = { on: true, amt: p.amt, chance: p.chance.slice() }; });
     SOURCES.forEach(function (x) { c.earn[x.id] = x.steps; });
     return c;
@@ -66,15 +70,17 @@ var GIFT = (function () {
   function config() {
     try {
       var old = JSON.parse(DB.getItem(CKEY) || 'null'), c = Object.assign(defaults(), old);
-      /* settings saved before the wheel and payments-only became the default */
-      if (old && old.v !== 2) { var d = defaults(); c.v = 2; c.game = d.game; c.earn = d.earn; saveConfig(c); }
+      if (!c.cards || !c.cards.levels) c.cards = defaults().cards;
+      /* settings saved before the card game (3) or payments-only (2) became the default */
+      if (old && old.v !== 3) { var d = defaults(); c.v = 3; c.game = d.game; if (old.v !== 2) c.earn = d.earn; saveConfig(c); }
       return c;
     } catch (e) { return defaults(); }
   }
   function saveConfig(c) { try { DB.setItem(CKEY, JSON.stringify(c)); } catch (e) {} }
   var CFG = config();
-  /* the three games, and how each one is spoken about */
+  /* the four games, and how each one is spoken about */
   var WORD = {
+    cards: { one: 'game', many: 'games', go: 'Play' },
     basket: { one: 'box', many: 'boxes', go: 'Open' },
     wheel: { one: 'spin', many: 'spins', go: 'Spin' },
     genna: { one: 'ball', many: 'balls', go: 'Hit' }
@@ -624,6 +630,112 @@ var GIFT = (function () {
       '<path d="M50 -10A50 50 0 1 1 -10 50A56 56 0 0 0 50 -10Z" fill="#46200a" opacity=".16"/><path d="M-38 -14A40 40 0 0 1 -18 -36" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></g></g>';
   }
 
+  /* ---------- find the cards ----------
+     A memory game, so that winning is not luck. The merchant knows the prize
+     before starting, sees every card for a few seconds, and then finds the prize
+     cards where they were: the cards never move. All found wins the prize, one
+     wrong card ends the game. Everybody at a level gets the same number of cards
+     and the same time. In production the server keeps the places and checks each
+     tap. */
+  function level(tier) {
+    var l = CFG.cards.levels[LEVEL.indexOf(tier || 'common')];
+    return { grid: l.grid, find: l.find, prize: prize(demo) || prize(l.prize) };
+  }
+  /* which places hold a prize card: new for every game, so nobody learns them by heart */
+  function layout(l) {
+    var T = l.grid * l.grid, spots = [], i, j, x;
+    for (i = 0; i < T; i++) spots[i] = i;
+    for (i = T - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = spots[i]; spots[i] = spots[j]; spots[j] = x; }
+    if (demo) spots = T === 9 ? [1, 3, 8, 6] : [1, 6, 12, 11, 3, 8, 14, 0];
+    return spots.slice(0, l.find);
+  }
+  var CROSS = '<svg viewBox="0 0 120 120"><path d="M34 34 86 86M86 34 34 86" stroke="#8b929b" stroke-width="12" stroke-linecap="round"/></svg>';
+  /* The cards are red on a white page at every level; one, two or three stars
+     on the back tell Gift, Lucky and Mega apart. */
+  function stars(tier) {
+    return [[[0, 0, 1]], [[-4.6, 4.6, .8], [4.6, -4.6, .8]], [[0, -5.6, .72], [-5.8, 4.6, .72], [5.8, 4.6, .72]]][LEVEL.indexOf(tier || 'common')].map(function (p) {
+      return '<path d="' + SPARK + '" transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + p[2] + ')"/>';
+    }).join('');
+  }
+  /* one card as a drawing, w by h with its middle at 0,0 */
+  function cardSvg(x, y, turn, w, h, shade, tier) {
+    return '<g transform="translate(' + x + ' ' + y + ') rotate(' + turn + ')"><rect x="' + -w / 2 + '" y="' + -h / 2 + '" width="' + w + '" height="' + h + '" rx="' + w * .15 + '" style="fill:var(--' + shade + ')"/>' +
+      '<rect x="' + (-w / 2 + w * .08) + '" y="' + (-h / 2 + w * .08) + '" width="' + w * .84 + '" height="' + (h - w * .16) + '" rx="' + w * .1 + '" fill="none" stroke-width="' + w * .03 + '" style="stroke:var(--r)" opacity=".7"/>' +
+      '<g transform="scale(' + w * .024 + ')" style="fill:var(--r)">' + stars(tier) + '</g></g>';
+  }
+  function cardsBlank() { return '<svg viewBox="0 0 120 120"><rect x="22" y="4" width="76" height="106" rx="13" fill="#f3f4f5" stroke="#cfd4d9" stroke-width="3"/>' + CROSS.replace('<svg ', '<svg x="34" y="31" width="52" height="52" ') + '</svg>'; }
+  function cardsArt(tier) {
+    return '<span class="tb sc-art" style="' + TIERS.common.v + '"><svg viewBox="0 0 240 230" aria-hidden="true"><ellipse cx="120" cy="212" rx="90" ry="9" fill="#000" opacity=".14"/>' +
+      cardSvg(68, 116, -15, 104, 142, 'bs', tier) + cardSvg(172, 116, 15, 104, 142, 'b', tier) +
+      '<rect x="64" y="34" width="112" height="154" rx="17" fill="#fff" stroke="#dfe3e6" stroke-width="2.5"/>' + prizeArt(level(tier).prize.kind).replace('<svg ', '<svg x="73" y="62" width="94" height="94" ') + '</svg></span>';
+  }
+  /* Runs the cards. on.time(0 to 1): how much looking time is used; on.pick():
+     the cards lie face down again; on.tap(card, right, found) after each one. */
+  function cardRig(stage, l, tier, on) {
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, spots = layout(l), found = 0, open = false, all = [];
+    var name = '<b>' + sliceName(l.prize) + '</b>', TURN = calm ? .01 : .32;
+    for (var i = 0; i < l.grid * l.grid; i++) {
+      var el = document.createElement('button'); el.type = 'button'; stage.appendChild(el); all.push({ el: el, i: i, f: 1 }); back(all[i]);
+    }
+    function back(c) { c.el.className = 'sc'; c.el.disabled = true; c.el.innerHTML = '<i></i><svg viewBox="-12 -12 24 24">' + stars(tier) + '</svg>'; c.el.setAttribute('aria-label', 'Card ' + (c.i + 1)); }
+    function face(c, more) {
+      var is = spots.indexOf(c.i) > -1;
+      c.el.className = 'sc up' + (is ? '' : ' no') + (more || ''); c.el.innerHTML = is ? prizeArt(l.prize.kind) + name : more ? CROSS : '';
+      c.el.setAttribute('aria-label', 'Card ' + (c.i + 1) + (is ? ', ' + l.prize.title : ', empty'));
+    }
+    function put(c) { c.el.style.transform = 'translate(' + c.x + 'px,' + c.y + 'px) scale(' + Math.max(.02, c.f).toFixed(3) + ',1)'; }
+    function size() {
+      var g = l.grid > 3 ? 8 : 10, n = l.grid, W = stage.clientWidth, H = stage.clientHeight;
+      var w = Math.floor(Math.min((W - g * (n - 1)) / n, (H - g * (n - 1)) / n / 1.3)), h = Math.floor(w * 1.3);
+      all.forEach(function (c, i) {
+        c.x = Math.round((W - w * n - g * (n - 1)) / 2 + (i % n) * (w + g)); c.y = Math.round((H - h * n - g * (n - 1)) / 2 + Math.floor(i / n) * (h + g));
+        c.el.style.width = w + 'px'; c.el.style.height = h + 'px'; c.el.style.fontSize = Math.max(9.5, Math.min(13.5, w * .135)) + 'px'; put(c);
+      });
+    }
+    /* step(0 to 1) for d seconds, then done() */
+    function run(d, step, done) {
+      var t0 = performance.now();
+      (function tick() {
+        if (!stage.isConnected) return;
+        var u = Math.min(1, (performance.now() - t0) / 1000 / d);
+        step(u);
+        if (u < 1) requestAnimationFrame(tick); else if (done) done();
+      })();
+    }
+    function turn(list, half, done) {
+      var over = false;
+      run(TURN, function (u) {
+        if (u >= .5 && !over) { over = true; list.forEach(half); }
+        list.forEach(function (c) { c.f = Math.abs(Math.cos(u * 3.1416)); put(c); });
+      }, done);
+    }
+    function tap(c) {
+      if (!open || c.el.disabled) return;
+      var right = spots.indexOf(c.i) > -1; c.el.disabled = true;
+      if (right) found++;
+      if (!right || found === l.find) { open = false; all.forEach(function (x) { x.el.disabled = true; }); }
+      if (navigator.vibrate) navigator.vibrate(right ? 25 : [40, 40, 40]);
+      on.tap(c.i, right, found);
+      turn([c], function (x) { face(x, right ? ' hit' : ' miss'); }, function () {
+        if (open || (right && found < l.find)) return;
+        /* a wrong card: show where the others were */
+        var rest = right ? [] : all.filter(function (x) { return spots.indexOf(x.i) > -1 && !x.el.classList.contains('up'); });
+        run(calm ? .1 : .35, function () {}, function () { turn(rest, function (x) { face(x); }, function () { run(right ? .5 : 1.4, function () {}, function () { on.end(right); }); }); });
+      });
+    }
+    size(); window.addEventListener('resize', size);
+    return { start: function () {
+      turn(all, function (c) { face(c); }, function () {
+        run(CFG.cards.look, on.time, function () {
+          turn(all, back, function () {
+            open = true; all.forEach(function (c) { c.el.disabled = false; c.el.onclick = function () { tap(c); }; });
+            on.pick();
+          });
+        });
+      });
+    } };
+  }
+
   /* ---------- prize icons ---------- */
   var ICO = {
     airtime: '<svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3M12 7.5v6M9.5 10.5h5"/></svg>',
@@ -648,7 +760,7 @@ var GIFT = (function () {
       /* red, with a light corner */
       '.gift-ov.is-box,.gift-ov.is-wheel{background:linear-gradient(35deg,#d12f32 0%,#dd383a 45%,#ee6260 100%);color:#fff}' +
       /* the red Gift box needs a light page to stand on; the ball is red at every level */
-      '.gift-ov.is-box[data-tier=common]:not(.is-genna),.gift-ov.is-wheel[data-tier=common]{background:linear-gradient(35deg,#fff 0%,#fdeeee 45%,#f9cfcf 100%);color:#16181d}[data-tier=common]:not(.is-genna) .tb-say{background:#2ea836;color:#fff}' +
+      '.gift-ov.is-box[data-tier=common]:not(.is-genna):not(.is-cards),.gift-ov.is-wheel[data-tier=common]{background:linear-gradient(35deg,#fff 0%,#fdeeee 45%,#f9cfcf 100%);color:#16181d}[data-tier=common]:not(.is-genna) .tb-say{background:#2ea836;color:#fff}' +
       '.is-box .gift-head h2,.is-wheel .gift-head h2{margin:0;font-size:38px;font-weight:900;line-height:1.05;letter-spacing:-.6px;color:inherit}' +
       '.is-box .gift-head p,.is-wheel .gift-head p{margin-top:8px;font-size:15px;font-weight:600;color:inherit}' +
       '.is-box .gift-foot,.is-wheel .gift-foot{color:inherit;font-size:12.5px}' +
@@ -703,6 +815,19 @@ var GIFT = (function () {
       '.is-genna .gift-foot{position:relative;z-index:2}.is-genna.picked .gift-foot,.is-genna.picked .gift-head{z-index:0}' +
       '.gift-ov.is-genna .gift-stage{flex:1;margin:0;z-index:2}.gift-ov.is-genna .gift-big{flex:1;width:100%;max-width:none}.gift-ov.auto.is-genna .gift-stage{animation:none}' +
       '.gift-ov.reveal .gn-cv{display:none}' +
+      /* find the cards: the cards fill the page between the title and the button */
+      '.gift-ov.is-cards.is-cards{background:#fff;color:#16181d}.gift-ov.is-cards .gift-x{background:#f1f3f4}' +
+      '.gift-ov.is-cards .gift-head{padding-top:58px}.gift-ov.is-cards .gift-head p{margin-top:7px;font-size:20px;font-weight:700}' +
+      '.gift-ov.is-cards .gift-stage{flex:1;min-height:0;display:block;margin:20px 20px 18px}' +
+      '.sc{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:0;border-radius:14px;background:var(--b);box-shadow:0 2px 7px rgba(60,0,0,.2);font:inherit;color:#16181d;cursor:default;will-change:transform;-webkit-tap-highlight-color:transparent}' +
+      '.sc i{position:absolute;inset:6%;border:2px solid var(--r);border-radius:9px;opacity:.6}.sc svg{width:44%;fill:var(--r)}' +
+      '.sc.up{background:#fff;box-shadow:0 0 0 1px #e6e9ec,0 2px 7px rgba(20,24,29,.1)}.sc.up svg{width:64%;fill:none;overflow:visible}.sc b{margin-top:5%;font-size:inherit;font-weight:800;line-height:1.15;letter-spacing:-.2px;white-space:nowrap}' +
+      '.sc.no{background:#f3f4f5;color:#5f6671}.sc.no svg{width:50%}' +
+      '.sc.hit{box-shadow:0 0 0 4px #ffc928,0 8px 20px rgba(60,0,0,.3)}.sc.miss{box-shadow:0 0 0 4px #b9bfc6,0 8px 20px rgba(60,0,0,.2)}' +
+      '.is-cards.choose .sc{cursor:pointer}.sc:focus-visible{outline:3px solid #16181d;outline-offset:3px}.is-cards.choose .sc:active{filter:brightness(.92)}' +
+      '.is-cards .gift-foot{position:relative;font-size:15px;font-weight:700}.is-cards.on-play .tb-say{visibility:hidden}' +
+      '.sc-time{position:absolute;left:24px;right:24px;top:22px;height:10px;border-radius:5px;background:#eceef0;overflow:hidden;visibility:hidden}.sc-time i{display:block;height:100%;border-radius:5px;background:var(--red,#dd383a);transform-origin:0 50%}.is-cards.looking .sc-time{visibility:visible}' +
+      '.gp.none .gp-lbl{font-size:23px;font-weight:900;letter-spacing:-.4px}.gp.none .gp-txt{margin-top:8px;font-size:15px;line-height:1.4;color:#5f6671;text-wrap:balance}.gp.none .gp-btn:after{display:none}' +
       /* the wheel */
       '.wh{position:relative;display:block;width:100%;aspect-ratio:1}' +
       '.wh>svg{position:absolute;left:0;top:0;width:100%;height:100%;user-select:none}' +
@@ -784,11 +909,13 @@ var GIFT = (function () {
   }
 
   /* ---------- the daily goal ---------- */
-  function gameNow() { var g = Q.get('game') || Q.get('play'); return WORD[g] ? g : WORD[CFG.game] ? CFG.game : 'wheel'; }
+  function gameNow() { var g = Q.get('game') || Q.get('play'); return WORD[g] ? g : WORD[CFG.game] ? CFG.game : 'cards'; }
   function word() { return WORD[gameNow()]; }
   function playName(tier) { return TIERS[tier].label + ' ' + word().one; }
   function mini(tier) {
     if (gameNow() === 'genna') return '<svg viewBox="0 0 40 40" aria-hidden="true" style="' + ballVars(tier) + '"><path d="M35 3C31 14 27 25 20 33C15 38 7 37 4 31" fill="none" stroke-width="5" stroke-linecap="round" style="stroke:var(--wd,#b0432b)"/>' + ballSvg(18, 23, 14, 5) + '</svg>';
+    if (gameNow() === 'cards') return '<svg viewBox="0 0 40 40" aria-hidden="true" style="' + TIERS.common.v + '"><rect x="6" y="5" width="20" height="28" rx="4" transform="rotate(-14 16 19)" style="fill:var(--bs)"/>' +
+      '<g transform="translate(24 21) rotate(10)"><rect x="-10.500" y="-14.500" width="21" height="29" rx="4" stroke="#fff" stroke-width="1.500" style="fill:var(--b)"/><g transform="scale(.74)" style="fill:var(--r)">' + stars(tier) + '</g></g></svg>';
     return '<svg viewBox="0 0 40 40" aria-hidden="true"' + (tier === 'epic' ? ' stroke="#8fa39a" stroke-width="1.500"' : '') + ' style="' + TIERS[tier].v + '">' + (gameNow() === 'wheel'
       ? '<circle cx="20" cy="21" r="17" style="fill:var(--b)"/><circle cx="20" cy="21" r="12.500" style="fill:var(--r)"/><path d="M20 21L20 8.500A12.500 12.500 0 0 1 30.800 14.700ZM20 21L30.800 27.300A12.500 12.500 0 0 1 20 33.500ZM20 21L9.200 27.300A12.500 12.500 0 0 1 9.200 14.700Z" style="fill:var(--b)"/><circle cx="20" cy="21" r="4" fill="#16181d"/><path d="M20 9L15.500 2H24.500Z" fill="#16181d"/>'
       : '<rect x="6" y="18" width="28" height="19" rx="3" style="fill:var(--b)"/><rect x="6" y="19" width="28" height="4" style="fill:var(--bs)"/><rect x="3" y="11" width="34" height="9" rx="2.500" style="fill:var(--b)"/><path d="M17 11H23V37H17Z" style="fill:var(--r)"/><path d="M20 11C14 1 5 3 8 8c2 3 8 3 12 3 4 0 10 0 12-3 3-5-6-7-12 3Z" stroke-width="1" style="fill:var(--r);stroke:var(--bs)"/>') + '</svg>';
@@ -903,18 +1030,20 @@ var GIFT = (function () {
   }
   function open(o) {
     css();
-    var s = load(), game = o.game || gameNow(), isWheel = game === 'wheel', isGenna = game === 'genna', w = WORD[game];
+    var s = load(), game = o.game || gameNow(), isWheel = game === 'wheel', isGenna = game === 'genna', isCards = game === 'cards', w = WORD[game];
     var box = s.boxes.filter(function (b) { return b.ref === o.ref; })[0] || { tier: o.tier || 'common', from: 'Preview' };
     if (s.played[o.ref]) return;
     var sub = /^Daily goal/.test(box.from) ? box.from.replace('Daily goal, ', '') + ' today. Well done!' : /^Weekly goal/.test(box.from) ? WEEK + ' days this week. Well done!' : box.from === 'Free every day' ? 'Your free one for today.' : 'Every ' + w.one + ' wins.';
+    var lv = isCards && level(box.tier); if (isCards) sub = 'Win ' + (lv.prize.win || lv.prize.title);
     var ov = document.createElement('div');
-    ov.className = 'gift-ov' + (o.auto ? ' auto' : '') + (isWheel ? ' is-wheel' : ' is-box') + (isGenna ? ' is-genna' : '');
-    ov.setAttribute('data-tier', box.tier);
-    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', isWheel ? 'Spin the wheel' : isGenna ? 'Hit the Genna ball' : 'Open your gift box');
+    ov.className = 'gift-ov' + (o.auto ? ' auto' : '') + (isWheel ? ' is-wheel' : ' is-box') + (isGenna ? ' is-genna' : '') + (isCards ? ' is-cards' : '');
+    ov.setAttribute('data-tier', isCards ? 'common' : box.tier);   /* the cards keep the white page */
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', isWheel ? 'Spin the wheel' : isGenna ? 'Hit the Genna ball' : isCards ? 'Find the cards' : 'Open your gift box');
     ov.innerHTML = '<button type="button" class="gift-x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
       (isGenna ? '<canvas class="gn-cv" aria-hidden="true"></canvas>' : '') +
-      '<div class="gift-head">' + (isGenna ? '<div class="gn-am" lang="am">\u12e8\u1308\u1293 \u1328\u12cb\u1273</div>' : '') + '<h2>' + TIERS[box.tier].label + ' ' + w.one + '</h2><p>' + sub + '</p></div>' +
-      (isWheel ? '<div class="gift-foot">Slice sizes do not show the chances.</div>' +
+      '<div class="gift-head">' + (isGenna ? '<div class="gn-am" lang="am">\u12e8\u1308\u1293 \u1328\u12cb\u1273</div>' : '') + '<h2>' + (isCards ? 'Find the ' + lv.find + ' cards' : TIERS[box.tier].label + ' ' + w.one) + '</h2><p' + (isCards ? ' aria-live="polite"' : '') + '>' + sub + '</p></div>' +
+      (isCards ? '<div class="gift-stage" role="group" aria-label="Cards" style="' + TIERS.common.v + '"></div><div class="gift-foot"><div class="sc-time"><i></i></div><button type="button" class="tb-say pulse">Show the cards</button><span>You will see them for ' + CFG.cards.look + ' seconds.</span></div>'
+        : isWheel ? '<div class="gift-foot">Slice sizes do not show the chances.</div>' +
           '<div class="gift-stage"><div class="wh-swipe"><svg viewBox="0 0 34 44" aria-hidden="true"><path d="M7 15 17 5l10 10"/><path d="M7 27 17 17l10 10"/><path d="M7 39 17 29l10 10"/></svg>Swipe up to spin</div>' +
           '<button type="button" class="gift-wheel gift-big" aria-label="Spin the wheel">' + wheel(box.tier) + '</button></div>'
         : isGenna ? '<div class="gift-stage"><button type="button" class="gift-big" aria-label="Hit the ball"></button></div>' +
@@ -931,7 +1060,7 @@ var GIFT = (function () {
       setTimeout(function () { ov.remove(); if (o.onClose) o.onClose(); }, 250);
     }
     ov.querySelector('.gift-x').onclick = close;
-    var big = ov.querySelector('.gift-big'), rig = isWheel ? null : isGenna ? gennaRig(ov, ov.querySelector('.gn-cv'), box.tier) : boxRig(big.querySelector('.tb')), picked = false, fling = {}, dragged = false;
+    var big = ov.querySelector('.gift-big') || {}, rig = isWheel || isCards ? null : isGenna ? gennaRig(ov, ov.querySelector('.gn-cv'), box.tier) : boxRig(big.querySelector('.tb')), picked = false, fling = {}, dragged = false;
     if (isWheel) swipe();
     if (isGenna) aim();
     big.onclick = function () {
@@ -980,6 +1109,41 @@ var GIFT = (function () {
       ov.addEventListener('pointerup', end); ov.addEventListener('pointercancel', end);
     }
     var tap = ov.querySelector('.tb-say'); if (tap) tap.onclick = function () { big.onclick(); };
+    if (isCards) cards();
+    /* Find the cards: the result is saved and paid at the tap that decides it. */
+    function cards() {
+      var say = ov.querySelector('.gift-head p'), foot = ov.querySelector('.gift-foot span'), time = ov.querySelector('.sc-time i'), entry, n = 0;
+      var game = cardRig(ov.querySelector('.gift-stage'), lv, box.tier, {
+        time: function (u) { ov.classList.add('looking'); time.style.transform = 'scaleX(' + (1 - u).toFixed(3) + ')'; },
+        pick: function () {
+          ov.classList.remove('looking'); ov.classList.add('choose'); say.textContent = 'Tap the ' + lv.find + ' cards'; foot.textContent = '0 of ' + lv.find + ' found';
+          ov.querySelector('.sc').focus({ preventScroll: true });
+        },
+        tap: function (i, right, found) {
+          n = found; foot.textContent = n + ' of ' + lv.find + ' found';
+          if (right && n < lv.find) return;
+          ov.classList.remove('choose'); say.textContent = right ? 'You found them all!' : 'Not this card';
+          var st = load();
+          if (right) entry = { ref: o.ref, id: lv.prize.id, at: Date.now(), tier: box.tier, from: box.from, game: 'cards', rwd: rewardRef(), title: lv.prize.title };
+          if (box.from !== 'Preview') { st.played[o.ref] = 1; if (right) st.history.unshift(entry); save(st); }
+        },
+        end: function (right) { if (right) reveal(lv.prize, entry); else missed(n); }
+      });
+      tap.onclick = function () { tap.onclick = null; ov.classList.add('on-play'); say.textContent = 'Remember where they are'; foot.textContent = 'Look now'; game.start(); };
+      tap.focus({ preventScroll: true });
+    }
+    /* a wrong card: say so plainly, and what comes next */
+    function missed(n) {
+      var gp = document.createElement('div'), left = box.from === 'Preview' ? [] : waiting(), more = left.length;
+      gp.className = 'gp none'; gp.style.setProperty('--d', '.05s');
+      gp.innerHTML = '<div class="gp-in"><div class="gp-card" tabindex="-1" role="alertdialog" aria-label="Not this time"><div class="gp-art">' + cardsBlank() + '</div>' +
+        '<div class="gp-lbl">Not this time</div><div class="gp-txt">You found ' + n + ' of ' + lv.find + ' cards.<br>' + nextText(load().steps) + '.</div><button type="button" class="gp-btn">OK</button>' +
+        (more ? '<button type="button" class="gp-next">' + w.go + ' the next one (' + more + ')</button>' : '') + '</div></div>';
+      ov.appendChild(gp); ov.classList.add('reveal');
+      gp.querySelector('.gp-btn').onclick = close;
+      if (more) gp.querySelector('.gp-next').onclick = function () { var back = o.onClose; o.onClose = function () { open({ ref: left[more - 1].ref, onClose: back }); }; close(); };
+      gp.querySelector('.gp-card').focus({ preventScroll: true });
+    }
     /* Swipe up (or sideways) anywhere: the wheel follows the finger, then a
        quick enough swipe spins it. A small one springs back. */
     function swipe() {
@@ -1149,7 +1313,7 @@ var GIFT = (function () {
     prize: prize, art: prizeArt, icon: function (kind) { return ICO[kind]; }, mini: function (t) { css(); return mini(t); }, playName: playName, game: gameNow,
     box: function (tier) { css(); return box2d(tier); }, wheel: function (tier) { css(); return wheel(tier); }, rig: boxRig,
     history: function () { return load().history; }, status: status, samples: samples, DB: DB, clear: function () { try { DB.removeItem(KEY); } catch (e) {} },
-    word: word, show: function (tier, game) { css(); game = game || gameNow(); return game === 'wheel' ? wheel(tier) : game === 'genna' ? gennaArt(tier) : box2d(tier); },
+    word: word, level: level, show: function (tier, game) { css(); game = game || gameNow(); return game === 'wheel' ? wheel(tier) : game === 'genna' ? gennaArt(tier) : game === 'cards' ? cardsArt(tier) : box2d(tier); },
     line: line, waiting: waiting, freeReady: freeReady, claimFree: claimFree, scene: scene
   };
 })();

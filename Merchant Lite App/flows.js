@@ -10,8 +10,8 @@
   if (window.self !== window.top || document.getElementById('flowBar')) return;
 
   function read(store, key) { try { return JSON.parse(store.getItem(key) || 'null') || {}; } catch (e) { return {}; } }
-  var GAMES = { wheel: ['Spin wheel', 'spin'], basket: ['Gift box', 'box'], genna: ['Genna ball', 'ball'] };
-  var saved = read(localStorage, 'gift_config_v2'), game = saved.v === 2 && GAMES[saved.game] ? saved.game : 'wheel', one = GAMES[game][1];
+  var GAMES = { cards: ['Find the cards', 'game'], wheel: ['Spin wheel', 'spin'], basket: ['Gift box', 'box'], genna: ['Genna ball', 'ball'] };
+  var saved = read(localStorage, 'gift_config_v2'), game = saved.v === 3 && GAMES[saved.game] ? saved.game : 'cards', one = GAMES[game][1];
 
   /* group: name, the pages that belong to it, its links, a note */
   var FLOWS = [
@@ -28,7 +28,7 @@
       ['index.html?gift=full', 'Home: all goals reached'],
       ['rewards.html?demo=1', 'Rewards page: with wins'],
       ['rewards.html?gift=reset', 'Rewards page: no wins yet']
-    ].concat(game === 'genna' ? [['index.html?story=1', 'Genna video']] : []).concat([['../reward-games.html', 'Reward settings (web portal)', 1]])],
+    ].concat(game === 'cards' ? [['index.html?play=cards&tier=common', 'Find the cards: Gift'], ['index.html?play=cards&tier=rare', 'Find the cards: Lucky'], ['index.html?play=cards&tier=epic', 'Find the cards: Mega']] : []).concat(game === 'genna' ? [['index.html?story=1', 'Genna video']] : []).concat([['../reward-games.html', 'Reward settings (web portal)', 1]])],
     ['Sign in', /^on-/, [
       ['on-welcome.html', 'Welcome'], ['on-info.html', 'Get started'], ['on-info.html?demo=exists', 'Get started: has account'],
       ['on-info.html?data=off', 'Get started: mobile data off'], ['on-info.html?mode=signin', 'Sign in: existing account'], ['on-info.html?mode=signin&data=off', 'Sign in: mobile data off'], ['on-pin.html?mode=create', 'Create PIN'], ['on-pin.html', 'Enter operator PIN'], ['on-pin.html?multi=1', 'Multi-operator PIN'], ['on-bio.html', 'Fingerprint setup'], ['on-bio.html?prompt=1', 'Fingerprint prompt']]],
@@ -87,8 +87,8 @@
       '#flowBar *{box-sizing:border-box;font-family:inherit}' +
       '#flowBar .fb-top{position:sticky;top:0;z-index:1;padding:14px 0 8px;background:#fff}' +
       '#flowBar .fb-t{margin:0 0 6px;font-size:12px;font-weight:700;color:#5f6671}' +
-      '#flowBar .fb-sw{display:flex;gap:2px;padding:3px;border-radius:12px;background:#eff1f2}' +
-      '#flowBar .fb-sw button{flex:1 1 auto;height:34px;padding:0 8px;border:0;border-radius:9px;background:none;font-size:12px;font-weight:700;color:#3d434c;cursor:pointer;white-space:nowrap}' +
+      '#flowBar .fb-sw{display:flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:12px;background:#eff1f2}' +
+      '#flowBar .fb-sw button{flex:1 1 40%;height:34px;padding:0 8px;border:0;border-radius:9px;background:none;font-size:12px;font-weight:700;color:#3d434c;cursor:pointer;white-space:nowrap}' +
       '#flowBar .fb-sw button.on{background:#dd383a;color:#fff}' +
       '#flowBar summary{display:flex;align-items:center;justify-content:space-between;min-height:34px;padding:0 10px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;list-style:none}' +
       '#flowBar summary::-webkit-details-marker{display:none}' +

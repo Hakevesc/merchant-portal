@@ -127,6 +127,11 @@
   /* just signed in: the reward that is ready opens over Home */
   var LOGIN = 'index.html?login=1&gift=cash20', LOGIN_POP = ['clock:', 'wait:1400', 'play:1500'];
   function rw(o) { return { rewards: o }; }
+  /* Find the cards. SHOW: the cards turn over; READY: they are face down again;
+     hit(2, 4): these cards are tapped; ENDED: the pop-up at the end. */
+  var SHOW = ['sel:.tb-say'], READY = SHOW.concat(['until:.choose']), ENDED = ['until:.gp', 'play:5300'];
+  function hit() { return [].slice.call(arguments).reduce(function (a, n) { return a.concat(['sel:.sc:nth-child(' + n + ')', 'play:400']); }, []); }
+
   /* the Genna video, stopped at this second */
   function film(name, sec) { return [name, 'index.html?story=1', 'active', null, 0, ['wait:500', 'film:' + sec], rw({ game: 'genna' })]; }
   /* Money transfers. TX_*: the form filled step by step, then Confirm, PIN, sent. */
@@ -159,7 +164,7 @@
       return h;
     });
     sessionStorage.setItem('gift_state_v2', JSON.stringify(s));
-    sessionStorage.setItem('gift_config_v2', JSON.stringify({ v: 2, game: o.game || 'wheel' }));
+    sessionStorage.setItem('gift_config_v2', JSON.stringify({ v: 3, game: o.game || 'wheel' }));
     sessionStorage.removeItem('how_lang');
   }
 
@@ -330,6 +335,7 @@
         ['Closed — spin saved for later', LOGIN, 'active', null, 100, LOGIN_POP.concat(['sel:.gift-x', 'play:400', 'slide:giftPromo', 'play:900']), rw({})],
         ['Home — Lucky spin pops up', LOGIN, 'active', null, 100, LOGIN_POP, rw({ steps: 6, used: 1, boxes: ['rare'] })],
         ['Home — Mega spin pops up', LOGIN, 'active', null, 100, LOGIN_POP, rw({ steps: 9, used: 1, boxes: ['epic'] })],
+        ['Home — Find the cards pops up', LOGIN.replace('cash20', 'air10'), 'active', null, 100, LOGIN_POP, rw({ game: 'cards' })],
         ['Home — gift box pops up', LOGIN, 'active', null, 100, LOGIN_POP, rw({ game: 'basket' })],
         ['Home — Genna ball pops up', LOGIN, 'active', null, 100, LOGIN_POP, rw({ game: 'genna' })] ] },
       { title: 'Daily goal — get paid and win', steps: [
@@ -340,6 +346,7 @@
         ['Wheel stops on the prize', PAID, 'active', null, 100, PAID_POP.concat(['sel:.gift-big', 'until:.wh.won', 'play:640']), rw({ steps: 2, used: 1 })],
         ['Prize won', PAID, 'active', null, 100, PAID_POP.concat(['sel:.gift-big', 'until:.gp', 'play:5300']), rw({ steps: 2, used: 1 })],
         ['Rewards — prize listed', 'rewards.html?won=WIN0', 'active', null, 0, null, rw({ steps: 3, used: 1, wins: 'cash20' })],
+        ['Find the cards pops up by itself', PAID.replace('cash20', 'air10'), 'active', null, 100, PAID_POP, rw({ game: 'cards', steps: 2, used: 1 })],
         ['Gift box pops up by itself', PAID, 'active', null, 100, PAID_POP, rw({ game: 'basket', steps: 2, used: 1 })],
         ['Genna ball pops up by itself', PAID, 'active', null, 100, PAID_POP, rw({ game: 'genna', steps: 2, used: 1 })] ] },
       { title: 'A payment moves the goal', only: true, steps: [
@@ -349,6 +356,38 @@
         ['Home — one payment done', 'index.html', 'active', null, 0, BANNER, rw({ steps: 1, used: 1 })],
         ['Home — spin saved for later', 'index.html', 'active', null, 0, BANNER, rw({ steps: 3, used: 1, boxes: ['common'] })],
         ['Home — all goals reached', 'index.html', 'active', null, 0, BANNER, rw({ steps: 9, used: 1 })] ] },
+      { title: 'Find the cards — Gift, 3 × 3', steps: [
+        ['Home — free game today', 'index.html', 'active', null, 0, BANNER, rw({ game: 'cards' })],
+        ['Find the 3 cards', 'index.html?gift=air10', 'active', null, 0, OPEN, rw({ game: 'cards' })],
+        ['Cards turn over', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(SHOW, ['play:200']), rw({ game: 'cards' })],
+        ['Remember where they are', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(SHOW, ['play:1300']), rw({ game: 'cards' })],
+        ['Tap the 3 cards', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(READY), rw({ game: 'cards' })],
+        ['Two cards found', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(READY, hit(2, 4)), rw({ game: 'cards' })],
+        ['All cards found', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(READY, hit(2, 4, 9)), rw({ game: 'cards' })],
+        ['Prize won', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(READY, hit(2, 4, 9), ENDED), rw({ game: 'cards' })],
+        ['Rewards — prize listed', 'rewards.html?won=WIN0', 'active', null, 0, null, rw({ game: 'cards', used: 1, wins: 'air10' })],
+        ['Wrong card', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(READY, hit(2, 5), ['play:1000']), rw({ game: 'cards' })],
+        ['Not this time', 'index.html?gift=air10', 'active', null, 0, OPEN.concat(READY, hit(2, 5), ENDED), rw({ game: 'cards' })],
+        ['Rewards — games ready', 'rewards.html', 'active', null, 0, null, rw({ game: 'cards', steps: 7, boxes: ['rare'], wins: 1 })],
+        ['How it works', 'rewards.html', 'active', null, 0, ['click:infoBtn', 'wait:500'], rw({ game: 'cards', steps: 7, boxes: ['rare'], wins: 1 })] ] },
+      { title: 'Find the cards — Lucky, 4 × 4', steps: [
+        ['Home — Lucky game ready', 'index.html', 'active', null, 0, BANNER, rw({ game: 'cards', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Find the 3 cards', 'index.html?gift=air25', 'active', null, 0, OPEN, rw({ game: 'cards', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Remember where they are', 'index.html?gift=air25', 'active', null, 0, OPEN.concat(SHOW, ['play:1300']), rw({ game: 'cards', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Tap the 3 cards', 'index.html?gift=air25', 'active', null, 0, OPEN.concat(READY), rw({ game: 'cards', steps: 6, used: 1, boxes: ['rare'] })],
+        ['All cards found', 'index.html?gift=air25', 'active', null, 0, OPEN.concat(READY, hit(2, 7, 13)), rw({ game: 'cards', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Prize won', 'index.html?gift=air25', 'active', null, 0, OPEN.concat(READY, hit(2, 7, 13), ENDED), rw({ game: 'cards', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Wrong card', 'index.html?gift=air25', 'active', null, 0, OPEN.concat(READY, hit(2, 7, 6), ['play:1000']), rw({ game: 'cards', steps: 6, used: 1, boxes: ['rare'] })],
+        ['Not this time', 'index.html?gift=air25', 'active', null, 0, OPEN.concat(READY, hit(2, 7, 6), ENDED), rw({ game: 'cards', steps: 6, used: 1, boxes: ['rare'] })] ] },
+      { title: 'Find the cards — Mega, 4 × 4', steps: [
+        ['Home — Mega game ready', 'index.html', 'active', null, 0, BANNER, rw({ game: 'cards', steps: 9, used: 1, boxes: ['epic'] })],
+        ['Find the 4 cards', 'index.html?gift=cash100', 'active', null, 0, OPEN, rw({ game: 'cards', steps: 9, used: 1, boxes: ['epic'] })],
+        ['Remember where they are', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(SHOW, ['play:1300']), rw({ game: 'cards', steps: 9, used: 1, boxes: ['epic'] })],
+        ['Tap the 4 cards', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(READY), rw({ game: 'cards', steps: 9, used: 1, boxes: ['epic'] })],
+        ['All cards found', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(READY, hit(2, 7, 13, 12)), rw({ game: 'cards', steps: 9, used: 1, boxes: ['epic'] })],
+        ['Prize won', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(READY, hit(2, 7, 13, 12), ENDED), rw({ game: 'cards', steps: 9, used: 1, boxes: ['epic'] })],
+        ['Wrong card', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(READY, hit(2, 7, 6), ['play:1000']), rw({ game: 'cards', steps: 9, used: 1, boxes: ['epic'] })],
+        ['Not this time, one more game waiting', 'index.html?gift=cash100', 'active', null, 0, OPEN.concat(READY, hit(2, 7, 6), ENDED), rw({ game: 'cards', steps: 9, used: 1, boxes: ['rare', 'epic'] })] ] },
       { title: 'Gift box — free every day', steps: [
         ['Home — free box today', 'index.html', 'active', null, 0, BANNER, rw({ game: 'basket' })],
         ['Gift box', 'index.html', 'active', null, 0, OPEN, rw({ game: 'basket' })],
@@ -461,6 +500,7 @@
         ['Prizes and Chances', '../reward-games.html#prizes', 'active', null, 1200, null, rw({ wins: 1 })],
         ['Chances do not add up', '../reward-games.html#prizes', 'active', null, 1200, ['type:tr[data-id=air10] [data-k=chance]:30'], rw({ wins: 1 })],
         ['Game and Goals', '../reward-games.html#rules', 'active', null, 1200, null, rw({ wins: 1 })],
+        ['Find the cards chosen', '../reward-games.html#rules', 'active', null, 1200, ['sel:[name=game][value=cards]'], rw({ wins: 1 })],
         ['Genna game chosen', '../reward-games.html#rules', 'active', null, 1200, ['sel:[name=game][value=genna]'], rw({ wins: 1 })],
         ['Changes saved', '../reward-games.html#rules', 'active', null, 1200, ['sel:[name=game][value=genna]', 'click:save'], rw({ wins: 1 })],
         ['What Counts', '../reward-games.html#counts', 'active', null, 1200, null, rw({ wins: 1 })],

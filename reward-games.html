@@ -43,8 +43,8 @@
     .set { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; border-top: 1px solid #edf2f7; }
     .set b { display: block; font-size: 0.95rem; font-weight: 700; color: #0f172a; }
     .set small { display: block; margin-top: 2px; font-size: 0.83rem; font-weight: 500; color: #64748b; }
-    /* the two games, as pictures */
-    .games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    /* the games, as pictures */
+    .games { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
     .game { position: relative; display: flex; align-items: center; gap: 14px; padding: 30px 16px 16px; border: 2px solid #e2e8f0; border-radius: 16px; cursor: pointer; }
     .game:hover { border-color: #b7ddc5; }
     .game input { position: absolute; opacity: 0; }
@@ -56,6 +56,12 @@
     .game small { display: block; margin-top: 3px; font-size: 0.83rem; font-weight: 500; line-height: 1.4; color: #64748b; }
     .game-on { display: none; position: absolute; right: 10px; top: 10px; white-space: nowrap; padding: 4px 11px; border-radius: 50px; background: #239150; color: #fff; font-size: 0.75rem; font-weight: 700; }
     .game input:checked ~ .game-on { display: block; }
+    #cardSet .set { padding-bottom: 0; } #cardSet .set:first-child { margin-top: 16px; border-top: 0; }
+    #cardSet .table-responsive { margin-top: 16px; } #cardSet select { height: 42px; padding: 0 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fafc; font: 600 0.9rem 'Barlow', sans-serif; color: #0f172a; } #cardSet select:focus { outline: 0; border-color: #239150; box-shadow: 0 0 0 3px rgba(35,145,80,0.16); }
+    #cardSet .set div:last-child { display: flex; gap: 10px; flex-wrap: wrap; } #cardSet .in input { width: 52px; } #cardSet .in span:first-child { padding: 0 0 0 12px; min-width: 0; color: #0f172a; }
+    .grid-pick { padding: 4px; border-radius: 14px; background: #eef2f6; } .grid-pick label { position: relative; padding: 9px 20px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; color: #475569; cursor: pointer; }
+    .grid-pick input { position: absolute; opacity: 0; } .grid-pick label:has(input:checked) { background: #239150; color: #fff; } .grid-pick label:has(input:focus-visible) { outline: 3px solid rgba(35,145,80,0.4); outline-offset: 2px; }
+    #cardSet + .set { margin-top: 16px; }
     .games + .set { margin-top: 16px; border-top: 0; padding-bottom: 0; }
     /* what counts: two columns, so it fits one screen */
     #earn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -146,18 +152,24 @@
 
     <section class="tab-panel" id="p-prizes"><div class="el-card">
       <h2 class="card-title">Prizes</h2>
-      <p class="card-subtitle lead">Every play wins. Set what each prize is worth and how often it is won at each level. Each level must add up to 100%.</p>
+      <p class="card-subtitle lead"><span id="winNote"></span> Set what each prize is worth and how often it comes up at each level. Each level must add up to 100%.</p>
       <div class="table-responsive"><table class="premium-table"><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table></div>
     </div></section>
 
     <section class="tab-panel" id="p-rules">
       <div class="el-card">
         <h2 class="card-title">Game</h2>
-        <p class="card-subtitle lead">What merchants play when they reach a goal. All three use the same prizes and chances.</p>
+        <p class="card-subtitle lead">What merchants play when they reach a goal. Find the cards pays one known prize. The other three pick a prize by chance.</p>
         <div class="games" role="radiogroup" aria-label="Game">
+          <label class="game"><input type="radio" name="game" value="cards"><span class="game-art" id="artCards"></span><span><b>Find the cards</b><small>The merchant sees the cards for a few seconds, then finds the prize cards from memory.</small></span><span class="game-on">In use</span></label>
           <label class="game"><input type="radio" name="game" value="basket"><span class="game-art" id="artBox"></span><span><b>Gift box</b><small>The merchant taps the box and the prize jumps out.</small></span><span class="game-on">In use</span></label>
           <label class="game"><input type="radio" name="game" value="wheel"><span class="game-art" id="artWheel"></span><span><b>Spin wheel</b><small>The merchant swipes up and the wheel stops on the prize.</small></span><span class="game-on">In use</span></label>
           <label class="game"><input type="radio" name="game" value="genna"><span class="game-art" id="artGenna"></span><span><b>Genna game</b><small>The stick hits the ball, and it bursts on the screen into the prize.</small></span><span class="game-on">In use</span></label>
+        </div>
+        <div id="cardSet">
+          <div class="set"><div><b>Time to look</b><small>How long the cards show before they turn over. Less time makes the game harder.</small></div><div><label class="in"><input id="look" inputmode="numeric" maxlength="2" aria-label="Time to look, in seconds"><span>seconds</span></label></div></div>
+          <div class="table-responsive"><table class="premium-table"><thead><tr><th>Level</th><th>Cards</th><th>Cards to find</th><th>Prize</th></tr></thead><tbody id="cardRows"></tbody></table></div>
+          <div class="set"><div><b>The most one shop can win in a day</b><small>Airtime and cashback, when every game is won. The weekly Mega game comes on top.</small></div><div><b id="cardMost"></b></div></div>
         </div>
         <div class="set"><div><b>One free play every day</b><small>At Gift level, from the banner on the app home page.</small></div><label class="sw"><input type="checkbox" id="free" aria-label="One free play every day"><i></i></label></div>
       </div>
@@ -196,7 +208,7 @@
       <form method="dialog"><button class="b" value="no">Cancel</button><button class="b red" value="yes">Reset</button></form></dialog>
   </div>
 
-  <script src="Merchant%20Lite%20App/gift.js?v=90"></script>
+  <script src="Merchant%20Lite%20App/gift.js?v=92"></script>
   <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, cfg = GIFT.config(), saved = JSON.stringify(cfg), list = GIFT.PRIZES;
@@ -219,12 +231,19 @@
     var k = e.target.dataset.k, tr = e.target.closest('tr'), c = cfg.prizes[tr.dataset.id];
     if (k === 'on') { c.on = e.target.checked; tr.className = c.on ? '' : 'off'; }
     else { e.target.value = e.target.value.replace(/\D/g, ''); if (k === 'chance') c.chance[e.target.dataset.l] = +e.target.value; else c.amt = e.target.value.replace(/^0+(?=\d)/, ''); }
-    check();
+    rules(); check();
   });
 
   function rules() {
     document.querySelectorAll('[name=game]').forEach(function (r) { r.checked = r.value === cfg.game; });
     $('free').checked = cfg.free;
+    $('look').value = cfg.cards.look;
+    $('cardRows').innerHTML = cfg.cards.levels.map(function (l, i) {
+      return '<tr data-l="' + i + '"><td><span class="lv">' + GIFT.mini(GIFT.LEVEL[i]) + LEVELS[i] + '</span></td>' +
+        '<td><select data-k="grid" aria-label="' + LEVELS[i] + ', number of cards">' + [3, 4].map(function (g) { return '<option value="' + g + '"' + (g === l.grid ? ' selected' : '') + '>' + g + ' \u00d7 ' + g + '</option>'; }).join('') + '</select></td>' +
+        '<td><label class="in"><input data-k="find" inputmode="numeric" maxlength="1" aria-label="' + LEVELS[i] + ', cards to find" value="' + l.find + '"><span>cards</span></label></td>' +
+        '<td><select data-k="prize" aria-label="' + LEVELS[i] + ', prize">' + list.filter(function (p) { return p.kind !== 'ticket'; }).map(function (p) { var c = cfg.prizes[p.id]; return '<option value="' + p.id + '"' + (p.id === l.prize ? ' selected' : '') + (c.on || p.id === l.prize ? '' : ' disabled') + '>' + NAME[p.id] + (/^\d+$/.test(c.amt) ? ', ' + c.amt + ' ' + p.unit : '') + '</option>'; }).join('') + '</select></td></tr>';
+    }).join('');
     $('goals').innerHTML = SIZES.map(function (z) {
       return '<tr><td><div class="pz">' + z[1] + '</div></td>' + cfg.goals[z[0]].map(function (g, i) { return '<td><label class="in"><input data-z="' + z[0] + '" data-l="' + i + '" inputmode="numeric" maxlength="4" aria-label="' + z[1] + ', payments for ' + LEVELS[i] + '" value="' + g + '"><span>payments</span></label></td>'; }).join('') + '</tr>';
     }).join('');
@@ -233,8 +252,15 @@
       return '<div class="set' + (n ? '' : ' zero') + '"><div><b>' + x.label + '</b><small>' + (n ? 'Counts as ' + n + (n > 1 ? ' payments' : ' payment') : 'Does not count') + '</small></div><div class="step" data-e="' + x.id + '"><button type="button" aria-label="' + x.label + ', less"' + (n < 1 ? ' disabled' : '') + '>&minus;</button><output>' + n + '</output><button type="button" aria-label="' + x.label + ', more"' + (n > 4 ? ' disabled' : '') + '>+</button></div></div>';
     }).join('');
   }
+  $('artCards').innerHTML = GIFT.show('common', 'cards');
   $('artBox').innerHTML = GIFT.box('common'); $('artWheel').innerHTML = GIFT.wheel('common'); $('artGenna').innerHTML = GIFT.show('common', 'genna');
   document.querySelectorAll('[name=game]').forEach(function (r) { r.onchange = function () { cfg.game = r.value; check(); }; });
+  $('look').oninput = function () { this.value = this.value.replace(/\D/g, ''); cfg.cards.look = +this.value; check(); };
+  $('cardRows').addEventListener('input', function (e) {
+    var k = e.target.dataset.k, l = cfg.cards.levels[e.target.closest('tr').dataset.l];
+    if (k === 'find') e.target.value = e.target.value.replace(/\D/g, '');
+    l[k] = k === 'prize' ? e.target.value : +e.target.value; check();
+  });
   $('free').onchange = function () { cfg.free = this.checked; check(); };
   $('goals').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, ''); cfg.goals[e.target.dataset.z][e.target.dataset.l] = +e.target.value; check(); });
   $('earn').addEventListener('click', function (e) {
@@ -292,16 +318,27 @@
   });
 
   function check(note) {
-    var bad = '', t = [0, 0, 0], cost = [0, 0, 0];
+    var bad = '', t = [0, 0, 0], cost = [0, 0, 0], cards = cfg.game === 'cards';
     list.forEach(function (p) {
       var c = cfg.prizes[p.id]; if (!c.on) return;
       if (!c.amt || c.amt === '0') bad = 'Enter a value for ' + NAME[p.id] + '.';
       c.chance.forEach(function (n, i) { t[i] += n; if (p.kind === 'airtime' || p.kind === 'cash') cost[i] += n * c.amt / 100; });
     });
+    /* find the cards: one known prize for each level */
+    if (cards) cost = cfg.cards.levels.map(function (l) { var p = list.filter(function (x) { return x.id === l.prize; })[0]; return p.kind === 'airtime' || p.kind === 'cash' ? +cfg.prizes[p.id].amt : 0; });
+    $('cardSet').hidden = !cards;
+    $('cardMost').textContent = ((cfg.free ? cost[0] : 0) + cost[0] + cost[1] + cost[2]).toLocaleString('en-US') + ' ETB';
+    $('winNote').textContent = cards ? 'Find the cards pays one known prize at each level, set under Game and Goals. The chances below are for the other three games.' : 'Every play wins.';
     $('foot').innerHTML = '<tr><td colspan="2">Total chance</td>' + t.map(function (n) { return '<td' + (n === 100 ? '' : ' class="bad-t"') + '>' + n + '%</td>'; }).join('') + '<td></td></tr>' +
-      '<tr><td colspan="2">Average cost of one play<small>Airtime and cashback only</small></td>' + cost.map(function (n) { return '<td>' + n.toFixed(2) + ' ETB</td>'; }).join('') + '<td></td></tr>';
+      '<tr><td colspan="2">' + (cards ? 'Cost of one win' : 'Average cost of one play') + '<small>Airtime and cashback only</small></td>' + cost.map(function (n) { return '<td>' + n.toFixed(2) + ' ETB</td>'; }).join('') + '<td></td></tr>';
     t.forEach(function (n, i) { if (n !== 100 && !bad) bad = LEVELS[i] + ' adds up to ' + n + '%. Make it 100%.'; });
     SIZES.forEach(function (z) { var g = cfg.goals[z[0]]; if (!(g[0] > 0 && g[1] > g[0] && g[2] > g[1]) && !bad) bad = z[1] + ': each goal must be higher than the one before.'; });
+    if (!bad && cards && (cfg.cards.look < 1 || cfg.cards.look > 10)) bad = 'Time to look: enter 1 to 10 seconds.';
+    if (cards) cfg.cards.levels.forEach(function (l, i) {
+      var most = l.grid === 3 ? 4 : 8;
+      if (!bad && (l.find < 2 || l.find > most)) bad = LEVELS[i] + ': enter 2 to ' + most + ' cards to find.';
+      if (!bad && !cfg.prizes[l.prize].on) bad = LEVELS[i] + ': its prize is switched off. Choose another one.';
+    });
     if (!bad && !GIFT.SOURCES.some(function (x) { return cfg.earn[x.id]; })) bad = 'Choose at least one transaction that counts.';
     var dirty = JSON.stringify(cfg) !== saved;
     $('save').disabled = !!bad || !dirty;
