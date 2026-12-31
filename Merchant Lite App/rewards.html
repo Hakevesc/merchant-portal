@@ -125,7 +125,7 @@
 
 <script src="cm.js?v=16"></script>
 <script src="tx.js?v=34"></script>
-<script src="gift.js?v=92"></script>
+<script src="gift.js?v=93"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, all = false, W = GIFT.word(), one = W.one;
@@ -144,7 +144,7 @@
     en: {
       title: 'How it works', ok: 'Got it', sales: ' payments', level: ['Gift ' + one, 'Lucky ' + one, 'Mega ' + one],
       steps: [['Receive payments from customers', 'Each one moves you closer to a goal.'], ['Reach a goal', one === 'game' ? 'The prizes are ' + won[0] + ', ' + won[1] + ' and ' + won[2] + '.' : 'Each goal earns a better ' + one + '.'],
-        one === 'game' ? ['Find the cards', 'See the cards for ' + look + ' seconds, then tap the ones with the prize. Find them all and it is paid at once.'] : [(one === 'ball' ? 'Hit the ball' : W.go) + ' and win', 'Every ' + one + ' wins. The prize is paid at once.']],
+        one === 'game' ? ['Find the cards', 'See the cards for ' + look + ' seconds. They turn over and are shuffled: follow them, then tap the ones with the prize. Find them all and it is paid at once.'] : [(one === 'ball' ? 'Hit the ball' : W.go) + ' and win', 'Every ' + one + ' wins. The prize is paid at once.']],
       free: 'You also get one free ' + one + ' every day. ', week: 'Get paid on 5 days in a week to earn a Mega ' + one + '. ', note: 'Payments start from zero each day, but unused ' + W.many + ' stay.'
     },
     am: {

@@ -632,21 +632,28 @@ var GIFT = (function () {
 
   /* ---------- find the cards ----------
      A memory game, so that winning is not luck. The merchant knows the prize
-     before starting, sees every card for a few seconds, and then finds the prize
-     cards where they were: the cards never move. All found wins the prize, one
+     before starting. Every card shows for a few seconds and turns over; then the cards
+     are shuffled face down, slowly enough to follow by eye, and the merchant finds
+     the prize cards. A shuffle nobody could follow would make winning luck. All found wins the prize, one
      wrong card ends the game. Everybody at a level gets the same number of cards
      and the same time. In production the server keeps the places and checks each
      tap. */
+  var LOOK = CFG.cards.look > 0 ? +CFG.cards.look : 3;   /* seconds the cards show */
   function level(tier) {
     var l = CFG.cards.levels[LEVEL.indexOf(tier || 'common')];
     return { grid: l.grid, find: l.find, prize: prize(demo) || prize(l.prize) };
   }
+  /* 0 to n-1 in a random order */
+  function mixed(n) {
+    for (var a = [], i = 0, j, x; i < n; i++) a[i] = i;
+    for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
   /* which places hold a prize card: new for every game, so nobody learns them by heart */
   function layout(l) {
-    var T = l.grid * l.grid, spots = [], i, j, x;
-    for (i = 0; i < T; i++) spots[i] = i;
-    for (i = T - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = spots[i]; spots[i] = spots[j]; spots[j] = x; }
-    if (demo) spots = T === 9 ? [1, 3, 8, 6] : [1, 6, 12, 11, 3, 8, 14, 0];
+    var T = l.grid * l.grid, spots = mixed(T);
+    /* only the Flow Export needs known places, for its taps */
+    if (demo && Q.has('export')) spots = T === 9 ? [1, 3, 8, 6] : [1, 6, 12, 11, 3, 8, 14, 0];
     return spots.slice(0, l.find);
   }
   var CROSS = '<svg viewBox="0 0 120 120"><path d="M34 34 86 86M86 34 34 86" stroke="#8b929b" stroke-width="12" stroke-linecap="round"/></svg>';
@@ -669,8 +676,9 @@ var GIFT = (function () {
       cardSvg(68, 116, -15, 104, 142, 'bs', tier) + cardSvg(172, 116, 15, 104, 142, 'b', tier) +
       '<rect x="64" y="34" width="112" height="154" rx="17" fill="#fff" stroke="#dfe3e6" stroke-width="2.5"/>' + prizeArt(level(tier).prize.kind).replace('<svg ', '<svg x="73" y="62" width="94" height="94" ') + '</svg></span>';
   }
-  /* Runs the cards. on.time(0 to 1): how much looking time is used; on.pick():
-     the cards lie face down again; on.tap(card, right, found) after each one. */
+  /* Runs the cards. on.time(0 to 1): how much looking time is used;
+     on.mix(): the shuffle starts; on.pick():
+     the merchant can choose; on.tap(card, right, found) after each one. */
   function cardRig(stage, l, tier, on) {
     var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, spots = layout(l), found = 0, open = false, all = [];
     var name = '<b>' + sliceName(l.prize) + '</b>', TURN = calm ? .01 : .32;
@@ -684,6 +692,32 @@ var GIFT = (function () {
       c.el.setAttribute('aria-label', 'Card ' + (c.i + 1) + (is ? ', ' + l.prize.title : ', empty'));
     }
     function put(c) { c.el.style.transform = 'translate(' + c.x + 'px,' + c.y + 'px) scale(' + Math.max(.02, c.f).toFixed(3) + ',1)'; }
+    /* The shuffle, face down: two cards at a time change places, slowly enough to
+       follow, and a prize card moves every time. Drawn from the end back to the
+       start, so the places where the prize cards end are any places at all. */
+    function draw(n) {
+      var at = spots.slice(), T = all.length, last = '', moves = [];
+      while (moves.length < n) {
+        var p = Math.floor(Math.random() * at.length), a = at[p], b = Math.floor(Math.random() * T), key = Math.min(a, b) + '-' + Math.max(a, b);
+        if (b === a || at.indexOf(b) > -1 || key === last) continue;   /* two prize cards changing places would change nothing */
+        last = key; at[p] = b; moves.unshift([a, b]);
+      }
+      return { from: at, moves: moves };
+    }
+    function shuffle(moves, done) {
+      if (!moves.length) return done();
+      var a = all[moves[0][0]], b = all[moves[0][1]], dx = b.x - a.x, dy = b.y - a.y, far = Math.sqrt(dx * dx + dy * dy) || 1, side = Math.min(46, far * .3);
+      a.el.style.zIndex = 3; b.el.style.zIndex = 2;
+      run(.62, function (u) {
+        var e = u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u), up = Math.sin(u * 3.1416), ox = -dy / far * side * up, oy = dx / far * side * up;
+        function go(c, k, s) { c.el.style.transform = 'translate(' + (c.x + dx * k + ox * s).toFixed(1) + 'px,' + (c.y + dy * k + oy * s).toFixed(1) + 'px) scale(' + (1 + .05 * up).toFixed(3) + ')'; }
+        go(a, e, 1); go(b, -e, -1);
+      }, function () {
+        /* the backs are all the same: put both cards home, their places have changed hands */
+        [a, b].forEach(function (c) { c.el.style.zIndex = ''; put(c); });
+        run(.1, function () {}, function () { shuffle(moves.slice(1), done); });
+      });
+    }
     function size() {
       var g = l.grid > 3 ? 8 : 10, n = l.grid, W = stage.clientWidth, H = stage.clientHeight;
       var w = Math.floor(Math.min((W - g * (n - 1)) / n, (H - g * (n - 1)) / n / 1.3)), h = Math.floor(w * 1.3);
@@ -725,11 +759,18 @@ var GIFT = (function () {
     }
     size(); window.addEventListener('resize', size);
     return { start: function () {
+      /* spots: where the prize cards end. While they are shown they lie where the shuffle starts. */
+      var ends = spots, plan = draw(calm ? 0 : 4 + LEVEL.indexOf(tier || 'common'));
+      spots = plan.from;
       turn(all, function (c) { face(c); }, function () {
-        run(CFG.cards.look, on.time, function () {
+        run(LOOK, on.time, function () {
           turn(all, back, function () {
-            open = true; all.forEach(function (c) { c.el.disabled = false; c.el.onclick = function () { tap(c); }; });
-            on.pick();
+            on.mix();
+            shuffle(plan.moves, function () {
+              spots = ends; open = true;
+              all.forEach(function (c) { c.el.disabled = false; c.el.onclick = function () { tap(c); }; });
+              on.pick();
+            });
           });
         });
       });
@@ -826,7 +867,7 @@ var GIFT = (function () {
       '.sc.hit{box-shadow:0 0 0 4px #ffc928,0 8px 20px rgba(60,0,0,.3)}.sc.miss{box-shadow:0 0 0 4px #b9bfc6,0 8px 20px rgba(60,0,0,.2)}' +
       '.is-cards.choose .sc{cursor:pointer}.sc:focus-visible{outline:3px solid #16181d;outline-offset:3px}.is-cards.choose .sc:active{filter:brightness(.92)}' +
       '.is-cards .gift-foot{position:relative;font-size:15px;font-weight:700}.is-cards.on-play .tb-say{visibility:hidden}' +
-      '.sc-time{position:absolute;left:24px;right:24px;top:22px;height:10px;border-radius:5px;background:#eceef0;overflow:hidden;visibility:hidden}.sc-time i{display:block;height:100%;border-radius:5px;background:var(--red,#dd383a);transform-origin:0 50%}.is-cards.looking .sc-time{visibility:visible}' +
+      '.sc-time{position:absolute;left:24px;right:24px;top:0;text-align:center;visibility:hidden}.sc-time b{display:block;font-size:34px;font-weight:900;line-height:38px;color:var(--red,#dd383a);font-variant-numeric:tabular-nums}.sc-time div{height:10px;margin-top:4px;border-radius:5px;background:#eceef0;overflow:hidden}.sc-time i{display:block;height:100%;border-radius:5px;background:var(--red,#dd383a);transform-origin:0 50%}.is-cards.looking .sc-time{visibility:visible}' +
       '.gp.none .gp-lbl{font-size:23px;font-weight:900;letter-spacing:-.4px}.gp.none .gp-txt{margin-top:8px;font-size:15px;line-height:1.4;color:#5f6671;text-wrap:balance}.gp.none .gp-btn:after{display:none}' +
       /* the wheel */
       '.wh{position:relative;display:block;width:100%;aspect-ratio:1}' +
@@ -1042,7 +1083,7 @@ var GIFT = (function () {
     ov.innerHTML = '<button type="button" class="gift-x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
       (isGenna ? '<canvas class="gn-cv" aria-hidden="true"></canvas>' : '') +
       '<div class="gift-head">' + (isGenna ? '<div class="gn-am" lang="am">\u12e8\u1308\u1293 \u1328\u12cb\u1273</div>' : '') + '<h2>' + (isCards ? 'Find the ' + lv.find + ' cards' : TIERS[box.tier].label + ' ' + w.one) + '</h2><p' + (isCards ? ' aria-live="polite"' : '') + '>' + sub + '</p></div>' +
-      (isCards ? '<div class="gift-stage" role="group" aria-label="Cards" style="' + TIERS.common.v + '"></div><div class="gift-foot"><div class="sc-time"><i></i></div><button type="button" class="tb-say pulse">Show the cards</button><span>You will see them for ' + CFG.cards.look + ' seconds.</span></div>'
+      (isCards ? '<div class="gift-stage" role="group" aria-label="Cards" style="' + TIERS.common.v + '"></div><div class="gift-foot"><div class="sc-time"><b>' + LOOK + '</b><div><i></i></div></div><button type="button" class="tb-say pulse">Show the cards</button><span>You see them for ' + LOOK + (LOOK === 1 ? ' second' : ' seconds') + ', then they are shuffled.</span></div>'
         : isWheel ? '<div class="gift-foot">Slice sizes do not show the chances.</div>' +
           '<div class="gift-stage"><div class="wh-swipe"><svg viewBox="0 0 34 44" aria-hidden="true"><path d="M7 15 17 5l10 10"/><path d="M7 27 17 17l10 10"/><path d="M7 39 17 29l10 10"/></svg>Swipe up to spin</div>' +
           '<button type="button" class="gift-wheel gift-big" aria-label="Spin the wheel">' + wheel(box.tier) + '</button></div>'
@@ -1112,11 +1153,12 @@ var GIFT = (function () {
     if (isCards) cards();
     /* Find the cards: the result is saved and paid at the tap that decides it. */
     function cards() {
-      var say = ov.querySelector('.gift-head p'), foot = ov.querySelector('.gift-foot span'), time = ov.querySelector('.sc-time i'), entry, n = 0;
+      var say = ov.querySelector('.gift-head p'), foot = ov.querySelector('.gift-foot span'), time = ov.querySelector('.sc-time i'), secs = ov.querySelector('.sc-time b'), entry, n = 0;
       var game = cardRig(ov.querySelector('.gift-stage'), lv, box.tier, {
-        time: function (u) { ov.classList.add('looking'); time.style.transform = 'scaleX(' + (1 - u).toFixed(3) + ')'; },
+        mix: function () { ov.classList.remove('looking'); ov.classList.add('mixing'); say.textContent = 'Follow the cards'; foot.textContent = 'Shuffling'; },
+        time: function (u) { ov.classList.add('looking'); secs.textContent = Math.max(1, Math.ceil(LOOK * (1 - u) - .001)); time.style.transform = 'scaleX(' + (1 - u).toFixed(3) + ')'; },
         pick: function () {
-          ov.classList.remove('looking'); ov.classList.add('choose'); say.textContent = 'Tap the ' + lv.find + ' cards'; foot.textContent = '0 of ' + lv.find + ' found';
+          ov.classList.remove('looking', 'mixing'); ov.classList.add('choose'); say.textContent = 'Tap the ' + lv.find + ' cards'; foot.textContent = '0 of ' + lv.find + ' found';
           ov.querySelector('.sc').focus({ preventScroll: true });
         },
         tap: function (i, right, found) {

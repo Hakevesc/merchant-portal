@@ -161,7 +161,7 @@
         <h2 class="card-title">Game</h2>
         <p class="card-subtitle lead">What merchants play when they reach a goal. Find the cards pays one known prize. The other three pick a prize by chance.</p>
         <div class="games" role="radiogroup" aria-label="Game">
-          <label class="game"><input type="radio" name="game" value="cards"><span class="game-art" id="artCards"></span><span><b>Find the cards</b><small>The merchant sees the cards for a few seconds, then finds the prize cards from memory.</small></span><span class="game-on">In use</span></label>
+          <label class="game"><input type="radio" name="game" value="cards"><span class="game-art" id="artCards"></span><span><b>Find the cards</b><small>The merchant sees the cards for a few seconds, follows them while they are shuffled, then finds the prize cards.</small></span><span class="game-on">In use</span></label>
           <label class="game"><input type="radio" name="game" value="basket"><span class="game-art" id="artBox"></span><span><b>Gift box</b><small>The merchant taps the box and the prize jumps out.</small></span><span class="game-on">In use</span></label>
           <label class="game"><input type="radio" name="game" value="wheel"><span class="game-art" id="artWheel"></span><span><b>Spin wheel</b><small>The merchant swipes up and the wheel stops on the prize.</small></span><span class="game-on">In use</span></label>
           <label class="game"><input type="radio" name="game" value="genna"><span class="game-art" id="artGenna"></span><span><b>Genna game</b><small>The stick hits the ball, and it bursts on the screen into the prize.</small></span><span class="game-on">In use</span></label>
@@ -208,7 +208,7 @@
       <form method="dialog"><button class="b" value="no">Cancel</button><button class="b red" value="yes">Reset</button></form></dialog>
   </div>
 
-  <script src="Merchant%20Lite%20App/gift.js?v=92"></script>
+  <script src="Merchant%20Lite%20App/gift.js?v=93"></script>
   <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, cfg = GIFT.config(), saved = JSON.stringify(cfg), list = GIFT.PRIZES;
